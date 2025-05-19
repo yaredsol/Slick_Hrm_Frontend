@@ -6,9 +6,12 @@
     "build": "webpack --mode production"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.0.0",
     "@babel/runtime": "^7.27.1",
+    "antd": "^5.25.1",
     "react": "^19.1",
-    "react-dom": "^19.1"
+    "react-dom": "^19.1",
+    "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
     "@babel/core": "^7.27.1",
@@ -25,7 +28,8 @@
     "dotenv": "^10.0.0",
     "html-webpack-plugin": "^5.6.3",
     "react-refresh": "^0.17.0",
-    "sass-loader": "^13.2.0",
+    "sass": "^1.89.0",
+    "sass-loader": "^16.0.5",
     "style-loader": "^4.0.0",
     "typescript": "^5.8.3",
     "webpack": "^5.99.8",

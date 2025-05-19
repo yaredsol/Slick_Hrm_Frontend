@@ -1,0 +1,22 @@
+// Style for custom button
+.ant-btn {
+  height: 44px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+
+  &.ant-btn-primary {
+    background-color: #1677ff;
+    border-color: #1677ff;
+
+    &:hover, &:focus {
+      background-color: #4096ff;
+      border-color: #4096ff;
+    }
+  }
+
+  &.ant-btn-block {
+    width: 100%;
+  }
+}
