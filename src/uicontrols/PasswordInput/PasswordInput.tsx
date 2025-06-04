@@ -1,16 +1,15 @@
-import React from 'react';
-import { Input } from 'antd';
-import '../../asset/style/password.scss';
+import React from "react";
+import { Input } from "antd";
 
 interface PasswordInputProps {
   placeholder?: string;
-  prefix?: React.ReactNode;
-  value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  id?: string;
 }
 
-const PasswordInput: React.FC<PasswordInputProps> = ({ placeholder, prefix, value, onChange }) => {
-  return <Input.Password placeholder={placeholder} prefix={prefix} value={value} onChange={onChange} />;
-};
-
-export default PasswordInput;
+export const PasswordInput: React.FC<PasswordInputProps> = ({ placeholder, id }) => {
+  return <Input.Password placeholder={placeholder} id={id}
+  style={{
+     marginTop: "10px"
+      }}
+  />;
+}

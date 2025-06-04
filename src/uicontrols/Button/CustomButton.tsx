@@ -1,19 +1,22 @@
-import React from 'react';
-import { Button } from 'antd';
-import '../../asset/style/button.scss';
+import React from "react";
+import { Button } from "antd";
 
-interface CustomButtonProps {
-  text: string;
-  onClick?: () => void;
-  htmlType?: 'button' | 'submit' | 'reset';
+interface PrimaryButtonProps {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
 }
 
-const CustomButton: React.FC<CustomButtonProps> = ({ text, onClick, htmlType = 'button' }) => {
+export const PrimaryButton: React.FC<PrimaryButtonProps> = ({ id, label, icon }) => {
   return (
-    <Button type="primary" onClick={onClick} htmlType={htmlType} block>
-      {text}
+    <Button
+      type="primary"
+      htmlType="submit"
+      icon={icon}
+      id={id}
+      block
+    >
+      {label}
     </Button>
   );
-};
-
-export default CustomButton;
+}

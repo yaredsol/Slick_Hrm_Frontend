@@ -1,63 +1,93 @@
-// src/components/login/Login.tsx
-import React from 'react';
-import { Form, Card } from 'antd';
-import { CustomButton, InputText, PasswordInput } from '../../uicontrols';
-import '../../asset/style/login.scss';
+import React, { useState } from "react";
+import { Form, Button } from "antd";
+import "../../asset/main.scss";
 
-type LoginFormValues = {
-  email: string;
-  password: string;
-};
+interface LoginPageProps {
+  EmailInput: React.ReactNode;
+  PasswordInput: React.ReactNode;
+  SubmitButton: React.ReactNode;
+  ProfileIcon?: React.ReactNode;
+  onFinish: (values: any) => void;
+  onForgotPasswordSubmit: (email: string) => void; 
+}
 
-type LoginProps = {
-  onSubmit: (data: LoginFormValues) => void;
-  CustomButtonComponent: React.ComponentType<any>;
-  InputTextComponent: React.ComponentType<any>;
-  PasswordInputComponent: React.ComponentType<any>;
-};
-
-const Login: React.FC<LoginProps> = ({
-  onSubmit,
-  CustomButtonComponent,
-  InputTextComponent,
-  PasswordInputComponent,
+const LoginPage: React.FC<LoginPageProps> = ({
+  EmailInput,
+  PasswordInput,
+  SubmitButton,
+  ProfileIcon,
+  onFinish,
+  onForgotPasswordSubmit,
 }) => {
-  const [form] = Form.useForm();
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [forgotForm] = Form.useForm();
 
-  const handleFinish = (values: LoginFormValues) => {
-    onSubmit(values);
+  const handleForgotPassword = () => {
+    forgotForm.validateFields(["email"]).then(values => {
+      onForgotPasswordSubmit(values.email);
+    });
   };
 
   return (
-    <div className="login-wrapper">
-      <Card title="Login" className="login-card">
-        <Form form={form} onFinish={handleFinish} layout="vertical">
-          <Form.Item
-            label="Email"
-            name="email"
-            rules={[
-              { required: true, message: 'Please input your email!' },
-              { type: 'email', message: 'Enter a valid email address' },
-            ]}
-          >
-            <InputTextComponent placeholder="Enter your email" />
-          </Form.Item>
+    <div className="fullscreen-background">
+      <div className="glass-panel">
+        {ProfileIcon && (
+          <div style={{ textAlign: "center" }}>
+            {ProfileIcon}
+            <h2 style={{ color: "#fff" }}>Slick HRM</h2>
+          </div>
+        )}
 
-          <Form.Item
-            label="Password"
-            name="password"
-            rules={[{ required: true, message: 'Please input your password!' }]}
-          >
-            <PasswordInputComponent placeholder="Enter your password" />
-          </Form.Item>
+        {isForgotPassword ? (
+          <Form form={forgotForm} layout="vertical" name="forgot-password-form">
+            <Form.Item
+              name="email"
+              rules={[
+                { required: true, message: "Please enter your email!" },
+                { type: "email", message: "Invalid email format!" },
+              ]}
+            >
+              {EmailInput}
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" block onClick={handleForgotPassword}>
+                Send Reset Link
+              </Button>
+            </Form.Item>
 
-          <Form.Item>
-            <CustomButtonComponent text="Log In" htmlType="submit" />
-          </Form.Item>
-        </Form>
-      </Card>
+            <div className="forgot-password-wrapper">
+              <a onClick={() => setIsForgotPassword(false)}>← Back to Login</a>
+            </div>
+          </Form>
+        ) : (
+          // Login Form
+          <Form layout="vertical" name="login-form" onFinish={onFinish}>
+            <Form.Item
+              name="email"
+              rules={[
+                { required: true, message: "Please enter your email!" },
+                { type: "email", message: "Invalid email format!" },
+              ]}
+            >
+              {EmailInput}
+            </Form.Item>
+            <Form.Item
+              name="password"
+              rules={[{ required: true, message: "Please enter your password!" }]}
+            >
+              {PasswordInput}
+            </Form.Item>
+
+            <div className="forgot-password-wrapper">
+              <a onClick={() => setIsForgotPassword(true)}>Forgot Password?</a>
+            </div>
+
+            <Form.Item>{SubmitButton}</Form.Item>
+          </Form>
+        )}
+      </div>
     </div>
   );
 };
 
-export default Login;
+export default LoginPage;

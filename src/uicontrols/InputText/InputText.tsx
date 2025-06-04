@@ -1,16 +1,15 @@
-import React from 'react';
-import { Input } from 'antd';
-import '../../asset/style/input.scss';
+import React from "react";
+import { Input } from "antd";
 
-interface InputTextProps {
+interface InputEmailProps {
   placeholder?: string;
-  prefix?: React.ReactNode;
-  value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  id?: string;
 }
 
-const InputText: React.FC<InputTextProps> = ({ placeholder, prefix, value, onChange }) => {
-  return <Input placeholder={placeholder} prefix={prefix} value={value} onChange={onChange} />;
+export const InputEmail: React.FC<InputEmailProps> = ({ placeholder, id }) => {
+  return <Input type="email" placeholder={placeholder} id={id} 
+  style={{
+     marginTop: "10px"
+      }}/>;
+  
 };
-
-export default InputText;
