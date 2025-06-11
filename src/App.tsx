@@ -25,7 +25,7 @@ const App = () => {
         <PrimaryButton id="login-btn" label="Login" icon={<LoginOutlined />} />
       }
       ProfileIcon={
-        <UserOutlined style={{ fontSize: "28px", color: "#fff" }} /> 
+        <UserOutlined style={{ fontSize: "29px", color: "#fff" }} /> 
       }
     />
   );
