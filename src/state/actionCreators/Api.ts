@@ -3,101 +3,27 @@ import { CAMPUS_STATE } from "../actions/actionCampus";
 import { appUrl } from "../../AppURI";
 import { userService } from "../../auth/user-services";
 import { collectionQueryBuilder } from "../../collection-query/collection-query-builder";
+const axiosInstance = axios.create();
+axiosInstance.interceptors.request.use((config) => {
+  config.headers.Authorization = `Bearer ${userService.token}`;
+  return config;
+});
 
-
-export const campusApi = (url: string = appUrl + "Campuses") => {
-  return {
-    fetchAll: (request: any) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .get(url + "/get-paged", {
-          params: collectionQueryBuilder(request),
-        }),
-    fetchTrashCampus: (request: any) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .get(url + "/get-trash-campuses", {
-          params: collectionQueryBuilder(request),
-        }),
-    fetchById: (id: Number) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .get(url + "/get-by-id" + "/" + id),
-    create: (newRecord: CAMPUS_STATE) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .post(url, newRecord),
-    update: (id: number, updatedRecord: CAMPUS_STATE) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .put(url + "/" + id, updatedRecord),
-    delete: (id: number) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .delete(url + "/" + id),
-    fetchCampus: () =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .get(url + "/get-name"),
-    multiSoftDelete: (id: number) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .post(url + "/multi-delete-soft", id),
-    multiHardDelete: (id: any) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .post(url + `/multi-delete-hard`, id),
-    multiRecovery: (id: number) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .post(url + "/multi-recevory", id),
-    singleRecovery: (id: any) =>
-      axios
-        .create({
-          headers: {
-            Authorization: `Bearer ${userService.token}`,
-          },
-        })
-        .post(url + `/single-recevory` + "/" + id),
-  };
-};
+export const campusApi = (url: string = appUrl + "Campuses") => ({
+  fetchAll: (request: any) => axiosInstance.get(url + "/get-paged", {
+    params: collectionQueryBuilder(request),
+  }),
+  fetchTrashCampus: (request: any) => axiosInstance.get(url + "/get-trash-campuses", {
+    params: collectionQueryBuilder(request),
+  }),
+  fetchById: (id: number) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  create: (newRecord: CAMPUS_STATE) => axiosInstance.post(url, newRecord),
+  update: (id: number, updatedRecord: CAMPUS_STATE) =>
+    axiosInstance.put(`${url}/${id}`, updatedRecord),
+  delete: (id: number) => axiosInstance.delete(`${url}/${id}`),
+  fetchCampus: () => axiosInstance.get(`${url}/get-name`),
+  multiSoftDelete: (id: number) => axiosInstance.post(`${url}/multi-delete-soft`, id),
+  multiHardDelete: (id: number) => axiosInstance.post(`${url}/multi-delete-hard`, id),
+  multiRecovery: (id: number) => axiosInstance.post(`${url}/multi-recovery`, id),
+  singleRecovery: (id: number) => axiosInstance.post(`${url}/single-recovery/${id}`),
+});
