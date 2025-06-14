@@ -8,7 +8,7 @@ interface LoginPageProps {
   SubmitButton: React.ReactNode;
   ProfileIcon?: React.ReactNode;
   onFinish: (values: any) => void;
-  onForgotPasswordSubmit: (email: string) => void; 
+  onForgotPasswordSubmit: (email: string) => void;
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({
@@ -23,7 +23,7 @@ const LoginPage: React.FC<LoginPageProps> = ({
   const [forgotForm] = Form.useForm();
 
   const handleForgotPassword = () => {
-    forgotForm.validateFields(["email"]).then(values => {
+    forgotForm.validateFields(["email"]).then((values) => {
       onForgotPasswordSubmit(values.email);
     });
   };
@@ -73,7 +73,15 @@ const LoginPage: React.FC<LoginPageProps> = ({
             </Form.Item>
             <Form.Item
               name="password"
-              rules={[{ required: true, message: "Please enter your password!" }]}
+              rules={[
+                { required: true, message: "Please enter your password!" },
+                {
+                  pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
+                  message:
+                    "Password must include at least 1 uppercase letter, 1 lowercase letter, and 1 number.",
+                },
+                { min: 6, message: "Password must be at least 6 characters." },
+              ]}
             >
               {PasswordInput}
             </Form.Item>

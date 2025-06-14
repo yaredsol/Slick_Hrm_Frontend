@@ -22,8 +22,8 @@ export const campusApi = (url: string = appUrl + "Campuses") => ({
     axiosInstance.put(`${url}/${id}`, updatedRecord),
   delete: (id: number) => axiosInstance.delete(`${url}/${id}`),
   fetchCampus: () => axiosInstance.get(`${url}/get-name`),
-  multiSoftDelete: (id: number) => axiosInstance.post(`${url}/multi-delete-soft`, id),
-  multiHardDelete: (id: number) => axiosInstance.post(`${url}/multi-delete-hard`, id),
-  multiRecovery: (id: number) => axiosInstance.post(`${url}/multi-recovery`, id),
+  multiSoftDelete: (ids: number[]) => axiosInstance.post(`${url}/multi-delete-soft`, { ids }),
+  multiHardDelete: (ids: number[]) => axiosInstance.post(`${url}/multi-delete-hard`, { ids }),
+  multiRecovery: (ids: number[]) => axiosInstance.post(`${url}/multi-recovery`, { ids }),
   singleRecovery: (id: number) => axiosInstance.post(`${url}/single-recovery/${id}`),
 });
