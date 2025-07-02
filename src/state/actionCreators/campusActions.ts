@@ -261,6 +261,27 @@ export const singleRecoverCampus = (
     dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
+export const singleHardDeleteCampus = (
+  id: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().singleHardDelete(id);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.SINGLE_HARD_DELETE_CAMPUS,
+      payload: id,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
 export const campusActions = {
   fetchAll: fetchAllCampuses,
@@ -274,4 +295,5 @@ export const campusActions = {
   multiHardDelete: multiHardDeleteCampuses,
   multiRecover: multiRecoverCampuses,
   singleRecover: singleRecoverCampus,
+  singleHardDelete: singleHardDeleteCampus,
 };

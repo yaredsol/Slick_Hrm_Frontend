@@ -76,6 +76,10 @@ interface SingleRecoverAction {
   type: typeof CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS;
   payload: string;
 }
+interface SingleHardDeleteAction {
+  type: typeof CAMPUS_ACTION_TYPES.SINGLE_HARD_DELETE_CAMPUS;
+  payload: string;
+}
 
 interface SetLoadingAction {
   type: typeof CAMPUS_ACTION_TYPES.SET_LOADING;
@@ -99,5 +103,6 @@ export type ACTION_CAMPUS =
   | MultiSoftDeleteAction
   | MultiRecoverAction
   | SingleRecoverAction
+  | SingleHardDeleteAction
   | SetLoadingAction
   | SetErrorAction;

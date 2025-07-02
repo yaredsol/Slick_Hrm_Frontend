@@ -488,7 +488,7 @@ const Campus: React.FC<CampusProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Recover
+                Trash
               </Button>
             </Space>
           )

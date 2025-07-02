@@ -41,6 +41,8 @@ export const campusApi = (url: string = appUrl + "Campus") => ({
 
   singleRecovery: (id: string) =>
     axiosInstance.post(`${url}/recover/${id}`),
+   singleHardDelete: (id: string) =>
+    axiosInstance.post(`${url}/recover/${id}`),
 });
 
 export const authApi = (url: string = appUrl + "Authentication") => ({
