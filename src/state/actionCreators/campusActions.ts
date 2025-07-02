@@ -1,192 +1,277 @@
-import { campusApi } from "./Api";
 import { Dispatch } from "redux";
 import { CAMPUS_ACTION_TYPES } from "../actiontypes";
-import { ACTION_CAMPUS, CAMPUS_STATE } from "../actions/actionCampus";
+import { ACTION_CAMPUS, CAMPUS } from "../actions/actionCampus";
+import { CollectionQuery } from "../../shared/models/collection-query.model";
+import { campusApi } from "./Api";
 
-// Helper types
 type SuccessCallback = () => void;
 type ErrorCallback = (message: string) => void;
 
-export const fetchAll =
-  (onSuccess: SuccessCallback, onFetchAllError: ErrorCallback, request: any) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .fetchAll(request)
-      .then((response: any) => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.FETCH_ALL_CAMPUS,
-          payload: response.data,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onFetchAllError(err?.response?.data?.message || err.message);
-      });
-  };
+interface ApiResponse<T> {
+  data: T;
+  message?: string;
+}
 
-export const fetchTrashCampus =
-  (onSuccess: SuccessCallback, onFetchTrashError: ErrorCallback, request: any) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .fetchTrashCampus(request)
-      .then((response: any) => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES,
-          payload: response.data,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onFetchTrashError(err?.response?.data?.message || err.message);
-      });
-  };
+interface PagedResponse<T> {
+  items: T[];
+  totalCount: number;
+}
 
-export const fetchCampus = () => (dispatch: Dispatch<ACTION_CAMPUS>) => {
-  campusApi()
-    .fetchCampus()
-    .then((response: any) => {
-      dispatch({
-        type: CAMPUS_ACTION_TYPES.FETCH_CAMPUS,
-        payload: response.data,
-      });
-    })
-    .catch((err: any) => {
-      console.error("fetchCampus error:", err?.response?.data?.message || err.message);
+const getErrorMessage = (err: any): string =>
+  err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
+
+export const fetchAllCampuses = (
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback,
+  request: CollectionQuery
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().fetchAll(request);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.FETCH_ALL_CAMPUS,
+      payload: Array.isArray(response.data) ? response.data : response.data.items, // Handle both cases
     });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
 };
 
-export const create =
-  (data: CAMPUS_STATE, onSuccess: SuccessCallback, onCreateError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .create(data)
-      .then((response: any) => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.CREATE_CAMPUS,
-          payload: response.data,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onCreateError(err?.response?.data?.message || err?.response?.data || err.message);
-      });
-  };
+export const fetchTrashCampuses = (
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback,
+  request: CollectionQuery
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().fetchTrashCampus(request);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES,
+      payload: Array.isArray(response.data) ? response.data : response.data.items, // Handle both cases
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const update =
-  (id: number, data: CAMPUS_STATE, onSuccess: SuccessCallback, onUpdateError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .update(id, data)
-      .then((response: any) => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.UPDATE_CAMPUS,
-          payload: { id, updatedData: response.data },
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onUpdateError(err?.response?.data?.message || err?.response?.data || err.message);
-      });
-  };
+export const fetchCampus = (
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().fetchCampus();
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.FETCH_CAMPUS,
+      payload: response.data, // Direct response for simple endpoint
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const Delete =
-  (id: number, onSuccess: SuccessCallback, onDeleteError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .delete(id)
-      .then(() => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.DELETE_CAMPUS,
-          payload: id,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onDeleteError(err?.response?.data?.message || err?.response?.data || err.message);
-      });
-  };
+export const createCampus = (
+  data: CAMPUS,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().create(data);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.CREATE_CAMPUS,
+      payload: response.data, // Direct response for create endpoint
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const fetchById =
-  (id: number, onSuccess: SuccessCallback, onFetchByIdError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .fetchById(id)
-      .then((response: any) => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.FETCH_BY_ID_CAMPUS,
-          payload: response.data,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onFetchByIdError(err?.response?.data?.message || err.message);
-      });
-  };
-export const multiSoftDelete =
-  (ids: number[], onSuccess: SuccessCallback, onError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .multiSoftDelete(ids)
-      .then(() => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.MULTISOFT_DELETE_CAMPUS,
-          payload: ids, // Send as array
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onError(err?.response?.data?.message || err.message);
-      });
-  };
+export const updateCampus = (
+  id: string,
+  data: Partial<CAMPUS>,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().update(id, data);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.UPDATE_CAMPUS,
+      payload: { id, updatedData: response.data }, // Using response data
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const multiHardDelete =
-  (ids: number[], onSuccess: SuccessCallback, onError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .multiHardDelete(ids)
-      .then(() => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.MULTIHARD_DELETE_CAMPUS,
-          payload: ids, // Send as array
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onError(err?.response?.data?.message || err?.response?.data || err.message);
-      });
-  };
+export const deleteCampus = (
+  id: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().delete(id);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.DELETE_CAMPUS,
+      payload: id,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const multiRecovery =
-  (ids: number[], onSuccess: SuccessCallback, onError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .multiRecovery(ids)
-      .then(() => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.MULTI_RECOVER_CAMPUS,
-          payload: ids, // Send as array
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onError(err?.response?.data?.message || err.message);
-      });
-  };
+export const fetchCampusById = (
+  id: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await campusApi().fetchById(id);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.FETCH_BY_ID_CAMPUS,
+      payload: response.data, // Direct response for single item
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
+export const multiSoftDeleteCampuses = (
+  ids: string[],
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().multiSoftDelete(ids);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.MULTISOFT_DELETE_CAMPUS,
+      payload: ids,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
-export const singleRecovery =
-  (id: number, onSuccess: SuccessCallback, onError: ErrorCallback) =>
-  (dispatch: Dispatch<ACTION_CAMPUS>) => {
-    campusApi()
-      .singleRecovery(id)
-      .then(() => {
-        dispatch({
-          type: CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS,
-          payload: id,
-        });
-        onSuccess();
-      })
-      .catch((err: any) => {
-        onError(err?.response?.data?.message || err.message);
-      });
-  };
+export const multiHardDeleteCampuses = (
+  ids: string[],
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().multiHardDelete(ids);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.MULTIHARD_DELETE_CAMPUS,
+      payload: ids,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+export const multiRecoverCampuses = (
+  ids: string[],
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().multiRecovery(ids);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.MULTI_RECOVER_CAMPUS,
+      payload: ids,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+export const singleRecoverCampus = (
+  id: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    await campusApi().singleRecovery(id);
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS,
+      payload: id,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+export const campusActions = {
+  fetchAll: fetchAllCampuses,
+  fetchTrash: fetchTrashCampuses,
+  fetch: fetchCampus,
+  create: createCampus,
+  update: updateCampus,
+  delete: deleteCampus,
+  fetchById: fetchCampusById,
+  multiSoftDelete: multiSoftDeleteCampuses,
+  multiHardDelete: multiHardDeleteCampuses,
+  multiRecover: multiRecoverCampuses,
+  singleRecover: singleRecoverCampus,
+};

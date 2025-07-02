@@ -1,29 +1,63 @@
 import axios from "axios";
-import { CAMPUS_STATE } from "../actions/actionCampus";
+import { CAMPUS } from "../actions/actionCampus";
+import { AUTH_STATE } from "../actions/actionAuth";
 import { appUrl } from "../../AppURI";
 import { userService } from "../../auth/user-services";
 import { collectionQueryBuilder } from "../../collection-query/collection-query-builder";
-const axiosInstance = axios.create();
-axiosInstance.interceptors.request.use((config) => {
-  config.headers.Authorization = `Bearer ${userService.token}`;
-  return config;
+// ✅ Create instance with credentials
+const axiosInstance = axios.create({
+  withCredentials: true, // this ensures cookies (HttpOnly) are sent
+});
+export const campusApi = (url: string = appUrl + "Campus") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+
+  fetchTrashCampus: (request: any) =>
+    axiosInstance.get(url + "/get-trash-campuses", {
+      params: collectionQueryBuilder(request),
+    }),
+
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+
+  create: (data: CAMPUS) => axiosInstance.post(url+"/add", data), 
+
+  update: (id: string, data: Partial<CAMPUS>) =>
+    axiosInstance.put(`${url}/update`, data), 
+
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+
+  fetchCampus: () => axiosInstance.get(`${url}/get-name`),
+
+  multiSoftDelete: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-soft-delete`,ids),
+
+  multiHardDelete: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-delete-hard`,ids),
+
+  multiRecovery: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-recovery`, ids),
+
+  singleRecovery: (id: string) =>
+    axiosInstance.post(`${url}/recover/${id}`),
 });
 
-export const campusApi = (url: string = appUrl + "Campuses") => ({
-  fetchAll: (request: any) => axiosInstance.get(url + "/get-paged", {
-    params: collectionQueryBuilder(request),
-  }),
-  fetchTrashCampus: (request: any) => axiosInstance.get(url + "/get-trash-campuses", {
-    params: collectionQueryBuilder(request),
-  }),
-  fetchById: (id: number) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (newRecord: CAMPUS_STATE) => axiosInstance.post(url, newRecord),
-  update: (id: number, updatedRecord: CAMPUS_STATE) =>
-    axiosInstance.put(`${url}/${id}`, updatedRecord),
-  delete: (id: number) => axiosInstance.delete(`${url}/${id}`),
-  fetchCampus: () => axiosInstance.get(`${url}/get-name`),
-  multiSoftDelete: (ids: number[]) => axiosInstance.post(`${url}/multi-delete-soft`, { ids }),
-  multiHardDelete: (ids: number[]) => axiosInstance.post(`${url}/multi-delete-hard`, { ids }),
-  multiRecovery: (ids: number[]) => axiosInstance.post(`${url}/multi-recovery`, { ids }),
-  singleRecovery: (id: number) => axiosInstance.post(`${url}/single-recovery/${id}`),
+export const authApi = (url: string = appUrl + "Authentication") => ({
+  login: (credentials: { email: string; password: string }) =>
+    axiosInstance.post(`${url}/login`, credentials),
+
+  register: (data: AUTH_STATE) =>
+    axiosInstance.post(`${url}/register`, data),
+
+  verifyEmail: (token: string) =>
+    axiosInstance.post(`${url}/verify-email`, { token }),
+
+  logout: () => axiosInstance.post(`${url}/logout`),
+
+  forgotPassword: (email: string) =>
+    axiosInstance.post(`${url}/forgot-password`, { email }),
+
+  resetPassword: (token: string, password: string, confirmPassword: string) =>
+    axiosInstance.post(`${url}/reset-password`, { token, password, confirmPassword }),
 });

@@ -7,5 +7,5 @@ import React from "react";
 //export const appUrlOutSide = "http://192.168.100.144:8181/api/";
 // export const appUrl = process.env.REACT_APP_API_URL;
 
-export const appUrlOutSide = "https://localhost:57688/api/";
-export const appUrl = "https://localhost:5001/api/";
+//export const appUrlOutSide = "https://localhost:57688/api/";
+export const appUrl = "https://localhost:7069/api/";

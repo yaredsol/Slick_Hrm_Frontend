@@ -1,91 +1,103 @@
 import { CAMPUS_ACTION_TYPES } from "../actiontypes";
 
-// Campus data structure
 export interface CAMPUS {
-  id: number;
+  id: string;
   campusName: string;
-  campusDescription: string;
+  description: string;
   campusCode: string;
-  managerId: number;
 }
 
-// Campus state shape in Redux store
 export interface CAMPUS_STATE {
-  loading?: boolean;
-  campusstate: CAMPUS[];
-  campustrashstate: CAMPUS[];
-  campusnamestate: CAMPUS[];
+  entities: Record<string, CAMPUS>;
+  trash: Record<string, CAMPUS>;
+  activeIds: string[];
+  trashIds: string[];
+  loading: boolean;
+  error: string | null;
+  lastUpdated?: number;
+  totalCount: number;
 }
 
-// Action Interfaces
+// Action interfaces
+interface FetchAllAction {
+  type: typeof CAMPUS_ACTION_TYPES.FETCH_ALL_CAMPUS;
+  payload: CAMPUS[];
+}
 
-interface CREATE_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.CREATE_CAMPUS;
+interface FetchTrashAction {
+  type: typeof CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES;
+  payload: CAMPUS[];
+}
+
+interface FetchCampusAction {
+  type: typeof CAMPUS_ACTION_TYPES.FETCH_CAMPUS;
+  payload: CAMPUS[];
+}
+
+interface FetchByIdAction {
+  type: typeof CAMPUS_ACTION_TYPES.FETCH_BY_ID_CAMPUS;
   payload: CAMPUS;
 }
 
-interface UPDATE_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.UPDATE_CAMPUS;
+interface CreateAction {
+  type: typeof CAMPUS_ACTION_TYPES.CREATE_CAMPUS;
+  payload: CAMPUS;
+}
+
+interface UpdateAction {
+  type: typeof CAMPUS_ACTION_TYPES.UPDATE_CAMPUS;
   payload: {
-    id: number;
-    updatedData: CAMPUS;
+    id: string;
+    updatedData: Partial<CAMPUS>;
   };
 }
 
-interface DELETE_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.DELETE_CAMPUS;
-  payload: number; // just the deleted campus ID
+interface DeleteAction {
+  type: typeof CAMPUS_ACTION_TYPES.DELETE_CAMPUS;
+  payload: string;
 }
 
-interface FETCH_ALL_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.FETCH_ALL_CAMPUS;
-  payload: CAMPUS[];
+interface MultiHardDeleteAction {
+  type: typeof CAMPUS_ACTION_TYPES.MULTIHARD_DELETE_CAMPUS;
+  payload: string[];
 }
 
-interface FETCH_TRASH_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES;
-  payload: CAMPUS[];
+interface MultiSoftDeleteAction {
+  type: typeof CAMPUS_ACTION_TYPES.MULTISOFT_DELETE_CAMPUS;
+  payload: string[];
 }
 
-interface FETCH_BY_ID_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.FETCH_BY_ID_CAMPUS;
-  payload: CAMPUS;
+interface MultiRecoverAction {
+  type: typeof CAMPUS_ACTION_TYPES.MULTI_RECOVER_CAMPUS;
+  payload: string[];
 }
 
-interface FETCH_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.FETCH_CAMPUS;
-  payload: CAMPUS[];
-}
-interface MULTIHARD_DELETE_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.MULTIHARD_DELETE_CAMPUS;
-  payload: number[]; // array of campus IDs
+interface SingleRecoverAction {
+  type: typeof CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS;
+  payload: string;
 }
 
-interface MULTISOFT_DELETE_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.MULTISOFT_DELETE_CAMPUS;
-  payload: number[]; // array of campus IDs
+interface SetLoadingAction {
+  type: typeof CAMPUS_ACTION_TYPES.SET_LOADING;
+  payload: boolean;
 }
 
-interface MULTI_RECOVER_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.MULTI_RECOVER_CAMPUS;
-  payload: number[]; // array of campus IDs
+interface SetErrorAction {
+  type: typeof CAMPUS_ACTION_TYPES.SET_ERROR;
+  payload: string | null;
 }
 
-interface SINGLE_RECOVER_CAMPUS_ACTION {
-  type: CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS;
-  payload: number; // ID
-}
-
-// Union type for all actions
 export type ACTION_CAMPUS =
-  | CREATE_CAMPUS_ACTION
-  | UPDATE_CAMPUS_ACTION
-  | DELETE_CAMPUS_ACTION
-  | FETCH_ALL_CAMPUS_ACTION
-  | FETCH_TRASH_CAMPUS_ACTION
-  | FETCH_CAMPUS_ACTION
-  | FETCH_BY_ID_CAMPUS_ACTION
-  | MULTIHARD_DELETE_CAMPUS_ACTION
-  | MULTISOFT_DELETE_CAMPUS_ACTION
-  | MULTI_RECOVER_CAMPUS_ACTION
-  | SINGLE_RECOVER_CAMPUS_ACTION;
+  | FetchAllAction
+  | FetchTrashAction
+  | FetchCampusAction
+  | FetchByIdAction
+  | CreateAction
+  | UpdateAction
+  | DeleteAction
+  | MultiHardDeleteAction
+  | MultiSoftDeleteAction
+  | MultiRecoverAction
+  | SingleRecoverAction
+  | SetLoadingAction
+  | SetErrorAction;

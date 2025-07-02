@@ -1,0 +1,104 @@
+.fullscreen-background {
+  background: url("./images/ae2.jpg");
+ background-size: cover; 
+  background-attachment: fixed; 
+  height: 100vh; 
+  width: 100vw; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; 
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #d0e8f9;
+}
+.headerholder {
+    display: flex;
+    width: 90%;
+   /* From https://css.glass */
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(2.7px);
+    -webkit-backdrop-filter: blur(2.7px);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    z-index: 1000;
+    margin: 0 auto;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+.ant-layout-header {
+    background: none;
+}
+.ant-layout {
+    background: #d0e8f9;
+    height: 100% !important;
+    display: block;
+}
+.contentholder {
+    width: 90% !important;
+    margin: 0 auto;
+    margin-top: 30px;
+    min-height: 500px;
+    /* From https://css.glass */
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(2.7px);
+    -webkit-backdrop-filter: blur(2.7px);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    display: flex;
+}
+
+.ant-card-bordered {
+    border: none !important;
+    // background: none;
+}
+.subtopholder {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+.glass-panel {
+  background: rgba(255, 255, 255, 0.15); 
+  padding: 30px;
+  width: auto; 
+  min-width: 250px;
+  height: auto; 
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.login-icon-wrapper {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 16px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.forgot-password-wrapper {
+  text-align: right;
+  margin-top: -10px;
+  margin-bottom: 15px;
+
+  a {
+    font-size: 14px;
+    color: #1890ff; 
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+
+    &:hover {
+      color: #40a9ff; 
+      text-decoration: underline;
+    }
+  }
+  
+}
+
+
