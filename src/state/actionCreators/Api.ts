@@ -13,36 +13,20 @@ export const campusApi = (url: string = appUrl + "Campus") => ({
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),
     }),
-
-  fetchTrashCampus: (request: any) =>
-    axiosInstance.get(url + "/get-trash-campuses", {
+ getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrashCampus: (request: any) => axiosInstance.get(url + "/get-trash-campuses", {
       params: collectionQueryBuilder(request),
-    }),
-
+  }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-
   create: (data: CAMPUS) => axiosInstance.post(url+"/add", data), 
-
-  update: (id: string, data: Partial<CAMPUS>) =>
-    axiosInstance.put(`${url}/update`, data), 
-
+  update: (id: string, data: Partial<CAMPUS>) => axiosInstance.put(`${url}/update`, data), 
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-
   fetchCampus: () => axiosInstance.get(`${url}/get-name`),
-
-  multiSoftDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-soft-delete`,ids),
-
-  multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`,ids),
-
-  multiRecovery: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-recovery`, ids),
-
-  singleRecovery: (id: string) =>
-    axiosInstance.post(`${url}/recover/${id}`),
-   singleHardDelete: (id: string) =>
-    axiosInstance.post(`${url}/recover/${id}`),
+  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`,ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`,ids),
+  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
 });
 
 export const authApi = (url: string = appUrl + "Authentication") => ({

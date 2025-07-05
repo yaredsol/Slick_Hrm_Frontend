@@ -55,6 +55,8 @@ interface CampusProps {
   activeIds: string[];
   loading: boolean;
   totalCount: number;
+  trashCount: number;
+  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
   fetchAllCampuses: (
     success: () => void,
     error: (error: any) => void,
@@ -77,6 +79,8 @@ const Campus: React.FC<CampusProps> = ({
   activeIds,
   loading,
   totalCount,
+  fetchCount,
+  trashCount,
   fetchAllCampuses,
   Delete,
   multiSoftDeleteCampuses,
@@ -106,7 +110,7 @@ const Campus: React.FC<CampusProps> = ({
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
-  const csvLinkRef = useRef<any>(null); // Using any to bypass TypeScript issues
+  const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -117,6 +121,24 @@ const Campus: React.FC<CampusProps> = ({
         campus.campusCode.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
+
+  const refreshData = () => {
+    fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
+    fetchCount(
+      () => {},
+      (error) => {
+        setNotify({
+          isOpen: true,
+          message: error || "Failed to fetch trash count",
+          type: "error",
+        });
+      }
+    );
+  };
+
+  useEffect(() => {
+    refreshData();
+  }, [request, fetchCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -131,16 +153,10 @@ const Campus: React.FC<CampusProps> = ({
 
   const handleExportPdf = () => {
     const doc = new jsPDF();
-
-    // Title
     doc.setFontSize(18);
     doc.text("Campuses List", 14, 15);
-
-    // Table data
     const headers = [["Campus Name", "Campus Code"]];
     const data = dataSource.map((item) => [item.campusName, item.campusCode]);
-
-    // Use autoTable directly (not as doc.autoTable)
     autoTable(doc, {
       head: headers,
       body: data,
@@ -161,7 +177,6 @@ const Campus: React.FC<CampusProps> = ({
         1: { cellWidth: "auto" },
       },
     });
-
     doc.save("campuses-list.pdf");
   };
 
@@ -171,9 +186,7 @@ const Campus: React.FC<CampusProps> = ({
     }
   };
 
-  // Add this new function to your component (replace the existing handlePrint)
   const handlePrint = () => {
-    // Create a print stylesheet
     const printStyles = `
     <style>
       @page { size: auto; margin: 5mm; }
@@ -185,14 +198,10 @@ const Campus: React.FC<CampusProps> = ({
       .no-print { display: none; }
     </style>
   `;
-
-    // Get current table data (respects pagination/filtering/sorting)
     const currentData = dataSource.map((item) => [
       item.campusName,
       item.campusCode,
     ]);
-
-    // Create print content
     const printContent = `
     <html>
       <head>
@@ -224,8 +233,6 @@ const Campus: React.FC<CampusProps> = ({
       </body>
     </html>
   `;
-
-    // Create a hidden iframe for printing
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -233,7 +240,6 @@ const Campus: React.FC<CampusProps> = ({
     iframe.style.width = "0";
     iframe.style.height = "0";
     iframe.style.border = "0";
-
     iframe.onload = () => {
       setTimeout(() => {
         iframe.contentWindow?.focus();
@@ -241,7 +247,6 @@ const Campus: React.FC<CampusProps> = ({
         document.body.removeChild(iframe);
       }, 300);
     };
-
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
     iframe.contentDocument?.write(printContent);
@@ -268,13 +273,12 @@ const Campus: React.FC<CampusProps> = ({
 
   const DeleteSuccess = () => {
     setSelectedRowKeys([]);
-    setRequest((prev) => ({ ...prev }));
+    refreshData();
     setNotify({
       isOpen: true,
       message: "Success Alert: Campus is successfully Deleted!",
       type: "success",
     });
-    fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
   };
 
   const DeleteError = (action: any) => {
@@ -309,7 +313,7 @@ const Campus: React.FC<CampusProps> = ({
       isOpen: true,
       title: "Are you sure you want to delete this campus?",
       subTitle:
-        "The data will be in trash for 45 Days and  can be recovered and can be restored",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
     });
   };
@@ -320,7 +324,7 @@ const Campus: React.FC<CampusProps> = ({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected campuses?`,
       subTitle:
-        "The data will be in trash for 45 Days and  can be recovered and can be restored",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
     });
   };
@@ -334,10 +338,6 @@ const Campus: React.FC<CampusProps> = ({
       type: "error",
     });
   };
-
-  useEffect(() => {
-    fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
-  }, [request, fetchAllCampuses]);
 
   const columns = [
     {
@@ -425,7 +425,6 @@ const Campus: React.FC<CampusProps> = ({
     <div className="appcontainer">
       {contextHolder}
 
-      {/* Hidden CSV Link - using any type for ref to bypass TypeScript issues */}
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
@@ -488,7 +487,7 @@ const Campus: React.FC<CampusProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Trash
+                Trash({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -514,6 +513,8 @@ const Campus: React.FC<CampusProps> = ({
                   current: pageNumber,
                   pageSize: pageSize,
                   total: totalCount,
+                  showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} campuses`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -537,7 +538,7 @@ const Campus: React.FC<CampusProps> = ({
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
             onSuccess={() => {
-              fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
+              refreshData();
               setNotify({
                 isOpen: true,
                 message: "Campus created successfully!",
@@ -552,7 +553,7 @@ const Campus: React.FC<CampusProps> = ({
             viewMode={viewMode}
             selectedCampus={selectedCampus}
             onSuccess={() => {
-              fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
+              refreshData();
               setNotify({
                 isOpen: true,
                 message: "Campus updated successfully!",
@@ -573,7 +574,7 @@ const Campus: React.FC<CampusProps> = ({
             closeedit={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
-              fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
+              refreshData();
             }}
           />
         )}
@@ -587,12 +588,14 @@ const mapStateToProps = (state: any) => ({
   activeIds: state.CAMPUS_REDUCER.activeIds,
   loading: state.CAMPUS_REDUCER.loading,
   totalCount: state.CAMPUS_REDUCER.totalCount,
+  trashCount: state.CAMPUS_REDUCER.trashCount,
 });
 
 const mapActionsToProps = {
   fetchAllCampuses: actionCreators.fetchAllCampuses,
   Delete: actionCreators.deleteCampus,
   multiSoftDeleteCampuses: actionCreators.multiSoftDeleteCampuses,
+  fetchCount: actionCreators.fetchCount,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(Campus);

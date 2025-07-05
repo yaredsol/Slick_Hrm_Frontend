@@ -5,6 +5,7 @@ export interface CAMPUS {
   campusName: string;
   description: string;
   campusCode: string;
+  daysUntilHardDelete:number;
 }
 
 export interface CAMPUS_STATE {
@@ -16,6 +17,7 @@ export interface CAMPUS_STATE {
   error: string | null;
   lastUpdated?: number;
   totalCount: number;
+  trashCount: number,
 }
 
 // Action interfaces
@@ -24,6 +26,10 @@ interface FetchAllAction {
   payload: CAMPUS[];
 }
 
+interface FetchCampusTrashCountAction {
+  type: typeof CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUS_COUNT;
+  payload: number;
+}
 interface FetchTrashAction {
   type: typeof CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES;
   payload: CAMPUS[];
@@ -93,6 +99,7 @@ interface SetErrorAction {
 
 export type ACTION_CAMPUS =
   | FetchAllAction
+  | FetchCampusTrashCountAction
   | FetchTrashAction
   | FetchCampusAction
   | FetchByIdAction

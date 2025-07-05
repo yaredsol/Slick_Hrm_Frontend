@@ -10,6 +10,7 @@ const initialState: CAMPUS_STATE = {
   error: null,
   lastUpdated: undefined,
   totalCount: 0,
+  trashCount: 0, 
 };
 
 const normalizeCampus = (data: any): CAMPUS => ({
@@ -17,6 +18,7 @@ const normalizeCampus = (data: any): CAMPUS => ({
   campusName: data.campusName,
   description: data.description,
   campusCode: data.campusCode,
+  daysUntilHardDelete: data.daysUntilHardDelete, 
 });
 
 export const campusReducer = (
@@ -35,7 +37,13 @@ export const campusReducer = (
         lastUpdated: Date.now(),
         totalCount: all.length,
       };
-
+    case CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUS_COUNT:
+      return {
+        ...state,
+        trashCount: action.payload, // Assuming payload is the count number
+        loading: false,
+        error: null,
+      };
     case CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES:
       const trash = action.payload.map(normalizeCampus);
       return {

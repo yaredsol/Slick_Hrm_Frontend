@@ -13,34 +13,37 @@ import UnauthorizedPage from "../account/UnauthorizedPage";
 import Layout from "../uicontrols/Layout/MainLayout";
 import ProfilePage from "../components/Profile";
 import VerifyToken from "../components/VerifyToken";
-
+import SettingsPanel from "../components/setting/SettingsPanel";
 const AppRoutes = () => {
   return (
-    <Routes>
-      <Route path="/" element={<PublicRoute component={LandingPage} />} />
-      <Route
-        path="/verify-token"
-        element={<PublicRoute component={VerifyToken} />}
-      />
-      <Route
-        path="/login"
-        element={<PublicRoute component={LoginPage} restricted />}
-      />
-      <Route element={<Layout />}>
+    <div className="app">
+      <Routes>
+        <Route path="/" element={<PublicRoute component={LandingPage} />} />
         <Route
-          path="/dashboard"
-          element={<PrivateRoute component={Dashboard} />}
+          path="/verify-token"
+          element={<PublicRoute component={VerifyToken} />}
         />
         <Route
-          path="/profile"
-          element={<PrivateRoute component={ProfilePage} />}
+          path="/login"
+          element={<PublicRoute component={LoginPage} restricted />}
         />
-        <Route path="/campus" element={<PrivateRoute component={Campus} />} />
-      </Route>
+        <Route element={<Layout />}>
+          <Route
+            path="/dashboard"
+            element={<PrivateRoute component={Dashboard} />}
+          />
+          <Route
+            path="/profile"
+            element={<PrivateRoute component={ProfilePage} />}
+          />
+          <Route path="/campus" element={<PrivateRoute component={Campus} />} />
+        </Route>
 
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
-      <Route path="*" element={<Error404 />} />
-    </Routes>
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="*" element={<Error404 />} />
+      </Routes>
+      <SettingsPanel />
+    </div>
   );
 };
 

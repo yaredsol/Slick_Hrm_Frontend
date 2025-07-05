@@ -16,7 +16,9 @@ interface PagedResponse<T> {
   items: T[];
   totalCount: number;
 }
-
+interface TrashCountResponse {
+  count: number;
+}
 const getErrorMessage = (err: any): string =>
   err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
 
@@ -84,7 +86,29 @@ export const fetchCampus = (
     dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-
+export const fetchCount = (
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+  try {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
+    
+    const response = await campusApi().getTrashCount();
+    const data: TrashCountResponse = response.data;
+    
+    dispatch({
+      type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUS_COUNT,
+      payload: data.count, // Pass just the number
+    });  
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 export const createCampus = (
   data: CAMPUS,
   onSuccess: SuccessCallback,

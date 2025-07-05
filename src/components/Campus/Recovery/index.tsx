@@ -9,7 +9,7 @@ interface Campus {
   id: string;
   campusName: string;
   campusCode: string;
-  deletedDate?: string;
+  daysUntilHardDelete?: number;
   [key: string]: any;
 }
 
@@ -42,6 +42,7 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
+  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -56,6 +57,13 @@ interface StateProps {
   total: number;
 }
 
+interface ConfirmDialog {
+  isOpen: boolean;
+  title: string;
+  subTitle: string;
+  onConfirm?: () => void;
+}
+
 type Props = StateProps & DispatchProps & OwnProps;
 
 const Recovery: React.FC<Props> = ({
@@ -67,20 +75,26 @@ const Recovery: React.FC<Props> = ({
   multiRecoverCampuses,
   multiHardDeleteCampuses,
   singleHardDeleteCampus,
+  fetchCount,
   closeedit,
   onSuccess,
 }) => {
-  const [pageSize, setPageSize] = useState<number>(5);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [api, contextHolder] = notification.useNotification();
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
-    pageSize: 5,
+    pageSize: 10,
     filters: [],
   });
   const [recoveryLoading, setRecoveryLoading] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
+    isOpen: false,
+    title: "",
+    subTitle: "",
+  });
 
   const showNotification = (type: "success" | "error", message: string) => {
     api[type]({
@@ -94,8 +108,7 @@ const Recovery: React.FC<Props> = ({
     setPageNumber(1);
   };
 
-  useEffect(() => {
-    setIsLoading(true);
+  const refreshData = () => {
     fetchTrashCampus(
       () => setIsLoading(false),
       (error) => {
@@ -104,53 +117,75 @@ const Recovery: React.FC<Props> = ({
       },
       request
     );
+    fetchCount(
+      () => {},
+      (error) => showNotification("error", error || "Failed to fetch count")
+    );
+  };
+
+  useEffect(() => {
+    setIsLoading(true);
+    refreshData();
   }, [request, fetchTrashCampus]);
 
-  const onSingleRecoveryCampus = (id: string) => {
+  const handleSingleRecovery = (id: string) => {
+    if (!id) {
+      showNotification("error", "Invalid campus ID");
+      return;
+    }
     setRecoveryLoading(id);
     singleRecoverCampus(
       id,
       () => {
         setRecoveryLoading(null);
         showNotification("success", "Campus recovered successfully!");
+        refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover campus");
+        console.error("Recovery failed:", error);
       }
     );
   };
 
-  const onSingleHardDeleteCampus = (id: string) => {
-    Modal.confirm({
+  const handleSingleHardDelete = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
       title: "Confirm Permanent Delete",
-      content: "Are you sure you want to permanently delete this campus?",
-      okText: "Delete",
-      okButtonProps: { danger: true },
-      onOk: () => {
+      subTitle: "Are you sure you want to permanently delete this campus?",
+      onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteCampus(
           id,
           () => {
             setRecoveryLoading(null);
             showNotification("success", "Campus permanently deleted!");
+            refreshData();
             onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
             showNotification("error", error || "Failed to delete campus");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
     });
   };
 
-  const onMultiRecoveryCampus = () => {
-    Modal.confirm({
+  const handleMultiRecovery = () => {
+    if (selectedRowKeys.length === 0) {
+      showNotification("error", "No campuses selected");
+      return;
+    }
+    setConfirmDialog({
+      isOpen: true,
       title: "Confirm Recovery",
-      content: `Recover ${selectedRowKeys.length} campuses?`,
-      onOk: () => {
+      subTitle: `Recover ${selectedRowKeys.length} campuses?`,
+      onConfirm: () => {
         setIsLoading(true);
         multiRecoverCampuses(
           selectedRowKeys,
@@ -158,24 +193,26 @@ const Recovery: React.FC<Props> = ({
             setIsLoading(false);
             showNotification("success", "Campuses recovered successfully!");
             setSelectedRowKeys([]);
+            refreshData();
             onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setIsLoading(false);
             showNotification("error", error || "Failed to recover campuses");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
     });
   };
 
-  const onBulkDelete = () => {
-    Modal.confirm({
+  const handleBulkDelete = () => {
+    setConfirmDialog({
+      isOpen: true,
       title: "Confirm Hard Delete",
-      content: `Are you sure you want to permanently delete ${selectedRowKeys.length} campuses?`,
-      okText: "Delete",
-      okButtonProps: { danger: true },
-      onOk: () => {
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} campuses?`,
+      onConfirm: () => {
         setIsLoading(true);
         multiHardDeleteCampuses(
           selectedRowKeys,
@@ -183,11 +220,14 @@ const Recovery: React.FC<Props> = ({
             setIsLoading(false);
             showNotification("success", "Campuses deleted successfully!");
             setSelectedRowKeys([]);
+            refreshData();
             onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setIsLoading(false);
             showNotification("error", error || "Failed to delete campuses");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
@@ -210,6 +250,16 @@ const Recovery: React.FC<Props> = ({
         (a.campusCode || "").localeCompare(b.campusCode || ""),
     },
     {
+      title: "Remaining Time",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => (
+        <span style={{ color: "red" }}>{days} Days Remaining</span>
+      ),
+      sorter: (a: Campus, b: Campus) =>
+        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
+    },
+    {
       title: "Action",
       key: "action",
       fixed: "right" as const,
@@ -218,14 +268,14 @@ const Recovery: React.FC<Props> = ({
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => onSingleRecoveryCampus(record.id)}
+            onClick={() => handleSingleRecovery(record.id)}
             loading={recoveryLoading === record.id}
           >
             Recover
           </Button>
           <Button
             danger
-            onClick={() => onSingleHardDeleteCampus(record.id)}
+            onClick={() => handleSingleHardDelete(record.id)}
             loading={recoveryLoading === record.id + "-delete"}
           >
             Delete
@@ -249,6 +299,21 @@ const Recovery: React.FC<Props> = ({
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Confirm"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
       <Card
         title="Campus Trash"
         extra={
@@ -263,14 +328,14 @@ const Recovery: React.FC<Props> = ({
             <Button
               type="primary"
               danger
-              onClick={onBulkDelete}
+              onClick={handleBulkDelete}
               loading={isLoading}
             >
               Hard Delete ({selectedRowKeys.length})
             </Button>
             <Button
               type="primary"
-              onClick={onMultiRecoveryCampus}
+              onClick={handleMultiRecovery}
               loading={isLoading}
             >
               Recover Selected ({selectedRowKeys.length})
@@ -300,7 +365,9 @@ const Recovery: React.FC<Props> = ({
             pageSize: pageSize,
             total: total,
             showSizeChanger: true,
-            pageSizeOptions: ["5", "10", "20", "50"],
+            pageSizeOptions: ["10", "20", "50"],
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} Trashed campuses`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
@@ -311,6 +378,7 @@ const Recovery: React.FC<Props> = ({
               }));
             },
           }}
+          locale={{ emptyText: "No campuses on Trash found" }}
         />
       </Card>
     </div>
@@ -323,7 +391,7 @@ const mapStateToProps = (state: any): StateProps => ({
     key: id,
   })),
   loading: state.CAMPUS_REDUCER.loading,
-  total: state.CAMPUS_REDUCER.totalCount || 0,
+  total: state.CAMPUS_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
@@ -332,6 +400,7 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverCampuses: actionCreators.multiRecoverCampuses,
   multiHardDeleteCampuses: actionCreators.multiHardDeleteCampuses,
   singleHardDeleteCampus: actionCreators.singleHardDeleteCampus,
+  fetchCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
