@@ -1,130 +1,182 @@
-/* ================================
-   Global CSS Variables
-   ================================ */
-:root {
-  --app-font-size: 14px;
-  --app-text-color: #000000;
-  --app-bg-color: #ffffff;
-  --app-font-family: Arial, sans-serif;
-}
-
-/* Smooth transitions for theme changes */
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  background: var(--app-bg-color);
-  font-size: var(--app-font-size);
-  color: var(--app-text-color);
-  font-family: var(--app-font-family);
-  transition: all 0.3s ease-in-out;
-}
-
-/* ================================
-   Existing Styles
-   ================================ */
-
 .fullscreen-background {
   background: url("./images/ae2.jpg");
-  background-size: cover;
-  background-attachment: fixed;
-  height: 100vh;
-  width: 100vw;
+ background-size: cover; 
+  background-attachment: fixed; 
+  height: 100vh; 
+  width: 100vw; 
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+  overflow: hidden; 
 }
-
-.appcontainer,
+.appcontainer {
+    width: 100%;
+}
 .insidefrontcontainer {
-  width: 100%;
+    width: 100%;
 }
-
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #d0e8f9;
+}
 .insidefrontcontainer .ant-form-item {
-  width: 70% !important;
+    width: 70% !important;
 }
-
 .insidefrontcontainer button.ant-btn {
-  float: right;
-  margin: 10px;
+    float: right;
+    margin: 10px;
 }
-
 .headerholder {
-  display: flex;
-  width: 90%;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(2.7px);
-  -webkit-backdrop-filter: blur(2.7px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  z-index: 1000;
-  margin: 10px auto;
+    display: flex;
+    width: 90%;
+   /* From https://css.glass */
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(2.7px);
+    -webkit-backdrop-filter: blur(2.7px);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    z-index: 1000;
+    margin: 0 auto;
+    margin-top: 10px;
+    margin-bottom: 10px;
 }
-
-.ant-layout-header,
-.ant-layout-content {
-  background: none !important;
+.ant-layout-header {
+    background: none;
 }
-
+.ant-layout-content{
+   background: none !important;
+}
 .ant-layout {
-  background: var(--app-bg-color);
-  height: 100% !important;
-  display: block;
+    background: #d0e8f9;
+    height: 100% !important;
+    display: block;
 }
-
-.ant-popover .ant-popover-inner {
-  background: none;
-  z-index: 111;
+.ant-popover .ant-popover-inner{
+   background: none;
+   z-index: 111;
 }
-
 .ant-popover {
-  width: 22%;
+    width: 22%;
 }
-
 ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropdown-menu-light {
-  background: none;
+    background: none;
 }
-
 .contentholder {
-  width: 90% !important;
-  margin: 30px auto 0;
-  min-height: 500px;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(2.7px);
-  -webkit-backdrop-filter: blur(2.7px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  display: flex;
+    width: 90% !important;
+    margin: 0 auto;
+    margin-top: 30px;
+    min-height: 500px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(2.7px);
+    -webkit-backdrop-filter: blur(2.7px);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    display: flex;
 }
 
 .ant-card-bordered {
-  border: none !important;
-  background: none;
+    border: none !important;
+    background: none;
 }
-
 .subtopholder {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+.dashboard-container .action-button {
+    width: 51px!important;
+    height: 51px !important;
+    font-size: 19px !important;
+    transition: all 0.2s ease;
+}
+.glass-panel {
+  background: rgba(255, 255, 255, 0.15); 
+  padding: 30px;
+  width: auto; 
+  min-width: 250px;
+  height: auto; 
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.login-icon-wrapper {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 16px;
+  border-radius: 50%;
+  display: inline-block;
 }
 
+.forgot-password-wrapper {
+  text-align: right;
+  margin-top: -10px;
+  margin-bottom: 15px;
+
+  a {
+    font-size: 14px;
+    color: #1890ff; 
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+
+    &:hover {
+      color: #40a9ff; 
+      text-decoration: underline;
+    }
+  }
+ .global-loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.fullscreen-background {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}  
+}
+
+
+// Variables
+$primary-color: #1890ff;
+$success-color: #52c41a;
+$warning-color: #fa8c16;
+$error-color: #f5222d;
+$border-radius-base: 8px;
+
+// Dashboard Container
 .dashboard-container {
   padding: 12px;
   max-width: 1400px;
   margin: 0 auto;
   min-height: 100vh;
-  color: var(--app-text-color);
-  font-size: var(--app-font-size);
-  font-family: var(--app-font-family);
 
   .dashboard-header {
     background: linear-gradient(135deg, #f5f7fa 0%, #fa8c16 100%);
-    border-radius: 12px;
+    border-radius: $border-radius-base * 1.5;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
     .header-content {
@@ -132,8 +184,6 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
       justify-content: space-between;
       align-items: center;
       padding: 8px 4px;
-      color: var(--app-text-color);
-      font-family: var(--app-font-family);
     }
 
     .notification-btn {
@@ -143,33 +193,33 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
   }
 
   .stats-container {
-    border-radius: 12px;
+    border-radius: $border-radius-base * 1.5;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     padding: 2px 5px !important;
   }
 
   .stat-card {
-    border-radius: 8px;
+    border-radius: $border-radius-base;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     height: 100%;
-    color: var(--app-text-color);
-    font-family: var(--app-font-family);
 
     .stat-content {
       display: flex;
       justify-content: space-between;
     }
 
-    .stat-text h3 {
-      font-size: var(--app-font-size) !important;
-      margin: 4px 0 !important;
+    .stat-text {
+      h3 {
+        font-size: 18px !important;
+        margin: 4px 0 !important;
+      }
     }
 
     .stat-icon {
       width: 36px;
       height: 36px;
-      border-radius: 8px;
+      border-radius: $border-radius-base;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -183,18 +233,16 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
   }
 
   .Browse {
-    border-radius: 12px;
+    border-radius: $border-radius-base * 1.5;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
     .actions-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--app-text-color);
-      font-family: var(--app-font-family);
 
       svg {
-        color: #1890ff;
+        color: $primary-color;
       }
     }
 
@@ -212,123 +260,156 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
     height: 64px;
     font-size: 24px;
     transition: all 0.2s ease;
-    color: var(--app-text-color);
-    font-family: var(--app-font-family);
   }
 
+  
   .feature-section-title {
     display: flex;
     align-items: center;
     gap: 16px;
-    color: var(--app-text-color);
-    font-family: var(--app-font-family);
+  }
+
+  .back-button {
+    margin: 0;
+    padding: 0;
+  }
+
+  .feature-items-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+    padding-top: 8px;
+  }
+
+  .feature-item {
+    width: 100px;
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+
+  .feature-icon {
+    margin: 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    border: 2px solid transparent;
+    color: inherit;
+    background-color: transparent;
+    transition: all 0.3s ease;
+  }
+
+  .feature-item.active .feature-icon {
+    color: white !important;
+    background-color: var(--feature-color);
+    border-color: var(--feature-color);
   }
 
   .feature-label {
     margin-top: 8px;
     font-weight: 600;
-    color: var(--app-text-color);
-    font-size: var(--app-font-size);
-    font-family: var(--app-font-family);
+    color: #333;
+    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 }
 
-.forgot-password-wrapper {
-  text-align: right;
-  margin-top: -10px;
-  margin-bottom: 15px;
 
-  a {
-    font-size: var(--app-font-size);
-    color: var(--app-text-color);
-    text-decoration: none;
-    transition: color 0.2s ease-in-out;
 
-    &:hover {
-      color: #40a9ff;
-      text-decoration: underline;
-    }
+
+
+.dashboard-container {
+  padding: 24px;
+}
+
+
+.actions-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions-space {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.feature-section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-button {
+  margin: 0;
+  padding: 0;
+}
+
+.feature-items-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.feature-items {
+  display: flex;
+  flex-direction: row; 
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  
+  .feature-item {
+    width: 100px;
+    text-align: center;
   }
 }
 
-.global-loading-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(5px);
+.feature-icon {
+  margin: 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   display: flex;
-  align-items: center;
   justify-content: center;
-  z-index: 9999;
+  align-items: center;
+  font-size: 24px;
+  border: 2px solid transparent;
+  color: inherit;
+  background-color: transparent;
+  transition: all 0.3s ease;
 }
 
-/* ================================
-   Force Ant Design Elements to Inherit Theme Variables
-   ================================ */
-
-.ant-typography,
-.ant-card,
-.ant-card-body,
-.ant-btn,
-.ant-btn > span,
-.ant-select,
-.ant-select-item,
-.ant-select-single .ant-select-selector,
-.ant-select-dropdown,
-.ant-input,
-.ant-slider,
-.ant-slider .ant-slider-track,
-.ant-tooltip-inner,
-.ant-popover-inner,
-.ant-popover-title,
-.ant-dropdown-menu,
-.ant-dropdown-menu-item,
-.ant-table,
-.ant-table-cell,
-.ant-form-item-label > label,
-.ant-modal-title,
-.ant-modal-content,
-.ant-collapse-header,
-.ant-collapse-content {
-  color: var(--app-text-color) !important;
-  font-family: var(--app-font-family) !important;
-  font-size: var(--app-font-size) !important;
+.feature-item.active .feature-icon {
+  color: white !important;
+  background-color: var(--feature-color);
+  border-color: var(--feature-color);
 }
 
-.anticon,
-.ant-input,
-.ant-input::placeholder,
-.ant-input-affix-wrapper,
-.ant-select-selection-item,
-.ant-select-selection-placeholder,
-.ant-dropdown-menu-item a {
-  color: var(--app-text-color) !important;
-  font-family: var(--app-font-family) !important;
-  font-size: var(--app-font-size) !important;
+.feature-label {
+  margin-top: 8px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ant-popover-title,
-.ant-popover-inner-content,
-.ant-tooltip-inner {
-  color: var(--app-text-color) !important;
-  font-family: var(--app-font-family) !important;
-  font-size: var(--app-font-size) !important;
-}
 
-.ant-input::placeholder,
-.ant-select-selection-placeholder {
-  color: var(--app-text-color) !important;
-  opacity: 0.6;
-}
-.dashboard-container .action-button {
-    width: 51px!important;
-    height: 51px !important;
-    font-size: 19px !important;
-    transition: all 0.2s ease;
-}
+
+

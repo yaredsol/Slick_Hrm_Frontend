@@ -73,37 +73,33 @@ const featureItemIconColorMap: Record<
 const Dashboard = () => {
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState<string | null>(null);
+  const [showFeatureContent, setShowFeatureContent] = useState(false);
 
   const featureButtons = [
     {
       icon: <UserOutlined />,
       title: "User Management",
       color: "#1890ff",
-      onClick: () => setSelectedFeature("User Management"),
     },
     {
       icon: <SettingOutlined />,
       title: "Car Setting",
       color: "#52c41a",
-      onClick: () => setSelectedFeature("Car Setting"),
     },
     {
       icon: <BankOutlined />,
       title: "Set Company",
       color: "#722ed1",
-      onClick: () => setSelectedFeature("Set Company"),
     },
     {
       icon: <CarOutlined />,
       title: "Transport Service",
       color: "#fa8c16",
-      onClick: () => setSelectedFeature("Transport Service"),
     },
     {
       icon: <DollarCircleOutlined />,
       title: "Car Sales",
       color: "#f5222d",
-      onClick: () => setSelectedFeature("Car Sales"),
     },
   ];
 
@@ -114,7 +110,13 @@ const Dashboard = () => {
     { title: "Reports", value: "56", icon: <FileTextOutlined />, change: "+23%", color: "#722ed1" },
   ];
 
-  const resetSelection = () => {
+  const handleFeatureClick = (feature: string) => {
+    setSelectedFeature(feature);
+    setShowFeatureContent(true);
+  };
+
+  const handleBackClick = () => {
+    setShowFeatureContent(false);
     setSelectedFeature(null);
     setActiveItem(null);
   };
@@ -139,178 +141,135 @@ const Dashboard = () => {
   const handleItemClick = (label: string) => {
     setActiveItem(label);
     console.log(`Navigating to ${label} under ${selectedFeature}`);
+    // Add your navigation logic here
+  };
+
+  const FeatureItem = ({ label }: { label: string }) => {
+    const { icon, color } = featureItemIconColorMap[label] || { icon: <UserOutlined />, color: "#000" };
+    const isActive = activeItem === label;
+
+    return (
+      <motion.div
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={() => handleItemClick(label)}
+        style={{
+          width: 100,
+          cursor: "pointer",
+          textAlign: "center",
+          userSelect: "none",
+        }}
+      >
+        <div
+          style={{
+            margin: "0 auto",
+            width: 48,
+            height: 48,
+            borderRadius: "50%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            color: isActive ? "#fff" : color,
+            backgroundColor: isActive ? color : "transparent",
+            border: `2px solid ${color}`,
+            transition: "all 0.3s ease",
+            fontSize: 24,
+          }}
+        >
+          {icon}
+        </div>
+        <div
+          style={{
+            marginTop: 8,
+            fontWeight: 600,
+            color: "var(--app-text-color)",
+            fontSize: 14,
+          }}
+          title={label}
+        >
+          {label}
+        </div>
+      </motion.div>
+    );
   };
 
   return (
-    <div
-      className="dashboard-container"
-      style={{
-        background: "var(--app-bg-color)",
-        color: "var(--app-text-color)",
-        fontFamily: "var(--app-font-family)",
-        fontSize: "var(--app-font-size)",
-        padding: 24,
-        minHeight: "100vh",
-      }}
-    >
+    <div className="dashboard-container">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
         <Row gutter={[16, 16]}>
-          {selectedFeature === null ? (
-            <>
-              <Col span={24}>
-                <Card className="dashboard-header">
-                  <div className="header-content">
-                    <Title level={2}>Welcome back!</Title>
-                    <Text type="secondary">
-                      Here's what's happening with your business today
-                    </Text>
-                  </div>
-                </Card>
-              </Col>
+          <Col span={24}>
+            <Card className="dashboard-header">
+              <div className="header-content">
+                <Title level={2}>Welcome back!</Title>
+                <Text type="secondary">
+                  Here's what's happening with your business today
+                </Text>
+              </div>
+            </Card>
+          </Col>
 
-              <Col span={24}>
-                <Card className="stats-container">
-                  <Row gutter={[24, 24]}>
-                    {quickStats.map((stat, index) => (
-                      <Col key={index} xs={24} sm={12} md={6}>
-                        <StatCard {...stat} />
-                      </Col>
-                    ))}
-                  </Row>
-                </Card>
-              </Col>
+          <Col span={24}>
+            <Card className="stats-container">
+              <Row gutter={[24, 24]}>
+                {quickStats.map((stat, index) => (
+                  <Col key={index} xs={24} sm={12} md={6}>
+                    <StatCard {...stat} />
+                  </Col>
+                ))}
+              </Row>
+            </Card>
+          </Col>
 
-              <Col span={24}>
-                <Card
-                  className="Browse"
-                  title={
-                    <div
-                      className="actions-title"
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
-                    >
-                      <LineChartOutlined />
-                      <span>Browse</span>
-                    </div>
-                  }
+          <Col span={24}>
+            <Card
+              className="Browse"
+              title={
+                <div className="actions-title">
+                  <LineChartOutlined />
+                  <span>Browse</span>
+                  {showFeatureContent && (
+                    <Button
+                      onClick={handleBackClick}
+                      type="text"
+                      icon={<LeftOutlined />}
+                      aria-label="Go Back"
+                      style={{ marginLeft: 'auto' }}
+                    />
+                  )}
+                </div>
+              }
+            >
+              {!showFeatureContent ? (
+                <Space className="actions-space">
+                  {featureButtons.map((button, index) => (
+                    <ActionButton
+                      key={index}
+                      {...button}
+                      onClick={() => handleFeatureClick(button.title)}
+                    />
+                  ))}
+                </Space>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                  className="feature-content"
                 >
-                  <Space size="large" wrap className="actions-space">
-                    {featureButtons.map((button, index) => (
-                      <ActionButton key={index} {...button} />
+                  <Title level={4}>{selectedFeature}</Title>
+                  <div className="feature-items">
+                    {getFeatureItems(selectedFeature!).map((label) => (
+                      <FeatureItem key={label} label={label} />
                     ))}
-                  </Space>
-                </Card>
-              </Col>
-            </>
-          ) : (
-            <Col span={24}>
-              <motion.div whileHover={{ scale: 1.005 }}>
-                <Card
-                  className="feature-section"
-                  title={
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 16,
-                      }}
-                    >
-                      <Button
-                        onClick={resetSelection}
-                        type="text"
-                        icon={<LeftOutlined style={{ fontSize: 20 }} />}
-                        aria-label="Go Back"
-                        style={{ margin: 0, padding: 0 }}
-                      />
-                      <div>
-                        <Title level={3} style={{ marginBottom: 0 }}>
-                          {selectedFeature}
-                        </Title>
-                        <Text type="secondary" style={{ fontSize: 14 }}>
-                          Manage and configure the following items.
-                        </Text>
-                      </div>
-                    </div>
-                  }
-                  bodyStyle={{ padding: "24px 32px" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 24,
-                      justifyContent: "center",
-                      paddingTop: 8,
-                    }}
-                  >
-                    {getFeatureItems(selectedFeature).map((label) => {
-                      const { icon, color } =
-                        featureItemIconColorMap[label] || {
-                          icon: <UserOutlined />,
-                          color: "#000",
-                        };
-                      const isActive = activeItem === label;
-
-                      return (
-                        <motion.div
-                          key={label}
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => handleItemClick(label)}
-                          style={{
-                            width: 100,
-                            cursor: "pointer",
-                            textAlign: "center",
-                            userSelect: "none",
-                          }}
-                        >
-                          <div
-                            style={{
-                              margin: "0 auto",
-                              width: 48,
-                              height: 48,
-                              borderRadius: "50%",
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              color: isActive ? "#fff" : color,
-                              backgroundColor: isActive ? color : "transparent",
-                              border: `2px solid ${color}`,
-                              transition: "all 0.3s ease",
-                              fontSize: 24,
-                            }}
-                          >
-                            <span
-                              style={{
-                                color: isActive ? "#fff" : color,
-                                fontSize: 24,
-                              }}
-                            >
-                              {icon}
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              marginTop: 8,
-                              fontWeight: 600,
-                              color: "var(--app-text-color)",
-                              fontSize: 14,
-                            }}
-                            title={label}
-                          >
-                            {label}
-                          </div>
-                        </motion.div>
-                      );
-                    })}
                   </div>
-                </Card>
-              </motion.div>
-            </Col>
-          )}
+                </motion.div>
+              )}
+            </Card>
+          </Col>
         </Row>
       </motion.div>
     </div>
