@@ -5,6 +5,21 @@ import { useAuth, User } from "../../context/AuthContext";
 import { userService } from "../../auth/user-services";
 import LoadingOverlay from "../../uicontrols/Loading/LoadingOverlay";
 
+import { Typography } from "antd";
+const { Link } = Typography;
+// ✅ Function to load theme from localStorage and apply as CSS variables
+const applyThemeFromLocalStorage = () => {
+  const fontSize = localStorage.getItem("theme-font-size") || "14";
+  const textColor = localStorage.getItem("theme-text-color") || "#000000";
+  const bgColor = localStorage.getItem("theme-bg-color") || "#ffffff";
+  const fontFamily = localStorage.getItem("theme-font-family") || "Arial";
+
+  document.documentElement.style.setProperty("--app-font-size", fontSize + "px");
+  document.documentElement.style.setProperty("--app-text-color", textColor);
+  document.documentElement.style.setProperty("--app-bg-color", bgColor);
+  document.documentElement.style.setProperty("--app-font-family", fontFamily);
+};
+
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -19,12 +34,10 @@ const LoginPage: React.FC = () => {
   const [forgotForm] = Form.useForm();
 
   useEffect(() => {
-    console.log(
-      "LoginPage: isAuthenticated =",
-      isAuthenticated,
-      "path =",
-      location.pathname
-    );
+    applyThemeFromLocalStorage();
+  }, []);
+
+  useEffect(() => {
     if (isAuthenticated && !loading) {
       navigate("/dashboard", { replace: true });
     }
@@ -88,12 +101,20 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="fullscreen-background">
+    <div
+      className="fullscreen-background"
+      style={{
+        backgroundColor: "var(--app-bg-color)",
+        color: "var(--app-text-color)",
+        fontFamily: "var(--app-font-family)",
+        fontSize: "var(--app-font-size)",
+      }}
+    >
       {loading && <LoadingOverlay />}
       <div className="glass-panel">
         <div style={{ textAlign: "center" }}>
           <img src="/logo.png" alt="Slick HRM" style={{ width: 60 }} />
-          <h2 style={{ color: "#fff" }}>Slick HRM</h2>
+          <h2 style={{ color: "var(--app-text-color)" }}>Slick HRM</h2>
         </div>
 
         {alertMessage && (
@@ -130,7 +151,9 @@ const LoginPage: React.FC = () => {
               </Button>
             </Form.Item>
             <div className="forgot-password-wrapper">
-              <a onClick={() => setIsForgotPassword(false)}>← Back to Login</a>
+              <Link onClick={() => setIsForgotPassword(false)} style={{ fontSize: "var(--app-font-size)", fontFamily: "var(--app-font-family)", color: "var(--app-text-color)" }}>
+             ← Back to Login
+              </Link>
             </div>
           </Form>
         ) : (
@@ -168,7 +191,9 @@ const LoginPage: React.FC = () => {
             </Form.Item>
 
             <div className="forgot-password-wrapper">
-              <a onClick={() => setIsForgotPassword(true)}>Forgot Password?</a>
+              <Link onClick={() => setIsForgotPassword(true)} style={{ fontSize: "var(--app-font-size)", fontFamily: "var(--app-font-family)", color: "var(--app-text-color)" }}>
+    Forgot Password?
+  </Link>
             </div>
 
             <Form.Item>

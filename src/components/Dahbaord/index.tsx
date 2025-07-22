@@ -6,6 +6,7 @@ import {
   Col,
   Space,
   Button,
+  ConfigProvider,
 } from "antd";
 import {
   UserOutlined,
@@ -37,6 +38,7 @@ import { motion } from "framer-motion";
 import StatCard from "../../uicontrols/StatCard/StatCard";
 import ActionButton from "../../uicontrols/ActionButton/ActionButton";
 import "../../asset/main.scss";
+// import SettingsPanel from "../../components/setting/SettingsPanel";
 
 const { Title, Text } = Typography;
 
@@ -47,7 +49,7 @@ const featureItemIconColorMap: Record<
   User: { icon: <UserOutlined />, color: "#1890ff" },
   Permission: { icon: <LockOutlined />, color: "#1890ff" },
   "User Role": { icon: <TeamOutlined />, color: "#1890ff" },
-  "Permission Category": { icon: <SafetyCertificateOutlined />, color: "#1890ff" },
+  "PermissionCategory": { icon: <SafetyCertificateOutlined />, color: "#1890ff" },
   Actions: { icon: <ToolOutlined />, color: "#1890ff" },
   Controller: { icon: <ControlOutlined />, color: "#1890ff" },
 
@@ -124,7 +126,7 @@ const Dashboard = () => {
   const getFeatureItems = (feature: string) => {
     switch (feature) {
       case "User Management":
-        return ["User", "Permission", "User Role", "Actions", "Controller", "Permission Category"];
+        return ["User", "Permission", "User Role", "Actions", "Controller", "PermissionCategory"];
       case "Car Setting":
         return ["Car Body Type", "Car Brand", "Car Color", "Car Drive Type", "Fuel Type"];
       case "Set Company":
@@ -183,7 +185,8 @@ const Dashboard = () => {
             marginTop: 8,
             fontWeight: 600,
             color: "var(--app-text-color)",
-            fontSize: 14,
+            fontSize: "var(--app-font-size)",
+            fontFamily: "var(--app-font-family)",
           }}
           title={label}
         >
@@ -194,85 +197,109 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="dashboard-container">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Row gutter={[16, 16]}>
-          <Col span={24}>
-            <Card className="dashboard-header">
-              <div className="header-content">
-                <Title level={2}>Welcome back!</Title>
-                <Text type="secondary">
-                  Here's what's happening with your business today
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col span={24}>
-            <Card className="stats-container">
-              <Row gutter={[24, 24]}>
-                {quickStats.map((stat, index) => (
-                  <Col key={index} xs={24} sm={12} md={6}>
-                    <StatCard {...stat} />
-                  </Col>
-                ))}
-              </Row>
-            </Card>
-          </Col>
-
-          <Col span={24}>
-            <Card
-              className="Browse"
-              title={
-                <div className="actions-title">
-                  <LineChartOutlined />
-                  <span>Browse</span>
-                  {showFeatureContent && (
-                    <Button
-                      onClick={handleBackClick}
-                      type="text"
-                      icon={<LeftOutlined />}
-                      aria-label="Go Back"
-                      style={{ marginLeft: 'auto' }}
-                    />
-                  )}
+    <ConfigProvider
+      theme={{
+        token: {
+          fontSize: parseInt(localStorage.getItem("theme-font-size") || "14"),
+          fontFamily: localStorage.getItem("theme-font-family") || "Arial, sans-serif",
+          colorText: localStorage.getItem("theme-text-color") || "#000000",
+          colorBgBase: localStorage.getItem("theme-bg-color") || "#ffffff",
+        },
+      }}
+    >
+      <div className="dashboard-container">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Row gutter={[16, 16]}>
+            {/* WELCOME FIRST */}
+            <Col span={24}>
+              <Card className="dashboard-header">
+                <div className="header-content">
+                  <Title level={2}>Welcome back!</Title>
+                  <Text type="secondary">
+                    Here's what's happening with your business today
+                  </Text>
                 </div>
-              }
-            >
-              {!showFeatureContent ? (
-                <Space className="actions-space">
-                  {featureButtons.map((button, index) => (
-                    <ActionButton
-                      key={index}
-                      {...button}
-                      onClick={() => handleFeatureClick(button.title)}
-                    />
-                  ))}
-                </Space>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="feature-content"
-                >
-                  <Title level={4}>{selectedFeature}</Title>
-                  <div className="feature-items">
-                    {getFeatureItems(selectedFeature!).map((label) => (
-                      <FeatureItem key={label} label={label} />
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </Card>
-          </Col>
-        </Row>
-      </motion.div>
+              </Card>
+            </Col>
+
+            {/* BROWSE SECOND */}
+            <Col span={24}>
+              <Card
+  className="Browse"
+  title={
+    <div className="actions-title" style={{ display: "flex", alignItems: "center" }}>
+      <LineChartOutlined />
+      <Text
+        strong
+        style={{
+          marginLeft: 8,
+          fontSize: "var(--app-font-size)",
+          fontFamily: "var(--app-font-family)",
+          color: "var(--app-text-color)",
+        }}
+      >
+        Pick a Feature
+      </Text>
+      {showFeatureContent && (
+        <Button
+          onClick={handleBackClick}
+          type="text"
+          icon={<LeftOutlined />}
+          aria-label="Go Back"
+          style={{ marginLeft: 'auto' }}
+        />
+      )}
     </div>
+  }
+>
+                {!showFeatureContent ? (
+                  <Space className="actions-space">
+                    {featureButtons.map((button, index) => (
+                      <ActionButton
+                        key={index}
+                        {...button}
+                        onClick={() => handleFeatureClick(button.title)}
+                      />
+                    ))}
+                  </Space>
+                ) : (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                    className="feature-content"
+                  >
+                    <Title level={4}>{selectedFeature}</Title>
+                    <div className="feature-items">
+                      {getFeatureItems(selectedFeature!).map((label) => (
+                        <FeatureItem key={label} label={label} />
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </Card>
+            </Col>
+
+            {/* STATS THIRD */}
+            <Col span={24}>
+              <Card className="stats-container">
+                <Row gutter={[24, 24]}>
+                  {quickStats.map((stat, index) => (
+                    <Col key={index} xs={24} sm={12} md={6}>
+                      <StatCard {...stat} />
+                    </Col>
+                  ))}
+                </Row>
+              </Card>
+            </Col>
+          </Row>
+        </motion.div>
+      </div>
+    </ConfigProvider>
   );
 };
 

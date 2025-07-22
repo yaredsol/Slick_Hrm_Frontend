@@ -1,8 +1,8 @@
 import * as CAMPUS_REDUCER from "../../state/reducers/campusReducer";
 import * as FUELTYPE_REDUCER from "../../state/reducers/fuelTypeReducer";
-import { CAMPUS_STATE } from "../../state/actions/actionCampus";
-import { FUELTYPE_STATE } from "../../state/actions/actionFuelType";
-import { AUTH_STATE } from "../../state/actions/actionAuth";
+import { CAMPUS_STATE } from "../actions/actionCampus";
+import { FUELTYPE_STATE } from "../actions/actionFuelType";
+import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
 import { loadingReducer } from "../reducers/loadingReducer";
 

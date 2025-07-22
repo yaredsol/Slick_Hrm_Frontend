@@ -10,6 +10,7 @@ interface CampusFormValues {
   campusName: string;
   description: string;
   campusCode: string;
+  daysUntilHardDelete:number;
 }
 
 interface CreateCampusProps {
@@ -34,6 +35,7 @@ const initialFieldValues: CampusFormValues = {
   campusName: "",
   description: "",
   campusCode: "",
+  daysUntilHardDelete: 45,
 };
 
 const CreateCampus: React.FC<CreateCampusProps> = ({
@@ -75,6 +77,7 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
         campusName: values.campusName,
         campusCode: values.campusCode,
         description: values.description || "",
+        daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
@@ -163,10 +166,26 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
               </Form.Item>
             </Col>
 
-            <Col span={12}>
-              <Form.Item name="description" label="Description">
-                <Input.TextArea rows={4} placeholder="Enter description" />
-              </Form.Item>
+                    <Col span={12}>
+          <Form.Item name="description" label="Description">
+            <Input.TextArea rows={4} placeholder="Enter description" />
+          </Form.Item>
+
+          <Form.Item
+            name="daysUntilHardDelete"
+            label="Days Until Hard Delete"
+            rules={[
+              { required: true, message: "Please enter days until hard delete!" },
+              {
+                type: "number",
+                min: 0,
+                message: "Must be a positive number!"
+              }
+            ]}
+          >
+            <Input type="number" placeholder="Enter days until hard delete" />
+          </Form.Item>
+
               <Form.Item>
                 <Button
                   type="primary"
@@ -180,6 +199,7 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
                 </Button>
               </Form.Item>
             </Col>
+
           </Row>
         </Form>
       </Card>

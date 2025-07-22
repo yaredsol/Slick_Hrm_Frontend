@@ -2,10 +2,9 @@ import { CAR_ACTION_TYPES } from "../actiontypes";
 
 export interface CAR {
   id: string;
-  model: string;
-  brand: string;
-  licensePlate: string;
-  color: string;
+  CARName: string;
+  CARAddress: string;
+  companyName: string;
   daysUntilHardDelete: number;
 }
 
@@ -27,7 +26,7 @@ interface FetchAllAction {
   payload: CAR[];
 }
 
-interface FetchCarTrashCountAction {
+interface FetchCARTrashCountAction {
   type: typeof CAR_ACTION_TYPES.FETCH_TRASH_CAR_COUNT;
   payload: number;
 }
@@ -37,7 +36,7 @@ interface FetchTrashAction {
   payload: CAR[];
 }
 
-interface FetchCarAction {
+interface FetchCARAction {
   type: typeof CAR_ACTION_TYPES.FETCH_CAR;
   payload: CAR[];
 }
@@ -102,9 +101,9 @@ interface SetErrorAction {
 
 export type ACTION_CAR =
   | FetchAllAction
-  | FetchCarTrashCountAction
+  | FetchCARTrashCountAction
   | FetchTrashAction
-  | FetchCarAction
+  | FetchCARAction
   | FetchByIdAction
   | CreateAction
   | UpdateAction

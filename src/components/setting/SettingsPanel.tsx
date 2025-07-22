@@ -18,22 +18,19 @@ const SettingsPanel: React.FC = () => {
   const [textColor, setTextColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
   const [fontFamily, setFontFamily] = useState("Arial");
+  const [popoverVisible, setPopoverVisible] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
     const storedFontSize = localStorage.getItem("theme-font-size") || "14";
-    const storedTextColor =
-      localStorage.getItem("theme-text-color") || "#000000";
+    const storedTextColor = localStorage.getItem("theme-text-color") || "#000000";
     const storedBgColor = localStorage.getItem("theme-bg-color") || "#ffffff";
-    const storedFontFamily =
-      localStorage.getItem("theme-font-family") || "Arial";
+    const storedFontFamily = localStorage.getItem("theme-font-family") || "Arial";
 
     setFontSize(storedFontSize);
     setTextColor(storedTextColor);
     setBgColor(storedBgColor);
     setFontFamily(storedFontFamily);
 
-    // Apply defaults on initial load
     applyStylesToDocument(
       storedFontSize,
       storedTextColor,
@@ -42,7 +39,6 @@ const SettingsPanel: React.FC = () => {
     );
   }, []);
 
-  // Apply styles globally
   const applyStylesToDocument = (
     size: string,
     text: string,
@@ -62,6 +58,8 @@ const SettingsPanel: React.FC = () => {
     localStorage.setItem("theme-font-family", fontFamily);
 
     applyStylesToDocument(fontSize, textColor, bgColor, fontFamily);
+
+    setPopoverVisible(false);
   };
 
   const content = (
@@ -117,7 +115,13 @@ const SettingsPanel: React.FC = () => {
 
   return (
     <div style={{ position: "fixed", right: 20, bottom: 20, zIndex: 9999 }}>
-      <Popover content={content} title="Customize Theme" trigger="click">
+      <Popover
+        content={content}
+        title="Customize Theme"
+        trigger="click"
+        open={popoverVisible}
+        onOpenChange={(visible) => setPopoverVisible(visible)}
+      >
         <Tooltip title="Settings">
           <Button shape="circle" icon={<SettingOutlined />} />
         </Tooltip>
