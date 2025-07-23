@@ -9,7 +9,10 @@ const applyThemeFromLocalStorage = () => {
   const bgColor = localStorage.getItem("theme-bg-color") || "#ffffff";
   const fontFamily = localStorage.getItem("theme-font-family") || "Arial";
 
-  document.documentElement.style.setProperty("--app-font-size", fontSize + "px");
+  document.documentElement.style.setProperty(
+    "--app-font-size",
+    fontSize + "px"
+  );
   document.documentElement.style.setProperty("--app-text-color", textColor);
   document.documentElement.style.setProperty("--app-bg-color", bgColor);
   document.documentElement.style.setProperty("--app-font-family", fontFamily);
@@ -32,15 +35,18 @@ const LandingPage: React.FC = () => {
         fontSize: "var(--app-font-size)",
       }}
     >
-      <div className="glass-panel" style={{ textAlign: "center", padding: "40px" }}>
-        <img
+      <div
+        className="glass-panel"
+        style={{ textAlign: "center", padding: "40px" }}
+      >
+        {/* <img
           src="/logo.png"
           alt="Slick HRM"
           style={{ width: 80, marginBottom: 20 }}
-        />
-        <h1>Welcome to Slick HRM</h1>
+        /> */}
+        <h1>Welcome to Finance Management</h1>
         <p style={{ marginBottom: 30 }}>
-          Your one-stop solution for human resource management.
+          Your one-stop solution for Finance Management.
         </p>
         <Button type="primary" size="large" onClick={() => navigate("/login")}>
           Get Started

@@ -93,7 +93,7 @@ const TopBar: React.FC = () => {
   return (
     <div className="subtopholder">
       <Title level={4} style={{ margin: 20 }}>
-        Slick HRM
+        Finance Management
       </Title>
 
       <Space size="large">
@@ -104,7 +104,7 @@ const TopBar: React.FC = () => {
           placement="bottomRight"
         >
           <Badge count={notifications.length} offset={[-5, 5]}>
-            <BellOutlined style={{ fontSize: 20, cursor: "pointer", }} />
+            <BellOutlined style={{ fontSize: 20, cursor: "pointer" }} />
           </Badge>
         </Popover>
 
@@ -117,7 +117,7 @@ const TopBar: React.FC = () => {
             size={40}
             icon={<UserOutlined />}
             src="https://via.placeholder.com/40"
-            style={{ cursor: "pointer",marginTop: "-10px"}}
+            style={{ cursor: "pointer", marginTop: "-10px" }}
           />
         </Dropdown>
       </Space>

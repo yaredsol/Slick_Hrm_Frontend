@@ -14,7 +14,10 @@ const applyThemeFromLocalStorage = () => {
   const bgColor = localStorage.getItem("theme-bg-color") || "#ffffff";
   const fontFamily = localStorage.getItem("theme-font-family") || "Arial";
 
-  document.documentElement.style.setProperty("--app-font-size", fontSize + "px");
+  document.documentElement.style.setProperty(
+    "--app-font-size",
+    fontSize + "px"
+  );
   document.documentElement.style.setProperty("--app-text-color", textColor);
   document.documentElement.style.setProperty("--app-bg-color", bgColor);
   document.documentElement.style.setProperty("--app-font-family", fontFamily);
@@ -113,8 +116,8 @@ const LoginPage: React.FC = () => {
       {loading && <LoadingOverlay />}
       <div className="glass-panel">
         <div style={{ textAlign: "center" }}>
-          <img src="/logo.png" alt="Slick HRM" style={{ width: 60 }} />
-          <h2 style={{ color: "var(--app-text-color)" }}>Slick HRM</h2>
+          {/* <img src="/logo.png" alt="Slick HRM" style={{ width: 60 }} /> */}
+          <h2 style={{ color: "var(--app-text-color)" }}>Finance Management</h2>
         </div>
 
         {alertMessage && (
@@ -151,8 +154,15 @@ const LoginPage: React.FC = () => {
               </Button>
             </Form.Item>
             <div className="forgot-password-wrapper">
-              <Link onClick={() => setIsForgotPassword(false)} style={{ fontSize: "var(--app-font-size)", fontFamily: "var(--app-font-family)", color: "var(--app-text-color)" }}>
-             ← Back to Login
+              <Link
+                onClick={() => setIsForgotPassword(false)}
+                style={{
+                  fontSize: "var(--app-font-size)",
+                  fontFamily: "var(--app-font-family)",
+                  color: "var(--app-text-color)",
+                }}
+              >
+                ← Back to Login
               </Link>
             </div>
           </Form>
@@ -191,9 +201,16 @@ const LoginPage: React.FC = () => {
             </Form.Item>
 
             <div className="forgot-password-wrapper">
-              <Link onClick={() => setIsForgotPassword(true)} style={{ fontSize: "var(--app-font-size)", fontFamily: "var(--app-font-family)", color: "var(--app-text-color)" }}>
-    Forgot Password?
-  </Link>
+              <Link
+                onClick={() => setIsForgotPassword(true)}
+                style={{
+                  fontSize: "var(--app-font-size)",
+                  fontFamily: "var(--app-font-family)",
+                  color: "var(--app-text-color)",
+                }}
+              >
+                Forgot Password?
+              </Link>
             </div>
 
             <Form.Item>

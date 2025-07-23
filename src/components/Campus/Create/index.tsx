@@ -10,7 +10,7 @@ interface CampusFormValues {
   campusName: string;
   description: string;
   campusCode: string;
-  daysUntilHardDelete:number;
+  daysUntilHardDelete: number;
 }
 
 interface CreateCampusProps {
@@ -166,25 +166,31 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
               </Form.Item>
             </Col>
 
-                    <Col span={12}>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={4} placeholder="Enter description" />
-          </Form.Item>
+            <Col span={12}>
+              <Form.Item name="description" label="Description">
+                <Input.TextArea rows={4} placeholder="Enter description" />
+              </Form.Item>
 
-          <Form.Item
-            name="daysUntilHardDelete"
-            label="Days Until Hard Delete"
-            rules={[
-              { required: true, message: "Please enter days until hard delete!" },
-              {
-                type: "number",
-                min: 0,
-                message: "Must be a positive number!"
-              }
-            ]}
-          >
-            <Input type="number" placeholder="Enter days until hard delete" />
-          </Form.Item>
+              <Form.Item
+                name="daysUntilHardDelete"
+                label="Days Until Hard Delete"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter days until hard delete!",
+                  },
+                  {
+                    type: "number",
+                    min: 0,
+                    message: "Must be a positive number!",
+                  },
+                ]}
+              >
+                <Input
+                  type="number"
+                  placeholder="Enter days until hard delete"
+                />
+              </Form.Item>
 
               <Form.Item>
                 <Button
@@ -199,7 +205,6 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
                 </Button>
               </Form.Item>
             </Col>
-
           </Row>
         </Form>
       </Card>
