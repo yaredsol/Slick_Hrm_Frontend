@@ -1,0 +1,623 @@
+import React, { useState, useEffect, useRef } from "react";
+import { connect } from "react-redux";
+import * as actionCreators from "../../../state/actionCreators/companyActions";
+import {
+  Card,
+  Table,
+  Button,
+  Input,
+  Space,
+  notification,
+  Dropdown,
+  Modal,
+} from "antd";
+import {
+  CloseCircleOutlined,
+  SearchOutlined,
+  DownOutlined,
+  FilePdfOutlined,
+  FileExcelOutlined,
+  PlusOutlined,
+  EditOutlined,
+  InfoCircleOutlined,
+  DeleteOutlined,
+  PrinterOutlined,
+  RestOutlined,
+} from "@ant-design/icons";
+import { CollectionQuery } from "../../../shared/models/collection-query.model";
+import CreateCompany from "../Create";
+import Recovery from "../Recovery";
+import DetailCompany from "../Detail";
+import type { MenuProps } from "antd";
+import { COMPANY } from "../../../state/actions/actionCompany";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import { CSVLink } from "react-csv";
+
+interface Company extends COMPANY {
+  id: string;
+}
+
+interface NotifyState {
+  isOpen: boolean;
+  message: string;
+  type: "success" | "error" | "info" | "warning";
+}
+
+interface ConfirmDialog {
+  isOpen: boolean;
+  title: string;
+  subTitle: string;
+  onConfirm?: () => void;
+}
+
+interface CompanyProps {
+  entities: Record<string, COMPANY>;
+  activeIds: string[];
+  loading: boolean;
+  totalCount: number;
+  trashCount: number;
+  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchAllCompanies: (
+    success: () => void,
+    error: (error: any) => void,
+    request: CollectionQuery
+  ) => void;
+  deleteCompany: (
+    id: string,
+    success: () => void,
+    error: (error: any) => void
+  ) => void;
+  multiSoftDeleteCompanies: (
+    ids: string[],
+    success: () => void,
+    error: (error: any) => void
+  ) => void;
+}
+
+const Company: React.FC<CompanyProps> = ({
+  entities,
+  activeIds,
+  loading,
+  totalCount,
+  trashCount,
+  fetchCount,
+  fetchAllCompanies,
+  deleteCompany,
+  multiSoftDeleteCompanies,
+}) => {
+  const [pageSize, setPageSize] = useState(10);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [viewMode, setViewMode] = useState<
+    "list" | "new" | "edit" | "detail" | "recover"
+  >("list");
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [request, setRequest] = useState<CollectionQuery>({
+    pageNumber: 1,
+    pageSize: 10,
+    filters: [],
+  });
+  const [notify, setNotify] = useState<NotifyState>({
+    isOpen: false,
+    message: "",
+    type: "info",
+  });
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
+    isOpen: false,
+    title: "",
+    subTitle: "",
+  });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [api, contextHolder] = notification.useNotification();
+  const csvLinkRef = useRef<any>(null);
+
+  const dataSource = activeIds
+    .map((id) => ({ ...entities[id], id }))
+    .filter((company) => {
+      if (!searchQuery) return true;
+      return (
+        company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        company.email.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    });
+
+  const refreshData = () => {
+    fetchAllCompanies(onFetchAllSuccess, onFetchAllError, request);
+    fetchCount(
+      () => {},
+      (error) => {
+        setNotify({
+          isOpen: true,
+          message: error || "Failed to fetch trash count",
+          type: "error",
+        });
+      }
+    );
+  };
+
+  useEffect(() => {
+    refreshData();
+  }, [request, fetchCount]);
+
+  useEffect(() => {
+    if (notify.isOpen) {
+      api[notify.type]({
+        message: notify.message,
+        placement: "topRight",
+        duration: 4.5,
+      });
+      setNotify((prev) => ({ ...prev, isOpen: false }));
+    }
+  }, [notify, api]);
+
+  const handleExportPdf = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text("Companies List", 14, 15);
+    const headers = [["Name", "Email", "Website", "Address"]];
+    const data = dataSource.map((item) => [
+      item.name,
+      item.email,
+      item.website,
+      item.address,
+    ]);
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY: 25,
+      theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 10,
+        cellPadding: 3,
+        overflow: "linebreak",
+      },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+        3: { cellWidth: "auto" },
+      },
+    });
+    doc.save("companies-list.pdf");
+  };
+
+  const handleExportCsv = () => {
+    if (csvLinkRef.current) {
+      csvLinkRef.current.link.click();
+    }
+  };
+
+  const handlePrint = () => {
+    const printStyles = `
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .no-print { display: none; }
+      </style>
+    `;
+    const currentData = dataSource.map((item) => [
+      item.name,
+      item.email,
+      item.website,
+      item.address,
+    ]);
+    const printContent = `
+      <html>
+        <head>
+          <title>Companies List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Companies List</h1>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Website</th>
+                <th>Address</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                  <td>${row[2]}</td>
+                  <td>${row[3]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        document.body.removeChild(iframe);
+      }, 300);
+    };
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
+  };
+
+  const csvData = dataSource.map((item) => ({
+    name: item.name,
+    email: item.email,
+    website: item.website,
+    address: item.address,
+  }));
+
+  const csvHeaders = [
+    { label: "Name", key: "name" },
+    { label: "Email", key: "email" },
+    { label: "Website", key: "website" },
+    { label: "Address", key: "address" },
+  ];
+
+  const onSearch = (query: string) => {
+    setSearchQuery(query);
+    setRequest((prev) => ({
+      ...prev,
+      pageNumber: 1,
+    }));
+  };
+
+  const deleteSuccess = () => {
+    setSelectedRowKeys([]);
+    refreshData();
+    setNotify({
+      isOpen: true,
+      message: "Success Alert: Company is successfully deleted!",
+      type: "success",
+    });
+  };
+
+  const deleteError = (action: any) => {
+    setNotify({
+      isOpen: true,
+      message: action?.message || "Failed to delete company",
+      type: "error",
+    });
+  };
+
+  const onDelete = (id: string) => {
+    setConfirmDialog({
+      isOpen: false,
+      title: "",
+      subTitle: "",
+    });
+    deleteCompany(id, deleteSuccess, deleteError);
+  };
+
+  const onBulkDelete = () => {
+    if (selectedRowKeys.length === 0) return;
+    setConfirmDialog({
+      isOpen: false,
+      title: "",
+      subTitle: "",
+    });
+    multiSoftDeleteCompanies(selectedRowKeys, deleteSuccess, deleteError);
+  };
+
+  const showDeleteConfirm = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: "Are you sure you want to delete this company?",
+      subTitle:
+        "The data will be in trash for 45 days and can be recovered and restored",
+      onConfirm: () => onDelete(id),
+    });
+  };
+
+  const showBulkDeleteConfirm = () => {
+    if (selectedRowKeys.length === 0) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected companies?`,
+      subTitle:
+        "The data will be in trash for 45 days and can be recovered and restored",
+      onConfirm: () => onBulkDelete(),
+    });
+  };
+
+  const onFetchAllSuccess = () => {};
+
+  const onFetchAllError = (error: any) => {
+    setNotify({
+      isOpen: true,
+      message: error?.message || "Failed to fetch companies",
+      type: "error",
+    });
+  };
+
+  const columns = [
+    {
+      title: "Company Name",
+      dataIndex: "name",
+      key: "name",
+      sorter: (a: Company, b: Company) => a.name.localeCompare(b.name),
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+      sorter: (a: Company, b: Company) => a.email.localeCompare(b.email),
+    },
+    {
+      title: "Website",
+      dataIndex: "website",
+      key: "website",
+      sorter: (a: Company, b: Company) => a.website.localeCompare(b.website),
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_: any, record: Company) => (
+        <Space size="middle">
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCompany(record);
+              setViewMode("edit");
+            }}
+          />
+          <Button
+            type="text"
+            icon={<InfoCircleOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCompany(record);
+              setViewMode("detail");
+            }}
+          />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              showDeleteConfirm(record.id);
+            }}
+          />
+        </Space>
+      ),
+    },
+  ];
+
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
+
+  const exportMenuItems: MenuProps["items"] = [
+    {
+      key: "pdf",
+      label: "Export as PDF",
+      icon: <FilePdfOutlined />,
+      onClick: handleExportPdf,
+    },
+    {
+      key: "csv",
+      label: "Export as CSV",
+      icon: <FileExcelOutlined />,
+      onClick: handleExportCsv,
+    },
+    {
+      key: "print",
+      label: "Print",
+      icon: <PrinterOutlined />,
+      onClick: handlePrint,
+    },
+  ];
+
+  return (
+    <div className="appcontainer">
+      {contextHolder}
+
+      <CSVLink
+        ref={csvLinkRef}
+        data={csvData}
+        headers={csvHeaders}
+        filename="companies-list.csv"
+        className="hidden-csv-link"
+        style={{ display: "none" }}
+        target="_blank"
+      />
+
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Yes, delete it"
+        okType="danger"
+        cancelText="No, cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
+      <Card
+        title="Companies"
+        extra={
+          viewMode !== "list" ? (
+            <Button
+              type="text"
+              icon={<CloseCircleOutlined />}
+              onClick={() => setViewMode("list")}
+            />
+          ) : (
+            <Space>
+              <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
+                <Button>
+                  Export <DownOutlined />
+                </Button>
+              </Dropdown>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  setSelectedCompany(null);
+                  setViewMode("new");
+                }}
+              >
+                Create Company
+              </Button>
+              {selectedRowKeys.length > 0 && (
+                <Button type="primary" danger onClick={showBulkDeleteConfirm}>
+                  Delete Selected ({selectedRowKeys.length})
+                </Button>
+              )}
+              <Button
+                type="primary"
+                icon={<RestOutlined />}
+                onClick={() => {
+                  setViewMode("recover");
+                }}
+              >
+                Trash ({trashCount ?? 0})
+              </Button>
+            </Space>
+          )
+        }
+      >
+        {viewMode === "list" && (
+          <>
+            <Input
+              placeholder="Search by company name or email"
+              prefix={<SearchOutlined />}
+              onChange={(e) => onSearch(e.target.value)}
+              style={{ marginBottom: 16, width: 300 }}
+              allowClear
+            />
+            <div ref={tableRef}>
+              <Table
+                loading={loading}
+                rowKey="id"
+                size="small"
+                dataSource={dataSource}
+                columns={columns}
+                pagination={{
+                  current: pageNumber,
+                  pageSize: pageSize,
+                  total: totalCount,
+                  showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} companies`,
+                  onChange: (page, size) => {
+                    setPageNumber(page);
+                    setPageSize(size);
+                    setRequest((prev) => ({
+                      ...prev,
+                      pageNumber: page,
+                      pageSize: size,
+                    }));
+                  },
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                }}
+                rowSelection={rowSelection}
+                locale={{ emptyText: "No companies found" }}
+              />
+            </div>
+          </>
+        )}
+        {viewMode === "new" && (
+          <CreateCompany
+            closeedit={() => setViewMode("list")}
+            viewMode={viewMode}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "Company created successfully!",
+                type: "success",
+              });
+            }}
+          />
+        )}
+        {viewMode === "edit" && selectedCompany && (
+          <CreateCompany
+            closeedit={() => setViewMode("list")}
+            viewMode={viewMode}
+            selectedCompany={selectedCompany}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "Company updated successfully!",
+                type: "success",
+              });
+            }}
+          />
+        )}
+        {viewMode === "detail" && selectedCompany && (
+          <DetailCompany
+            closeedit={() => setViewMode("list")}
+            viewMode={viewMode}
+            selectedCompany={selectedCompany}
+          />
+        )}
+        {viewMode === "recover" && (
+          <Recovery
+            closeedit={() => setViewMode("list")}
+            viewMode="recover"
+            onSuccess={() => {
+              refreshData();
+            }}
+          />
+        )}
+      </Card>
+    </div>
+  );
+};
+
+const mapStateToProps = (state: any) => ({
+  entities: state.COMPANY_REDUCER.entities,
+  activeIds: state.COMPANY_REDUCER.activeIds,
+  loading: state.COMPANY_REDUCER.loading,
+  totalCount: state.COMPANY_REDUCER.totalCount,
+  trashCount: state.COMPANY_REDUCER.trashCount,
+});
+
+const mapActionsToProps = {
+  fetchAllCompanies: actionCreators.fetchAllCompanies,
+  deleteCompany: actionCreators.deleteCompany,
+  multiSoftDeleteCompanies: actionCreators.multiSoftDeleteCompanies,
+  fetchCount: actionCreators.fetchCount,
+};
+
+export default connect(mapStateToProps, mapActionsToProps)(Company);

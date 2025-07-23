@@ -1,57 +1,52 @@
 import React, { useState } from "react";
-import { Card, Col, Row, Input } from "antd";
+import { Card, Descriptions, Col, Row, Input } from "antd";
+import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 
-interface CarBrandDetail {
+interface CampusDetail {
   id: string;
-  brandName: string;
-  description: string;
-  daysUntilHardDelete: number;
+  campusName: string;
+  campusCode: string;
+  description?: string;
 }
 
-const DetailCarBrand = (props: any) => {
-  const [carBrand] = useState<CarBrandDetail>(props.selectedCarBrand);
+const DetailCampus = ({ ...props }) => {
+  const [selectedCampus] = useState<CampusDetail>(props.selectedCampus);
 
   return (
     <div className="insidefrontcontainer">
-      <Card title="Car Brand Details">
+      <Card title="Campus Details">
         <Row gutter={16}>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Brand Name
+                Campus Name
               </label>
               <Input
-                value={carBrand.brandName}
+                value={selectedCampus.campusName}
                 readOnly
-                bordered
+                bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
+                Campus Code
               </label>
               <Input
-                value={carBrand.daysUntilHardDelete.toString()}
+                value={selectedCampus.campusCode}
                 readOnly
-                bordered
+                bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
           </Col>
-
           <Col span={12}>
             <label style={{ display: "block", marginBottom: 4 }}>
               Description
             </label>
-            <Input.TextArea
-              rows={4}
-              value={carBrand.description}
-              readOnly
-              style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-            />
+            <Input.TextArea rows={4} value={selectedCampus.description} />
           </Col>
         </Row>
       </Card>
@@ -59,4 +54,4 @@ const DetailCarBrand = (props: any) => {
   );
 };
 
-export default connect()(DetailCarBrand);
+export default connect()(DetailCampus);
