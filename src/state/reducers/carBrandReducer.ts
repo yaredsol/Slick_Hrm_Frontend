@@ -16,7 +16,7 @@ const initialState: CARBRAND_STATE = {
 const normalizeCarBrand = (data: any): CARBRAND => ({
   id: data.id,
   brandName: data.brandName,
-  description: data.description,                // assuming brand might have a country field, adjust as needed
+  description: data.description,               
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
