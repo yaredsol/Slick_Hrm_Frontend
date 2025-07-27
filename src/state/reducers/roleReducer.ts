@@ -16,8 +16,7 @@ const initialState: ROLE_STATE = {
 const normalizeRole = (data: any): ROLE => ({
   id: data.id,
   roleName: data.roleName,
-  permissions: data.permissions || [],
-  description: data.description || '',
+  roleDescription: data.roleDescription,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
@@ -87,14 +86,14 @@ export const roleReducer = (
       };
 
     case ROLE_ACTION_TYPES.CREATE_ROLE:
-      const newItem = normalizeRole(action.payload);
+      const newRole = normalizeRole(action.payload);
       return {
         ...state,
         entities: {
           ...state.entities,
-          [newItem.id]: newItem,
+          [newRole.id]: newRole,
         },
-        activeIds: [...state.activeIds, newItem.id],
+        activeIds: [...state.activeIds, newRole.id],
         totalCount: state.totalCount + 1,
         loading: false,
         error: null,
@@ -118,12 +117,13 @@ export const roleReducer = (
 
     case ROLE_ACTION_TYPES.DELETE_ROLE:
     case ROLE_ACTION_TYPES.SINGLE_HARD_DELETE_ROLE:
+      const idToDelete = action.payload;
       return {
         ...state,
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => key !== action.payload)
+          Object.entries(state.entities).filter(([key]) => Number(key) !== idToDelete)
         ),
-        activeIds: state.activeIds.filter((cid) => cid !== action.payload),
+        activeIds: state.activeIds.filter((cid) => cid !== idToDelete),
         totalCount: state.totalCount - 1,
         loading: false,
         error: null,
@@ -134,7 +134,7 @@ export const roleReducer = (
       return {
         ...state,
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => !idsToDelete.includes(key))
+          Object.entries(state.entities).filter(([key]) => !idsToDelete.includes(Number(key)))
         ),
         activeIds: state.activeIds.filter((id) => !idsToDelete.includes(id)),
         totalCount: state.totalCount - idsToDelete.length,
@@ -156,7 +156,7 @@ export const roleReducer = (
         trash: { ...state.trash, ...newTrash },
         trashIds: [...state.trashIds, ...softDeleted],
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([id]) => !softDeleted.includes(id))
+          Object.entries(state.entities).filter(([id]) => !softDeleted.includes(Number(id)))
         ),
         activeIds: state.activeIds.filter((id) => !softDeleted.includes(id)),
         loading: false,
@@ -177,7 +177,7 @@ export const roleReducer = (
         entities: { ...state.entities, ...recovered },
         activeIds: [...state.activeIds, ...recoveredIds],
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([id]) => !recoveredIds.includes(id))
+          Object.entries(state.trash).filter(([id]) => !recoveredIds.includes(Number(id)))
         ),
         trashIds: state.trashIds.filter((id) => !recoveredIds.includes(id)),
         loading: false,
@@ -186,17 +186,17 @@ export const roleReducer = (
 
     case ROLE_ACTION_TYPES.SINGLE_RECOVER_ROLE:
       const recoverId = action.payload;
-      const recoverItem = state.trash[recoverId];
+      const recoverRole = state.trash[recoverId];
       return {
         ...state,
         entities: {
           ...state.entities,
-          [recoverId]: recoverItem,
+          [recoverId]: recoverRole,
         },
         activeIds: [...state.activeIds, recoverId],
         trashIds: state.trashIds.filter((id) => id !== recoverId),
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([id]) => id !== recoverId)
+          Object.entries(state.trash).filter(([id]) => Number(id) !== recoverId)
         ),
         loading: false,
         error: null,

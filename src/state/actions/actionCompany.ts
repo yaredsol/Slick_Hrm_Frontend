@@ -6,8 +6,8 @@ export interface COMPANY {
   address: string;
   website: string;
   email:string;
-  mobileNo:string;
-  officePhone:string;
+  mobileNo?:string;
+  officePhone?:string;
   tinNo:string;
   businessGroupId:string;
   daysUntilHardDelete: number;

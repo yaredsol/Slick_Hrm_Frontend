@@ -10,7 +10,6 @@ import {
   notification,
   Dropdown,
   Modal,
-  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -36,7 +35,7 @@ import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
 interface Role extends ROLE {
-  id: string;
+  id: number;
 }
 
 interface NotifyState {
@@ -53,8 +52,8 @@ interface ConfirmDialog {
 }
 
 interface RoleProps {
-  entities: Record<string, ROLE>;
-  activeIds: string[];
+  entities: Record<number, ROLE>;
+  activeIds: number[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
@@ -64,13 +63,13 @@ interface RoleProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  deleteRole: (
-    id: string,
+  Delete: (
+    id: number,
     success: () => void,
     error: (error: any) => void
   ) => void;
   multiSoftDeleteRoles: (
-    ids: string[],
+    ids: number[],
     success: () => void,
     error: (error: any) => void
   ) => void;
@@ -84,7 +83,7 @@ const Role: React.FC<RoleProps> = ({
   fetchCount,
   trashCount,
   fetchAllRoles,
-  deleteRole,
+  Delete,
   multiSoftDeleteRoles,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -94,7 +93,7 @@ const Role: React.FC<RoleProps> = ({
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
@@ -120,7 +119,7 @@ const Role: React.FC<RoleProps> = ({
       if (!searchQuery) return true;
       return (
         role.roleName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (role.description && role.description.toLowerCase().includes(searchQuery.toLowerCase()))
+        (role.roleDescription || "").toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -157,12 +156,8 @@ const Role: React.FC<RoleProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Roles List", 14, 15);
-    const headers = [["Role Name", "Description", "Permissions"]];
-    const data = dataSource.map((item) => [
-      item.roleName,
-      item.description || "-",
-      item.permissions.join(", "),
-    ]);
+    const headers = [["Role Name", "Description"]];
+    const data = dataSource.map((item) => [item.roleName, item.roleDescription || ""]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -177,6 +172,10 @@ const Role: React.FC<RoleProps> = ({
         fontSize: 10,
         cellPadding: 3,
         overflow: "linebreak",
+      },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: "auto" },
       },
     });
     doc.save("roles-list.pdf");
@@ -202,8 +201,7 @@ const Role: React.FC<RoleProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.roleName,
-      item.description || "-",
-      item.permissions.join(", "),
+      item.roleDescription || "",
     ]);
     const printContent = `
     <html>
@@ -218,7 +216,6 @@ const Role: React.FC<RoleProps> = ({
             <tr>
               <th>Role Name</th>
               <th>Description</th>
-              <th>Permissions</th>
             </tr>
           </thead>
           <tbody>
@@ -228,7 +225,6 @@ const Role: React.FC<RoleProps> = ({
               <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
-                <td>${row[2]}</td>
               </tr>
             `
               )
@@ -260,14 +256,12 @@ const Role: React.FC<RoleProps> = ({
 
   const csvData = dataSource.map((item) => ({
     roleName: item.roleName,
-    description: item.description || "",
-    permissions: item.permissions.join(", "),
+    roleDescription: item.roleDescription || "",
   }));
 
   const csvHeaders = [
     { label: "Role Name", key: "roleName" },
-    { label: "Description", key: "description" },
-    { label: "Permissions", key: "permissions" },
+    { label: "Description", key: "roleDescription" },
   ];
 
   const onSearch = (query: string) => {
@@ -278,7 +272,7 @@ const Role: React.FC<RoleProps> = ({
     }));
   };
 
-  const deleteSuccess = () => {
+  const DeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
@@ -288,7 +282,7 @@ const Role: React.FC<RoleProps> = ({
     });
   };
 
-  const deleteError = (action: any) => {
+  const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete role",
@@ -296,13 +290,13 @@ const Role: React.FC<RoleProps> = ({
     });
   };
 
-  const onDelete = (id: string) => {
+  const onDelete = (id: number) => {
     setConfirmDialog({
       isOpen: false,
       title: "",
       subTitle: "",
     });
-    deleteRole(id, deleteSuccess, deleteError);
+    Delete(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -312,10 +306,10 @@ const Role: React.FC<RoleProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteRoles(selectedRowKeys, deleteSuccess, deleteError);
+    multiSoftDeleteRoles(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
-  const showDeleteConfirm = (id: string) => {
+  const showDeleteConfirm = (id: number) => {
     setConfirmDialog({
       isOpen: true,
       title: "Are you sure you want to delete this role?",
@@ -355,21 +349,10 @@ const Role: React.FC<RoleProps> = ({
     },
     {
       title: "Description",
-      dataIndex: "description",
-      key: "description",
-      render: (text: string) => text || "-",
-    },
-    {
-      title: "Permissions",
-      dataIndex: "permissions",
-      key: "permissions",
-      render: (permissions: string[]) => (
-        <Space size={[0, 8]} wrap>
-          {permissions.map((permission) => (
-            <Tag key={permission}>{permission}</Tag>
-          ))}
-        </Space>
-      ),
+      dataIndex: "roleDescription",
+      key: "roleDescription",
+      sorter: (a: Role, b: Role) =>
+        (a.roleDescription || "").localeCompare(b.roleDescription || ""),
     },
     {
       title: "Actions",
@@ -409,7 +392,7 @@ const Role: React.FC<RoleProps> = ({
   ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
+    setSelectedRowKeys(newSelectedRowKeys as number[]);
   };
 
   const rowSelection = {
@@ -589,6 +572,7 @@ const Role: React.FC<RoleProps> = ({
         {viewMode === "recover" && (
           <Recovery
             closeedit={() => setViewMode("list")}
+            viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
@@ -609,7 +593,7 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllRoles: actionCreators.fetchAllRoles,
-  deleteRole: actionCreators.deleteRole,
+  Delete: actionCreators.deleteRole,
   multiSoftDeleteRoles: actionCreators.multiSoftDeleteRoles,
   fetchCount: actionCreators.fetchCount,
 };

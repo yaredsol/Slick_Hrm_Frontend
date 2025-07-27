@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tag
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -29,13 +30,15 @@ import CreateCarBodyType from "../Create";
 import Recovery from "../Recovery";
 import DetailCarBodyType from "../Detail";
 import type { MenuProps } from "antd";
-import { CARBODYTYPE } from "../../../state/actions/actionCarBodyType";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CarBodyType extends CARBODYTYPE {
+interface CarBodyType {
   id: string;
+  carBodyTypeName: string;
+  daysUntilHardDelete: number;
+  [key: string]: any;
 }
 
 interface NotifyState {
@@ -52,7 +55,7 @@ interface ConfirmDialog {
 }
 
 interface CarBodyTypeProps {
-  entities: Record<string, CARBODYTYPE>;
+  entities: Record<string, CarBodyType>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -63,7 +66,7 @@ interface CarBodyTypeProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCarBodyType: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -83,7 +86,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
   fetchCount,
   trashCount,
   fetchAllCarBodyTypes,
-  Delete,
+  deleteCarBodyType,
   multiSoftDeleteCarBodyTypes,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -114,12 +117,13 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
-    .map((id) => ({ ...entities[id], id }))
+    .map((id) => ({ 
+      ...entities[id], 
+      id
+    }))
     .filter((carBodyType) => {
       if (!searchQuery) return true;
-      return (
-        carBodyType.carBodyTypeName.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return carBodyType.carBodyTypeName.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
@@ -155,8 +159,11 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Body Types List", 14, 15);
-    const headers = [["Car Body Type Name"]];
-    const data = dataSource.map((item) => [item.carBodyTypeName]);
+    const headers = [["Car Body Type Name", "Days Until Delete"]];
+    const data = dataSource.map((item) => [
+      item.carBodyTypeName,
+      item.daysUntilHardDelete.toString()
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -172,9 +179,6 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
         cellPadding: 3,
         overflow: "linebreak",
       },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-      },
     });
     doc.save("car-body-types-list.pdf");
   };
@@ -187,48 +191,50 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+      </style>
+    `;
     const currentData = dataSource.map((item) => [
       item.carBodyTypeName,
+      item.daysUntilHardDelete.toString()
     ]);
     const printContent = `
-    <html>
-      <head>
-        <title>Car Body Types List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Car Body Types List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Car Body Type Name</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head>
+          <title>Car Body Types List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Car Body Types List</h1>
+          <table>
+            <thead>
               <tr>
-                <td>${row[0]}</td>
+                <th>Car Body Type Name</th>
+                <th>Days Until Delete</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -251,10 +257,12 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
 
   const csvData = dataSource.map((item) => ({
     carBodyTypeName: item.carBodyTypeName,
+    daysUntilHardDelete: item.daysUntilHardDelete.toString()
   }));
 
   const csvHeaders = [
     { label: "Car Body Type Name", key: "carBodyTypeName" },
+    { label: "Days Until Delete", key: "daysUntilHardDelete" }
   ];
 
   const onSearch = (query: string) => {
@@ -265,20 +273,20 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Car Body Type is successfully Deleted!",
+      message: "Car body type successfully deleted!",
       type: "success",
     });
   };
 
-  const DeleteError = (action: any) => {
+  const deleteError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete car body type",
+      message: error?.message || "Failed to delete car body type",
       type: "error",
     });
   };
@@ -289,7 +297,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteCarBodyType(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -299,15 +307,14 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCarBodyTypes(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteCarBodyTypes(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this car body type?",
-      subTitle:
-        "The data will be in trash for the specified days and can be recovered",
+      title: "Delete Car Body Type",
+      subTitle: "Are you sure you want to delete this car body type?",
       onConfirm: () => onDelete(id),
     });
   };
@@ -316,9 +323,8 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected car body types?`,
-      subTitle:
-        "The data will be in trash for the specified days and can be recovered",
+      title: `Delete ${selectedRowKeys.length} Car Body Types`,
+      subTitle: "Are you sure you want to delete the selected car body types?",
       onConfirm: () => onBulkDelete(),
     });
   };
@@ -340,6 +346,14 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       key: "carBodyTypeName",
       sorter: (a: CarBodyType, b: CarBodyType) =>
         a.carBodyTypeName.localeCompare(b.carBodyTypeName),
+    },
+    {
+      title: "Days Until Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => <span>{days} days</span>,
+      sorter: (a: CarBodyType, b: CarBodyType) =>
+        a.daysUntilHardDelete - b.daysUntilHardDelete,
     },
     {
       title: "Actions",
@@ -429,9 +443,9 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
         onCancel={() =>
           setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
         }
-        okText="Yes, delete it"
+        okText="Confirm"
         okType="danger"
-        cancelText="No, cancel"
+        cancelText="Cancel"
       >
         <p>{confirmDialog.subTitle}</p>
       </Modal>
@@ -460,21 +474,23 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
                   setViewMode("new");
                 }}
               >
-                Create Car Body Type
+                Create
               </Button>
               {selectedRowKeys.length > 0 && (
-                <Button type="primary" danger onClick={showBulkDeleteConfirm}>
+                <Button
+                  type="primary"
+                  danger
+                  onClick={showBulkDeleteConfirm}
+                >
                   Delete Selected ({selectedRowKeys.length})
                 </Button>
               )}
               <Button
                 type="primary"
                 icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
+                onClick={() => setViewMode("recover")}
               >
-                Trash({trashCount ?? 0})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -483,7 +499,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by car body type name"
+              placeholder="Search by name"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -501,7 +517,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} car body types`,
+                    `${range[0]}-${range[1]} of ${total} items`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -580,7 +596,7 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllCarBodyTypes: actionCreators.fetchAllCarBodyTypes,
-  Delete: actionCreators.deleteCarBodyType,
+  deleteCarBodyType: actionCreators.deleteCarBodyType,
   multiSoftDeleteCarBodyTypes: actionCreators.multiSoftDeleteCarBodyTypes,
   fetchCount: actionCreators.fetchCount,
 };

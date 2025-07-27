@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { Card, Col, Row, Input, Tag } from "antd";
+import { Card, Col, Row, Input } from "antd";
+import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 
 interface RoleDetail {
-  id: string;
+  id: number;
   roleName: string;
-  permissions: string[];
-  description?: string;
+  roleDescription?: string;
   daysUntilHardDelete: number;
 }
 
@@ -19,7 +19,9 @@ const DetailRole = ({ ...props }) => {
         <Row gutter={16}>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Role Name</label>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Role Name
+              </label>
               <Input
                 value={selectedRole.roleName}
                 readOnly
@@ -41,21 +43,12 @@ const DetailRole = ({ ...props }) => {
             </div>
           </Col>
           <Col span={12}>
-            <label style={{ display: "block", marginBottom: 4 }}>Description</label>
-            <Input.TextArea rows={4} value={selectedRole.description} readOnly />
+            <label style={{ display: "block", marginBottom: 4 }}>
+              Description
+            </label>
+            <Input.TextArea rows={4} value={selectedRole.roleDescription} />
           </Col>
         </Row>
-
-        <div style={{ marginTop: 16 }}>
-          <label style={{ display: "block", marginBottom: 4 }}>Permissions</label>
-          <div style={{ background: "#f5f5f5", padding: "8px", borderRadius: "4px" }}>
-            {selectedRole.permissions.map((permission, index) => (
-              <Tag key={index} color="blue" style={{ margin: "4px" }}>
-                {permission}
-              </Tag>
-            ))}
-          </div>
-        </div>
       </Card>
     </div>
   );

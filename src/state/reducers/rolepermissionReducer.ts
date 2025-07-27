@@ -14,13 +14,10 @@ const initialState: ROLE_PERMISSION_STATE = {
 };
 
 const normalizeRolePermission = (data: any): ROLE_PERMISSION => ({
-  id: data.id,
-  roleId: data.roleId,
-  permissionId: data.permissionId,
-  permissionName: data.permissionName,
-  roleName: data.roleName,
-  isActive: data.isActive,
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  id: Number(data.id),
+  roleId: Number(data.roleId),
+  permissionId: Number(data.permissionId),
+  daysUntilHardDelete: Number(data.daysUntilHardDelete),
 });
 
 export const rolePermissionReducer = (
@@ -104,12 +101,13 @@ export const rolePermissionReducer = (
 
     case ROLE_PERMISSION_ACTION_TYPES.UPDATE_ROLE_PERMISSION:
       const { id, updatedData } = action.payload;
+      const numericId = Number(id);
       return {
         ...state,
         entities: {
           ...state.entities,
-          [id]: {
-            ...state.entities[id],
+          [numericId]: {
+            ...state.entities[numericId],
             ...updatedData,
           },
         },
@@ -120,23 +118,24 @@ export const rolePermissionReducer = (
 
     case ROLE_PERMISSION_ACTION_TYPES.DELETE_ROLE_PERMISSION:
     case ROLE_PERMISSION_ACTION_TYPES.SINGLE_HARD_DELETE_ROLE_PERMISSION:
+      const deleteId = Number(action.payload);
       return {
         ...state,
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => key !== action.payload)
+          Object.entries(state.entities).filter(([key]) => Number(key) !== deleteId)
         ),
-        activeIds: state.activeIds.filter((cid) => cid !== action.payload),
+        activeIds: state.activeIds.filter((cid) => cid !== deleteId),
         totalCount: state.totalCount - 1,
         loading: false,
         error: null,
       };
 
     case ROLE_PERMISSION_ACTION_TYPES.MULTIHARD_DELETE_ROLE_PERMISSION:
-      const idsToDelete = action.payload;
+      const idsToDelete = action.payload.map(Number);
       return {
         ...state,
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => !idsToDelete.includes(key))
+          Object.entries(state.entities).filter(([key]) => !idsToDelete.includes(Number(key)))
         ),
         activeIds: state.activeIds.filter((id) => !idsToDelete.includes(id)),
         totalCount: state.totalCount - idsToDelete.length,
@@ -145,7 +144,7 @@ export const rolePermissionReducer = (
       };
 
     case ROLE_PERMISSION_ACTION_TYPES.MULTISOFT_DELETE_ROLE_PERMISSION:
-      const softDeleted = action.payload;
+      const softDeleted = action.payload.map(Number);
       const newTrash = softDeleted.reduce(
         (acc, id) => ({
           ...acc,
@@ -158,7 +157,7 @@ export const rolePermissionReducer = (
         trash: { ...state.trash, ...newTrash },
         trashIds: [...state.trashIds, ...softDeleted],
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([id]) => !softDeleted.includes(id))
+          Object.entries(state.entities).filter(([id]) => !softDeleted.includes(Number(id)))
         ),
         activeIds: state.activeIds.filter((id) => !softDeleted.includes(id)),
         loading: false,
@@ -166,7 +165,7 @@ export const rolePermissionReducer = (
       };
 
     case ROLE_PERMISSION_ACTION_TYPES.MULTI_RECOVER_ROLE_PERMISSION:
-      const recoveredIds = action.payload;
+      const recoveredIds = action.payload.map(Number);
       const recovered = recoveredIds.reduce(
         (acc, id) => ({
           ...acc,
@@ -179,7 +178,7 @@ export const rolePermissionReducer = (
         entities: { ...state.entities, ...recovered },
         activeIds: [...state.activeIds, ...recoveredIds],
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([id]) => !recoveredIds.includes(id))
+          Object.entries(state.trash).filter(([id]) => !recoveredIds.includes(Number(id)))
         ),
         trashIds: state.trashIds.filter((id) => !recoveredIds.includes(id)),
         loading: false,
@@ -187,7 +186,7 @@ export const rolePermissionReducer = (
       };
 
     case ROLE_PERMISSION_ACTION_TYPES.SINGLE_RECOVER_ROLE_PERMISSION:
-      const recoverId = action.payload;
+      const recoverId = Number(action.payload);
       const recoverItem = state.trash[recoverId];
       return {
         ...state,
@@ -198,7 +197,7 @@ export const rolePermissionReducer = (
         activeIds: [...state.activeIds, recoverId],
         trashIds: state.trashIds.filter((id) => id !== recoverId),
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([id]) => id !== recoverId)
+          Object.entries(state.trash).filter(([id]) => Number(id) !== recoverId)
         ),
         loading: false,
         error: null,

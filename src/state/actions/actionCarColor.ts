@@ -3,7 +3,7 @@ import { CARCOLOR_ACTION_TYPES } from "../actiontypes";
 export interface CARCOLOR {
   id: string;
   colorName: string;
-  colorCode: string;
+  colorCode?: string;
   daysUntilHardDelete: number;
 }
 

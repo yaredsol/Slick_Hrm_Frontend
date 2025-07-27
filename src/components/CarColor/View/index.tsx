@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tag
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -29,13 +30,16 @@ import CreateCarColor from "../Create";
 import Recovery from "../Recovery";
 import DetailCarColor from "../Detail";
 import type { MenuProps } from "antd";
-import { CARCOLOR } from "../../../state/actions/actionCarColor";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CarColor extends CARCOLOR {
+interface CarColor {
   id: string;
+  colorName: string;
+  colorCode?: string;
+  daysUntilHardDelete: number;
+  [key: string]: any;
 }
 
 interface NotifyState {
@@ -52,7 +56,7 @@ interface ConfirmDialog {
 }
 
 interface CarColorProps {
-  entities: Record<string, CARCOLOR>;
+  entities: Record<string, CarColor>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -114,12 +118,17 @@ const CarColor: React.FC<CarColorProps> = ({
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
-    .map((id) => ({ ...entities[id], id }))
+    .map((id) => ({ 
+      ...entities[id], 
+      id,
+      colorCode: entities[id].colorCode || 'Not specified'
+    }))
     .filter((carColor) => {
       if (!searchQuery) return true;
+      const searchLower = searchQuery.toLowerCase();
       return (
-        carColor.colorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carColor.colorCode.toLowerCase().includes(searchQuery.toLowerCase())
+        carColor.colorName.toLowerCase().includes(searchLower) ||
+        (carColor.colorCode && carColor.colorCode.toLowerCase().includes(searchLower))
       );
     });
 
@@ -156,8 +165,12 @@ const CarColor: React.FC<CarColorProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Colors List", 14, 15);
-    const headers = [["Color Name", "Color Code"]];
-    const data = dataSource.map((item) => [item.colorName, item.colorCode]);
+    const headers = [["Color Name", "Color Code", "Days Until Delete"]];
+    const data = dataSource.map((item) => [
+      item.colorName, 
+      item.colorCode,
+      item.daysUntilHardDelete.toString()
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -172,10 +185,6 @@ const CarColor: React.FC<CarColorProps> = ({
         fontSize: 10,
         cellPadding: 3,
         overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
       },
     });
     doc.save("car-colors-list.pdf");
@@ -202,6 +211,7 @@ const CarColor: React.FC<CarColorProps> = ({
     const currentData = dataSource.map((item) => [
       item.colorName,
       item.colorCode,
+      item.daysUntilHardDelete.toString()
     ]);
     const printContent = `
       <html>
@@ -216,6 +226,7 @@ const CarColor: React.FC<CarColorProps> = ({
               <tr>
                 <th>Color Name</th>
                 <th>Color Code</th>
+                <th>Days Until Delete</th>
               </tr>
             </thead>
             <tbody>
@@ -225,6 +236,7 @@ const CarColor: React.FC<CarColorProps> = ({
                 <tr>
                   <td>${row[0]}</td>
                   <td>${row[1]}</td>
+                  <td>${row[2]}</td>
                 </tr>
               `
                 )
@@ -257,11 +269,13 @@ const CarColor: React.FC<CarColorProps> = ({
   const csvData = dataSource.map((item) => ({
     colorName: item.colorName,
     colorCode: item.colorCode,
+    daysUntilHardDelete: item.daysUntilHardDelete.toString()
   }));
 
   const csvHeaders = [
     { label: "Color Name", key: "colorName" },
     { label: "Color Code", key: "colorCode" },
+    { label: "Days Until Delete", key: "daysUntilHardDelete" }
   ];
 
   const onSearch = (query: string) => {
@@ -282,10 +296,10 @@ const CarColor: React.FC<CarColorProps> = ({
     });
   };
 
-  const deleteError = (action: any) => {
+  const deleteError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete car color",
+      message: error?.message || "Failed to delete car color",
       type: "error",
     });
   };
@@ -345,15 +359,27 @@ const CarColor: React.FC<CarColorProps> = ({
       title: "Color Name",
       dataIndex: "colorName",
       key: "colorName",
-      sorter: (a: CarColor, b: CarColor) =>
-        a.colorName.localeCompare(b.colorName),
+      sorter: (a: CarColor, b: CarColor) => a.colorName.localeCompare(b.colorName),
     },
     {
       title: "Color Code",
       dataIndex: "colorCode",
       key: "colorCode",
-      sorter: (a: CarColor, b: CarColor) =>
-        a.colorCode.localeCompare(b.colorCode),
+      render: (colorCode: string) => (
+        colorCode === 'Not specified' ? 
+          <span>Not specified</span> : 
+          <Tag color={colorCode}>{colorCode}</Tag>
+      ),
+      sorter: (a: CarColor, b: CarColor) => 
+        (a.colorCode || '').localeCompare(b.colorCode || ''),
+    },
+    {
+      title: "Days Until Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => <span>{days} days</span>,
+      sorter: (a: CarColor, b: CarColor) => 
+        a.daysUntilHardDelete - b.daysUntilHardDelete,
     },
     {
       title: "Actions",

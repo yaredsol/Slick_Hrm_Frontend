@@ -2,9 +2,21 @@ import { CAR_ACTION_TYPES } from "../actiontypes";
 
 export interface CAR {
   id: string;
-  CARName: string;
-  CARAddress: string;
-  companyName: string;
+  carName: string;
+  carShortName: string;
+  carBodyTypeId: string;
+  carBrandId: string;
+  carColorId: string;  
+  carDriveTypeId: string;
+  fuelTypeId: string;
+  engineDescription?: string;
+  batteryCapacity?: string;
+  batteryFuelRange?: string;
+  topSpeed?: string;
+  year?: string;
+  transmission?: string;
+  noOfSeat?: string;
+  otherSpec?: string;
   daysUntilHardDelete: number;
 }
 

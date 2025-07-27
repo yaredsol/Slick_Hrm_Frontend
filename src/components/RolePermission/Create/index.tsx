@@ -1,65 +1,62 @@
 import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import { Button, Card, Form, Input, InputNumber, notification, Row, Col } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/campusActions";
-import { CAMPUS } from "../../../state/actions/actionCampus";
+import * as actionCreators from "../../../state/actionCreators/rolepermissionActions";
+import { ROLE_PERMISSION } from "../../../state/actions/actionRolePermission";
 
-interface CampusFormValues {
-  id?: string;
-  campusName: string;
-  description: string;
-  campusCode: string;
-  daysUntilHardDelete:number;
+interface RolePermissionFormValues {
+  id?: number;
+  roleId: number;
+  permissionId: number;
+  daysUntilHardDelete: number;
 }
 
-interface CreateCampusProps {
+interface CreateRolePermissionProps {
   viewMode: "new" | "edit";
-  selectedCampus?: CampusFormValues;
+  selectedRolePermission?: RolePermissionFormValues;
   closeedit: () => void;
   onSuccess?: () => void;
-  createCampus: (
-    data: CAMPUS,
+  createRolePermission: (
+    data: ROLE_PERMISSION,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  updateCampus: (
-    id: string,
-    data: Partial<CAMPUS>,
+  updateRolePermission: (
+    id: number,
+    data: Partial<ROLE_PERMISSION>,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
 }
 
-const initialFieldValues: CampusFormValues = {
-  campusName: "",
-  description: "",
-  campusCode: "",
+const initialFieldValues: RolePermissionFormValues = {
+  roleId: 0,
+  permissionId: 0,
   daysUntilHardDelete: 45,
 };
 
-const CreateCampus: React.FC<CreateCampusProps> = ({
+const CreateRolePermission: React.FC<CreateRolePermissionProps> = ({
   viewMode = "new",
-  selectedCampus,
+  selectedRolePermission,
   closeedit,
   onSuccess,
-  createCampus,
-  updateCampus,
+  createRolePermission,
+  updateRolePermission,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<CampusFormValues>(initialFieldValues);
+  const initialValues = useRef<RolePermissionFormValues>(initialFieldValues);
 
-  // Initialize form values
   useEffect(() => {
-    if (viewMode === "edit" && selectedCampus) {
-      initialValues.current = { ...selectedCampus };
-      form.setFieldsValue(selectedCampus);
+    if (viewMode === "edit" && selectedRolePermission) {
+      initialValues.current = { ...selectedRolePermission };
+      form.setFieldsValue(selectedRolePermission);
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
     }
-  }, [form, viewMode, selectedCampus]);
+  }, [form, viewMode, selectedRolePermission]);
 
   const handleError = (error: any) => {
     api.error({
@@ -70,19 +67,18 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
     });
   };
 
-  const onFinish = async (values: CampusFormValues) => {
+  const onFinish = async (values: RolePermissionFormValues) => {
     try {
-      const campusData: CAMPUS = {
-        id: viewMode === "edit" && selectedCampus?.id ? selectedCampus.id : "",
-        campusName: values.campusName,
-        campusCode: values.campusCode,
-        description: values.description || "",
+      const rolePermissionData: ROLE_PERMISSION = {
+        id: selectedRolePermission?.id ?? 0,
+        roleId: values.roleId,
+        permissionId: values.permissionId,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
-        await createCampus(
-          campusData,
+        await createRolePermission(
+          rolePermissionData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
@@ -90,10 +86,10 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
           },
           handleError
         );
-      } else if (selectedCampus?.id) {
-        await updateCampus(
-          selectedCampus.id,
-          campusData,
+      } else if (selectedRolePermission?.id) {
+        await updateRolePermission(
+          selectedRolePermission.id,
+          rolePermissionData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
@@ -107,14 +103,14 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues); // Always reset to empty values
+    form.setFieldsValue(initialFieldValues);
   };
 
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Campus" : "Update Campus"}
+        title={viewMode === "new" ? "Create Role Permission" : "Update Role Permission"}
         extra={
           <Button
             type="text"
@@ -126,72 +122,40 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" className="formcss" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="campusName"
-                label="Campus Name"
-                rules={[
-                  { required: true, message: "Please input campus name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
+                name="roleId"
+                label="Role ID"
+                rules={[{ required: true, message: "Please enter Role ID!" }]}
               >
-                <Input placeholder="Enter campus name" />
+                <InputNumber style={{ width: "100%" }} min={1} />
               </Form.Item>
+
               <Form.Item
-                name="campusCode"
-                label="Campus Code"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please input campus code!",
-                  },
-                  {
-                    pattern: /^[A-Z0-9-_]*$/,
-                    message:
-                      "Please use capital letters, numbers, hyphens, or underscores only!",
-                  },
-                ]}
+                name="permissionId"
+                label="Permission ID"
+                rules={[{ required: true, message: "Please enter Permission ID!" }]}
               >
-                <Input placeholder="Enter campus code" />
+                <InputNumber style={{ width: "100%" }} min={1} />
               </Form.Item>
             </Col>
 
-                    <Col span={12}>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={4} placeholder="Enter description" />
-          </Form.Item>
-
-          <Form.Item
-            name="daysUntilHardDelete"
-            label="Days Until Hard Delete"
-            rules={[
-              { required: true, message: "Please enter days until hard delete!" },
-              {
-                type: "number",
-                min: 0,
-                message: "Must be a positive number!"
-              }
-            ]}
-          >
-            <Input type="number" placeholder="Enter days until hard delete" />
-          </Form.Item>
+            <Col span={12}>
+              <Form.Item
+                name="daysUntilHardDelete"
+                label="Days Until Hard Delete"
+                rules={[
+                  { required: true, message: "Please enter days until hard delete!" },
+                  { type: "number", min: 0, message: "Must be a positive number!" },
+                ]}
+              >
+                <InputNumber style={{ width: "100%" }} min={0} />
+              </Form.Item>
 
               <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
-                >
+                <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
@@ -199,7 +163,6 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
                 </Button>
               </Form.Item>
             </Col>
-
           </Row>
         </Form>
       </Card>
@@ -210,8 +173,8 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
 const mapStateToProps = (state: any) => ({});
 
 const mapActionsToProps = {
-  createCampus: actionCreators.createCampus,
-  updateCampus: actionCreators.updateCampus,
+  createRolePermission: actionCreators.createRolePermission,
+  updateRolePermission: actionCreators.updateRolePermission,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCampus);
+export default connect(mapStateToProps, mapActionsToProps)(CreateRolePermission);

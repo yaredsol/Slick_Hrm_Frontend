@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react"; 
 import { Button, Card, Form, Input, notification, Row, Col, InputNumber } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -6,9 +6,9 @@ import * as actionCreators from "../../../state/actionCreators/carColorActions";
 import { CARCOLOR } from "../../../state/actions/actionCarColor";
 
 interface CarColorFormValues {
-  id?: string;
+  id: string;
   colorName: string;
-  colorCode: string;
+  colorCode?: string;
   daysUntilHardDelete: number;
 }
 
@@ -31,8 +31,8 @@ interface CreateCarColorProps {
 }
 
 const initialFieldValues: CarColorFormValues = {
+  id: "",
   colorName: "",
-  colorCode: "",
   daysUntilHardDelete: 45,
 };
 
@@ -151,10 +151,6 @@ const CreateCarColor: React.FC<CreateCarColorProps> = ({
                 name="colorCode"
                 label="Color Code"
                 rules={[
-                  {
-                    required: true,
-                    message: "Please input color code!",
-                  },
                   {
                     pattern: /^#[0-9A-Fa-f]{6}$/,
                     message: "Please enter a valid hex color code (e.g., #RRGGBB)",

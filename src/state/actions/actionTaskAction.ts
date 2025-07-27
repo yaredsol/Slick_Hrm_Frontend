@@ -1,29 +1,25 @@
 import { TASKACTION_ACTION_TYPES } from "../actiontypes";
 
 export interface TASKACTION {
-  id: string;
-  taskactionName: string;
-  taskactionAddress: string;
-  taskactioncompanyName: string;
-  daysUntilHardDelete: number;
+  id: number;
+  actionName: string;
+  actionDesciption?: string;
 }
 
 export interface TASKACTION_STATE {
-  entities: Record<string, TASKACTION>;
-  activeIds: string[];
+   entities: Record<number, TASKACTION>; 
+  activeIds: number[];   
   loading: boolean;
   error: string | null;
   lastUpdated?: number;
   totalCount: number;
 }
 
-// Action interfaces
+
 interface FetchAllAction {
   type: typeof TASKACTION_ACTION_TYPES.FETCH_ALL_TASKACTION;
   payload: TASKACTION[];
 }
-
-
 
 interface FetchTaskAction {
   type: typeof TASKACTION_ACTION_TYPES.FETCH_TASKACTION;

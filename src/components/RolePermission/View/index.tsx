@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/campusActions";
+import * as actionCreators from "../../../state/actionCreators/rolepermissionActions";
 import {
   Card,
   Table,
@@ -25,16 +25,19 @@ import {
   RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateCampus from "../Create";
+import CreateRolePermission from "../Create";
 import Recovery from "../Recovery";
-import DetailCampus from "../Detail";
+import DetailRolePermission from "../Detail";
 import type { MenuProps } from "antd";
-import { CAMPUS } from "../../../state/actions/actionCampus";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-interface Campus extends CAMPUS {
-  id: string;
+
+interface ROLE_PERMISSION {
+  id: number;
+  roleId: number;
+  permissionId: number;
+  daysUntilHardDelete: number;
 }
 
 interface NotifyState {
@@ -50,40 +53,40 @@ interface ConfirmDialog {
   onConfirm?: () => void;
 }
 
-interface CampusProps {
-  entities: Record<string, CAMPUS>;
-  activeIds: string[];
+interface RolePermissionProps {
+  entities: Record<number, ROLE_PERMISSION>;
+  activeIds: number[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
   fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
-  fetchAllCampuses: (
+  fetchAllRolePermissions: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
   Delete: (
-    id: string,
+    id: number,
     success: () => void,
     error: (error: any) => void
   ) => void;
-  multiSoftDeleteCampuses: (
-    ids: string[],
+  multiSoftDeleteRolePermissions: (
+    ids: number[],
     success: () => void,
     error: (error: any) => void
   ) => void;
 }
 
-const Campus: React.FC<CampusProps> = ({
+const RolePermission: React.FC<RolePermissionProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
   fetchCount,
   trashCount,
-  fetchAllCampuses,
+  fetchAllRolePermissions,
   Delete,
-  multiSoftDeleteCampuses,
+  multiSoftDeleteRolePermissions,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
@@ -91,8 +94,8 @@ const Campus: React.FC<CampusProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedCampus, setSelectedCampus] = useState<Campus | null>(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [selectedRolePermission, setSelectedRolePermission] = useState<ROLE_PERMISSION | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
@@ -114,16 +117,16 @@ const Campus: React.FC<CampusProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((campus) => {
+    .filter((rolePermission) => {
       if (!searchQuery) return true;
       return (
-        campus.campusName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        campus.campusCode.toLowerCase().includes(searchQuery.toLowerCase())
+        String(rolePermission.roleId).includes(searchQuery) ||
+        String(rolePermission.permissionId).includes(searchQuery)
       );
     });
 
   const refreshData = () => {
-    fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
+    fetchAllRolePermissions(onFetchAllSuccess, onFetchAllError, request);
     fetchCount(
       () => {},
       (error) => {
@@ -154,9 +157,13 @@ const Campus: React.FC<CampusProps> = ({
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Campuses List", 14, 15);
-    const headers = [["Campus Name", "Campus Code"]];
-    const data = dataSource.map((item) => [item.campusName, item.campusCode]);
+    doc.text("Role Permissions List", 14, 15);
+    const headers = [["Role ID", "Permission ID", "Days Until Hard Delete"]];
+    const data = dataSource.map((item) => [
+      item.roleId,
+      item.permissionId,
+      item.daysUntilHardDelete,
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -175,9 +182,10 @@ const Campus: React.FC<CampusProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
       },
     });
-    doc.save("campuses-list.pdf");
+    doc.save("role-permissions-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -199,22 +207,24 @@ const Campus: React.FC<CampusProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.campusName,
-      item.campusCode,
+      item.roleId,
+      item.permissionId,
+      item.daysUntilHardDelete,
     ]);
     const printContent = `
     <html>
       <head>
-        <title>Campuses List</title>
+        <title>Role Permissions List</title>
         ${printStyles}
       </head>
       <body>
-        <h1>Campuses List</h1>
+        <h1>Role Permissions List</h1>
         <table>
           <thead>
             <tr>
-              <th>Campus Name</th>
-              <th>Campus Code</th>
+              <th>Role ID</th>
+              <th>Permission ID</th>
+              <th>Days Until Hard Delete</th>
             </tr>
           </thead>
           <tbody>
@@ -224,6 +234,7 @@ const Campus: React.FC<CampusProps> = ({
               <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
+                <td>${row[2]}</td>
               </tr>
             `
               )
@@ -254,13 +265,15 @@ const Campus: React.FC<CampusProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    campusName: item.campusName,
-    campusCode: item.campusCode,
+    roleId: item.roleId,
+    permissionId: item.permissionId,
+    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
-    { label: "Campus Name", key: "campusName" },
-    { label: "Campus Code", key: "campusCode" },
+    { label: "Role ID", key: "roleId" },
+    { label: "Permission ID", key: "permissionId" },
+    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
@@ -276,7 +289,7 @@ const Campus: React.FC<CampusProps> = ({
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Campus is successfully Deleted!",
+      message: "Success Alert: Role Permission is successfully Deleted!",
       type: "success",
     });
   };
@@ -284,12 +297,12 @@ const Campus: React.FC<CampusProps> = ({
   const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete campus",
+      message: action?.message || "Failed to delete role permission",
       type: "error",
     });
   };
 
-  const onDelete = (id: string) => {
+  const onDelete = (id: number) => {
     setConfirmDialog({
       isOpen: false,
       title: "",
@@ -305,15 +318,15 @@ const Campus: React.FC<CampusProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCampuses(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteRolePermissions(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
-  const showDeleteConfirm = (id: string) => {
+  const showDeleteConfirm = (id: number) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this campus?",
+      title: "Are you sure you want to delete this role permission?",
       subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
+        "The data will be in trash for the specified days and can be recovered",
       onConfirm: () => onDelete(id),
     });
   };
@@ -322,9 +335,9 @@ const Campus: React.FC<CampusProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected campuses?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected role permissions?`,
       subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
+        "The data will be in trash for the specified days and can be recovered",
       onConfirm: () => onBulkDelete(),
     });
   };
@@ -334,37 +347,42 @@ const Campus: React.FC<CampusProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch campuses",
+      message: error?.message || "Failed to fetch role permissions",
       type: "error",
     });
   };
 
   const columns = [
     {
-      title: "Campus",
-      dataIndex: "campusName",
-      key: "campusName",
-      sorter: (a: Campus, b: Campus) =>
-        a.campusName.localeCompare(b.campusName),
+      title: "Role ID",
+      dataIndex: "roleId",
+      key: "roleId",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.roleId - b.roleId,
     },
     {
-      title: "Campus Code",
-      dataIndex: "campusCode",
-      key: "campusCode",
-      sorter: (a: Campus, b: Campus) =>
-        a.campusCode.localeCompare(b.campusCode),
+      title: "Permission ID",
+      dataIndex: "permissionId",
+      key: "permissionId",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.permissionId - b.permissionId,
+    },
+    {
+      title: "Days Until Hard Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) =>
+        a.daysUntilHardDelete - b.daysUntilHardDelete,
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: Campus) => (
+      render: (_: any, record: ROLE_PERMISSION) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCampus(record);
+              setSelectedRolePermission(record);
               setViewMode("edit");
             }}
           />
@@ -373,7 +391,7 @@ const Campus: React.FC<CampusProps> = ({
             icon={<InfoCircleOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCampus(record);
+              setSelectedRolePermission(record);
               setViewMode("detail");
             }}
           />
@@ -392,12 +410,18 @@ const Campus: React.FC<CampusProps> = ({
   ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
+    setSelectedRowKeys(newSelectedRowKeys as number[]);
   };
 
   const rowSelection = {
-    selectedRowKeys,
-    onChange: onSelectChange,
+    selectedRowKeys: selectedRowKeys.map(String),
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys.map(key => Number(key)));
+    },
+    getCheckboxProps: (record: ROLE_PERMISSION) => ({
+      disabled: !record.id,
+      id: String(record.id),
+    }),
   };
 
   const exportMenuItems: MenuProps["items"] = [
@@ -429,7 +453,7 @@ const Campus: React.FC<CampusProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="campuses-list.csv"
+        filename="role-permissions-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
@@ -450,7 +474,7 @@ const Campus: React.FC<CampusProps> = ({
       </Modal>
 
       <Card
-        title="Campuses"
+        title="Role Permissions"
         extra={
           viewMode !== "list" ? (
             <Button
@@ -469,11 +493,11 @@ const Campus: React.FC<CampusProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedCampus(null);
+                  setSelectedRolePermission(null);
                   setViewMode("new");
                 }}
               >
-                Create Campus
+                Create Role Permission
               </Button>
               {selectedRowKeys.length > 0 && (
                 <Button type="primary" danger onClick={showBulkDeleteConfirm}>
@@ -496,7 +520,7 @@ const Campus: React.FC<CampusProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by campus name or code"
+              placeholder="Search by role ID or permission ID"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -505,7 +529,7 @@ const Campus: React.FC<CampusProps> = ({
             <div ref={tableRef}>
               <Table
                 loading={loading}
-                rowKey="id"
+                rowKey={(record) => String(record.id)}
                 size="small"
                 dataSource={dataSource}
                 columns={columns}
@@ -514,7 +538,7 @@ const Campus: React.FC<CampusProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} campuses`,
+                    `${range[0]}-${range[1]} of ${total} role permissions`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -528,45 +552,45 @@ const Campus: React.FC<CampusProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No campuses found" }}
+                locale={{ emptyText: "No role permissions found" }}
               />
             </div>
           </>
         )}
         {viewMode === "new" && (
-          <CreateCampus
+          <CreateRolePermission
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Campus created successfully!",
+                message: "Role permission created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "edit" && selectedCampus && (
-          <CreateCampus
+        {viewMode === "edit" && selectedRolePermission && (
+          <CreateRolePermission
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedCampus={selectedCampus}
+            selectedRolePermission={selectedRolePermission}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Campus updated successfully!",
+                message: "Role permission updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "detail" && selectedCampus && (
-          <DetailCampus
+        {viewMode === "detail" && selectedRolePermission && (
+          <DetailRolePermission
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedCampus={selectedCampus}
+            selectedRolePermission={selectedRolePermission}
           />
         )}
         {viewMode === "recover" && (
@@ -584,18 +608,18 @@ const Campus: React.FC<CampusProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.CAMPUS_REDUCER.entities,
-  activeIds: state.CAMPUS_REDUCER.activeIds,
-  loading: state.CAMPUS_REDUCER.loading,
-  totalCount: state.CAMPUS_REDUCER.totalCount,
-  trashCount: state.CAMPUS_REDUCER.trashCount,
+  entities: state.ROLE_PERMISSION_REDUCER.entities,
+  activeIds: state.ROLE_PERMISSION_REDUCER.activeIds,
+  loading: state.ROLE_PERMISSION_REDUCER.loading,
+  totalCount: state.ROLE_PERMISSION_REDUCER.totalCount,
+  trashCount: state.ROLE_PERMISSION_REDUCER.trashCount,
 });
 
 const mapActionsToProps = {
-  fetchAllCampuses: actionCreators.fetchAllCampuses,
-  Delete: actionCreators.deleteCampus,
-  multiSoftDeleteCampuses: actionCreators.multiSoftDeleteCampuses,
-  fetchCount: actionCreators.fetchCount,
+  fetchAllRolePermissions: actionCreators.fetchAllRolePermissions,
+  Delete: actionCreators.deleteRolePermission,
+  multiSoftDeleteRolePermissions: actionCreators.multiSoftDeleteRolePermissions,
+  fetchCount: actionCreators.fetchRolePermissionCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(Campus);
+export default connect(mapStateToProps, mapActionsToProps)(RolePermission);

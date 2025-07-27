@@ -10,12 +10,10 @@ const initialState: TASKACTION_STATE = {
   totalCount: 0,
 };
 
-const normalizeTaskAction = (data: any): TASKACTION => ({
+const normalizeTaskAction = (data: TASKACTION): TASKACTION => ({
   id: data.id,
-  taskactionName: data.taskactionName,
-  taskactionAddress: data.taskactionAddress,
-  taskactioncompanyName: data.taskactioncompanyName,
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  actionName: data.actionName,
+  actionDesciption: data.actionDesciption,
 });
 
 export const taskactionReducer = (
@@ -24,7 +22,8 @@ export const taskactionReducer = (
 ): TASKACTION_STATE => {
   switch (action.type) {
     case TASKACTION_ACTION_TYPES.FETCH_ALL_TASKACTION: {
-      if (!action.payload || !Array.isArray(action.payload)) {
+      const payload = action.payload as TASKACTION[];
+      if (!payload || !Array.isArray(payload)) {
         return {
           ...state,
           loading: false,
@@ -32,7 +31,7 @@ export const taskactionReducer = (
         };
       }
 
-      const all = action.payload.map(normalizeTaskAction);
+      const all = payload.map(normalizeTaskAction);
       return {
         ...state,
         entities: all.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
@@ -45,7 +44,8 @@ export const taskactionReducer = (
     }
 
     case TASKACTION_ACTION_TYPES.FETCH_TASKACTION: {
-      if (!action.payload || !Array.isArray(action.payload)) {
+      const payload = action.payload as TASKACTION[];
+      if (!payload || !Array.isArray(payload)) {
         return {
           ...state,
           loading: false,
@@ -53,7 +53,7 @@ export const taskactionReducer = (
         };
       }
 
-      const fetched = action.payload.map(normalizeTaskAction);
+      const fetched = payload.map(normalizeTaskAction);
       return {
         ...state,
         entities: {
@@ -67,7 +67,8 @@ export const taskactionReducer = (
     }
 
     case TASKACTION_ACTION_TYPES.FETCH_BY_ID_TASKACTION: {
-      if (!action.payload || typeof action.payload !== "object") {
+      const payload = action.payload as TASKACTION;
+      if (!payload || typeof payload !== "object") {
         return {
           ...state,
           loading: false,
@@ -75,7 +76,7 @@ export const taskactionReducer = (
         };
       }
 
-      const single = normalizeTaskAction(action.payload as TASKACTION);
+      const single = normalizeTaskAction(payload);
       return {
         ...state,
         entities: {
@@ -92,7 +93,8 @@ export const taskactionReducer = (
     }
 
     case TASKACTION_ACTION_TYPES.CREATE_TASKACTION: {
-      if (!action.payload || typeof action.payload !== "object") {
+      const payload = action.payload as TASKACTION;
+      if (!payload || typeof payload !== "object") {
         return {
           ...state,
           loading: false,
@@ -100,7 +102,7 @@ export const taskactionReducer = (
         };
       }
 
-      const newItem = normalizeTaskAction(action.payload as TASKACTION);
+      const newItem = normalizeTaskAction(payload);
       return {
         ...state,
         entities: {

@@ -17,8 +17,12 @@ const normalizeCustomer = (data: any): CUSTOMER => ({
   id: data.id,
   customerName: data.customerName,
   customerAddress: data.customerAddress,
+  website: data.website,
   email: data.email,
-  phoneNumber: data.phoneNumber,
+  mobileNo: data.mobileNo,
+  officePhone: data.officePhone,
+  tinNo: data.tinNo,
+  daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
 export const customerReducer = (

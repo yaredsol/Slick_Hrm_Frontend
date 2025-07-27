@@ -6,7 +6,7 @@ import { connect } from "react-redux";
 interface CarColorDetail {
   id: string;
   colorName: string;
-  colorCode: string;
+  colorCode?: string;
   daysUntilHardDelete: number;
 }
 
@@ -56,24 +56,26 @@ const DetailCarColor = ({ ...props }) => {
                 Color Code
               </label>
               <Input
-                value={selectedCarColor.colorCode}
+                value={selectedCarColor.colorCode || 'Not specified'}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
-              <div style={{ marginTop: 8 }}>
-                <Tag 
-                  color={selectedCarColor.colorCode} 
-                  style={{ 
-                    width: '100%', 
-                    height: 30, 
-                    textAlign: 'center',
-                    lineHeight: '30px'
-                  }}
-                >
-                  Color Preview
-                </Tag>
-              </div>
+              {selectedCarColor.colorCode && (
+                <div style={{ marginTop: 8 }}>
+                  <Tag 
+                    color={selectedCarColor.colorCode} 
+                    style={{ 
+                      width: '100%', 
+                      height: 30, 
+                      textAlign: 'center',
+                      lineHeight: '30px'
+                    }}
+                  >
+                    Color Preview
+                  </Tag>
+                </div>
+              )}
             </div>
           </Col>
         </Row>
