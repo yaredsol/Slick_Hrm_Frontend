@@ -3,11 +3,14 @@ import { SUPPLIER_ACTION_TYPES } from "../actiontypes";
 // Supplier entity interface
 export interface SUPPLIER {
   id: string;
-  supplierName: string;
-  contactPerson: string;
-  phoneNumber: string;
-  supplierAddress: string; 
-  email?: string;
+  name: string;
+  address: string;
+  website: string;
+  email: string; 
+  mobileNo?: string;
+  officePhone?: string;
+  tinNo?: string;
+  supplierTypeId?: string;
   daysUntilHardDelete: number;
 }
 

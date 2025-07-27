@@ -1,664 +1,645 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/transportperformaAction"; // <-- adjust path & name
-import {
-  Card,
-  Table,
-  Button,
-  Input,
-  Space,
-  notification,
-  Dropdown,
-  Modal,
-} from "antd";
-import {
-  CloseCircleOutlined,
-  SearchOutlined,
-  DownOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
-  PlusOutlined,
-  EditOutlined,
-  InfoCircleOutlined,
-  DeleteOutlined,
-  PrinterOutlined,
-  RestOutlined,
-} from "@ant-design/icons";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import * as actionCreators from "../../../state/actionCreators/performaAction";
+import CreateProforma from "../Create";
+import EditPerforma from "../Edit";
+import DetailProforma from "../Detail";
+import { Grid, IconButton, Paper, Tooltip } from "@mui/material";
+import { Typographyh6 } from "../../../uicontrols/Typography";
+import Button from "@mui/material/Button";
+import AddIcon from "@mui/icons-material/AddTask";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPrint, faEdit, faArchive } from "@fortawesome/free-solid-svg-icons";
+import Notification from "../../../uicontrols/Notification";
+import Controls from "../../../uicontrols/commonFormControls/Controls";
+import { Card, Dropdown, Input, Menu, Space, Table } from "antd";
+import { CollectionQuery } from "../../../shared/collection-query/collection.model";
+import { userStorageService } from "../../../shared/service/user-storage-services";
+import { useNavigate } from "react-router-dom";
 import { CSVLink } from "react-csv";
-import type { MenuProps } from "antd";
+import exportPDF from "../../../shared/service/importPdf";
+import { PDF } from "../../../shared/service/model/pdf";
+import { DownOutlined } from "@ant-design/icons";
+import { useReactToPrint } from "react-to-print";
+import Backdrop from "@mui/material/Backdrop";
+import Box from "@mui/material/Box";
+import Modal from "@mui/material/Modal";
+import Fade from "@mui/material/Fade";
+import Typography from "@mui/material/Typography";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
+import OpenInBrowserIcon from "@mui/icons-material/OpenInBrowser";
+import { BreadCrumb } from "../../../uicontrols/BreadCrumb";
+import IconDashboard from "@mui/icons-material/Dashboard";
+import SendWarehouseReq from "../SendWarehouseReq";
+import PersonIcon from '@mui/icons-material/Person';
+import { appUrl } from "../../../AppURI";
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 
-interface TransportPerforma {
-  id: string;
-  transportPerformaNo: string;
-  transportDate: string;
-  vehiclePlateNo: string;
-  driverName: string;
-  performedBy: string;
-  daysUntilHardDelete: number;
+const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    right: "25%",
+    transform: "translate(-50%, -50%)",
+    width: 800,
+    bgcolor: "background.paper",
+    border: "2px solid gray",
+    boxShadow: 10,
+    borderRadius: 2,
+    p: 4,
+    overflow: "scroll",
+    height: "95%",
+    display: "block",
+};
+
+interface CONTROL_STATE {
+    name: string
+    referenceNumber: string
 }
 
-interface NotifyState {
-  isOpen: boolean;
-  message: string;
-  type: "success" | "error" | "info" | "warning";
-}
+const initialFieldValues: CONTROL_STATE = {
+    name: "",
+    referenceNumber: "",
+};
 
-interface ConfirmDialog {
-  isOpen: boolean;
-  title: string;
-  subTitle: string;
-  onConfirm?: () => void;
-}
+const typographydata = {
+    data: "Proforma Invoice",
+};
 
-interface TransportPerformaProps {
-  entities: Record<string, TransportPerforma>;
-  activeIds: string[];
-  loading: boolean;
-  totalCount: number;
-  trashCount: number;
-  fetchCount: (
-    onSuccess: () => void,
-    onError: (error: any) => void
-  ) => void;
-  fetchAllTransportPerformas: (
-    success: () => void,
-    error: (error: any) => void,
-    request: any
-  ) => void;
-  Delete: (
-    id: string,
-    success: () => void,
-    error: (error: any) => void
-  ) => void;
-  multiSoftDeleteTransportPerformas: (
-    ids: string[],
-    success: () => void,
-    error: (error: any) => void
-  ) => void;
-}
+const breadcrumpdata = [
+    {
+        urllink: "/home",
+        icon: <IconDashboard />,
+        label: "Home",
+    },
+    {
+        icon: <PersonIcon />,
 
-const TransportPerforma: React.FC<TransportPerformaProps> = ({
-  entities,
-  activeIds,
-  loading,
-  totalCount,
-  trashCount,
-  fetchCount,
-  fetchAllTransportPerformas,
-  Delete,
-  multiSoftDeleteTransportPerformas,
-}) => {
-  const [pageSize, setPageSize] = useState(10);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover"
-  >("list");
-  const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedTransportPerforma, setSelectedTransportPerforma] = useState<
-    TransportPerforma | null
-  >(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const [request, setRequest] = useState<any>({
-    pageNumber: 1,
-    pageSize: 10,
-    filters: [],
-  });
-  const [notify, setNotify] = useState<NotifyState>({
-    isOpen: false,
-    message: "",
-    type: "info",
-  });
-  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
-    isOpen: false,
-    title: "",
-    subTitle: "",
-  });
-  const [searchQuery, setSearchQuery] = useState("");
-  const [api, contextHolder] = notification.useNotification();
-  const csvLinkRef = useRef<any>(null);
+        label: "Client",
+    },
+    {
+        icon: "",
+        label: "Proforma Invoice",
+    },
+];
 
-  const dataSource = activeIds
-    .map((id) => ({ ...entities[id], id }))
-    .filter((item) => {
-      if (!searchQuery) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        item.transportPerformaNo.toLowerCase().includes(q) ||
-        item.vehiclePlateNo.toLowerCase().includes(q) ||
-        item.driverName.toLowerCase().includes(q) ||
-        item.performedBy.toLowerCase().includes(q)
-      );
+const Proforma = ({ ...props }) => {
+    const [pageSize, setPageSize] = useState(10);
+    const [pageNumber, setPageNumber] = useState(5);
+    const [isLoading, setIsLoading] = useState(false);
+    const [viewMode, setViewMode] = useState("list");
+    const [selectedProforma, setselectedProforma] = useState();
+    const navigate = useNavigate();
+    const [open, setOpen] = React.useState(false);
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+    const [request, setRequest] = useState<CollectionQuery>({
+        pageNumber: 1,
+        pageSize: 5,
+        filters: [],
     });
-
-  const refreshData = () => {
-    fetchAllTransportPerformas(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
-      () => {},
-      (error) => {
-        setNotify({
-          isOpen: true,
-          message: error || "Failed to fetch trash count",
-          type: "error",
+    useEffect(() => {
+        if (userStorageService.currentUserPermission("View Proforma Invoice") === false) {
+            navigate("/unauthorizedPrivilege");
+        }
+    }, []);
+    const onSearch = (query: string) => {
+        setRequest((prev) => {
+            return { ...prev, search: query };
         });
-      }
-    );
-  };
-
-  useEffect(() => {
-    refreshData();
-  }, [request, fetchCount]);
-
-  useEffect(() => {
-    if (notify.isOpen) {
-      api[notify.type]({
-        message: notify.message,
-        placement: "topRight",
-        duration: 4.5,
-      });
-      setNotify((prev) => ({ ...prev, isOpen: false }));
-    }
-  }, [notify, api]);
-
-  const handleExportPdf = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text("Transport Performa List", 14, 15);
-    const headers = [
-      [
-        "Performa No",
-        "Date",
-        "Vehicle Plate No",
-        "Driver Name",
-        "Performed By",
-      ],
-    ];
-    const data = dataSource.map((item) => [
-      item.transportPerformaNo,
-      item.transportDate,
-      item.vehiclePlateNo,
-      item.driverName,
-      item.performedBy,
-    ]);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-        3: { cellWidth: "auto" },
-        4: { cellWidth: "auto" },
-      },
-    });
-    doc.save("transport-performa-list.pdf");
-  };
-
-  const handleExportCsv = () => {
-    if (csvLinkRef.current) {
-      csvLinkRef.current.link.click();
-    }
-  };
-
-  const handlePrint = () => {
-    const printStyles = `
-      <style>
-        @page { size: auto; margin: 5mm; }
-        body { margin: 0; padding: 20px; }
-        h1 { text-align: center; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; font-weight: bold; }
-        .no-print { display: none; }
-      </style>
-    `;
-    const currentData = dataSource.map((item) => [
-      item.transportPerformaNo,
-      item.transportDate,
-      item.vehiclePlateNo,
-      item.driverName,
-      item.performedBy,
-    ]);
-    const printContent = `
-      <html>
-        <head>
-          <title>Transport Performa List</title>
-          ${printStyles}
-        </head>
-        <body>
-          <h1>Transport Performa List</h1>
-          <table>
-            <thead>
-              <tr>
-                <th>Performa No</th>
-                <th>Date</th>
-                <th>Vehicle Plate No</th>
-                <th>Driver Name</th>
-                <th>Performed By</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${currentData
-                .map(
-                  (row) => `
-                <tr>
-                  <td>${row[0]}</td>
-                  <td>${row[1]}</td>
-                  <td>${row[2]}</td>
-                  <td>${row[3]}</td>
-                  <td>${row[4]}</td>
-                </tr>
-              `
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
     };
-    document.body.appendChild(iframe);
-    iframe.contentDocument?.open();
-    iframe.contentDocument?.write(printContent);
-    iframe.contentDocument?.close();
-  };
-
-  const csvData = dataSource.map((item) => ({
-    transportPerformaNo: item.transportPerformaNo,
-    transportDate: item.transportDate,
-    vehiclePlateNo: item.vehiclePlateNo,
-    driverName: item.driverName,
-    performedBy: item.performedBy,
-  }));
-
-  const csvHeaders = [
-    { label: "Performa No", key: "transportPerformaNo" },
-    { label: "Date", key: "transportDate" },
-    { label: "Vehicle Plate No", key: "vehiclePlateNo" },
-    { label: "Driver Name", key: "driverName" },
-    { label: "Performed By", key: "performedBy" },
-  ];
-
-  const onSearch = (query: string) => {
-    setSearchQuery(query);
-    setRequest((prev: any) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
-  };
-
-  const DeleteSuccess = () => {
-    setSelectedRowKeys([]);
-    refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Success Alert: Transport Performa deleted successfully!",
-      type: "success",
+    const [notify, setNotify] = useState({
+        isOpen: false,
+        message: "",
+        type: "",
     });
-  };
-
-  const DeleteError = (action: any) => {
-    setNotify({
-      isOpen: true,
-      message: action?.message || "Failed to delete transport performa",
-      type: "error",
+    const [confirmDialog, setConfirmDialog] = useState({
+        isOpen: false,
+        title: "",
+        subTitle: "",
     });
-  };
+    // *********** Code Started For:- Notification and Confirmation Dialog UseState is define here.***********
+    const DeleteSuccess = () => {
+        setSelectedRowKeys([]);
+        setIsLoading(false);
 
-  const onDelete = (id: string) => {
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    Delete(id, DeleteSuccess, DeleteError);
-  };
-
-  const onBulkDelete = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    multiSoftDeleteTransportPerformas(selectedRowKeys, DeleteSuccess, DeleteError);
-  };
-
-  const showDeleteConfirm = (id: string) => {
-    setConfirmDialog({
-      isOpen: true,
-      title: "Are you sure you want to delete this transport performa?",
-      subTitle:
-        "The data will be in trash for the configured days and can be recovered and restored.",
-      onConfirm: () => onDelete(id),
-    });
-  };
-
-  const showBulkDeleteConfirm = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected transport performas?`,
-      subTitle:
-        "The data will be in trash for the configured days and can be recovered and restored.",
-      onConfirm: () => onBulkDelete(),
-    });
-  };
-
-  const onFetchAllSuccess = () => {};
-
-  const onFetchAllError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error?.message || "Failed to fetch transport performas",
-      type: "error",
-    });
-  };
-
-  const columns = [
-    {
-      title: "Performa No",
-      dataIndex: "transportPerformaNo",
-      key: "transportPerformaNo",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.transportPerformaNo.localeCompare(b.transportPerformaNo),
-    },
-    {
-      title: "Date",
-      dataIndex: "transportDate",
-      key: "transportDate",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.transportDate.localeCompare(b.transportDate),
-    },
-    {
-      title: "Vehicle Plate No",
-      dataIndex: "vehiclePlateNo",
-      key: "vehiclePlateNo",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.vehiclePlateNo.localeCompare(b.vehiclePlateNo),
-    },
-    {
-      title: "Driver Name",
-      dataIndex: "driverName",
-      key: "driverName",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.driverName.localeCompare(b.driverName),
-    },
-    {
-      title: "Performed By",
-      dataIndex: "performedBy",
-      key: "performedBy",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.performedBy.localeCompare(b.performedBy),
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_: any, record: TransportPerforma) => (
-        <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
-        </Space>
-      ),
-    },
-  ];
-
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
-  };
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: onSelectChange,
-  };
-
-  const exportMenuItems: MenuProps["items"] = [
-    {
-      key: "pdf",
-      label: "Export as PDF",
-      icon: <FilePdfOutlined />,
-      onClick: handleExportPdf,
-    },
-    {
-      key: "csv",
-      label: "Export as CSV",
-      icon: <FileExcelOutlined />,
-      onClick: handleExportCsv,
-    },
-    {
-      key: "print",
-      label: "Print",
-      icon: <PrinterOutlined />,
-      onClick: handlePrint,
-    },
-  ];
-
-  return (
-    <div className="appcontainer">
-      {contextHolder}
-
-      <CSVLink
-        ref={csvLinkRef}
-        data={csvData}
-        headers={csvHeaders}
-        filename="transport-performa-list.csv"
-        className="hidden-csv-link"
-        style={{ display: "none" }}
-        target="_blank"
-      />
-
-      <Modal
-        title={confirmDialog.title}
-        open={confirmDialog.isOpen}
-        onOk={confirmDialog.onConfirm}
-        onCancel={() =>
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        setNotify({
+            isOpen: true,
+            message: "Success Alert:- Proforma Invoice is successfully Deleted.",
+            type: "primary",
+        });
+    };
+    const DeleteError = (action: any) => {
+        setIsLoading(false);
+        setNotify({
+            isOpen: true,
+            message: action,
+            type: "error",
+        });
+    };
+    // ***********Code Started For:- Delete Popup called by edit icon button clicked***********
+    //@ts-ignore
+    const onDelete = (id) => {
+        setConfirmDialog({
+            ...confirmDialog,
+            isOpen: false,
+        });
+        try {
+            props.deleteProforma(id, DeleteSuccess, DeleteError);
+        } catch {
+            DeleteError();
         }
-        okText="Yes, delete it"
-        okType="danger"
-        cancelText="No, cancel"
-      >
-        <p>{confirmDialog.subTitle}</p>
-      </Modal>
+    };
 
-      <Card
-        title="Transport Performa"
-        extra={
-          viewMode !== "list" ? (
-            <Button
-              type="text"
-              icon={<CloseCircleOutlined />}
-              onClick={() => setViewMode("list")}
-            />
-          ) : (
-            <Space>
-              <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
-                <Button>
-                  Export <DownOutlined />
-                </Button>
-              </Dropdown>
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  setSelectedTransportPerforma(null);
-                  setViewMode("new");
-                }}
-              >
-                Create Transport Performa
-              </Button>
-              {selectedRowKeys.length > 0 && (
-                <Button
-                  type="primary"
-                  danger
-                  onClick={showBulkDeleteConfirm}
-                >
-                  Delete Selected ({selectedRowKeys.length})
-                </Button>
-              )}
-              <Button
-                type="primary"
-                icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
-              >
-                Trash({trashCount ?? 0})
-              </Button>
-            </Space>
-          )
-        }
-      >
-        {viewMode === "list" && (
-          <>
-            <Input
-              placeholder="Search by performa no, vehicle plate, driver or performed by"
-              prefix={<SearchOutlined />}
-              onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 400 }}
-              allowClear
-            />
-            <div ref={tableRef}>
-              <Table
-                loading={loading}
-                rowKey="id"
-                size="small"
-                dataSource={dataSource}
-                columns={columns}
-                pagination={{
-                  current: pageNumber,
-                  pageSize: pageSize,
-                  total: totalCount,
-                  showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} transport performas`,
-                  onChange: (page, size) => {
-                    setPageNumber(page);
-                    setPageSize(size);
-                    setRequest((prev: any) => ({
-                      ...prev,
-                      pageNumber: page,
-                      pageSize: size,
-                    }));
-                  },
-                  showSizeChanger: true,
-                  pageSizeOptions: ["10", "20", "50", "100"],
-                }}
-                rowSelection={rowSelection}
-                locale={{ emptyText: "No transport performas found" }}
-              />
-            </div>
-          </>
-        )}
+    //@ts-ignore
 
-        {/* 
-          For viewMode === 'new', 'edit', 'detail', 'recover' 
-          you should create & import corresponding components similar to CreateCampus, DetailCampus, Recovery
-          e.g. CreateTransportPerforma, DetailTransportPerforma, RecoveryTransportPerforma 
-          and render here, passing props similarly. 
-          For now, I'll just leave placeholders. 
-        */}
+    const onFetchAllSuccess = () => {
+        setIsLoading(false);
+    };
 
-        {viewMode === "new" && (
-          <div>
-            {/* TODO: Replace with your CreateTransportPerforma component */}
-            <h3>New Transport Performa form goes here</h3>
-            <Button onClick={() => setViewMode("list")}>Cancel</Button>
-          </div>
-        )}
+    const onFetchAllError = () => {
+        setIsLoading(false);
+    };
+    useEffect(() => {
+        setIsLoading(true);
+        props.fetchAllProforma(onFetchAllSuccess, onFetchAllError, request);
+    }, [request]);
 
-        {viewMode === "edit" && selectedTransportPerforma && (
-          <div>
-            {/* TODO: Replace with your EditTransportPerforma component */}
-            <h3>Edit Transport Performa form goes here</h3>
-            <Button onClick={() => setViewMode("list")}>Cancel</Button>
-          </div>
-        )}
+    const componentRef = useRef<HTMLTableElement>(null);
+    const ProformaPrint = useReactToPrint({
+        content: () => componentRef.current,
+        documentTitle: "Company",
+    });
 
-        {viewMode === "detail" && selectedTransportPerforma && (
-          <div>
-            {/* TODO: Replace with your DetailTransportPerforma component */}
-            <h3>Detail Transport Performa view goes here</h3>
-            <Button onClick={() => setViewMode("list")}>Close</Button>
-          </div>
-        )}
+    const ProformaPrintAction = () => {
+        ProformaPrint();
+    };
+    const dataSource: any[] = props.performastate;
+    const columnsList: any = [
 
-        {viewMode === "recover" && (
-          <div>
-            {/* TODO: Replace with your RecoveryTransportPerforma component */}
-            <h3>Recovery view goes here</h3>
-            <Button onClick={() => setViewMode("list")}>Close</Button>
-          </div>
-        )}
-      </Card>
-    </div>
-  );
+        {
+            title: "Proforma Invoice",
+            key: "clientName",
+            dataIndex: "clientName",
+        },
+        {
+            title: "Reference Number",
+            key: "referenceNumber",
+            dataIndex: "referenceNumber",
+        },
+        {
+            title: "Status",
+            key: "status",
+            dataIndex: "status",
+        },
+        {
+            title: "Action",
+            key: "action",
+            render: (record: any) => {
+                return (
+                    <Space size="large">
+                        {record.status == "Pending" && userStorageService.currentUserPermission("Update Proforma Invoice") && (
+                            <Tooltip title="Edit">
+                                <IconButton
+                                    onClick={() => {
+                                        setselectedProforma(record);
+                                        setViewMode("edit");
+                                    }}
+                                    aria-label="edit"
+                                    color="primary"
+                                >
+                                    <FontAwesomeIcon icon={faEdit} fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {record.approvedFile.filePath != undefined && userStorageService.currentUserPermission("View Proforma Invoice") && (
+
+                            <Tooltip title="Delivery Order File">
+                                <IconButton
+                                    href={
+                                        appUrl +
+                                        `PerformaInvoices/download-file?filePath=${record.approvedFile.filePath}`
+                                    }
+                                    target="_blank"
+                                    aria-label="view-file"
+                                    color="primary"
+                                >
+                                    <InsertDriveFileIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {record.status == "Accepted" && record.isSendWearHouseRquesition == false && userStorageService.currentUserPermission("Update Proforma Invoice") && (
+
+                            <Tooltip title="Send Warehouse Req">
+                                <Button
+                                    color="primary"
+                                    variant="outlined"
+                                    onClick={() => {
+                                        setselectedProforma(record);
+                                        setViewMode("warehouseReq");
+                                    }}
+                                >
+                                    Send Warehouse Req
+                                </Button>
+                            </Tooltip>
+                        )}
+
+                        {userStorageService.currentUserPermission("View Proforma Invoice") && (
+
+                            <Tooltip title="Print">
+                                <IconButton
+                                    onClick={() => {
+                                        setselectedProforma(record);
+                                        setViewMode("detail");
+                                    }}
+                                    aria-label="print"
+                                    color="secondary"
+                                >
+                                    <FontAwesomeIcon icon={faPrint} fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {record.status == "Pending" && userStorageService.currentUserPermission("Delete Proforma Invoice") && (
+                            <Tooltip title="Delete">
+                                <IconButton
+                                    onClick={() => {
+                                        setConfirmDialog({
+                                            isOpen: true,
+                                            title: "Are you sure to delete",
+
+                                            //@ts-ignore
+                                            onConfirm: () => {
+                                                onDelete(record.id);
+                                            },
+                                        });
+                                    }}
+                                    aria-label="delete"
+                                    color="error"
+                                >
+                                    <FontAwesomeIcon icon={faArchive} fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+
+                    </Space>
+                );
+            },
+        },
+    ];
+    const columnsListForPrint: any = [
+        {
+            title: "Proforma Invoice",
+            key: "clientName",
+            dataIndex: "clientName",
+        },
+        {
+            title: "Reference Number",
+            dataIndex: "referenceNumber",
+            key: "referenceNumber",
+        },
+    ];
+
+    const exportAll = () => {
+        const visibleColumn = [
+            {
+                key: "clientName",
+                name: "Proforma Invoice",
+            },
+
+            {
+                key: "referenceNumber",
+                name: "Reference Number",
+            },
+        ];
+        const pdfConfig: PDF = {
+            fileName: "Proforma Invoice",
+            size: "A4",
+            title: "List of Proforma Invoice",
+            orientation: "portrait",
+            unit: "pt",
+
+        };
+        exportPDF({
+            items: props.performastate,
+            visibleColumn: visibleColumn,
+            pdfConfig: pdfConfig,
+        });
+    };
+
+    const execl = props.performastate;
+    const Execlheaders = [
+        {
+            label: "Proforma Invoice",
+            key: "name",
+        },
+        {
+            label: "Reference Number",
+            key: "referenceNumber",
+        },
+
+    ];
+
+    const menu = (
+        <Menu
+            items={[
+                {
+                    key: "1",
+                    label: <a onClick={exportAll}>PDF</a>,
+                },
+                {
+                    key: "2",
+                    label: (
+                        <CSVLink
+                            filename="Proforma Invoice"
+                            title="List of Proforma Invoice"
+                            data={execl}
+                            headers={Execlheaders}
+                        >
+                            Excel
+                        </CSVLink>
+                    ),
+                },
+                {
+                    key: "3",
+                    label: <a onClick={handleOpen}>Print</a>,
+                },
+            ]}
+        />
+    );
+
+    const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
+    const onSelectChange = (newSelectedRowKeys: any[], selectedRows: any[]) => {
+        setSelectedRowKeys(newSelectedRowKeys);
+    };
+    const rowSelection = {
+        selectedRowKeys,
+        onChange: onSelectChange,
+    };
+
+    return (
+        <div className="appcontainer">
+            {userStorageService.currentUserPermission("View Proforma Invoice") === true && (
+                <Grid container spacing={0}>
+                    <div className="row">
+                        <div className="pull-right">
+                            {/* BreadCrumpdata */}
+                            <Paper elevation={8} className="breadcrump">
+                                <BreadCrumb data={breadcrumpdata} />
+                            </Paper>
+                        </div>
+                    </div>
+                    <Grid item xs={12} sm={12}>
+                        <Paper elevation={8} className="viewholder">
+
+                            <div className="row">
+                                <div className="pull-left viewdesc">
+                                    {viewMode === "list" ? (
+                                        <Typographyh6 data={typographydata.data} />
+                                    ) : (
+                                        ""
+                                    )}
+                                </div>
+                                {viewMode == "list" && (
+                                    <>
+                                        <div className="pull-right viewbut">
+                                            {userStorageService.currentUserPermission(
+                                                "Create Proforma Invoice"
+                                            ) && (
+                                                    <Button
+                                                        variant="contained"
+                                                        startIcon={<AddIcon />}
+                                                        onClick={() => {
+                                                            setViewMode("new");
+                                                        }}
+                                                    >
+                                                        Create
+                                                    </Button>
+                                                )}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                            <div className="ag-theme-alpine flex">
+                                {viewMode === "list" && (
+                                    <Card className="w-full">
+                                        <div>
+                                            <div className="flex">
+                                                {/* export  */}
+                                                <div className="pull-left actionbut">
+                                                    <Dropdown
+                                                        overlay={menu}
+                                                        placement="bottom"
+                                                        arrow={{ pointAtCenter: true }}
+                                                    >
+                                                        <Button size="small" variant="contained">
+                                                            <div className="font-medium">
+                                                                Export DASHBOARD
+                                                            </div>
+                                                            <DownOutlined
+                                                                translate={undefined}
+                                                                style={{ marginLeft: "2px" }}
+                                                            />
+                                                        </Button>
+                                                    </Dropdown>
+
+                                                    <Modal
+                                                        aria-labelledby="transition-modal-title"
+                                                        aria-describedby="transition-modal-referenceNumber"
+                                                        open={open}
+                                                        onClose={handleClose}
+                                                        closeAfterTransition
+                                                        BackdropComponent={Backdrop}
+                                                        BackdropProps={{
+                                                            timeout: 500,
+                                                        }}
+                                                    >
+                                                        <Fade in={open}>
+                                                            <Box sx={style}>
+                                                                <Typography
+                                                                    id="transition-modal-title"
+                                                                    variant="h6"
+                                                                    component="h2"
+                                                                >
+                                                                    <Button
+                                                                        size="small"
+                                                                        variant="contained"
+                                                                        onClick={ProformaPrintAction}
+                                                                    >
+                                                                        Print
+                                                                    </Button>
+                                                                    <Button
+                                                                        size="small"
+                                                                        className="ml-4"
+                                                                        variant="contained"
+                                                                        color="error"
+                                                                        onClick={handleClose}
+                                                                    >
+                                                                        Cancel
+                                                                    </Button>
+                                                                </Typography>
+
+                                                                <div ref={componentRef}>
+                                                                    <Grid item xs={12}>
+                                                                        <div style={{ margin: "5%" }}>
+                                                                            <Grid container spacing={1}>
+                                                                                <Grid item xs={12}>
+                                                                                    <div className="unverheaderholder">
+                                                                                        <div
+                                                                                            className="rowb"
+                                                                                            style={{
+                                                                                                margin: "0px !important",
+                                                                                                display: "flex",
+                                                                                                flexWrap: "wrap",
+                                                                                            }}
+                                                                                        >
+                                                                                            <Grid
+                                                                                                item
+                                                                                                xs={6}
+                                                                                                style={{
+                                                                                                    textAlign: "center",
+                                                                                                    marginBottom: "50px",
+                                                                                                }}
+                                                                                            >
+                                                                                                <h1>
+                                                                                                    <b>KDH Engineering</b>
+                                                                                                </h1>
+                                                                                                <MailOutlineIcon /> 334 &nbsp;{" "}
+                                                                                                <PhoneInTalkIcon />
+                                                                                                251-47 83-19800
+                                                                                            </Grid>
+                                                                                            <Grid
+                                                                                                item
+                                                                                                xs={6}
+                                                                                                style={{
+                                                                                                    textAlign: "center",
+                                                                                                    marginBottom: "50px",
+                                                                                                }}
+                                                                                            >
+                                                                                                <h1>
+                                                                                                    <b>  </b>
+                                                                                                </h1>{" "}
+                                                                                                <OpenInBrowserIcon />{" "}
+
+                                                                                            </Grid>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <Table
+                                                                                        rowKey={(obj) => obj.id}
+                                                                                        size="small"
+                                                                                        dataSource={dataSource}
+                                                                                        columns={columnsListForPrint}
+                                                                                        pagination={false}
+                                                                                    />
+                                                                                </Grid>
+                                                                            </Grid>
+                                                                        </div>
+                                                                    </Grid>
+                                                                </div>
+                                                            </Box>
+                                                        </Fade>
+                                                    </Modal>
+                                                </div>
+
+                                                <div className="pull-right search">
+                                                    <div className="search-container">
+                                                        <div className="search">
+                                                            <Input
+                                                                placeholder="input search text"
+                                                                addonAfter="search"
+                                                                onKeyUp={(event: any) =>
+                                                                    onSearch(event.target.value)
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <Table
+                                                rowKey={(obj) => obj.id}
+                                                size="small"
+                                                dataSource={dataSource}
+                                                columns={columnsList}
+                                                pagination={{
+                                                    pageSize: pageSize,
+                                                    total: props.total,
+                                                    onChange: (pageNumber: any, pageSize: any) => {
+                                                        setPageNumber(pageNumber);
+                                                        setPageSize(pageSize);
+
+                                                    },
+                                                    defaultPageSize: 5,
+                                                }}
+                                            />
+                                        </div>
+                                    </Card>
+                                )}
+                            </div>
+
+                            {viewMode === "new" && (
+                                <div style={{ width: "100%" }}>
+                                    <CreateProforma
+                                        //@ts-ignore
+                                        closeedit={() => setViewMode("list")}
+                                        viewMode={viewMode}
+                                        selectedProforma={initialFieldValues}
+                                    />
+                                </div>
+                            )}
+                            {viewMode === "edit" && (
+                                <div style={{ width: "100%" }}>
+                                    <EditPerforma
+                                        //@ts-ignore
+                                        closeedit={() => setViewMode("list")}
+                                        viewMode={viewMode}
+                                        selectedProforma={selectedProforma}
+                                    />
+                                </div>
+                            )}
+                            {viewMode === "detail" && (
+                                <div style={{ width: "100%" }}>
+                                    <DetailProforma
+                                        //@ts-ignore
+                                        closeedit={() => setViewMode("list")}
+                                        viewMode={viewMode}
+                                        selectedProforma={selectedProforma}
+                                    />
+                                </div>
+                            )}
+                            {viewMode === "warehouseReq" && (
+                                <div style={{ width: "100%" }}>
+                                    <SendWarehouseReq
+                                        //@ts-ignore
+                                        closeedit={() => setViewMode("list")}
+                                        viewMode={viewMode}
+                                        selectedProforma={selectedProforma}
+                                    />
+                                </div>
+                            )}
+                        </Paper>
+
+                        <Notification notify={notify} setNotify={setNotify} />
+
+                        <Controls.ConfirmationDialog
+                            confirmDialog={confirmDialog}
+                            setConfirmDialog={setConfirmDialog}
+                        />
+                    </Grid>
+                </Grid>
+            )}
+
+        </div>
+    );
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.TRANSPORT_PERFORMA_REDUCER.entities,
-  activeIds: state.TRANSPORT_PERFORMA_REDUCER.activeIds,
-  loading: state.TRANSPORT_PERFORMA_REDUCER.loading,
-  totalCount: state.TRANSPORT_PERFORMA_REDUCER.totalCount,
-  trashCount: state.TRANSPORT_PERFORMA_REDUCER.trashCount,
+    performastate: state.PERFORMA_REDUCER.performastate,
+    total: state.PERFORMA_REDUCER.total,
 });
 
 const mapActionsToProps = {
-  fetchAllTransportPerformas: actionCreators.fetchAllTransportPerformas,
-  Delete: actionCreators.deleteTransportPerforma,
-  multiSoftDeleteTransportPerformas:
-    actionCreators.multiSoftDeleteTransportPerformas,
-  fetchCount: actionCreators.fetchCount,
-};
+    deleteProforma: actionCreators.Delete,
+    fetchAllProforma: actionCreators.fetchAll,
 
-export default connect(mapStateToProps, mapActionsToProps)(TransportPerforma);
+};
+export default connect(mapStateToProps, mapActionsToProps)(Proforma as any);

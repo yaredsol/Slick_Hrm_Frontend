@@ -15,10 +15,14 @@ const initialState: SUPPLIER_STATE = {
 
 const normalizeSupplier = (data: any): SUPPLIER => ({
   id: data.id,
-  supplierName: data.supplierName,
-  supplierAddress: data.supplierAddress,
-  contactPerson: data.contactPerson,
-  phoneNumber: data.phoneNumber,
+  name: data.name,
+  address:data.address,
+  website: data.website,
+  email: data.email,
+  mobileNo: data.mobileNo,
+  officePhone: data.officePhone,
+  tinNo: data.tinNo,
+  supplierTypeId: data.supplierTypeId,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

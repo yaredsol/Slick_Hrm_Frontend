@@ -1,18 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/transportperformaAction";
+import * as actionCreators from "../../../state/actionCreators/supplierTypeActions";
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface TransportPerforma {
+interface SupplierType {
   id: string;
-  transportPerformaNo: string;
-  transportDate: string;
-  vehiclePlateNo: string;
-  driverName: string;
-  performedBy: string;
-  daysUntilHardDelete: number;
+  typeName: string;
   [key: string]: any;
 }
 
@@ -20,32 +15,32 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashTransportPerformas: (
+  fetchTrashSupplierType: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
   ) => void;
-  singleRecoverTransportPerforma: (
+  singleRecoverSupplierType: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiRecoverTransportPerformas: (
+  multiRecoverSupplierTypes: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiHardDeleteTransportPerformas: (
+  multiHardDeleteSupplierTypes: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  singleHardDeleteTransportPerforma: (
+  singleHardDeleteSupplierType: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -55,7 +50,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  trashTransportPerformas: TransportPerforma[];
+  suppliertypetrashstate: SupplierType[];
   loading: boolean;
   total: number;
 }
@@ -69,16 +64,16 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const RecoveryTransportPerforma: React.FC<Props> = ({
-  trashTransportPerformas = [],
+const Recovery: React.FC<Props> = ({
+  suppliertypetrashstate = [],
   loading = false,
   total = 0,
-  fetchTrashTransportPerformas,
-  singleRecoverTransportPerforma,
-  multiRecoverTransportPerformas,
-  multiHardDeleteTransportPerformas,
-  singleHardDeleteTransportPerforma,
-  fetchTrashCount,
+  fetchTrashSupplierType,
+  singleRecoverSupplierType,
+  multiRecoverSupplierTypes,
+  multiHardDeleteSupplierTypes,
+  singleHardDeleteSupplierType,
+  fetchCount,
   closeedit,
   onSuccess,
 }) => {
@@ -112,15 +107,15 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashTransportPerformas(
+    fetchTrashSupplierType(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
-        showNotification("error", error || "Failed to fetch trashed items");
+        showNotification("error", error || "Failed to fetch trash");
       },
       request
     );
-    fetchTrashCount(
+    fetchCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -129,25 +124,26 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashTransportPerformas]);
+  }, [request, fetchTrashSupplierType]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
-      showNotification("error", "Invalid transport performa ID");
+      showNotification("error", "Invalid campus ID");
       return;
     }
     setRecoveryLoading(id);
-    singleRecoverTransportPerforma(
+    singleRecoverSupplierType(
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Transport Performa recovered successfully!");
+        showNotification("success", "Supplier Type recovered successfully!");
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover transport performa");
+        showNotification("error", error || "Failed to recover Supplier Type");
+        console.error("Recovery failed:", error);
       }
     );
   };
@@ -156,21 +152,25 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this transport performa?",
+      subTitle:
+        "Are you sure you want to permanently delete this supplier Type?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
-        singleHardDeleteTransportPerforma(
+        singleHardDeleteSupplierType(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification("success", "Transport Performa permanently deleted!");
+            showNotification("success", "Supplier Type permanently deleted!");
             refreshData();
             onSuccess();
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete transport performa");
+            showNotification(
+              "error",
+              error || "Failed to delete supplier type"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -180,20 +180,23 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No transport performas selected");
+      showNotification("error", "No supplier Type selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} transport performas?`,
+      subTitle: `Recover ${selectedRowKeys.length} supplier Types?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiRecoverTransportPerformas(
+        multiRecoverSupplierTypes(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Transport Performas recovered successfully!");
+            showNotification(
+              "success",
+              "Supplier Types recovered successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -201,7 +204,7 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover transport performas");
+            showNotification("error", error || "Failed to recover campuses");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -210,21 +213,17 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
   };
 
   const handleBulkDelete = () => {
-    if (selectedRowKeys.length === 0) {
-      showNotification("error", "No transport performas selected");
-      return;
-    }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} transport performas?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} supplier type?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiHardDeleteTransportPerformas(
+        multiHardDeleteSupplierTypes(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Transport Performas deleted successfully!");
+            showNotification("success", "Supplier Type deleted successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -232,7 +231,7 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete transport performas");
+            showNotification("error", error || "Failed to delete campuses");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -242,46 +241,20 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Performa No",
-      dataIndex: "transportPerformaNo",
-      key: "transportPerformaNo",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.transportPerformaNo.localeCompare(b.transportPerformaNo),
-    },
-    {
-      title: "Transport Date",
-      dataIndex: "transportDate",
-      key: "transportDate",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.transportDate.localeCompare(b.transportDate),
-    },
-    {
-      title: "Vehicle Plate No",
-      dataIndex: "vehiclePlateNo",
-      key: "vehiclePlateNo",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.vehiclePlateNo.localeCompare(b.vehiclePlateNo),
-    },
-    {
-      title: "Driver Name",
-      dataIndex: "driverName",
-      key: "driverName",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.driverName.localeCompare(b.driverName),
-    },
-    {
-      title: "Performed By",
-      dataIndex: "performedBy",
-      key: "performedBy",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.performedBy.localeCompare(b.performedBy),
+      title: "Type Name",
+      dataIndex: "typeName",
+      key: "typeName",
+      sorter: (a: SupplierType, b: SupplierType) =>
+        (a.typeName || "").localeCompare(b.typeName || ""),
     },
     {
       title: "Remaining Time",
       dataIndex: "daysUntilHardDelete",
       key: "daysUntilHardDelete",
-      render: (days: number) => <span style={{ color: "red" }}>{days} Days Remaining</span>,
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
+      render: (days: number) => (
+        <span style={{ color: "red" }}>{days} Days Remaining</span>
+      ),
+      sorter: (a: SupplierType, b: SupplierType) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -289,7 +262,7 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: TransportPerforma) => (
+      render: (_: any, record: SupplierType) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -315,7 +288,7 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys as string[]);
     },
-    getCheckboxProps: (record: TransportPerforma) => ({
+    getCheckboxProps: (record: SupplierType) => ({
       disabled: !record.id,
       id: record.id,
     }),
@@ -329,7 +302,9 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
         title={confirmDialog.title}
         open={confirmDialog.isOpen}
         onOk={confirmDialog.onConfirm}
-        onCancel={() => setConfirmDialog({ isOpen: false, title: "", subTitle: "" })}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
         okText="Confirm"
         okType="danger"
         cancelText="Cancel"
@@ -338,8 +313,12 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
       </Modal>
 
       <Card
-        title="Transport Performa Trash"
-        extra={<a onClick={closeedit}><CloseCircleOutlined /></a>}
+        title="Supplier Type Trash"
+        extra={
+          <a onClick={closeedit}>
+            <CloseCircleOutlined />
+          </a>
+        }
         style={{ minHeight: "80vh" }}
       >
         {selectedRowKeys.length > 0 && (
@@ -352,7 +331,11 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
             >
               Hard Delete ({selectedRowKeys.length})
             </Button>
-            <Button type="primary" onClick={handleMultiRecovery} loading={isLoading}>
+            <Button
+              type="primary"
+              onClick={handleMultiRecovery}
+              loading={isLoading}
+            >
               Recover Selected ({selectedRowKeys.length})
             </Button>
           </Space>
@@ -360,10 +343,10 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search transport performas"
+            placeholder="Search supplierTypes"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
-            style={{ width: 250 }}
+            style={{ width: 200 }}
             allowClear
           />
         </div>
@@ -372,7 +355,7 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={trashTransportPerformas}
+          dataSource={suppliertypetrashstate}
           rowSelection={rowSelection}
           scroll={{ x: true }}
           pagination={{
@@ -381,14 +364,19 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
             total: total,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} trashed transport performas`,
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} Trashed Supplier Type`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
-              setRequest((prev) => ({ ...prev, pageNumber: page, pageSize }));
+              setRequest((prev) => ({
+                ...prev,
+                pageNumber: page,
+                pageSize,
+              }));
             },
           }}
-          locale={{ emptyText: "No trashed transport performas found" }}
+          locale={{ emptyText: "No Supplier Type on Trash found" }}
         />
       </Card>
     </div>
@@ -396,24 +384,26 @@ const RecoveryTransportPerforma: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  trashTransportPerformas: state.TRANSPORT_PERFORMA_REDUCER.trashIds.map((id: string) => ({
-    ...state.TRANSPORT_PERFORMA_REDUCER.trash[id],
-    key: id,
-  })),
-  loading: state.TRANSPORT_PERFORMA_REDUCER.loading,
-  total: state.TRANSPORT_PERFORMA_REDUCER.trashCount || 0,
+  suppliertypetrashstate: state.SUPPLIERTYPE_REDUCER.trashIds.map(
+    (id: string) => ({
+      ...state.SUPPLIERTYPE_REDUCER.trash[id],
+      key: id,
+    })
+  ),
+  loading: state.SUPPLIERTYPE_REDUCER.loading,
+  total: state.SUPPLIERTYPE_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashTransportPerformas: actionCreators.fetchTrashTransportPerformas,
-  singleRecoverTransportPerforma: actionCreators.singleRecoverTransportPerforma,
-  multiRecoverTransportPerformas: actionCreators.multiRecoverTransportPerformas,
-  multiHardDeleteTransportPerformas: actionCreators.multiHardDeleteTransportPerformas,
-  singleHardDeleteTransportPerforma: actionCreators.singleHardDeleteTransportPerforma,
-  fetchTrashCount: actionCreators.fetchCount,
+  fetchTrashSupplierType: actionCreators.fetchTrashSupplierTypes,
+  singleRecoverSupplierType: actionCreators.singleRecoverSupplierType,
+  multiRecoverSupplierTypes: actionCreators.multiRecoverSupplierTypes,
+  multiHardDeleteSupplierTypes: actionCreators.multiHardDeleteSupplierTypes,
+  singleHardDeleteSupplierType: actionCreators.singleHardDeleteSupplierType,
+  fetchCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(RecoveryTransportPerforma);
+)(Recovery);
