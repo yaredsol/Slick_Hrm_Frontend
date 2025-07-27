@@ -87,7 +87,7 @@ export const fetchBusinessGroup = (
   }
 };
 
-export const fetchCount = (
+export const BusinessGroupTrashCount = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_BUSINESSGROUP>) => {

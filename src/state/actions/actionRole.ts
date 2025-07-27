@@ -1,18 +1,17 @@
 import { ROLE_ACTION_TYPES } from "../actiontypes";
 
 export interface ROLE {
-  id: string;
+  id: number;
   roleName: string;
-  permissions: string[];
-  description?: string;
+  roleDescription?: string;
   daysUntilHardDelete: number;
 }
 
 export interface ROLE_STATE {
-  entities: Record<string, ROLE>;
-  trash: Record<string, ROLE>;
-  activeIds: string[];
-  trashIds: string[];
+  entities: Record<number, ROLE>;
+  trash: Record<number, ROLE>;
+  activeIds: number[];
+  trashIds: number[];
   loading: boolean;
   error: string | null;
   lastUpdated?: number;
@@ -54,39 +53,39 @@ interface CreateAction {
 interface UpdateAction {
   type: typeof ROLE_ACTION_TYPES.UPDATE_ROLE;
   payload: {
-    id: string;
+    id: number;
     updatedData: Partial<ROLE>;
   };
 }
 
 interface DeleteAction {
   type: typeof ROLE_ACTION_TYPES.DELETE_ROLE;
-  payload: string;
+  payload: number;
 }
 
 interface MultiHardDeleteAction {
   type: typeof ROLE_ACTION_TYPES.MULTIHARD_DELETE_ROLE;
-  payload: string[];
+  payload: number[];
 }
 
 interface MultiSoftDeleteAction {
   type: typeof ROLE_ACTION_TYPES.MULTISOFT_DELETE_ROLE;
-  payload: string[];
+  payload: number[];
 }
 
 interface MultiRecoverAction {
   type: typeof ROLE_ACTION_TYPES.MULTI_RECOVER_ROLE;
-  payload: string[];
+  payload: number[];
 }
 
 interface SingleRecoverAction {
   type: typeof ROLE_ACTION_TYPES.SINGLE_RECOVER_ROLE;
-  payload: string;
+  payload: number;
 }
 
 interface SingleHardDeleteAction {
   type: typeof ROLE_ACTION_TYPES.SINGLE_HARD_DELETE_ROLE;
-  payload: string;
+  payload: number;
 }
 
 interface SetLoadingAction {

@@ -15,11 +15,24 @@ const initialState: CAR_STATE = {
 
 const normalizeCar = (data: any): CAR => ({
   id: data.id,
-  CARName: data.carName,
-  CARAddress: data.carAddress,
-  companyName: data.companyName,
-   daysUntilHardDelete: data.daysUntilHardDelete,
+  carName: data.carName,
+  carShortName: data.carShortName,
+  carBodyTypeId: data.carBodyTypeId,
+  carBrandId: data.carBrandId,
+  carColorId: data.carColorId,
+  carDriveTypeId: data.carDriveTypeId,
+  fuelTypeId: data.fuelTypeId,
+  engineDescription: data.engineDescription || "",
+  batteryCapacity: data.batteryCapacity || "",
+  batteryFuelRange: data.batteryFuelRange || "",
+  topSpeed: data.topSpeed || "",
+  year: data.year || "",
+  transmission: data.transmission || "",
+  noOfSeat: data.noOfSeat || "",
+  otherSpec: data.otherSpec || "",
+  daysUntilHardDelete: data.daysUntilHardDelete || 45,
 });
+
 
 export const carReducer = (
   state: CAR_STATE = initialState,

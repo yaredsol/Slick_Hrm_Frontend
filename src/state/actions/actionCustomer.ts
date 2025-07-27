@@ -3,10 +3,13 @@ import { CUSTOMER_ACTION_TYPES } from "../actiontypes";
 export interface CUSTOMER {
   id: string;
   customerName: string;
-  customerAddress: string;
-  email: string;
-  phoneNumber: string;
-  // Add other customer-specific fields as needed
+  customerAddress?: string;
+  website?: string;
+  email?: string;
+  mobileNo?: string;
+  officePhone?: string;
+  tinNo: string;
+  daysUntilHardDelete: number;
 }
 
 export interface CUSTOMER_STATE {

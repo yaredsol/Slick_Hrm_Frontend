@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import { roleActions } from "../../../state/actionCreators/roleActions";
-import { Card, Table, Button, Input, Space, notification, Modal, Tag } from "antd";
+import * as actionCreators from "../../../state/actionCreators/roleActions";
+import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface ROLE {
-  id: string;
+interface Role {
+  id: number;
   roleName: string;
-  permissions: string[];
-  description?: string;
+  roleDescription?: string;
   daysUntilHardDelete: number;
+  [key: string]: any;
 }
 
 type SuccessCallback = () => void;
@@ -23,22 +23,22 @@ interface DispatchProps {
     request: CollectionQuery
   ) => void;
   singleRecoverRole: (
-    id: string,
+    id: number,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
   multiRecoverRoles: (
-    ids: string[],
+    ids: number[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
   multiHardDeleteRoles: (
-    ids: string[],
+    ids: number[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
   singleHardDeleteRole: (
-    id: string,
+    id: number,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
@@ -48,10 +48,11 @@ interface DispatchProps {
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
+  viewMode: string;
 }
 
 interface StateProps {
-  roletrashstate: ROLE[];
+  roletrashstate: Role[];
   loading: boolean;
   total: number;
 }
@@ -81,14 +82,14 @@ const RoleRecovery: React.FC<Props> = ({
   const [pageSize, setPageSize] = useState<number>(10);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const [api, contextHolder] = notification.useNotification();
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
     filters: [],
   });
-  const [recoveryLoading, setRecoveryLoading] = useState<string | null>(null);
+  const [recoveryLoading, setRecoveryLoading] = useState<number | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
     isOpen: false,
     title: "",
@@ -127,11 +128,7 @@ const RoleRecovery: React.FC<Props> = ({
     refreshData();
   }, [request, fetchTrashRoles]);
 
-  const handleSingleRecovery = (id: string) => {
-    if (!id) {
-      showNotification("error", "Invalid role ID");
-      return;
-    }
+  const handleSingleRecovery = (id: number) => {
     setRecoveryLoading(id);
     singleRecoverRole(
       id,
@@ -144,18 +141,17 @@ const RoleRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover role");
-        console.error("Recovery failed:", error);
       }
     );
   };
 
-  const handleSingleHardDelete = (id: string) => {
+  const handleSingleHardDelete = (id: number) => {
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
       subTitle: "Are you sure you want to permanently delete this role?",
       onConfirm: () => {
-        setRecoveryLoading(id + "-delete");
+        setRecoveryLoading(id);
         singleHardDeleteRole(
           id,
           () => {
@@ -238,22 +234,15 @@ const RoleRecovery: React.FC<Props> = ({
       title: "Role Name",
       dataIndex: "roleName",
       key: "roleName",
-      sorter: (a: ROLE, b: ROLE) =>
+      sorter: (a: Role, b: Role) =>
         (a.roleName || "").localeCompare(b.roleName || ""),
     },
     {
-      title: "Permissions",
-      dataIndex: "permissions",
-      key: "permissions",
-      render: (permissions: string[]) => (
-        <div style={{ maxWidth: 300 }}>
-          {permissions.map((perm, i) => (
-            <Tag key={i} color="blue" style={{ margin: 2 }}>
-              {perm}
-            </Tag>
-          ))}
-        </div>
-      ),
+      title: "Description",
+      dataIndex: "roleDescription",
+      key: "roleDescription",
+      sorter: (a: Role, b: Role) =>
+        (a.roleDescription || "").localeCompare(b.roleDescription || ""),
     },
     {
       title: "Remaining Time",
@@ -262,7 +251,7 @@ const RoleRecovery: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: ROLE, b: ROLE) =>
+      sorter: (a: Role, b: Role) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -270,7 +259,7 @@ const RoleRecovery: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: ROLE) => (
+      render: (_: any, record: Role) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -282,7 +271,7 @@ const RoleRecovery: React.FC<Props> = ({
           <Button
             danger
             onClick={() => handleSingleHardDelete(record.id)}
-            loading={recoveryLoading === record.id + "-delete"}
+            loading={recoveryLoading === record.id}
           >
             Delete
           </Button>
@@ -292,13 +281,13 @@ const RoleRecovery: React.FC<Props> = ({
   ];
 
   const rowSelection = {
-    selectedRowKeys,
+    selectedRowKeys: selectedRowKeys.map(String),
     onChange: (newSelectedRowKeys: React.Key[]) => {
-      setSelectedRowKeys(newSelectedRowKeys as string[]);
+      setSelectedRowKeys(newSelectedRowKeys.map(Number));
     },
-    getCheckboxProps: (record: ROLE) => ({
+    getCheckboxProps: (record: Role) => ({
       disabled: !record.id,
-      id: record.id,
+      id: String(record.id),
     }),
   };
 
@@ -360,7 +349,7 @@ const RoleRecovery: React.FC<Props> = ({
         </div>
 
         <Table
-          rowKey="id"
+          rowKey={(record) => String(record.id)}
           loading={isLoading}
           columns={columns}
           dataSource={roletrashstate}
@@ -392,7 +381,7 @@ const RoleRecovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  roletrashstate: state.ROLE_REDUCER.trashIds.map((id: string) => ({
+  roletrashstate: state.ROLE_REDUCER.trashIds.map((id: number) => ({
     ...state.ROLE_REDUCER.trash[id],
     key: id,
   })),
@@ -401,12 +390,12 @@ const mapStateToProps = (state: any): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashRoles: roleActions.fetchTrash,
-  singleRecoverRole: roleActions.singleRecover,
-  multiRecoverRoles: roleActions.multiRecover,
-  multiHardDeleteRoles: roleActions.multiHardDelete,
-  singleHardDeleteRole: roleActions.singleHardDelete,
-  fetchCount: roleActions.fetchCount,
+  fetchTrashRoles: actionCreators.fetchTrashRoles,
+  singleRecoverRole: actionCreators.singleRecoverRole,
+  multiRecoverRoles: actionCreators.multiRecoverRoles,
+  multiHardDeleteRoles: actionCreators.multiHardDeleteRoles,
+  singleHardDeleteRole: actionCreators.singleHardDeleteRole,
+  fetchCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

@@ -1,8 +1,8 @@
 import { Dispatch } from "redux";
-import { CAMPUS_ACTION_TYPES } from "../actiontypes";
-import { ACTION_CAMPUS, CAMPUS } from "../actions/actionCampus";
+import { FUELTYPE_ACTION_TYPES } from "../actiontypes";
+import { ACTION_FUELTYPE, FUELTYPE } from "../actions/actionFuelType";
 import { CollectionQuery } from "../../shared/models/collection-query.model";
-import { campusApi } from "./Api";
+import { fuelTypeApi } from "./Api";
 
 type SuccessCallback = () => void;
 type ErrorCallback = (message: string) => void;
@@ -16,308 +16,311 @@ interface PagedResponse<T> {
   items: T[];
   totalCount: number;
 }
+
 interface TrashCountResponse {
   count: number;
 }
+
 const getErrorMessage = (err: any): string =>
   err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
 
-export const fetchAllCampuses = (
+export const fetchAllFuelTypes = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
   request: CollectionQuery
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().fetchAll(request);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().fetchAll(request);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.FETCH_ALL_CAMPUS,
-      payload: Array.isArray(response.data) ? response.data : response.data.items, // Handle both cases
+      type: FUELTYPE_ACTION_TYPES.FETCH_ALL_FUELTYPE,
+      payload: Array.isArray(response.data) ? response.data : response.data.items,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const fetchTrashCampuses = (
+export const fetchTrashFuelTypes = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
   request: CollectionQuery
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().fetchTrashCampus(request);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().fetchTrash(request);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUSES,
-      payload: Array.isArray(response.data) ? response.data : response.data.items, // Handle both cases
+      type: FUELTYPE_ACTION_TYPES.FETCH_TRASH_FUELTYPE,
+      payload: Array.isArray(response.data) ? response.data : response.data.items,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const fetchCampus = (
+export const fetchFuelType = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().fetchCampus();
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().fetchFuelType();
     dispatch({
-      type: CAMPUS_ACTION_TYPES.FETCH_CAMPUS,
-      payload: response.data, // Direct response for simple endpoint
+      type: FUELTYPE_ACTION_TYPES.FETCH_FUELTYPE,
+      payload: response.data,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-export const fetchCount = (
+
+export const fetchFuelTypeCount = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    
-    const response = await campusApi().getTrashCount();
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().getTrashCount();
     const data: TrashCountResponse = response.data;
-    
     dispatch({
-      type: CAMPUS_ACTION_TYPES.FETCH_TRASH_CAMPUS_COUNT,
-      payload: data.count, // Pass just the number
-    });  
-    onSuccess();
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
-export const createCampus = (
-  data: CAMPUS,
-  onSuccess: SuccessCallback,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
-  try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().create(data);
-    dispatch({
-      type: CAMPUS_ACTION_TYPES.CREATE_CAMPUS,
-      payload: response.data, // Direct response for create endpoint
+      type: FUELTYPE_ACTION_TYPES.FETCH_TRASH_FUELTYPE_COUNT,
+      payload: data.count,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const updateCampus = (
-  id: string,
-  data: Partial<CAMPUS>,
+export const createFuelType = (
+  data: FUELTYPE,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().update(id, data);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().create(data);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.UPDATE_CAMPUS,
-      payload: { id, updatedData: response.data }, // Using response data
+      type: FUELTYPE_ACTION_TYPES.CREATE_FUELTYPE,
+      payload: response.data,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const deleteCampus = (
+export const updateFuelType = (
+  id: string,
+  data: Partial<FUELTYPE>,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
+  try {
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().update(id, data);
+    dispatch({
+      type: FUELTYPE_ACTION_TYPES.UPDATE_FUELTYPE,
+      payload: { id, updatedData: response.data },
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+export const deleteFuelType = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().delete(id);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().delete(id);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.DELETE_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.DELETE_FUELTYPE,
       payload: id,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const fetchCampusById = (
+export const fetchFuelTypeById = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await campusApi().fetchById(id);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await fuelTypeApi().fetchById(id);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.FETCH_BY_ID_CAMPUS,
-      payload: response.data, // Direct response for single item
+      type: FUELTYPE_ACTION_TYPES.FETCH_BY_ID_FUELTYPE,
+      payload: response.data,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const multiSoftDeleteCampuses = (
+export const multiSoftDeleteFuelTypes = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().multiSoftDelete(ids);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().multiSoftDelete(ids);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.MULTISOFT_DELETE_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.MULTISOFT_DELETE_FUELTYPE,
       payload: ids,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const multiHardDeleteCampuses = (
+export const multiHardDeleteFuelTypes = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().multiHardDelete(ids);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().multiHardDelete(ids);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.MULTIHARD_DELETE_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.MULTIHARD_DELETE_FUELTYPE,
       payload: ids,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const multiRecoverCampuses = (
+export const multiRecoverFuelTypes = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().multiRecovery(ids);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().multiRecovery(ids);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.MULTI_RECOVER_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.MULTI_RECOVER_FUELTYPE,
       payload: ids,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const singleRecoverCampus = (
+export const singleRecoverFuelType = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().singleRecovery(id);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().singleRecovery(id);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.SINGLE_RECOVER_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.SINGLE_RECOVER_FUELTYPE,
       payload: id,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-export const singleHardDeleteCampus = (
+
+export const singleHardDeleteFuelType = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CAMPUS>) => {
+) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: true });
-    await campusApi().singleHardDelete(id);
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: true });
+    await fuelTypeApi().singleHardDelete(id);
     dispatch({
-      type: CAMPUS_ACTION_TYPES.SINGLE_HARD_DELETE_CAMPUS,
+      type: FUELTYPE_ACTION_TYPES.SINGLE_HARD_DELETE_FUELTYPE,
       payload: id,
     });
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
     onError(errorMessage);
   } finally {
-    dispatch({ type: CAMPUS_ACTION_TYPES.SET_LOADING, payload: false });
+    dispatch({ type: FUELTYPE_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
 
-export const campusActions = {
-  fetchAll: fetchAllCampuses,
-  fetchTrash: fetchTrashCampuses,
-  fetch: fetchCampus,
-  create: createCampus,
-  update: updateCampus,
-  delete: deleteCampus,
-  fetchById: fetchCampusById,
-  multiSoftDelete: multiSoftDeleteCampuses,
-  multiHardDelete: multiHardDeleteCampuses,
-  multiRecover: multiRecoverCampuses,
-  singleRecover: singleRecoverCampus,
-  singleHardDelete: singleHardDeleteCampus,
+export const fuelTypeActions = {
+  fetchAll: fetchAllFuelTypes,
+  fetchTrash: fetchTrashFuelTypes,
+  fetch: fetchFuelType,
+  create: createFuelType,
+  update: updateFuelType,
+  delete: deleteFuelType,
+  fetchById: fetchFuelTypeById,
+  multiSoftDelete: multiSoftDeleteFuelTypes,
+  multiHardDelete: multiHardDeleteFuelTypes,
+  multiRecover: multiRecoverFuelTypes,
+  singleRecover: singleRecoverFuelType,
+  singleHardDelete: singleHardDeleteFuelType,
 };

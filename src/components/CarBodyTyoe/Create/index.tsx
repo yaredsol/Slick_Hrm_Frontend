@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import { Button, Card, Form, Input, notification, Row, Col, InputNumber } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/carBodyTypeActions";
 import { CARBODYTYPE } from "../../../state/actions/actionCarBodyType";
 
 interface CarBodyTypeFormValues {
-  id?: string;
+  id: string;
   carBodyTypeName: string;
   daysUntilHardDelete: number;
 }
@@ -30,6 +30,7 @@ interface CreateCarBodyTypeProps {
 }
 
 const initialFieldValues: CarBodyTypeFormValues = {
+  id: "",
   carBodyTypeName: "",
   daysUntilHardDelete: 45,
 };
@@ -101,7 +102,7 @@ const CreateCarBodyType: React.FC<CreateCarBodyTypeProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues); // Always reset to empty values
+    form.setFieldsValue(initialFieldValues);
   };
 
   return (
@@ -159,12 +160,14 @@ const CreateCarBodyType: React.FC<CreateCarBodyTypeProps> = ({
                   },
                 ]}
               >
-                <Input
-                  type="number"
+                <InputNumber
+                  style={{ width: '100%' }}
                   placeholder="Enter days until hard delete"
                 />
               </Form.Item>
+            </Col>
 
+            <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
               <Form.Item>
                 <Button
                   type="primary"

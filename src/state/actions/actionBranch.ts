@@ -4,7 +4,7 @@ export interface BRANCH {
   id: string;
   branchName: string;
   branchAddress: string;
-  companyName: string;
+  companyid: string;
   daysUntilHardDelete: number;
 }
 

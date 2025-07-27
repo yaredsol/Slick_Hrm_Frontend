@@ -8,8 +8,8 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 interface CarColor {
   id: string;
   colorName: string;
-  colorCode: string;
-  daysUntilHardDelete?: number;
+  colorCode?: string;
+  daysUntilHardDelete: number;
   [key: string]: any;
 }
 

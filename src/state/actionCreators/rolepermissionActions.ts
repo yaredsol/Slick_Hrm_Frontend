@@ -7,18 +7,10 @@ import { rolePermissionApi } from "./Api";
 type SuccessCallback = () => void;
 type ErrorCallback = (message: string) => void;
 
-interface ApiResponse<T> {
-  data: T;
-  message?: string;
-}
-
-interface PagedResponse<T> {
-  items: T[];
-  totalCount: number;
-}
 interface TrashCountResponse {
   count: number;
 }
+
 const getErrorMessage = (err: any): string =>
   err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
 
@@ -132,7 +124,7 @@ export const createRolePermission = (
 };
 
 export const updateRolePermission = (
-  id: string,
+  id: number,
   data: Partial<ROLE_PERMISSION>,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -155,7 +147,7 @@ export const updateRolePermission = (
 };
 
 export const deleteRolePermission = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -177,7 +169,7 @@ export const deleteRolePermission = (
 };
 
 export const fetchRolePermissionById = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -199,7 +191,7 @@ export const fetchRolePermissionById = (
 };
 
 export const multiSoftDeleteRolePermissions = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -221,7 +213,7 @@ export const multiSoftDeleteRolePermissions = (
 };
 
 export const multiHardDeleteRolePermissions = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -243,7 +235,7 @@ export const multiHardDeleteRolePermissions = (
 };
 
 export const multiRecoverRolePermissions = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -265,7 +257,7 @@ export const multiRecoverRolePermissions = (
 };
 
 export const singleRecoverRolePermission = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -287,7 +279,7 @@ export const singleRecoverRolePermission = (
 };
 
 export const singleHardDeleteRolePermission = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {

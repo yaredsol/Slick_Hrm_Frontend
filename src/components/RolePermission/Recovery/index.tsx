@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/campusActions";
+import * as actionCreators from "../../../state/actionCreators/rolepermissionActions";
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface Campus {
-  id: string;
-  campusName: string;
-  campusCode: string;
-  daysUntilHardDelete?: number;
+interface ROLE_PERMISSION {
+  id: number;
+  roleId: number;
+  permissionId: number;
+  daysUntilHardDelete: number;
   [key: string]: any;
 }
 
@@ -17,32 +17,32 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashCampus: (
+  fetchTrashRolePermissions: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
   ) => void;
-  singleRecoverCampus: (
-    id: string,
+  singleRecoverRolePermission: (
+    id: number,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiRecoverCampuses: (
-    ids: string[],
+  multiRecoverRolePermissions: (
+    ids: number[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiHardDeleteCampuses: (
-    ids: string[],
+  multiHardDeleteRolePermissions: (
+    ids: number[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  singleHardDeleteCampus: (
-    id: string,
+  singleHardDeleteRolePermission: (
+    id: number,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchRolePermissionCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -52,7 +52,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  campustrashstate: Campus[];
+  rolePermissionTrashState: ROLE_PERMISSION[];
   loading: boolean;
   total: number;
 }
@@ -66,30 +66,30 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const Recovery: React.FC<Props> = ({
-  campustrashstate = [],
+const RolePermissionRecovery: React.FC<Props> = ({
+  rolePermissionTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashCampus,
-  singleRecoverCampus,
-  multiRecoverCampuses,
-  multiHardDeleteCampuses,
-  singleHardDeleteCampus,
-  fetchCount,
+  fetchTrashRolePermissions,
+  singleRecoverRolePermission,
+  multiRecoverRolePermissions,
+  multiHardDeleteRolePermissions,
+  singleHardDeleteRolePermission,
+  fetchRolePermissionCount,
   closeedit,
   onSuccess,
 }) => {
   const [pageSize, setPageSize] = useState<number>(10);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
   const [api, contextHolder] = notification.useNotification();
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
     filters: [],
   });
-  const [recoveryLoading, setRecoveryLoading] = useState<string | null>(null);
+  const [recoveryLoading, setRecoveryLoading] = useState<number | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
     isOpen: false,
     title: "",
@@ -109,7 +109,7 @@ const Recovery: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashCampus(
+    fetchTrashRolePermissions(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -117,7 +117,7 @@ const Recovery: React.FC<Props> = ({
       },
       request
     );
-    fetchCount(
+    fetchRolePermissionCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -126,49 +126,49 @@ const Recovery: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashCampus]);
+  }, [request, fetchTrashRolePermissions]);
 
-  const handleSingleRecovery = (id: string) => {
+  const handleSingleRecovery = (id: number) => {
     if (!id) {
-      showNotification("error", "Invalid campus ID");
+      showNotification("error", "Invalid role permission ID");
       return;
     }
     setRecoveryLoading(id);
-    singleRecoverCampus(
+    singleRecoverRolePermission(
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Campus recovered successfully!");
+        showNotification("success", "Role permission recovered successfully!");
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover campus");
+        showNotification("error", error || "Failed to recover role permission");
         console.error("Recovery failed:", error);
       }
     );
   };
 
-  const handleSingleHardDelete = (id: string) => {
+  const handleSingleHardDelete = (id: number) => {
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this campus?",
+      subTitle: "Are you sure you want to permanently delete this role permission?",
       onConfirm: () => {
-        setRecoveryLoading(id + "-delete");
-        singleHardDeleteCampus(
+        setRecoveryLoading(id);
+        singleHardDeleteRolePermission(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification("success", "Campus permanently deleted!");
+            showNotification("success", "Role permission permanently deleted!");
             refreshData();
             onSuccess();
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete campus");
+            showNotification("error", error || "Failed to delete role permission");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -178,20 +178,20 @@ const Recovery: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No campuses selected");
+      showNotification("error", "No role permissions selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} campuses?`,
+      subTitle: `Recover ${selectedRowKeys.length} role permissions?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiRecoverCampuses(
+        multiRecoverRolePermissions(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Campuses recovered successfully!");
+            showNotification("success", "Role permissions recovered successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -199,7 +199,7 @@ const Recovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover campuses");
+            showNotification("error", error || "Failed to recover role permissions");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -211,14 +211,14 @@ const Recovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} campuses?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} role permissions?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiHardDeleteCampuses(
+        multiHardDeleteRolePermissions(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Campuses deleted successfully!");
+            showNotification("success", "Role permissions deleted successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -226,7 +226,7 @@ const Recovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete campuses");
+            showNotification("error", error || "Failed to delete role permissions");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -236,18 +236,16 @@ const Recovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Campus Name",
-      dataIndex: "campusName",
-      key: "campusName",
-      sorter: (a: Campus, b: Campus) =>
-        (a.campusName || "").localeCompare(b.campusName || ""),
+      title: "Role ID",
+      dataIndex: "roleId",
+      key: "roleId",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.roleId - b.roleId,
     },
     {
-      title: "Campus Code",
-      dataIndex: "campusCode",
-      key: "campusCode",
-      sorter: (a: Campus, b: Campus) =>
-        (a.campusCode || "").localeCompare(b.campusCode || ""),
+      title: "Permission ID",
+      dataIndex: "permissionId",
+      key: "permissionId",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.permissionId - b.permissionId,
     },
     {
       title: "Remaining Time",
@@ -256,15 +254,15 @@ const Recovery: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: Campus, b: Campus) =>
-        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) =>
+        a.daysUntilHardDelete - b.daysUntilHardDelete,
     },
     {
       title: "Action",
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: Campus) => (
+      render: (_: any, record: ROLE_PERMISSION) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -276,7 +274,7 @@ const Recovery: React.FC<Props> = ({
           <Button
             danger
             onClick={() => handleSingleHardDelete(record.id)}
-            loading={recoveryLoading === record.id + "-delete"}
+            loading={recoveryLoading === record.id}
           >
             Delete
           </Button>
@@ -285,14 +283,16 @@ const Recovery: React.FC<Props> = ({
     },
   ];
 
+  // Fixed rowSelection implementation
   const rowSelection = {
-    selectedRowKeys,
+    selectedRowKeys: selectedRowKeys.map(String), // Convert numbers to strings for AntD Table
     onChange: (newSelectedRowKeys: React.Key[]) => {
-      setSelectedRowKeys(newSelectedRowKeys as string[]);
+      // Convert string keys back to numbers for our state
+      setSelectedRowKeys(newSelectedRowKeys.map(key => Number(key)));
     },
-    getCheckboxProps: (record: Campus) => ({
+    getCheckboxProps: (record: ROLE_PERMISSION) => ({
       disabled: !record.id,
-      id: record.id,
+      id: String(record.id), // Convert to string for AntD Table
     }),
   };
 
@@ -315,7 +315,7 @@ const Recovery: React.FC<Props> = ({
       </Modal>
 
       <Card
-        title="Campus Trash"
+        title="Role Permission Trash"
         extra={
           <a onClick={closeedit}>
             <CloseCircleOutlined />
@@ -345,7 +345,7 @@ const Recovery: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search campuses"
+            placeholder="Search role permissions"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
             style={{ width: 200 }}
@@ -354,10 +354,10 @@ const Recovery: React.FC<Props> = ({
         </div>
 
         <Table
-          rowKey="id"
+          rowKey={(record) => String(record.id)} // Convert id to string for rowKey
           loading={isLoading}
           columns={columns}
-          dataSource={campustrashstate}
+          dataSource={rolePermissionTrashState}
           rowSelection={rowSelection}
           scroll={{ x: true }}
           pagination={{
@@ -367,7 +367,7 @@ const Recovery: React.FC<Props> = ({
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} Trashed campuses`,
+              `${range[0]}-${range[1]} of ${total} Trashed role permissions`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
@@ -378,7 +378,7 @@ const Recovery: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No campuses on Trash found" }}
+          locale={{ emptyText: "No role permissions in Trash found" }}
         />
       </Card>
     </div>
@@ -386,24 +386,24 @@ const Recovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  campustrashstate: state.CAMPUS_REDUCER.trashIds.map((id: string) => ({
-    ...state.CAMPUS_REDUCER.trash[id],
-    key: id,
+  rolePermissionTrashState: state.ROLE_PERMISSION_REDUCER.trashIds.map((id: number) => ({
+    ...state.ROLE_PERMISSION_REDUCER.trash[id],
+    key: id, // Keep as number in the data model
   })),
-  loading: state.CAMPUS_REDUCER.loading,
-  total: state.CAMPUS_REDUCER.trashCount || 0,
+  loading: state.ROLE_PERMISSION_REDUCER.loading,
+  total: state.ROLE_PERMISSION_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashCampus: actionCreators.fetchTrashCampuses,
-  singleRecoverCampus: actionCreators.singleRecoverCampus,
-  multiRecoverCampuses: actionCreators.multiRecoverCampuses,
-  multiHardDeleteCampuses: actionCreators.multiHardDeleteCampuses,
-  singleHardDeleteCampus: actionCreators.singleHardDeleteCampus,
-  fetchCount: actionCreators.fetchCount,
+  fetchTrashRolePermissions: actionCreators.fetchTrashRolePermissions,
+  singleRecoverRolePermission: actionCreators.singleRecoverRolePermission,
+  multiRecoverRolePermissions: actionCreators.multiRecoverRolePermissions,
+  multiHardDeleteRolePermissions: actionCreators.multiHardDeleteRolePermissions,
+  singleHardDeleteRolePermission: actionCreators.singleHardDeleteRolePermission,
+  fetchRolePermissionCount: actionCreators.fetchRolePermissionCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(Recovery);
+)(RolePermissionRecovery);

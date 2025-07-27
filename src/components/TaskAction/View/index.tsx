@@ -1,40 +1,19 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/campusActions";
-import {
-  Card,
-  Table,
-  Button,
-  Input,
-  Space,
-  notification,
-  Dropdown,
-  Modal,
-} from "antd";
-import {
-  CloseCircleOutlined,
-  SearchOutlined,
-  DownOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
-  PlusOutlined,
-  EditOutlined,
-  InfoCircleOutlined,
-  DeleteOutlined,
-  PrinterOutlined,
-  RestOutlined,
-} from "@ant-design/icons";
+import { taskActionActions } from "../../../state/actionCreators/taskactionActions";
+import { Card, Table, Button, Input, Space, notification, Dropdown } from "antd";
+import { CloseCircleOutlined, SearchOutlined, DownOutlined, FilePdfOutlined, FileExcelOutlined, PlusOutlined, InfoCircleOutlined, PrinterOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateCampus from "../Create";
-import Recovery from "../Recovery";
-import DetailCampus from "../Detail";
+import CreateTaskAction from "../Create";
+import DetailTaskAction from "../Detail";
 import type { MenuProps } from "antd";
-import { CAMPUS } from "../../../state/actions/actionCampus";
+import { TASKACTION } from "../../../state/actions/actionTaskAction";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-interface Campus extends CAMPUS {
-  id: string;
+
+interface TaskAction extends TASKACTION {
+  key: string;
 }
 
 interface NotifyState {
@@ -43,56 +22,43 @@ interface NotifyState {
   type: "success" | "error" | "info" | "warning";
 }
 
-interface ConfirmDialog {
-  isOpen: boolean;
-  title: string;
-  subTitle: string;
-  onConfirm?: () => void;
-}
-
-interface CampusProps {
-  entities: Record<string, CAMPUS>;
-  activeIds: string[];
+interface TaskActionProps {
+  entities: Record<number, TASKACTION>;
+  activeIds: number[];
   loading: boolean;
   totalCount: number;
-  trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
-  fetchAllCampuses: (
+  fetchAll: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
-    id: string,
-    success: () => void,
-    error: (error: any) => void
+  fetch: (onSuccess: () => void, onError: (error: any) => void) => void;
+  create: (
+    data: TASKACTION,
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => void;
-  multiSoftDeleteCampuses: (
-    ids: string[],
-    success: () => void,
-    error: (error: any) => void
+  fetchById: (
+    id: string,
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => void;
 }
 
-const Campus: React.FC<CampusProps> = ({
+const TaskActionComponent: React.FC<TaskActionProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
-  trashCount,
-  fetchAllCampuses,
-  Delete,
-  multiSoftDeleteCampuses,
+  fetchAll,
+  fetch,
+  create,
+  fetchById,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
-  const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover"
-  >("list");
-  const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedCampus, setSelectedCampus] = useState<Campus | null>(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [viewMode, setViewMode] = useState<"list" | "new" | "detail">("list");
+  const [selectedTaskAction, setSelectedTaskAction] = useState<TaskAction | null>(null);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
@@ -103,42 +69,43 @@ const Campus: React.FC<CampusProps> = ({
     message: "",
     type: "info",
   });
-  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
-    isOpen: false,
-    title: "",
-    subTitle: "",
-  });
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
-    .map((id) => ({ ...entities[id], id }))
-    .filter((campus) => {
+    .map((id) => {
+      const entity = entities[id];
+      return {
+        ...entity,
+        key: id.toString(),
+        id,
+      };
+    })
+    .filter((item) => {
       if (!searchQuery) return true;
       return (
-        campus.campusName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        campus.campusCode.toLowerCase().includes(searchQuery.toLowerCase())
+        item.actionName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (item.actionDesciption?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
       );
     });
 
   const refreshData = () => {
-    fetchAllCampuses(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
-      () => {},
-      (error) => {
-        setNotify({
-          isOpen: true,
-          message: error || "Failed to fetch trash count",
-          type: "error",
-        });
-      }
-    );
+    fetchAll(onFetchAllSuccess, onFetchAllError, request);
+  };
+
+  const onFetchAllSuccess = () => {};
+  const onFetchAllError = (error: any) => {
+    setNotify({
+      isOpen: true,
+      message: error || "Failed to fetch task actions",
+      type: "error",
+    });
   };
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -149,241 +116,86 @@ const Campus: React.FC<CampusProps> = ({
       });
       setNotify((prev) => ({ ...prev, isOpen: false }));
     }
-  }, [notify, api]);
+  }, [notify]);
 
+  // Export handlers
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Campuses List", 14, 15);
-    const headers = [["Campus Name", "Campus Code"]];
-    const data = dataSource.map((item) => [item.campusName, item.campusCode]);
+    doc.text("Task Actions List", 14, 15);
+    const headers = [["Action Name", "Description"]];
+    const data = dataSource.map((item) => [item.actionName, item.actionDesciption || '']);
     autoTable(doc, {
       head: headers,
       body: data,
       startY: 25,
       theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-      },
     });
-    doc.save("campuses-list.pdf");
+    doc.save("task-actions-list.pdf");
   };
 
   const handleExportCsv = () => {
-    if (csvLinkRef.current) {
-      csvLinkRef.current.link.click();
-    }
+    csvLinkRef.current?.link.click();
   };
 
   const handlePrint = () => {
-    const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
-    const currentData = dataSource.map((item) => [
-      item.campusName,
-      item.campusCode,
-    ]);
-    const printContent = `
-    <html>
-      <head>
-        <title>Campuses List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Campuses List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Campus Name</th>
-              <th>Campus Code</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
-              <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-              </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
-    };
-    document.body.appendChild(iframe);
-    iframe.contentDocument?.open();
-    iframe.contentDocument?.write(printContent);
-    iframe.contentDocument?.close();
+    const content = dataSource
+      .map((item) => `<tr><td>${item.actionName}</td><td>${item.actionDesciption || ''}</td></tr>`)
+      .join("");
+    const win = window.open("", "_blank");
+    win?.document.write(`
+      <html>
+        <head><title>Print</title></head>
+        <body>
+          <h1>Task Actions List</h1>
+          <table border="1">
+            <tr><th>Action Name</th><th>Description</th></tr>
+            ${content}
+          </table>
+        </body>
+      </html>
+    `);
+    win?.print();
+    win?.close();
   };
 
   const csvData = dataSource.map((item) => ({
-    campusName: item.campusName,
-    campusCode: item.campusCode,
+    "Action Name": item.actionName,
+    "Description": item.actionDesciption || '',
   }));
 
   const csvHeaders = [
-    { label: "Campus Name", key: "campusName" },
-    { label: "Campus Code", key: "campusCode" },
+    { label: "Action Name", key: "Action Name" },
+    { label: "Description", key: "Description" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
-  };
-
-  const DeleteSuccess = () => {
-    setSelectedRowKeys([]);
-    refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Success Alert: Campus is successfully Deleted!",
-      type: "success",
-    });
-  };
-
-  const DeleteError = (action: any) => {
-    setNotify({
-      isOpen: true,
-      message: action?.message || "Failed to delete campus",
-      type: "error",
-    });
-  };
-
-  const onDelete = (id: string) => {
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    Delete(id, DeleteSuccess, DeleteError);
-  };
-
-  const onBulkDelete = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    multiSoftDeleteCampuses(selectedRowKeys, DeleteSuccess, DeleteError);
-  };
-
-  const showDeleteConfirm = (id: string) => {
-    setConfirmDialog({
-      isOpen: true,
-      title: "Are you sure you want to delete this campus?",
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
-      onConfirm: () => onDelete(id),
-    });
-  };
-
-  const showBulkDeleteConfirm = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected campuses?`,
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
-      onConfirm: () => onBulkDelete(),
-    });
-  };
-
-  const onFetchAllSuccess = () => {};
-
-  const onFetchAllError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error?.message || "Failed to fetch campuses",
-      type: "error",
-    });
+    setRequest((prev) => ({ ...prev, pageNumber: 1 }));
   };
 
   const columns = [
     {
-      title: "Campus",
-      dataIndex: "campusName",
-      key: "campusName",
-      sorter: (a: Campus, b: Campus) =>
-        a.campusName.localeCompare(b.campusName),
+      title: "Action Name",
+      dataIndex: "actionName",
+      key: "actionName",
     },
     {
-      title: "Campus Code",
-      dataIndex: "campusCode",
-      key: "campusCode",
-      sorter: (a: Campus, b: Campus) =>
-        a.campusCode.localeCompare(b.campusCode),
+      title: "Description",
+      dataIndex: "actionDesciption",
+      key: "actionDesciption",
+      render: (text: string) => text || '-',
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: Campus) => (
-        <Space size="middle">
+      render: (_: any, record: TaskAction) => (
+        <Space>
           <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCampus(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
             icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCampus(record);
+            onClick={() => {
+              setSelectedTaskAction(record);
               setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
             }}
           />
         </Space>
@@ -391,73 +203,30 @@ const Campus: React.FC<CampusProps> = ({
     },
   ];
 
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
-  };
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: onSelectChange,
-  };
-
   const exportMenuItems: MenuProps["items"] = [
-    {
-      key: "pdf",
-      label: "Export as PDF",
-      icon: <FilePdfOutlined />,
-      onClick: handleExportPdf,
-    },
-    {
-      key: "csv",
-      label: "Export as CSV",
-      icon: <FileExcelOutlined />,
-      onClick: handleExportCsv,
-    },
-    {
-      key: "print",
-      label: "Print",
-      icon: <PrinterOutlined />,
-      onClick: handlePrint,
-    },
+    { key: "pdf", label: "Export as PDF", icon: <FilePdfOutlined />, onClick: handleExportPdf },
+    { key: "csv", label: "Export as CSV", icon: <FileExcelOutlined />, onClick: handleExportCsv },
+    { key: "print", label: "Print", icon: <PrinterOutlined />, onClick: handlePrint },
   ];
 
   return (
-    <div className="appcontainer">
+    <div>
       {contextHolder}
 
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="campuses-list.csv"
-        className="hidden-csv-link"
+        filename="task-actions.csv"
         style={{ display: "none" }}
         target="_blank"
       />
 
-      <Modal
-        title={confirmDialog.title}
-        open={confirmDialog.isOpen}
-        onOk={confirmDialog.onConfirm}
-        onCancel={() =>
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
-        }
-        okText="Yes, delete it"
-        okType="danger"
-        cancelText="No, cancel"
-      >
-        <p>{confirmDialog.subTitle}</p>
-      </Modal>
-
       <Card
-        title="Campuses"
+        title="Task Actions"
         extra={
           viewMode !== "list" ? (
-            <Button
-              type="text"
-              icon={<CloseCircleOutlined />}
-              onClick={() => setViewMode("list")}
-            />
+            <Button icon={<CloseCircleOutlined />} onClick={() => setViewMode("list")} />
           ) : (
             <Space>
               <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
@@ -466,28 +235,11 @@ const Campus: React.FC<CampusProps> = ({
                 </Button>
               </Dropdown>
               <Button
-                type="primary"
                 icon={<PlusOutlined />}
-                onClick={() => {
-                  setSelectedCampus(null);
-                  setViewMode("new");
-                }}
-              >
-                Create Campus
-              </Button>
-              {selectedRowKeys.length > 0 && (
-                <Button type="primary" danger onClick={showBulkDeleteConfirm}>
-                  Delete Selected ({selectedRowKeys.length})
-                </Button>
-              )}
-              <Button
                 type="primary"
-                icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
+                onClick={() => setViewMode("new")}
               >
-                Trash({trashCount ?? 0})
+                Create
               </Button>
             </Space>
           )
@@ -496,86 +248,50 @@ const Campus: React.FC<CampusProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by campus name or code"
+              placeholder="Search by action name or description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
               allowClear
             />
-            <div ref={tableRef}>
-              <Table
-                loading={loading}
-                rowKey="id"
-                size="small"
-                dataSource={dataSource}
-                columns={columns}
-                pagination={{
-                  current: pageNumber,
-                  pageSize: pageSize,
-                  total: totalCount,
-                  showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} campuses`,
-                  onChange: (page, size) => {
-                    setPageNumber(page);
-                    setPageSize(size);
-                    setRequest((prev) => ({
-                      ...prev,
-                      pageNumber: page,
-                      pageSize: size,
-                    }));
-                  },
-                  showSizeChanger: true,
-                  pageSizeOptions: ["10", "20", "50", "100"],
-                }}
-                rowSelection={rowSelection}
-                locale={{ emptyText: "No campuses found" }}
-              />
-            </div>
+            <Table
+              rowKey="id"
+              loading={loading}
+              dataSource={dataSource}
+              columns={columns}
+              pagination={{
+                current: pageNumber,
+                pageSize: pageSize,
+                total: totalCount,
+                onChange: (page, size) => {
+                  setPageNumber(page);
+                  setPageSize(size);
+                  setRequest((prev) => ({
+                    ...prev,
+                    pageNumber: page,
+                    pageSize: size,
+                  }));
+                },
+                showSizeChanger: true,
+              }}
+            />
           </>
         )}
+
         {viewMode === "new" && (
-          <CreateCampus
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+          <CreateTaskAction
             onSuccess={() => {
-              refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Campus created successfully!",
-                type: "success",
-              });
-            }}
-          />
-        )}
-        {viewMode === "edit" && selectedCampus && (
-          <CreateCampus
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCampus={selectedCampus}
-            onSuccess={() => {
-              refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Campus updated successfully!",
-                type: "success",
-              });
-            }}
-          />
-        )}
-        {viewMode === "detail" && selectedCampus && (
-          <DetailCampus
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCampus={selectedCampus}
-          />
-        )}
-        {viewMode === "recover" && (
-          <Recovery
-            closeedit={() => setViewMode("list")}
-            viewMode="recover"
-            onSuccess={() => {
+              setViewMode("list");
               refreshData();
             }}
+            closeedit={() => setViewMode("list")}
+          />
+        )}
+
+        {viewMode === "detail" && selectedTaskAction && (
+          <DetailTaskAction
+            selectedTaskAction={selectedTaskAction}
+            closeedit={() => setViewMode("list")}
           />
         )}
       </Card>
@@ -584,18 +300,17 @@ const Campus: React.FC<CampusProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.CAMPUS_REDUCER.entities,
-  activeIds: state.CAMPUS_REDUCER.activeIds,
-  loading: state.CAMPUS_REDUCER.loading,
-  totalCount: state.CAMPUS_REDUCER.totalCount,
-  trashCount: state.CAMPUS_REDUCER.trashCount,
+  entities: state.TASKACTION_REDUCER.entities,
+  activeIds: state.TASKACTION_REDUCER.activeIds,
+  loading: state.TASKACTION_REDUCER.loading,
+  totalCount: state.TASKACTION_REDUCER.totalCount,
 });
 
 const mapActionsToProps = {
-  fetchAllCampuses: actionCreators.fetchAllCampuses,
-  Delete: actionCreators.deleteCampus,
-  multiSoftDeleteCampuses: actionCreators.multiSoftDeleteCampuses,
-  fetchCount: actionCreators.fetchCount,
+  fetchAll: taskActionActions.fetchAll,
+  fetch: taskActionActions.fetch,
+  create: taskActionActions.create,
+  fetchById: taskActionActions.fetchById,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(Campus);
+export default connect(mapStateToProps, mapActionsToProps)(TaskActionComponent);

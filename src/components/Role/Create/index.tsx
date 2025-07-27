@@ -2,14 +2,13 @@ import React, { useEffect, useRef } from "react";
 import { Button, Card, Form, Input, notification, Row, Col } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-import { ROLE } from "../../../state/actions/actionRole";
 import * as actionCreators from "../../../state/actionCreators/roleActions";
+import { ROLE } from "../../../state/actions/actionRole";
 
 interface RoleFormValues {
-  id?: string;
+  id: number;
   roleName: string;
-  description?: string;
-  permissions?: string[];
+  roleDescription?: string;
   daysUntilHardDelete: number;
 }
 
@@ -24,7 +23,7 @@ interface CreateRoleProps {
     onError: (error: any) => void
   ) => Promise<void>;
   updateRole: (
-    id: string,
+    id: number,
     data: Partial<ROLE>,
     onSuccess: () => void,
     onError: (error: any) => void
@@ -32,9 +31,9 @@ interface CreateRoleProps {
 }
 
 const initialFieldValues: RoleFormValues = {
+  id: 0, // Default ID for new roles
   roleName: "",
-  description: "",
-  permissions: [],
+  roleDescription: "",
   daysUntilHardDelete: 45,
 };
 
@@ -50,6 +49,7 @@ const CreateRole: React.FC<CreateRoleProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<RoleFormValues>(initialFieldValues);
 
+  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedRole) {
       initialValues.current = { ...selectedRole };
@@ -72,10 +72,9 @@ const CreateRole: React.FC<CreateRoleProps> = ({
   const onFinish = async (values: RoleFormValues) => {
     try {
       const roleData: ROLE = {
-        id: viewMode === "edit" && selectedRole?.id ? selectedRole.id : "",
+        id: values.id,
         roleName: values.roleName,
-        description: values.description || "",
-        permissions: values.permissions || [],
+        roleDescription: values.roleDescription || undefined,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -89,9 +88,9 @@ const CreateRole: React.FC<CreateRoleProps> = ({
           },
           handleError
         );
-      } else if (selectedRole?.id) {
+      } else {
         await updateRole(
-          selectedRole.id,
+          roleData.id,
           roleData,
           () => {
             if (onSuccess) onSuccess();
@@ -125,22 +124,33 @@ const CreateRole: React.FC<CreateRoleProps> = ({
           />
         }
       >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
+        <Form
+          form={form}
+          layout="vertical"
+          className="formcss"
+          onFinish={onFinish}
+          initialValues={initialFieldValues}
+        >
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
                 name="roleName"
                 label="Role Name"
-                rules={[{ required: true, message: "Please input role name!" }]}
+                rules={[
+                  { required: true, message: "Please input role name!" },
+                  {
+                    pattern: /^[a-zA-Z\s]*$/,
+                    message: "Please use only letters and spaces!",
+                  },
+                ]}
               >
                 <Input placeholder="Enter role name" />
               </Form.Item>
+            </Col>
 
-              <Form.Item
-                name="description"
-                label="Description"
-              >
-                <Input.TextArea placeholder="Enter description" rows={4} />
+            <Col span={12}>
+              <Form.Item name="roleDescription" label="Description">
+                <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
             </Col>
 
@@ -149,20 +159,29 @@ const CreateRole: React.FC<CreateRoleProps> = ({
                 name="daysUntilHardDelete"
                 label="Days Until Hard Delete"
                 rules={[
-                  { required: true, message: "Please enter days!" },
+                  {
+                    required: true,
+                    message: "Please enter days until hard delete!",
+                  },
                   {
                     type: "number",
                     min: 0,
                     message: "Must be a positive number!",
-                    transform: (value) => Number(value),
                   },
                 ]}
               >
-                <Input type="number" placeholder="e.g., 45" />
+                <Input
+                  type="number"
+                  placeholder="Enter days until hard delete"
+                />
               </Form.Item>
 
               <Form.Item>
-                <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  style={{ marginRight: 8 }}
+                >
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
@@ -179,9 +198,9 @@ const CreateRole: React.FC<CreateRoleProps> = ({
 
 const mapStateToProps = (state: any) => ({});
 
-const mapDispatchToProps = {
+const mapActionsToProps = {
   createRole: actionCreators.createRole,
   updateRole: actionCreators.updateRole,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(CreateRole);
+export default connect(mapStateToProps, mapActionsToProps)(CreateRole);

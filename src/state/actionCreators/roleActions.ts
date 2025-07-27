@@ -95,10 +95,11 @@ export const fetchCount = (
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
     const response = await roleApi().getTrashCount();
     const data: TrashCountResponse = response.data;
+    
     dispatch({
       type: ROLE_ACTION_TYPES.FETCH_TRASH_ROLE_COUNT,
       payload: data.count,
-    });
+    });  
     onSuccess();
   } catch (err) {
     const errorMessage = getErrorMessage(err);
@@ -132,14 +133,14 @@ export const createRole = (
 };
 
 export const updateRole = (
-  id: string,
+  id: number,
   data: Partial<ROLE>,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await roleApi().update(id, data);
+    const response = await roleApi().update(id.toString(), data);
     dispatch({
       type: ROLE_ACTION_TYPES.UPDATE_ROLE,
       payload: { id, updatedData: response.data },
@@ -155,13 +156,13 @@ export const updateRole = (
 };
 
 export const deleteRole = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().delete(id);
+    await roleApi().delete(id.toString());
     dispatch({
       type: ROLE_ACTION_TYPES.DELETE_ROLE,
       payload: id,
@@ -177,13 +178,13 @@ export const deleteRole = (
 };
 
 export const fetchRoleById = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await roleApi().fetchById(id);
+    const response = await roleApi().fetchById(id.toString());
     dispatch({
       type: ROLE_ACTION_TYPES.FETCH_BY_ID_ROLE,
       payload: response.data,
@@ -199,13 +200,13 @@ export const fetchRoleById = (
 };
 
 export const multiSoftDeleteRoles = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().multiSoftDelete(ids);
+    await roleApi().multiSoftDelete(ids.map(id => id.toString()));
     dispatch({
       type: ROLE_ACTION_TYPES.MULTISOFT_DELETE_ROLE,
       payload: ids,
@@ -221,13 +222,13 @@ export const multiSoftDeleteRoles = (
 };
 
 export const multiHardDeleteRoles = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().multiHardDelete(ids);
+    await roleApi().multiHardDelete(ids.map(id => id.toString()));
     dispatch({
       type: ROLE_ACTION_TYPES.MULTIHARD_DELETE_ROLE,
       payload: ids,
@@ -243,13 +244,13 @@ export const multiHardDeleteRoles = (
 };
 
 export const multiRecoverRoles = (
-  ids: string[],
+  ids: number[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().multiRecovery(ids);
+    await roleApi().multiRecovery(ids.map(id => id.toString()));
     dispatch({
       type: ROLE_ACTION_TYPES.MULTI_RECOVER_ROLE,
       payload: ids,
@@ -265,13 +266,13 @@ export const multiRecoverRoles = (
 };
 
 export const singleRecoverRole = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().singleRecovery(id);
+    await roleApi().singleRecovery(id.toString());
     dispatch({
       type: ROLE_ACTION_TYPES.SINGLE_RECOVER_ROLE,
       payload: id,
@@ -287,13 +288,13 @@ export const singleRecoverRole = (
 };
 
 export const singleHardDeleteRole = (
-  id: string,
+  id: number,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    await roleApi().singleHardDelete(id);
+    await roleApi().singleHardDelete(id.toString());
     dispatch({
       type: ROLE_ACTION_TYPES.SINGLE_HARD_DELETE_ROLE,
       payload: id,
@@ -321,5 +322,4 @@ export const roleActions = {
   multiRecover: multiRecoverRoles,
   singleRecover: singleRecoverRole,
   singleHardDelete: singleHardDeleteRole,
-  fetchCount: fetchCount,
 };
