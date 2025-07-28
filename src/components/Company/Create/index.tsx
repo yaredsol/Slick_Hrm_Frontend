@@ -11,8 +11,8 @@ interface CompanyFormValues {
   address: string;
   website: string;
   email: string;
-  mobileNo: string;
-  officePhone: string;
+  mobileNo?: string;
+  officePhone?: string;
   tinNo: string;
   businessGroupId: string;
   daysUntilHardDelete: number;
@@ -200,10 +200,10 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
                 name="mobileNo"
                 label="Mobile Number"
                 rules={[
-                  {
-                    required: true,
-                    message: "Please input mobile number!",
-                  },
+                  // {
+                  //   required: true,
+                  //   message: "Please input mobile number!",
+                  // },
                   {
                     pattern: /^[0-9+]+$/,
                     message: "Please enter a valid phone number!",

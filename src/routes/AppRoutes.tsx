@@ -7,7 +7,13 @@ import { PublicRoute } from "./PublicRoute";
 import LoginPage from "../components/login/Login";
 import Dashboard from "../components/Dahbaord";
 import Campus from "../components/Campus/View";
+import CarBrand from "../components/Carbrand/View";
+import Company from "../components/Company/View";
 import Branch from "../components/Branch/View";
+import CUSTOMER  from "../components/Customer/View";
+import BussinessGroup from "../components/BussinessGroup/View";
+
+
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -38,7 +44,11 @@ const AppRoutes = () => {
             element={<PrivateRoute component={ProfilePage} />}
           />
           <Route path="/campus" element={<PrivateRoute component={Campus} />} />
-          <Route path="branch" element={<PrivateRoute component={Branch} />} />
+          <Route path="/branch" element={<PrivateRoute component={Branch} />} />
+          <Route path="/carBrand" element={<PrivateRoute component={CarBrand} />} />
+          <Route path="/Company" element={<PrivateRoute component={Company} />} />
+          {/* <Route path="/Customer" element={<PrivateRoute component={Customer} />} /> */}
+          <Route path="/BussinessGroup" element={<PrivateRoute component={BussinessGroup} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
