@@ -7,6 +7,7 @@ import { PublicRoute } from "./PublicRoute";
 import LoginPage from "../components/login/Login";
 import Dashboard from "../components/Dahbaord";
 import Campus from "../components/Campus/View";
+import Branch from "../components/Branch/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -37,6 +38,7 @@ const AppRoutes = () => {
             element={<PrivateRoute component={ProfilePage} />}
           />
           <Route path="/campus" element={<PrivateRoute component={Campus} />} />
+          <Route path="branch" element={<PrivateRoute component={Branch} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

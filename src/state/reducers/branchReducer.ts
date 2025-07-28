@@ -17,7 +17,7 @@ const normalizeBranch = (data: any): BRANCH => ({
   id: data.id,
   branchName: data.branchName,
   branchAddress: data.branchAddress,
-  companyid: data.companyName,
+  companyid: data.companyid,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

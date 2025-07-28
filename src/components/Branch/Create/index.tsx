@@ -1,10 +1,19 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  AutoComplete,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/branchActions";
 import { BRANCH } from "../../../state/actions/actionBranch";
-
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 interface BranchFormValues {
   id?: string;
   branchName: string;
@@ -12,22 +21,28 @@ interface BranchFormValues {
   companyid: string;
   daysUntilHardDelete: number;
 }
-
+// Define callback types to match Redux action creator expectations
+type SuccessCallback = (data?: any) => void;
+type ErrorCallback = (error: any) => void;
 interface CreateBranchProps {
   viewMode: "new" | "edit";
-  selectedBranch?: BranchFormValues;
+  selectedBranch?: BRANCH; // Use SUPPLIER to match Redux state
   closeedit: () => void;
   onSuccess?: () => void;
   createBranch: (
     data: BRANCH,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
   updateBranch: (
     id: string,
     data: Partial<BRANCH>,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchCompany: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
 }
 
@@ -45,16 +60,54 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
   onSuccess,
   createBranch,
   updateBranch,
+  fetchCompany,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<BranchFormValues>(initialFieldValues);
+  const [fetchCompanyOptions, setCompanyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  // Fetch Branch  on component mount
+  useEffect(() => {
+    fetchCompany(
+      (data) => {
+        const options = data.map((type: { id: string; name: string }) => ({
+          value: type.id,
+          label: type.name,
+        }));
+        setCompanyOptions(options);
+
+        // Set supplierTypeId in form for edit mode
+        if (viewMode === "edit" && selectedBranch?.companyid) {
+          form.setFieldsValue({
+            companyid: selectedBranch.companyid,
+          });
+        }
+      },
+      (error) => {
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch supplier types",
+          placement: "topRight",
+          duration: 4.5,
+        });
+      }
+    );
+  }, [fetchCompany, viewMode, selectedBranch, form, api]);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedBranch) {
-      initialValues.current = { ...selectedBranch };
-      form.setFieldsValue(selectedBranch);
+      const transformedBranch: BranchFormValues = {
+        id: selectedBranch.id,
+        branchName: selectedBranch.branchName ?? "",
+        branchAddress: selectedBranch.branchAddress ?? "",
+        companyid: selectedBranch.companyid ?? "",
+        daysUntilHardDelete: selectedBranch.daysUntilHardDelete ?? 45,
+      };
+      initialValues.current = transformedBranch;
+      form.setFieldsValue(transformedBranch);
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
@@ -109,6 +162,9 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues); // Always reset to empty values
   };
+  const handleCompanyChange = (value: string) => {
+    form.setFieldsValue({ companyid: value });
+  };
 
   return (
     <div className="insidefrontcontainer">
@@ -147,15 +203,26 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
               >
                 <Input placeholder="Enter branch name" />
               </Form.Item>
-
               <Form.Item
                 name="companyid"
-                label="Company ID"
+                label="Company"
                 rules={[
-                  { required: true, message: "Please input company ID!" },
+                  {
+                    required: true,
+                    message: "Please select a Company!",
+                  },
                 ]}
               >
-                <Input placeholder="Enter company ID" />
+                <AutoComplete
+                  options={fetchCompanyOptions}
+                  onSelect={handleCompanyChange}
+                  placeholder="Select Company"
+                  filterOption={(inputValue, option) =>
+                    (option?.label ?? "")
+                      .toUpperCase()
+                      .includes(inputValue.toUpperCase())
+                  }
+                />
               </Form.Item>
             </Col>
 
@@ -216,6 +283,7 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createBranch: actionCreators.createBranch,
   updateBranch: actionCreators.updateBranch,
+  fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateBranch);

@@ -354,8 +354,7 @@ const Branch: React.FC<BranchProps> = ({
       title: "Company ID",
       dataIndex: "companyid",
       key: "companyid",
-      sorter: (a: Branch, b: Branch) =>
-        a.companyid.localeCompare(b.companyid),
+      sorter: (a: Branch, b: Branch) => a.companyid.localeCompare(b.companyid),
     },
     {
       title: "Actions",
@@ -593,12 +592,10 @@ const mapStateToProps = (state: any) => ({
   totalCount: state.BRANCH_REDUCER.totalCount,
   trashCount: state.BRANCH_REDUCER.trashCount,
 });
-
 const mapActionsToProps = {
   fetchAllBranches: actionCreators.fetchAllBranches,
   Delete: actionCreators.deleteBranch,
   multiSoftDeleteBranches: actionCreators.multiSoftDeleteBranches,
   fetchCount: actionCreators.fetchCount,
 };
-
 export default connect(mapStateToProps, mapActionsToProps)(Branch);

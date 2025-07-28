@@ -49,10 +49,10 @@ const TopBar: React.FC = () => {
           onClick: () => navigate("/profile"),
         },
         {
-          key: "campus",
+          key: "branch",
           icon: <SettingOutlined />,
-          label: "campus",
-          onClick: () => navigate("/campus"),
+          label: "branch",
+          onClick: () => navigate("/branch"),
         },
         {
           type: "divider",
