@@ -24,6 +24,7 @@ import CONTROLLERACTION from "../components/ControllerAction/View";
 import PERMISSION from "../components/Permission/View";
 import SUPPLIER from "../components/Supplier/View";
 import TASKCONTROLLER from "../components/TaskController/View";
+import COMPANYACCOUNT from "../components/CompanyAccount/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -71,6 +72,7 @@ const AppRoutes = () => {
           <Route path="/permission" element={<PrivateRoute component={PERMISSION} />} />
           <Route path="/supplier" element={<PrivateRoute component={SUPPLIER} />} />
           <Route path="/taskcontroller" element={<PrivateRoute component={TASKCONTROLLER} />} />
+          <Route path="/companyaccount" element={<PrivateRoute component={COMPANYACCOUNT} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

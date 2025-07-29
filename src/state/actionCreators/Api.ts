@@ -30,6 +30,7 @@ import { SPECIALINSTRUCTION } from "../actions/actionSpecialinstraction";
 import {ROLE} from "../actions/actionRole"
 import {ROLE_PERMISSION} from "../actions/actionRolePermission"
 import { SUPPLIERTYPE } from "../actions/actionSupplierType";
+import { COMPANY_ACCOUNT } from "../actions/actioncompanyaccount";
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
   withCredentials: true, // this ensures cookies (HttpOnly) are sent
@@ -758,5 +759,45 @@ export const rolePermissionApi = (url: string = appUrl + "RolePermission") => ({
     axiosInstance.put(`${url}/recover`, null, { params: { id } }),
 
   singleHardDelete: (id: number) =>
+    axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+export const companyAccountApi = (url: string = appUrl + "CompanyAccount") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  
+  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  
+  fetchTrash: (request: any) => 
+    axiosInstance.get(url + "/get-trash-accounts", {
+      params: collectionQueryBuilder(request),
+    }),
+  
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  
+  create: (data: COMPANY_ACCOUNT) => axiosInstance.post(url + "/add", data),
+  
+  update: (id: string, data: Partial<COMPANY_ACCOUNT>) => 
+    axiosInstance.put(`${url}/update`, data),
+  
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  
+  fetch: () => axiosInstance.get(`${url}/get-name`),
+  
+  multiSoftDelete: (ids: string[]) => 
+    axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  
+  multiHardDelete: (ids: string[]) => 
+    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  
+  multiRecover: (ids: string[]) => 
+    axiosInstance.post(`${url}/multi-recovery`, ids),
+  
+  singleRecover: (id: string) => 
+    axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  
+  singleHardDelete: (id: string) => 
     axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
 });

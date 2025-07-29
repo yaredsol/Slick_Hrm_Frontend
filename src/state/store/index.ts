@@ -36,6 +36,8 @@ import * as SUPPLIER_REDUCER from "../../state/reducers/supplierReducer";
 import { SUPPLIER_STATE } from "../actions/actionSupplier";
 import * as TASKCONTROLLER_REDUCER from "../../state/reducers/taskcontrollerReducer";
 import { TASKCONTROLLER_STATE } from "../actions/actionTaskController";
+import * as COMPANYACCOUNT_REDUCER from "../../state/reducers/companyaccountReducer";
+import { COMPANYACCOUNT_STATE } from "../actions/actioncompanyaccount";
 
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
@@ -61,6 +63,7 @@ CONTROLLERACTION_REDUCER:CONTROLLERACTION_REDUCER.controllerReducer,
 PERMISSION_REDUCER:PERMISSION_REDUCER.permissionReducer,
 SUPPLIER_REDUCER:SUPPLIER_REDUCER.supplierReducer,
 TASKCONTROLLER_REDUCER:TASKCONTROLLER_REDUCER.taskcontrollerReducer,
+COMPANYACCOUNT_REDUCER:COMPANYACCOUNT_REDUCER.companyAccountReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -85,6 +88,7 @@ export interface ApplicationState {
   PERMISSION_STATE:PERMISSION_STATE;
   SUPPLIER_STATE:SUPPLIER_STATE;
 TASKCONTROLLER_STATE:TASKCONTROLLER_STATE;
+COMPANYACCOUNT_STATE :COMPANYACCOUNT_STATE;
  ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }
