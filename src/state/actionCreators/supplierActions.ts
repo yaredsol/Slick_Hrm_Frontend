@@ -72,7 +72,7 @@ export const fetchTrashSuppliers = (
 };
 
 export const fetchSupplier = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_SUPPLIER>) => {
   try {
@@ -82,7 +82,7 @@ export const fetchSupplier = (
       type: SUPPLIER_ACTION_TYPES.FETCH_SUPPLIER,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({

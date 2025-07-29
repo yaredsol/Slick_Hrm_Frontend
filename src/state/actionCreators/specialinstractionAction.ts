@@ -62,7 +62,7 @@ export const fetchTrashSpecialInstructions = (
 };
 
 export const fetchSpecialInstruction = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_SPECIALINSTRUCTION>) => {
   try {
@@ -72,7 +72,7 @@ export const fetchSpecialInstruction = (
       type: SPECIALINSTRUCTION_ACTION_TYPES.FETCH_SPECIALINSTRUCTION,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: SPECIALINSTRUCTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

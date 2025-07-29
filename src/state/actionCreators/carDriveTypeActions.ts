@@ -59,7 +59,7 @@ export const fetchTrashCarDriveTypes = (
 };
 
 export const fetchCarDriveType = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CARDRIVETYPE>) => {
   try {
@@ -69,7 +69,7 @@ export const fetchCarDriveType = (
       type: CARDRIVETYPE_ACTION_TYPES.FETCH,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CARDRIVETYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });

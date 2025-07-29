@@ -64,7 +64,7 @@ export const fetchAllTaskActions = (
 };
 
 export const fetchTaskAction = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_TASK_ACTION>) => {
   try {
@@ -82,7 +82,7 @@ export const fetchTaskAction = (
       payload: response.data,
     });
 
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({

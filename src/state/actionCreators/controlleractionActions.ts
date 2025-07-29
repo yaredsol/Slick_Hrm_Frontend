@@ -46,7 +46,7 @@ export const fetchAllControllerActions = (
 };
 
 export const fetchControllerAction = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CONTROLLERACTION>) => {
   try {
@@ -56,7 +56,7 @@ export const fetchControllerAction = (
       type: CONTROLLERACTION_ACTION_TYPES.FETCH_CONTROLLERACTION,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

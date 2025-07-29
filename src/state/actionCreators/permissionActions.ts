@@ -45,7 +45,7 @@ export const fetchAllPermissionActions = (
 };
 
 export const fetchPermissionAction = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PERMISSION>) => {
   try {
@@ -55,7 +55,7 @@ export const fetchPermissionAction = (
       type: PERMISSION_ACTION_TYPES.FETCH_PERMISSION,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: PERMISSION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

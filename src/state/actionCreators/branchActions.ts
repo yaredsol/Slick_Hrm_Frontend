@@ -67,7 +67,7 @@ export const fetchTrashBranches = (
 };
 
 export const fetchBranch = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_BRANCH>) => {
   try {
@@ -77,7 +77,7 @@ export const fetchBranch = (
       type: BRANCH_ACTION_TYPES.FETCH_BRANCH,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: BRANCH_ACTION_TYPES.SET_ERROR, payload: errorMessage });

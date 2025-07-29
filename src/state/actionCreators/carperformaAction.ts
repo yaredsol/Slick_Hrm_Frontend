@@ -59,7 +59,7 @@ export const fetchTrashCarPerformas = (
 };
 
 export const fetchCarPerforma = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CARPERFORMA>) => {
   try {
@@ -69,7 +69,7 @@ export const fetchCarPerforma = (
       type: CARPERFORMA_ACTION_TYPES.FETCH_CARPERFORMA,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CARPERFORMA_ACTION_TYPES.SET_ERROR, payload: errorMessage });

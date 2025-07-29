@@ -69,7 +69,7 @@ export const fetchTrashFuelTypes = (
 };
 
 export const fetchFuelType = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_FUELTYPE>) => {
   try {
@@ -79,7 +79,7 @@ export const fetchFuelType = (
       type: FUELTYPE_ACTION_TYPES.FETCH_FUELTYPE,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: FUELTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });

@@ -69,7 +69,7 @@ export const fetchTrashTransportPerformas = (
 };
 
 export const fetchTransportPerforma = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_TRANSPORT_PERFORMA>) => {
   try {
@@ -79,7 +79,7 @@ export const fetchTransportPerforma = (
       type: TRANSPORT_PERFORMA_ACTION_TYPES.FETCH_TRANSPORT_PERFORMA,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: TRANSPORT_PERFORMA_ACTION_TYPES.SET_ERROR, payload: errorMessage });

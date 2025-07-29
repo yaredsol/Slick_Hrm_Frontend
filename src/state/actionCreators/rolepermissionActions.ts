@@ -59,7 +59,7 @@ export const fetchTrashRolePermissions = (
 };
 
 export const fetchRolePermission = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
   try {
@@ -69,7 +69,7 @@ export const fetchRolePermission = (
       type: ROLE_PERMISSION_ACTION_TYPES.FETCH_ROLE_PERMISSION,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: ROLE_PERMISSION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

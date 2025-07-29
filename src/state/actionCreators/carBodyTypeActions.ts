@@ -59,7 +59,7 @@ export const fetchTrashCarBodyTypes = (
 };
 
 export const fetchCarBodyType = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CARBODYTYPE>) => {
   try {
@@ -69,7 +69,7 @@ export const fetchCarBodyType = (
       type: CARBODYTYPE_ACTION_TYPES.FETCH_CARBODYTYPE,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CARBODYTYPE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
