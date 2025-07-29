@@ -62,7 +62,7 @@ export const fetchTrashTermAndConditions = (
 };
 
 export const fetchTermAndCondition = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_TERM_AND_CONDITION>) => {
   try {
@@ -72,7 +72,7 @@ export const fetchTermAndCondition = (
       type: TERM_AND_CONDITION_ACTION_TYPES.FETCH_TERM_AND_CONDITION,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: TERM_AND_CONDITION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

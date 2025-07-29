@@ -59,7 +59,7 @@ export const fetchTrashCancellationPolicies = (
 };
 
 export const fetchCancellationPolicy = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CANCELLATIONPOLICY>) => {
   try {
@@ -69,7 +69,7 @@ export const fetchCancellationPolicy = (
       type: CANCELLATIONPOLICY_ACTION_TYPES.FETCH_CANCELLATIONPOLICY,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CANCELLATIONPOLICY_ACTION_TYPES.SET_ERROR, payload: errorMessage });

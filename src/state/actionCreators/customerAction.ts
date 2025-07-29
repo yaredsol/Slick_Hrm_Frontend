@@ -69,7 +69,7 @@ export const fetchTrashCustomers = (
 };
 
 export const fetchCustomer = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CUSTOMER>) => {
   try {
@@ -79,7 +79,7 @@ export const fetchCustomer = (
       type: CUSTOMER_ACTION_TYPES.FETCH_CUSTOMER,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: CUSTOMER_ACTION_TYPES.SET_ERROR, payload: errorMessage });

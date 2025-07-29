@@ -69,7 +69,7 @@ export const fetchTrashPaymentMethods = (
 };
 
 export const fetchPaymentMethod = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENTMETHOD>) => {
   try {
@@ -79,7 +79,7 @@ export const fetchPaymentMethod = (
       type: PAYMENTMETHOD_ACTION_TYPES.FETCH_PAYMENTMETHOD,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: PAYMENTMETHOD_ACTION_TYPES.SET_ERROR, payload: errorMessage });

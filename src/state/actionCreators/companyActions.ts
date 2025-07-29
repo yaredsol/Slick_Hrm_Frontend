@@ -68,7 +68,7 @@ export const fetchTrashCompanies = (
 };
 
 export const fetchCompany = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_COMPANY>) => {
   try {
@@ -78,7 +78,7 @@ export const fetchCompany = (
       type: COMPANY_ACTION_TYPES.FETCH_COMPANY,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: COMPANY_ACTION_TYPES.SET_ERROR, payload: errorMessage });

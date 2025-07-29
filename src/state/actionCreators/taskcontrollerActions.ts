@@ -43,7 +43,7 @@ export const fetchAllTaskControllers = (
 };
 
 export const fetchTaskController = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_TASKCONTROLLER>) => {
   try {
@@ -53,7 +53,7 @@ export const fetchTaskController = (
       type: TASKCONTROLLER_ACTION_TYPES.FETCH_TASKCONTROLLER,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_ERROR, payload: errorMessage });
