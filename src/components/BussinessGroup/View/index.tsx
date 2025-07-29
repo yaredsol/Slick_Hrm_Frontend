@@ -38,7 +38,7 @@ interface BusinessGroup {
   businessGroupName: string;
   businessGroupDescription: string;
   daysUntilHardDelete: number;
-  companies:[];
+  companies: [];
 }
 
 interface NotifyState {
@@ -98,12 +98,13 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedBusinessGroup, setSelectedBusinessGroup] = useState<BusinessGroup | null>(null);
+  const [selectedBusinessGroup, setSelectedBusinessGroup] =
+    useState<BusinessGroup | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -124,8 +125,13 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
     .filter((businessGroup) => {
       if (!searchQuery) return true;
       return (
-        businessGroup.businessGroupName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        businessGroup.businessGroupDescription?.toLowerCase().includes(searchQuery.toLowerCase())
+        businessGroup.businessGroupName
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (businessGroup.businessGroupDescription &&
+          businessGroup.businessGroupDescription
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -163,7 +169,10 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
     doc.setFontSize(18);
     doc.text("Business Groups List", 14, 15);
     const headers = [["Business Group Name", "Description"]];
-    const data = dataSource.map((item) => [item.businessGroupName, item.businessGroupDescription]);
+    const data = dataSource.map((item) => [
+      item.businessGroupName,
+      item.businessGroupDescription,
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -230,7 +239,7 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1] || '-'}</td>
+                <td>${row[1] || "-"}</td>
               </tr>
             `
               )
@@ -272,10 +281,11 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search: query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const deleteSuccess = () => {
