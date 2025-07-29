@@ -1,65 +1,27 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import React from "react";
+import { Button, Card, Form, Input, notification } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/campusActions";
-import { CAMPUS } from "../../../state/actions/actionCampus";
+import { TASKCONTROLLER } from "../../../state/actions/actionTaskController";
+import { taskControllerActions } from "../../../state/actionCreators/taskcontrollerActions";
 
-interface CampusFormValues {
-  id?: string;
-  campusName: string;
-  description: string;
-  campusCode: string;
-  daysUntilHardDelete:number;
-}
-
-interface CreateCampusProps {
-  viewMode: "new" | "edit";
-  selectedCampus?: CampusFormValues;
+interface CreateTaskControllerProps {
   closeedit: () => void;
   onSuccess?: () => void;
-  createCampus: (
-    data: CAMPUS,
-    onSuccess: () => void,
-    onError: (error: any) => void
-  ) => Promise<void>;
-  updateCampus: (
-    id: string,
-    data: Partial<CAMPUS>,
+  create: (
+    data: TASKCONTROLLER,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
 }
 
-const initialFieldValues: CampusFormValues = {
-  campusName: "",
-  description: "",
-  campusCode: "",
-  daysUntilHardDelete: 45,
-};
-
-const CreateCampus: React.FC<CreateCampusProps> = ({
-  viewMode = "new",
-  selectedCampus,
+const CreateTaskController: React.FC<CreateTaskControllerProps> = ({
   closeedit,
   onSuccess,
-  createCampus,
-  updateCampus,
+  create,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<CampusFormValues>(initialFieldValues);
-
-  // Initialize form values
-  useEffect(() => {
-    if (viewMode === "edit" && selectedCampus) {
-      initialValues.current = { ...selectedCampus };
-      form.setFieldsValue(selectedCampus);
-    } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
-    }
-  }, [form, viewMode, selectedCampus]);
 
   const handleError = (error: any) => {
     api.error({
@@ -70,51 +32,44 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
     });
   };
 
-  const onFinish = async (values: CampusFormValues) => {
+  const onFinish = async (values: { 
+    taskcontrollerName: string;
+    taskcontrollerAddress: string;
+    taskcontrollercompanyName: string;
+    daysUntilHardDelete: number;
+  }) => {
     try {
-      const campusData: CAMPUS = {
-        id: viewMode === "edit" && selectedCampus?.id ? selectedCampus.id : "",
-        campusName: values.campusName,
-        campusCode: values.campusCode,
-        description: values.description || "",
+      const taskControllerData: TASKCONTROLLER = {
+        id: "", // Temporary empty ID for creation (backend will assign real ID)
+        taskcontrollerName: values.taskcontrollerName,
+        taskcontrollerAddress: values.taskcontrollerAddress,
+        taskcontrollercompanyName: values.taskcontrollercompanyName,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
-      if (viewMode === "new") {
-        await createCampus(
-          campusData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-          },
-          handleError
-        );
-      } else if (selectedCampus?.id) {
-        await updateCampus(
-          selectedCampus.id,
-          campusData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-          },
-          handleError
-        );
-      }
+      await create(
+        taskControllerData,
+        () => {
+          onSuccess?.();
+          closeedit();
+          form.resetFields();
+        },
+        handleError
+      );
     } catch (error) {
       handleError(error);
     }
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues); // Always reset to empty values
+    form.resetFields();
   };
 
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Campus" : "Update Campus"}
+        title="Create Task Controller"
         extra={
           <Button
             type="text"
@@ -126,92 +81,57 @@ const CreateCampus: React.FC<CreateCampusProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="campusName"
-                label="Campus Name"
-                rules={[
-                  { required: true, message: "Please input campus name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter campus name" />
-              </Form.Item>
-              <Form.Item
-                name="campusCode"
-                label="Campus Code"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please input campus code!",
-                  },
-                  {
-                    pattern: /^[A-Z0-9-_]*$/,
-                    message:
-                      "Please use capital letters, numbers, hyphens, or underscores only!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter campus code" />
-              </Form.Item>
-            </Col>
+        <Form form={form} layout="vertical" onFinish={onFinish}>
+          <Form.Item
+            name="taskcontrollerName"
+            label="Controller Name"
+            rules={[{ required: true, message: "Please input controller name!" }]}
+          >
+            <Input placeholder="Enter controller name" />
+          </Form.Item>
 
-                    <Col span={12}>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={4} placeholder="Enter description" />
+          <Form.Item
+            name="taskcontrollerAddress"
+            label="Controller Address"
+            rules={[{ required: true, message: "Please input controller address!" }]}
+          >
+            <Input placeholder="Enter controller address" />
+          </Form.Item>
+
+          <Form.Item
+            name="taskcontrollercompanyName"
+            label="Company Name"
+            rules={[{ required: true, message: "Please input company name!" }]}
+          >
+            <Input placeholder="Enter company name" />
           </Form.Item>
 
           <Form.Item
             name="daysUntilHardDelete"
             label="Days Until Hard Delete"
-            rules={[
-              { required: true, message: "Please enter days until hard delete!" },
-              {
-                type: "number",
-                min: 0,
-                message: "Must be a positive number!"
-              }
-            ]}
+            rules={[{ required: true, message: "Please input days until hard delete!" }]}
           >
             <Input type="number" placeholder="Enter days until hard delete" />
           </Form.Item>
 
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
-                >
-                  {viewMode === "new" ? "Submit" : "Update"}
-                </Button>
-                <Button htmlType="button" onClick={handleReset}>
-                  Reset
-                </Button>
-              </Form.Item>
-            </Col>
-
-          </Row>
+          <Form.Item>
+            <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
+              Submit
+            </Button>
+            <Button htmlType="button" onClick={handleReset}>
+              Reset
+            </Button>
+          </Form.Item>
         </Form>
       </Card>
     </div>
   );
 };
 
-const mapStateToProps = (state: any) => ({});
+const mapStateToProps = () => ({});
 
 const mapActionsToProps = {
-  createCampus: actionCreators.createCampus,
-  updateCampus: actionCreators.updateCampus,
+  create: taskControllerActions.create,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCampus);
+export default connect(mapStateToProps, mapActionsToProps)(CreateTaskController);

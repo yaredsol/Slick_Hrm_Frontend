@@ -251,7 +251,7 @@ const TaskActionComponent: React.FC<TaskActionProps> = ({
               placeholder="Search by action name or description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 300 }}
+              style={{ marginBottom: 16, width: 900 }}
               allowClear
             />
             <Table
