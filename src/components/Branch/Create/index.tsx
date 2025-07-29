@@ -8,6 +8,7 @@ import {
   Row,
   Col,
   AutoComplete,
+  Spin,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -21,7 +22,7 @@ interface BranchFormValues {
   companyid: string;
   daysUntilHardDelete: number;
 }
-// Define callback types to match Redux action creator expectations
+
 type SuccessCallback = (data?: any) => void;
 type ErrorCallback = (error: any) => void;
 interface CreateBranchProps {
@@ -65,33 +66,53 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<BranchFormValues>(initialFieldValues);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [fetchCompanyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
   // Fetch Branch  on component mount
+  // Fetch business groups
   useEffect(() => {
+    setIsLoading(true);
     fetchCompany(
       (data) => {
-        const options = data.map((type: { id: string; name: string }) => ({
-          value: type.id,
-          label: type.name,
-        }));
+        // Ensure data is an array before mapping
+        const options = Array.isArray(data)
+          ? data.map((type: { id: string; name: string }) => ({
+              value: type.id,
+              label: type.name,
+            }))
+          : [];
         setCompanyOptions(options);
+        setIsLoading(false);
 
-        // Set supplierTypeId in form for edit mode
-        if (viewMode === "edit" && selectedBranch?.companyid) {
-          form.setFieldsValue({
-            companyid: selectedBranch.companyid,
-          });
+        if (viewMode === "edit" && selectedBranch?.companyName) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedBranch.companyName
+          );
+          if (selectedOption) {
+            form.setFieldsValue({
+              companyId: selectedOption.value,
+            });
+            setSelectedCompanyLabel(selectedOption.label);
+          } else {
+            console.warn(
+              `Company ID ${selectedBranch.companyid} not found in options`
+            );
+          }
         }
       },
       (error) => {
+        console.error("Error details:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch supplier types",
+          description: error?.message || "Failed to fetch Business Group",
           placement: "topRight",
           duration: 4.5,
         });
+        setCompanyOptions([]);
+        setIsLoading(false);
       }
     );
   }, [fetchCompany, viewMode, selectedBranch, form, api]);
@@ -160,10 +181,19 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues); // Always reset to empty values
+    form.setFieldsValue(initialFieldValues);
+    setSelectedCompanyLabel("");
   };
-  const handleCompanyChange = (value: string) => {
+
+  const handleCompanyChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
     form.setFieldsValue({ companyid: value });
+    setSelectedCompanyLabel(selectedOption.label);
   };
 
   return (
@@ -213,49 +243,42 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
                   },
                 ]}
               >
-                <AutoComplete
-                  options={fetchCompanyOptions}
-                  onSelect={handleCompanyChange}
-                  placeholder="Select Company"
-                  filterOption={(inputValue, option) =>
-                    (option?.label ?? "")
-                      .toUpperCase()
-                      .includes(inputValue.toUpperCase())
-                  }
-                />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={fetchCompanyOptions}
+                    onSelect={handleCompanyChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ companyid: "" });
+                        setSelectedCompanyLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ companyid: option.value });
+                        setSelectedCompanyLabel(option.label);
+                      } else {
+                        setSelectedCompanyLabel(value);
+                      }
+                    }}
+                    value={selectedCompanyLabel}
+                    placeholder="Select Company"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No Company found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="branchAddress"
-                label="Branch Address"
-                rules={[
-                  { required: true, message: "Please input branch address!" },
-                ]}
-              >
+              <Form.Item name="branchAddress" label="Branch Address">
                 <Input.TextArea rows={4} placeholder="Enter branch address" />
-              </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
               </Form.Item>
 
               <Form.Item>

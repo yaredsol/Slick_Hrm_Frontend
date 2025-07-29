@@ -52,20 +52,22 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedBusinessGroup) {
-      initialValues.current = {
+      const editValues = {
         id: selectedBusinessGroup.id,
         businessGroupName: selectedBusinessGroup.businessGroupName,
         businessGroupDescription:
           selectedBusinessGroup.businessGroupDescription,
         daysUntilHardDelete: selectedBusinessGroup.daysUntilHardDelete,
       };
-      form.setFieldsValue(initialValues.current);
+      initialValues.current = editValues;
+      form.setFieldsValue(editValues);
     } else {
-      initialValues.current = {
+      const newValues = {
         ...initialFieldValues,
-        id: generateTempId(), // Generate a temporary ID for new records
+        id: generateTempId(),
       };
-      form.setFieldsValue(initialValues.current);
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedBusinessGroup]);
 
@@ -118,9 +120,18 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
       handleError(error);
     }
   };
-
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedBusinessGroup) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedBusinessGroup.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (

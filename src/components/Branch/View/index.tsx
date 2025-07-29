@@ -119,7 +119,8 @@ const Branch: React.FC<BranchProps> = ({
       if (!searchQuery) return true;
       return (
         branch.branchName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        branch.companyid.toLowerCase().includes(searchQuery.toLowerCase())
+        branch.companyid.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        branch.companyName!.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -351,10 +352,18 @@ const Branch: React.FC<BranchProps> = ({
         a.branchName.localeCompare(b.branchName),
     },
     {
-      title: "Company ID",
-      dataIndex: "companyid",
-      key: "companyid",
-      sorter: (a: Branch, b: Branch) => a.companyid.localeCompare(b.companyid),
+      title: "Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
+      sorter: (a: Branch, b: Branch) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
+    },
+    {
+      title: "Branch Address",
+      dataIndex: "branchAddress",
+      key: "branchAddress",
+      sorter: (a: Branch, b: Branch) =>
+        (a.branchAddress || "").localeCompare(b.branchAddress || ""),
     },
     {
       title: "Actions",

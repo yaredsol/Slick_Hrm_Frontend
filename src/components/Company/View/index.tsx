@@ -120,7 +120,10 @@ const Company: React.FC<CompanyProps> = ({
       if (!searchQuery) return true;
       return (
         company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        company.email.toLowerCase().includes(searchQuery.toLowerCase())
+        company.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        company
+          .businessGroupName!.toLowerCase()
+          .includes(searchQuery.toLowerCase())
       );
     });
 
