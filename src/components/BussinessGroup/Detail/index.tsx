@@ -7,11 +7,13 @@ interface BusinessGroupDetail {
   businessGroupName: string;
   businessGroupDescription: string;
   daysUntilHardDelete: number;
-  companies: any[]; 
+  companies: any[];
 }
 
 const DetailBusinessGroup = ({ ...props }) => {
-  const [selectedBusinessGroup] = useState<BusinessGroupDetail>(props.selectedBusinessGroup);
+  const [selectedBusinessGroup] = useState<BusinessGroupDetail>(
+    props.selectedBusinessGroup
+  );
 
   return (
     <div className="insidefrontcontainer">
@@ -24,18 +26,6 @@ const DetailBusinessGroup = ({ ...props }) => {
               </label>
               <Input
                 value={selectedBusinessGroup.businessGroupName}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
-              </label>
-              <Input
-                value={selectedBusinessGroup.daysUntilHardDelete}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}

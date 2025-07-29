@@ -1,9 +1,20 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import React, { useEffect, useState, useRef } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  AutoComplete,
+  Spin,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/companyActions";
 import { COMPANY } from "../../../state/actions/actionCompany";
+import * as actionBusinessGroupCreators from "../../../state/actionCreators/businessGroupActions";
 
 interface CompanyFormValues {
   id?: string;
@@ -34,6 +45,10 @@ interface CreateCompanyProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
+  fetchBusinessGroup: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
 }
 
 const initialFieldValues: CompanyFormValues = {
@@ -55,16 +70,80 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
   onSuccess,
   createCompany,
   updateCompany,
+  fetchBusinessGroup,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CompanyFormValues>(initialFieldValues);
+  const [fetchBusinessGroupOptions, setBusinessGroupOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedBusinessGroupLabel, setSelectedBusinessGroupLabel] =
+    useState<string>("");
+
+  // Fetch business groups
+  useEffect(() => {
+    setIsLoading(true);
+    fetchBusinessGroup(
+      (data) => {
+        // Ensure data is an array before mapping
+        const options = Array.isArray(data)
+          ? data.map((type: { id: string; businessGroupName: string }) => ({
+              value: type.id,
+              label: type.businessGroupName,
+            }))
+          : [];
+        setBusinessGroupOptions(options);
+        setIsLoading(false);
+
+        if (viewMode === "edit" && selectedCompany?.businessGroupId) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedCompany.businessGroupId
+          );
+          if (selectedOption) {
+            form.setFieldsValue({
+              businessGroupId: selectedOption.value,
+            });
+            setSelectedBusinessGroupLabel(selectedOption.label);
+          } else {
+            console.warn(
+              `Business group ID ${selectedCompany.businessGroupId} not found in options`
+            );
+          }
+        }
+      },
+      (error) => {
+        console.error("Error details:", error);
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch Business Group",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setBusinessGroupOptions([]);
+        setIsLoading(false);
+      }
+    );
+  }, [fetchBusinessGroup, viewMode, selectedCompany, form, api]);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCompany) {
-      initialValues.current = { ...selectedCompany };
-      form.setFieldsValue(selectedCompany);
+      const transformedCompany: CompanyFormValues = {
+        id: selectedCompany.id,
+        name: selectedCompany.name ?? "",
+        address: selectedCompany.address ?? "",
+        website: selectedCompany.website ?? "",
+        email: selectedCompany.email ?? "",
+        mobileNo: selectedCompany.mobileNo ?? "",
+        officePhone: selectedCompany.officePhone ?? "",
+        tinNo: selectedCompany.tinNo ?? "",
+        businessGroupId: selectedCompany.businessGroupId ?? "",
+        daysUntilHardDelete: selectedCompany.daysUntilHardDelete ?? 45,
+      };
+      initialValues.current = transformedCompany;
+      form.setFieldsValue(transformedCompany);
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
@@ -83,7 +162,8 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
   const onFinish = async (values: CompanyFormValues) => {
     try {
       const companyData: COMPANY = {
-        id: viewMode === "edit" && selectedCompany?.id ? selectedCompany.id : "",
+        id:
+          viewMode === "edit" && selectedCompany?.id ? selectedCompany.id : "",
         name: values.name,
         address: values.address,
         website: values.website,
@@ -102,6 +182,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
+            setSelectedBusinessGroupLabel("");
           },
           handleError
         );
@@ -112,6 +193,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
           () => {
             if (onSuccess) onSuccess();
             closeedit();
+            setSelectedBusinessGroupLabel("");
           },
           handleError
         );
@@ -123,6 +205,18 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
 
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues);
+    setSelectedBusinessGroupLabel("");
+  };
+
+  const handleBusinessGroupChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
+    form.setFieldsValue({ businessGroupId: value });
+    setSelectedBusinessGroupLabel(selectedOption.label);
   };
 
   return (
@@ -173,10 +267,10 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
                 name="website"
                 label="Website"
                 rules={[
-                  { required: true, message: "Please input company website!" },
                   {
                     type: "url",
-                    message: "Please enter a valid URL (e.g., https://example.com)",
+                    message:
+                      "Please enter a valid URL (e.g., https://example.com)",
                   },
                 ]}
               >
@@ -187,7 +281,6 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
                 name="email"
                 label="Email"
                 rules={[
-                  { required: true, message: "Please input company email!" },
                   { type: "email", message: "Please enter a valid email!" },
                 ]}
               >
@@ -200,10 +293,6 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
                 name="mobileNo"
                 label="Mobile Number"
                 rules={[
-                  // {
-                  //   required: true,
-                  //   message: "Please input mobile number!",
-                  // },
                   {
                     pattern: /^[0-9+]+$/,
                     message: "Please enter a valid phone number!",
@@ -238,36 +327,44 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
 
               <Form.Item
                 name="businessGroupId"
-                label="Business Group ID"
+                label="Business Group"
                 rules={[
                   {
                     required: true,
-                    message: "Please input business group ID!",
+                    message: "Please select a Business Group!",
                   },
                 ]}
               >
-                <Input placeholder="Enter business group ID" />
-              </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={fetchBusinessGroupOptions}
+                    onSelect={handleBusinessGroupChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ businessGroupId: "" });
+                        setSelectedBusinessGroupLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ businessGroupId: option.value });
+                        setSelectedBusinessGroupLabel(option.label);
+                      } else {
+                        setSelectedBusinessGroupLabel(value);
+                      }
+                    }}
+                    value={selectedBusinessGroupLabel}
+                    placeholder="Select Business Group"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No business groups found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item>
@@ -295,6 +392,7 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createCompany: actionCreators.createCompany,
   updateCompany: actionCreators.updateCompany,
+  fetchBusinessGroup: actionBusinessGroupCreators.fetchBusinessGroup,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateCompany);

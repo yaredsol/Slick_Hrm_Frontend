@@ -52,17 +52,18 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedBusinessGroup) {
-      initialValues.current = { 
+      initialValues.current = {
         id: selectedBusinessGroup.id,
         businessGroupName: selectedBusinessGroup.businessGroupName,
-        businessGroupDescription: selectedBusinessGroup.businessGroupDescription,
-        daysUntilHardDelete: selectedBusinessGroup.daysUntilHardDelete
+        businessGroupDescription:
+          selectedBusinessGroup.businessGroupDescription,
+        daysUntilHardDelete: selectedBusinessGroup.daysUntilHardDelete,
       };
       form.setFieldsValue(initialValues.current);
     } else {
-      initialValues.current = { 
+      initialValues.current = {
         ...initialFieldValues,
-        id: generateTempId() // Generate a temporary ID for new records
+        id: generateTempId(), // Generate a temporary ID for new records
       };
       form.setFieldsValue(initialValues.current);
     }
@@ -126,7 +127,9 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Business Group" : "Update Business Group"}
+        title={
+          viewMode === "new" ? "Create Business Group" : "Update Business Group"
+        }
         extra={
           <Button
             type="text"
@@ -156,7 +159,10 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
                 name="businessGroupName"
                 label="Business Group Name"
                 rules={[
-                  { required: true, message: "Please input business group name!" },
+                  {
+                    required: true,
+                    message: "Please input business group name!",
+                  },
                   {
                     pattern: /^[a-zA-Z\s]*$/,
                     message: "Please use only letters and spaces!",
@@ -165,41 +171,9 @@ const CreateBusinessGroup: React.FC<CreateBusinessGroupProps> = ({
               >
                 <Input placeholder="Enter business group name" />
               </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item 
-                name="businessGroupDescription" 
-                label="Description"
-              >
+              <Form.Item name="businessGroupDescription" label="Description">
                 <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
-
               <Form.Item>
                 <Button
                   type="primary"

@@ -16,13 +16,14 @@ const initialState: COMPANY_STATE = {
 const normalizeCompany = (data: any): COMPANY => ({
   id: data.id,
   name: data.name,
-   address: data.address,
+  address: data.address,
   website: data.website,
   email:data.email,
   mobileNo:data.mobileNo,
   officePhone:data.officePhone,
   tinNo:data.tinNo,
   businessGroupId:data.businessGroupId,
+  businessGroupName:data.businessGroupName,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

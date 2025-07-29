@@ -10,6 +10,7 @@ export interface COMPANY {
   officePhone?:string;
   tinNo:string;
   businessGroupId:string;
+  businessGroupName?: string; // Add this
   daysUntilHardDelete: number;
 }
 

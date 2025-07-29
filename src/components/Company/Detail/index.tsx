@@ -1,23 +1,13 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, Col, Row, Input } from "antd";
 import { connect } from "react-redux";
+import { COMPANY } from "../../../state/actions/actionCompany";
 
-interface CompanyDetail {
-  id: string;
-  name: string;
-  address: string;
-  website: string;
-  email: string;
-  mobileNo: string;
-  officePhone: string;
-  tinNo: string;
-  businessGroupId: string;
-  daysUntilHardDelete: number;
+interface DetailCompanyProps {
+  selectedCompany: COMPANY;
 }
 
-const DetailCompany = ({ ...props }) => {
-  const [selectedCompany] = useState<CompanyDetail>(props.selectedCompany);
-
+const DetailCompany: React.FC<DetailCompanyProps> = ({ selectedCompany }) => {
   return (
     <div className="insidefrontcontainer">
       <Card title="Company Details">
@@ -60,23 +50,9 @@ const DetailCompany = ({ ...props }) => {
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Email
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Email</label>
               <Input
                 value={selectedCompany.email}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
-              </label>
-              <Input
-                value={selectedCompany.daysUntilHardDelete}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -122,10 +98,10 @@ const DetailCompany = ({ ...props }) => {
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Business Group ID
+                Business Group
               </label>
               <Input
-                value={selectedCompany.businessGroupId}
+                value={selectedCompany.businessGroupName}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -138,4 +114,10 @@ const DetailCompany = ({ ...props }) => {
   );
 };
 
-export default connect()(DetailCompany);
+const mapStateToProps = (state: any, ownProps: any) => {
+  return {
+    selectedCompany: ownProps.selectedCompany,
+  };
+};
+
+export default connect(mapStateToProps)(DetailCompany);

@@ -36,6 +36,7 @@ import { CSVLink } from "react-csv";
 
 interface Company extends COMPANY {
   id: string;
+  // businessGroupName: string;
 }
 
 interface NotifyState {
@@ -52,7 +53,7 @@ interface ConfirmDialog {
 }
 
 interface CompanyProps {
-  entities: Record<string, COMPANY>;
+  entities: Record<string, Company>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -362,19 +363,36 @@ const Company: React.FC<CompanyProps> = ({
       title: "Company Name",
       dataIndex: "name",
       key: "name",
-      sorter: (a: Company, b: Company) => a.name.localeCompare(b.name),
+      sorter: (a: Company, b: Company) =>
+        (a.name || "").localeCompare(b.name || ""),
     },
     {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      sorter: (a: Company, b: Company) => a.email.localeCompare(b.email),
+      sorter: (a: Company, b: Company) =>
+        (a.email || "").localeCompare(b.email || ""),
     },
     {
-      title: "Website",
-      dataIndex: "website",
-      key: "website",
-      sorter: (a: Company, b: Company) => a.website.localeCompare(b.website),
+      title: "Mobile Phone",
+      dataIndex: "mobileNo",
+      key: "mobileNo",
+      sorter: (a: Company, b: Company) =>
+        (a.mobileNo || "").localeCompare(b.mobileNo || ""),
+    },
+    {
+      title: "Tin No",
+      dataIndex: "tinNo",
+      key: "tinNo",
+      sorter: (a: Company, b: Company) =>
+        (a.tinNo || "").localeCompare(b.tinNo || ""),
+    },
+    {
+      title: "Business Group",
+      dataIndex: "businessGroupName",
+      key: "businessGroupName",
+      sorter: (a: Company, b: Company) =>
+        (a.businessGroupName || "").localeCompare(b.businessGroupName || ""),
     },
     {
       title: "Actions",

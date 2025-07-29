@@ -67,7 +67,7 @@ export const fetchTrashBusinessGroups = (
 };
 
 export const fetchBusinessGroup = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_BUSINESSGROUP>) => {
   try {
@@ -77,7 +77,7 @@ export const fetchBusinessGroup = (
       type: BUSINESSGROUP_ACTION_TYPES.FETCH_BUSINESSGROUP,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: BUSINESSGROUP_ACTION_TYPES.SET_ERROR, payload: errorMessage });
