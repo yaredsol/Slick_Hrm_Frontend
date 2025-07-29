@@ -10,10 +10,32 @@ import * as COMPANY_REDUCER from "../../state/reducers/companyReducer";
 import { COMPANY_STATE } from "../actions/actionCompany";
 import * as CUSTOMER_REDUCER from "../../state/reducers/customerReducer";
 import { CUSTOMER_STATE } from "../actions/actionCustomer";
-
 import * as BUSINESSGROUP_REDUCER from "../../state/reducers/businessGroupReducer";
 import { BUSINESSGROUP_STATE } from "../actions/actionBusinessGroup";
-
+import * as Role_REDUCER from "../../state/reducers/roleReducer";
+import { ROLE_STATE } from "../actions/actionRole";
+import * as SUPPLIERTYPE_REDUCER from "../../state/reducers/supplierTypeReducer";
+import { SUPPLIERTYPE_STATE } from "../actions/actionSupplierType";
+import * as CAR_REDUCER from "../../state/reducers/carReducer";
+import { CAR_STATE } from "../actions/actionCar";
+import * as CARCOLOR_REDUCER from "../../state/reducers/carColorReducer";
+import { CARCOLOR_STATE } from "../actions/actionCarColor";
+import * as ROLE_PERMISSION_REDUCER from "../../state/reducers/rolepermissionReducer";
+import { ROLE_PERMISSION_STATE } from "../actions/actionRolePermission";
+import * as TASKACTION_REDUCER from "../../state/reducers/taskactionReducer";
+import { TASKACTION_STATE } from "../actions/actionTaskAction";
+import * as CARBODYTYPE_REDUCER from "../../state/reducers/carBodyTypeReducer";
+import { CARBODYTYPE_STATE } from "../actions/actionCarBodyType";
+import * as CARDRIVETYPE_REDUCER from "../../state/reducers/carDriveTypeReducer";
+import { CARDRIVETYPE_STATE } from "../actions/actionCarDriveType";
+import * as CONTROLLERACTION_REDUCER from "../../state/reducers/controlleractionReducer";
+import { CONTROLLERACTION_STATE } from "../actions/actionControllerAction";
+import * as PERMISSION_REDUCER from "../../state/reducers/permissionReducer";
+import { PERMISSION_STATE } from "../actions/actionPermisson";
+import * as SUPPLIER_REDUCER from "../../state/reducers/supplierReducer";
+import { SUPPLIER_STATE } from "../actions/actionSupplier";
+import * as TASKCONTROLLER_REDUCER from "../../state/reducers/taskcontrollerReducer";
+import { TASKCONTROLLER_STATE } from "../actions/actionTaskController";
 
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
@@ -27,7 +49,18 @@ FUELTYPE_REDUCER: FUELTYPE_REDUCER.fuelTypeReducer,
 COMPANY_REDUCER: COMPANY_REDUCER.companyReducer,
 CUSTOMER_REDUCER: CUSTOMER_REDUCER.customerReducer,
 BUSINESSGROUP_REDUCER: BUSINESSGROUP_REDUCER.businessGroupReducer,
-
+ROLE_REDUCER: Role_REDUCER.roleReducer,
+SUPPLIERTYPE_REDUCER: SUPPLIERTYPE_REDUCER.suppliertypeReducer,
+CAR_REDUCER: CAR_REDUCER.carReducer,
+CARCOLOR_REDUCER: CARCOLOR_REDUCER.carColorReducer,
+ROLE_PERMISSION_REDUCER:ROLE_PERMISSION_REDUCER.rolePermissionReducer,
+TASKACTION_REDUCER:TASKACTION_REDUCER.taskactionReducer,
+CARBODYTYPE_REDUCER:CARBODYTYPE_REDUCER.carBodyTypeReducer,
+CARDRIVETYPE_REDUCER:CARDRIVETYPE_REDUCER.carDriveTypeReducer,
+CONTROLLERACTION_REDUCER:CONTROLLERACTION_REDUCER.controllerReducer,
+PERMISSION_REDUCER:PERMISSION_REDUCER.permissionReducer,
+SUPPLIER_REDUCER:SUPPLIER_REDUCER.supplierReducer,
+TASKCONTROLLER_REDUCER:TASKCONTROLLER_REDUCER.taskcontrollerReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -41,6 +74,17 @@ export interface ApplicationState {
   COMPANY_STATE: COMPANY_STATE;
   CUSTOMER_STATE: CUSTOMER_STATE;
  BUSINESSGROUP_STATE: BUSINESSGROUP_STATE;
-
+ SUPPLIERTYPE_STATE: SUPPLIERTYPE_STATE;
+  CAR_STATE: CAR_STATE;
+  CARCOLOR_STATE:CARCOLOR_STATE;
+  ROLE_PERMISSION_STATE:ROLE_PERMISSION_STATE;
+  TASKACTION_STATE:TASKACTION_STATE;
+  CARBODYTYPE_STATE:CARBODYTYPE_STATE;
+  CARDRIVETYPE_STATE:CARDRIVETYPE_STATE;
+  CONTROLLERACTION_STATE:CONTROLLERACTION_STATE;
+  PERMISSION_STATE:PERMISSION_STATE;
+  SUPPLIER_STATE:SUPPLIER_STATE;
+TASKCONTROLLER_STATE:TASKCONTROLLER_STATE;
+ ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }

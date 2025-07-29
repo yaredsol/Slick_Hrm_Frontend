@@ -6,7 +6,7 @@ import NoPermissionPage from "../account/NoPermissionPage";
 import { Spin } from "antd";
 
 interface PrivateRouteProps {
-  component: React.ComponentType;
+  component: React.ComponentType<any>;
   roles?: string[];
 }
 

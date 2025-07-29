@@ -12,8 +12,18 @@ import Company from "../components/Company/View";
 import Branch from "../components/Branch/View";
 import CUSTOMER  from "../components/Customer/View";
 import BussinessGroup from "../components/BussinessGroup/View";
-
-
+import ROLE from "../components/Role/View";
+import SUPPLIERTYPE from "../components/SupplierType/View";
+import CAR from "../components/Car/View";
+import CARCOLOR from "../components/CarColor/View";
+import ROLEPERMISSION from "../components/RolePermission/View";
+import TASKACTION from "../components/TaskAction/View";
+import CARBODYTYPE from "../components/CarBodyTyoe/View";
+import CARDRIVETYPE from "../components/CarDriveType/View";
+import CONTROLLERACTION from "../components/ControllerAction/View";
+import PERMISSION from "../components/Permission/View";
+import SUPPLIER from "../components/Supplier/View";
+import TASKCONTROLLER from "../components/TaskController/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -46,9 +56,21 @@ const AppRoutes = () => {
           <Route path="/campus" element={<PrivateRoute component={Campus} />} />
           <Route path="/branch" element={<PrivateRoute component={Branch} />} />
           <Route path="/carBrand" element={<PrivateRoute component={CarBrand} />} />
-          <Route path="/Company" element={<PrivateRoute component={Company} />} />
-          {/* <Route path="/Customer" element={<PrivateRoute component={Customer} />} /> */}
-          <Route path="/BussinessGroup" element={<PrivateRoute component={BussinessGroup} />} />
+          <Route path="/company" element={<PrivateRoute component={Company} />} />
+          <Route path="/customer" element={<PrivateRoute component={CUSTOMER} />} />
+          <Route path="/bussinessgroup" element={<PrivateRoute component={BussinessGroup} />} />
+          <Route path="/role" element={<PrivateRoute component={ROLE} />} />
+          <Route path="/suppliertype" element={<PrivateRoute component={SUPPLIERTYPE} />} />
+          <Route path="/car" element={<PrivateRoute component={CAR} />} />
+          <Route path="/carcolor" element={<PrivateRoute component={CARCOLOR} />} />
+          <Route path="/rolepermission" element={<PrivateRoute component={ROLEPERMISSION} />} />
+          <Route path="/taskaction" element={<PrivateRoute component={TASKACTION} />} />
+          <Route path="/carbodytype" element={<PrivateRoute component={CARBODYTYPE} />} />
+          <Route path="/cardrivetype" element={<PrivateRoute component={CARDRIVETYPE} />} />
+          <Route path="/controlleraction" element={<PrivateRoute component={CONTROLLERACTION} />} />
+          <Route path="/permission" element={<PrivateRoute component={PERMISSION} />} />
+          <Route path="/supplier" element={<PrivateRoute component={SUPPLIER} />} />
+          <Route path="/taskcontroller" element={<PrivateRoute component={TASKCONTROLLER} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
