@@ -97,7 +97,7 @@ const Branch: React.FC<BranchProps> = ({
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -119,8 +119,12 @@ const Branch: React.FC<BranchProps> = ({
       if (!searchQuery) return true;
       return (
         branch.branchName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        branch.companyid.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        branch.companyName!.toLowerCase().includes(searchQuery.toLowerCase())
+        (branch.branchAddress &&
+          branch.branchAddress
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())) ||
+        (branch.companyName &&
+          branch.companyName!.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -158,7 +162,7 @@ const Branch: React.FC<BranchProps> = ({
     doc.setFontSize(18);
     doc.text("Branches List", 14, 15);
     const headers = [["Branch Name", "Company ID"]];
-    const data = dataSource.map((item) => [item.branchName, item.companyid]);
+    const data = dataSource.map((item) => [item.branchName, item.companyId]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -202,7 +206,8 @@ const Branch: React.FC<BranchProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.branchName,
-      item.companyid,
+      item.branchAddress,
+      item.companyName,
     ]);
     const printContent = `
     <html>
@@ -216,7 +221,8 @@ const Branch: React.FC<BranchProps> = ({
           <thead>
             <tr>
               <th>Branch Name</th>
-              <th>Company ID</th>
+              <th>Branch Address</th>
+              <th>Company Name</th>
             </tr>
           </thead>
           <tbody>
@@ -226,6 +232,7 @@ const Branch: React.FC<BranchProps> = ({
               <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
+                 <td>${row[2]}</td>
               </tr>
             `
               )
@@ -257,22 +264,23 @@ const Branch: React.FC<BranchProps> = ({
 
   const csvData = dataSource.map((item) => ({
     branchName: item.branchName,
-    companyid: item.companyid,
     branchAddress: item.branchAddress,
+    companyName: item.companyName,
   }));
 
   const csvHeaders = [
     { label: "Branch Name", key: "branchName" },
-    { label: "Company ID", key: "companyid" },
+    { label: "Company Name", key: "companyName" },
     { label: "Branch Address", key: "branchAddress" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    // search:query
+    //   pageNumber: 1,
+    // }));
   };
 
   const DeleteSuccess = () => {

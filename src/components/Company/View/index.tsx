@@ -98,7 +98,7 @@ const Company: React.FC<CompanyProps> = ({
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -120,10 +120,14 @@ const Company: React.FC<CompanyProps> = ({
       if (!searchQuery) return true;
       return (
         company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        company.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        company
-          .businessGroupName!.toLowerCase()
-          .includes(searchQuery.toLowerCase())
+        (company.email &&
+          company.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (company.mobileNo && company.mobileNo.includes(searchQuery)) ||
+        (company.officePhone && company.officePhone.includes(searchQuery)) ||
+        (company.businessGroupName &&
+          company
+            .businessGroupName!.toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -287,10 +291,11 @@ const Company: React.FC<CompanyProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search:query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const deleteSuccess = () => {
