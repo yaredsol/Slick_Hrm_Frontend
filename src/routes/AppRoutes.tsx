@@ -25,6 +25,9 @@ import PERMISSION from "../components/Permission/View";
 import SUPPLIER from "../components/Supplier/View";
 import TASKCONTROLLER from "../components/TaskController/View";
 import COMPANYACCOUNT from "../components/CompanyAccount/View";
+import TRANSPORTPERFORMA from "../components/TransportPerfornma/View";
+import FUELTYPE from "../components/FuelType/View";
+import CARPERFORMA from "../components/CarPerforma/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -73,6 +76,9 @@ const AppRoutes = () => {
           <Route path="/supplier" element={<PrivateRoute component={SUPPLIER} />} />
           <Route path="/taskcontroller" element={<PrivateRoute component={TASKCONTROLLER} />} />
           <Route path="/companyaccount" element={<PrivateRoute component={COMPANYACCOUNT} />} />
+          <Route path="/fueltype" element={<PrivateRoute component={FUELTYPE} />} />
+          <Route path="/transportperforma" element={<PrivateRoute component={TRANSPORTPERFORMA} />} />
+           <Route path="/carperforma" element={<PrivateRoute component={CARPERFORMA} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

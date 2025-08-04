@@ -42,14 +42,14 @@ export const carBodyTypeApi = (url: string = appUrl + "CarBodyType") => ({
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-carbodytypes", {
+    axiosInstance.get(url + "/get-trash-carbodytype", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
   create: (data: CARBODYTYPE) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<CARBODYTYPE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchCarBodyType: () => axiosInstance.get(`${url}/get-name`),
+  fetchCarBodyType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -91,7 +91,7 @@ export const carColorApi = (url: string = appUrl + "CarColor") => ({
   create: (data: CARCOLOR) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<CARCOLOR>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchCarColor: () => axiosInstance.get(`${url}/get-name`),
+  fetchCarColor: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -112,7 +112,7 @@ export const carBrandApi = (url: string = appUrl + "CarBrand") => ({
   create: (data: CARBRAND) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<CARBRAND>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchCarBrand: () => axiosInstance.get(`${url}/get-name`),
+  fetchCarBrand: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -147,15 +147,14 @@ export const carDriveTypeApi = (url: string = appUrl + "CarDriveType") => ({
       params: collectionQueryBuilder(request),
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
-  fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-cardrivetypes", {
+  fetchTrash: (request: any) =>axiosInstance.get(url + "/get-trash-carcolors", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
   create: (data: CARDRIVETYPE) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<CARDRIVETYPE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchCarDriveType: () => axiosInstance.get(`${url}/get-name`),
+  fetchCarDriveType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -190,14 +189,14 @@ export const fuelTypeApi = (url: string = appUrl + "FuelType") => ({
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-fueltypes", {
+    axiosInstance.get(url + "/get-trash-fueltype", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
   create: (data: FUELTYPE) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<FUELTYPE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchFuelType: () => axiosInstance.get(`${url}/get-name`),
+  fetchFuelType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -771,7 +770,7 @@ export const companyAccountApi = (url: string = appUrl + "CompanyAccount") => ({
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   
   fetchTrash: (request: any) => 
-    axiosInstance.get(url + "/get-trash-accounts", {
+    axiosInstance.get(url + "/get-trash-company-accounts", {
       params: collectionQueryBuilder(request),
     }),
   

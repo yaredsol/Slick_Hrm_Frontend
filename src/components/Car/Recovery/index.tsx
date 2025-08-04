@@ -4,14 +4,7 @@ import * as actionCreators from "../../../state/actionCreators/carActions";
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-
-interface Car {
-  id: string;
-  carName: string;
-  carShortName: string;
-  daysUntilHardDelete?: number;
-  [key: string]: any;
-}
+import { CAR } from "../../../state/actions/actionCar";
 
 type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
@@ -42,7 +35,7 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCarTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -52,7 +45,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  cartrashstate: Car[];
+  cartrashstate: CAR[];
   loading: boolean;
   total: number;
 }
@@ -75,7 +68,7 @@ const CarRecovery: React.FC<Props> = ({
   multiRecoverCars,
   multiHardDeleteCars,
   singleHardDeleteCar,
-  fetchCount,
+  fetchCarTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -113,13 +106,13 @@ const CarRecovery: React.FC<Props> = ({
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
-        showNotification("error", error || "Failed to fetch trash");
+        showNotification("error", error || "Failed to fetch trash cars");
       },
       request
     );
-    fetchCount(
+    fetchCarTrashCount(
       () => {},
-      (error) => showNotification("error", error || "Failed to fetch count")
+      (error) => showNotification("error", error || "Failed to fetch car count")
     );
   };
 
@@ -154,7 +147,7 @@ const CarRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this car?",
+      subTitle: "Are you sure you want to permanently delete this car? This action cannot be undone.",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteCar(
@@ -211,7 +204,7 @@ const CarRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} cars?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} cars? This action cannot be undone.`,
       onConfirm: () => {
         setIsLoading(true);
         multiHardDeleteCars(
@@ -239,15 +232,22 @@ const CarRecovery: React.FC<Props> = ({
       title: "Car Name",
       dataIndex: "carName",
       key: "carName",
-      sorter: (a: Car, b: Car) =>
+      sorter: (a: CAR, b: CAR) =>
         (a.carName || "").localeCompare(b.carName || ""),
     },
     {
       title: "Short Name",
       dataIndex: "carShortName",
       key: "carShortName",
-      sorter: (a: Car, b: Car) =>
+      sorter: (a: CAR, b: CAR) =>
         (a.carShortName || "").localeCompare(b.carShortName || ""),
+    },
+    {
+      title: "Year",
+      dataIndex: "Year",
+      key: "Year",
+      sorter: (a: CAR, b: CAR) =>
+        (a.Year || "").localeCompare(b.Year || ""),
     },
     {
       title: "Remaining Time",
@@ -256,7 +256,7 @@ const CarRecovery: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: Car, b: Car) =>
+      sorter: (a: CAR, b: CAR) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -264,7 +264,7 @@ const CarRecovery: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: Car) => (
+      render: (_: any, record: CAR) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -290,7 +290,7 @@ const CarRecovery: React.FC<Props> = ({
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys as string[]);
     },
-    getCheckboxProps: (record: Car) => ({
+    getCheckboxProps: (record: CAR) => ({
       disabled: !record.id,
       id: record.id,
     }),
@@ -378,7 +378,7 @@ const CarRecovery: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No cars in Trash found" }}
+          locale={{ emptyText: "No cars in trash found" }}
         />
       </Card>
     </div>
@@ -400,7 +400,7 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverCars: actionCreators.multiRecoverCars,
   multiHardDeleteCars: actionCreators.multiHardDeleteCars,
   singleHardDeleteCar: actionCreators.singleHardDeleteCar,
-  fetchCount: actionCreators.fetchCount,
+  fetchCarTrashCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

@@ -19,11 +19,17 @@ const initialState: TRANSPORT_PERFORMA_STATE = {
 
 const normalizeTransportPerforma = (data: any): TRANSPORT_PERFORMA => ({
   id: data.id,
-  transportPerformaNo: data.transportPerformaNo,
-  transportDate: data.transportDate,
-  vehiclePlateNo: data.vehiclePlateNo,
-  driverName: data.driverName,
-  performedBy: data.performedBy,
+  customerId: data.customerId,
+  pickupAddress: data.pickupAddress,
+  deliveryAddress: data.deliveryAddress,
+  requestedPickupDate: data.requestedPickupDate,
+  deliveryDeadline: data.deliveryDeadline,
+  paymentDue: data.paymentDue,
+  invoiceNumber: data.invoiceNumber,
+  status: data.status,
+  authorizedBy: data.authorizedBy,
+  approvedBy: data.approvedBy,
+  checkedBy: data.checkedBy,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

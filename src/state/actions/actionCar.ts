@@ -4,20 +4,20 @@ export interface CAR {
   id: string;
   carName: string;
   carShortName: string;
-  carBodyTypeId: string;
-  carBrandId: string;
-  carColorId: string;  
-  carDriveTypeId: string;
-  fuelTypeId: string;
-  engineDescription?: string;
-  batteryCapacity?: string;
-  batteryFuelRange?: string;
-  topSpeed?: string;
-  year?: string;
-  transmission?: string;
-  noOfSeat?: string;
-  otherSpec?: string;
-  daysUntilHardDelete: number;
+  CarBodyTypeId: string;
+  CarBrandId: string;
+  CarColorId: string;
+  CarDriveTypeId: string;
+  FuelTypeId: string;
+  EngineDescription?: string;
+  BatteryCapacity?: string;
+  BatteryFuelRange?: string;
+  TopSpeed?: string;
+  Year?: string;
+  Transmission?: string;
+  NoOfSeat?: string;
+  OtherSpec?: string;
+  daysUntilHardDelete:number;
 }
 
 export interface CAR_STATE {

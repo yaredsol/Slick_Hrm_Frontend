@@ -57,13 +57,13 @@ interface CarProps {
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchCarCount: (onSuccess: () => void, onError: (error: any) => void) => void;
   fetchAllCars: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCar: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -75,15 +75,15 @@ interface CarProps {
   ) => void;
 }
 
-const CarManagement: React.FC<CarProps> = ({
+const CarView: React.FC<CarProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
+  fetchCarCount,
   trashCount,
   fetchAllCars,
-  Delete,
+  deleteCar,
   multiSoftDeleteCars,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -119,18 +119,20 @@ const CarManagement: React.FC<CarProps> = ({
       if (!searchQuery) return true;
       return (
         car.carName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        car.carShortName.toLowerCase().includes(searchQuery.toLowerCase())
+        car.carShortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (car.Year && car.Year.toString().includes(searchQuery)) ||
+        (car.CarBrandId && car.CarBrandId.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
   const refreshData = () => {
     fetchAllCars(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
+    fetchCarCount(
       () => {},
       (error) => {
         setNotify({
           isOpen: true,
-          message: error || "Failed to fetch trash count",
+          message: error || "Failed to fetch car trash count",
           type: "error",
         });
       }
@@ -139,7 +141,7 @@ const CarManagement: React.FC<CarProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, fetchCarCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -156,8 +158,8 @@ const CarManagement: React.FC<CarProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Cars List", 14, 15);
-    const headers = [["Car Name", "Short Name"]];
-    const data = dataSource.map((item) => [item.carName, item.carShortName]);
+    const headers = [["Car Name", "Short Name", "Year"]];
+    const data = dataSource.map((item) => [item.carName, item.carShortName, item.Year || 'N/A']);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -176,6 +178,7 @@ const CarManagement: React.FC<CarProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
       },
     });
     doc.save("cars-list.pdf");
@@ -202,6 +205,7 @@ const CarManagement: React.FC<CarProps> = ({
     const currentData = dataSource.map((item) => [
       item.carName,
       item.carShortName,
+      item.Year || 'N/A',
     ]);
     const printContent = `
     <html>
@@ -216,6 +220,7 @@ const CarManagement: React.FC<CarProps> = ({
             <tr>
               <th>Car Name</th>
               <th>Short Name</th>
+              <th>Year</th>
             </tr>
           </thead>
           <tbody>
@@ -225,6 +230,7 @@ const CarManagement: React.FC<CarProps> = ({
               <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
+                <td>${row[2]}</td>
               </tr>
             `
               )
@@ -257,11 +263,17 @@ const CarManagement: React.FC<CarProps> = ({
   const csvData = dataSource.map((item) => ({
     carName: item.carName,
     carShortName: item.carShortName,
+    Year: item.Year || 'N/A',
+    Transmission: item.Transmission || 'N/A',
+    NoOfSeat: item.NoOfSeat || 'N/A',
   }));
 
   const csvHeaders = [
     { label: "Car Name", key: "carName" },
     { label: "Short Name", key: "carShortName" },
+    { label: "Year", key: "Year" },
+    { label: "Transmission", key: "Transmission" },
+    { label: "Number of Seats", key: "NoOfSeat" },
   ];
 
   const onSearch = (query: string) => {
@@ -272,7 +284,7 @@ const CarManagement: React.FC<CarProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const onDeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
@@ -282,7 +294,7 @@ const CarManagement: React.FC<CarProps> = ({
     });
   };
 
-  const DeleteError = (action: any) => {
+  const onDeleteError = (action: any) => {
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete car",
@@ -296,7 +308,7 @@ const CarManagement: React.FC<CarProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteCar(id, onDeleteSuccess, onDeleteError);
   };
 
   const onBulkDelete = () => {
@@ -306,7 +318,7 @@ const CarManagement: React.FC<CarProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCars(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteCars(selectedRowKeys, onDeleteSuccess, onDeleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
@@ -345,13 +357,29 @@ const CarManagement: React.FC<CarProps> = ({
       title: "Car Name",
       dataIndex: "carName",
       key: "carName",
-      sorter: (a: Car, b: Car) => a.carName.localeCompare(b.carName),
+      sorter: (a: Car, b: Car) =>
+        a.carName.localeCompare(b.carName),
     },
     {
       title: "Short Name",
       dataIndex: "carShortName",
       key: "carShortName",
-      sorter: (a: Car, b: Car) => a.carShortName.localeCompare(b.carShortName),
+      sorter: (a: Car, b: Car) =>
+        a.carShortName.localeCompare(b.carShortName),
+    },
+    {
+      title: "Year",
+      dataIndex: "Year",
+      key: "Year",
+      sorter: (a: Car, b: Car) =>
+        (a.Year || "").localeCompare(b.Year || ""),
+    },
+    {
+      title: "Transmission",
+      dataIndex: "Transmission",
+      key: "Transmission",
+      sorter: (a: Car, b: Car) =>
+        (a.Transmission || "").localeCompare(b.Transmission || ""),
     },
     {
       title: "Actions",
@@ -495,7 +523,7 @@ const CarManagement: React.FC<CarProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by car name or short name"
+              placeholder="Search by car name, short name, or year"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -592,9 +620,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllCars: actionCreators.fetchAllCars,
-  Delete: actionCreators.deleteCar,
+  deleteCar: actionCreators.deleteCar,
   multiSoftDeleteCars: actionCreators.multiSoftDeleteCars,
-  fetchCount: actionCreators.fetchCount,
+  fetchCarCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CarManagement);
+export default connect(mapStateToProps, mapActionsToProps)(CarView);

@@ -1,12 +1,13 @@
 import { COMPANY_ACCOUNT_ACTION_TYPES } from "../actiontypes";
 
 export interface COMPANY_ACCOUNT {
-  ID: string;
-  CompanyId: string;
-  AccountName: string;
-  BankName: string;
-  BankAccountNumber: string;
-  DaysUntilHardDelete: number;
+  id: string;
+  companyId: string;
+  companyName?: string;
+  accountName: string;
+  bankName: string;
+  bankAccountNumber: string;
+  daysUntilHardDelete: number;
 }
 
 export interface COMPANYACCOUNT_STATE {

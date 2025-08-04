@@ -4,23 +4,13 @@ import * as actionCreators from "../../../state/actionCreators/carperformaAction
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-
-interface CarPerforma {
-  id: string;
-  carName: string;
-  performanceDate: string;
-  carModel: string;
-  score: number;
-  remarks: string;
-  daysUntilHardDelete?: number;
-  [key: string]: any;
-}
+import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
 
 type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashCarPerforma: (
+  fetchTrashCarPerformas: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
@@ -45,7 +35,7 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -55,7 +45,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  carPerformaTrashState: CarPerforma[];
+  carPerformaTrashState: CARPERFORMA[];
   loading: boolean;
   total: number;
 }
@@ -69,16 +59,23 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
+const statusOptions = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'completed', label: 'Completed' },
+];
+
 const RecoveryCarPerforma: React.FC<Props> = ({
   carPerformaTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashCarPerforma,
+  fetchTrashCarPerformas,
   singleRecoverCarPerforma,
   multiRecoverCarPerformas,
   multiHardDeleteCarPerformas,
   singleHardDeleteCarPerforma,
-  fetchCount,
+  fetchTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -112,7 +109,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashCarPerforma(
+    fetchTrashCarPerformas(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -120,7 +117,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       },
       request
     );
-    fetchCount(
+    fetchTrashCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -129,7 +126,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashCarPerforma]);
+  }, [request, fetchTrashCarPerformas]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
@@ -238,33 +235,34 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Car Name",
-      dataIndex: "carName",
-      key: "carName",
-      sorter: (a: CarPerforma, b: CarPerforma) =>
-        (a.carName || "").localeCompare(b.carName || ""),
+      title: "Invoice Number",
+      dataIndex: "invoiceNumber",
+      key: "invoiceNumber",
+      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
+        (a.invoiceNumber || "").localeCompare(b.invoiceNumber || ""),
     },
     {
-      title: "Car Model",
-      dataIndex: "carModel",
-      key: "carModel",
-      sorter: (a: CarPerforma, b: CarPerforma) =>
-        (a.carModel || "").localeCompare(b.carModel || ""),
+      title: "Customer ID",
+      dataIndex: "customerId",
+      key: "customerId",
+      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
+        (a.customerId || "").localeCompare(b.customerId || ""),
     },
     {
-      title: "Performance Date",
-      dataIndex: "performanceDate",
-      key: "performanceDate",
-    },
-    {
-      title: "Score",
-      dataIndex: "score",
-      key: "score",
-    },
-    {
-      title: "Remarks",
-      dataIndex: "remarks",
-      key: "remarks",
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (status: string) => (
+        <span style={{ 
+          color: status === 'completed' ? 'green' : 
+                status === 'rejected' ? 'red' : 
+                'orange'
+        }}>
+          {status}
+        </span>
+      ),
+      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
+        (a.status || "").localeCompare(b.status || ""),
     },
     {
       title: "Remaining Time",
@@ -273,7 +271,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: CarPerforma, b: CarPerforma) =>
+      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -281,7 +279,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: CarPerforma) => (
+      render: (_: any, record: CARPERFORMA) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -307,7 +305,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys as string[]);
     },
-    getCheckboxProps: (record: CarPerforma) => ({
+    getCheckboxProps: (record: CARPERFORMA) => ({
       disabled: !record.id,
       id: record.id,
     }),
@@ -362,7 +360,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search cars"
+            placeholder="Search by invoice or customer"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
             style={{ width: 200 }}
@@ -412,12 +410,12 @@ const mapStateToProps = (state: any): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashCarPerforma: actionCreators.fetchTrashCarPerformas,
+  fetchTrashCarPerformas: actionCreators.fetchTrashCarPerformas,
   singleRecoverCarPerforma: actionCreators.singleRecoverCarPerforma,
   multiRecoverCarPerformas: actionCreators.multiRecoverCarPerformas,
   multiHardDeleteCarPerformas: actionCreators.multiHardDeleteCarPerformas,
   singleHardDeleteCarPerforma: actionCreators.singleHardDeleteCarPerforma,
-  fetchCount: actionCreators.fetchCount,
+  fetchTrashCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

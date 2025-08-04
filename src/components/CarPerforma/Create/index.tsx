@@ -1,23 +1,25 @@
 import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import { Button, Card, Form, Input, notification, Row, Col, Select, DatePicker } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/carperformaAction"; 
-import { CARPERFORMA } from "../../../state/actions/actionCarPerforma"; 
+import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
+import dayjs from "dayjs";
 
 interface CarPerformaFormValues {
   id?: string;
-  carName: string;
-  performanceDate: string; 
-  carModel: string;
-  score: number;
-  remarks: string;
+  customerId: string;
+  invoiceNumber: string;
+  status: string;
+  authorizedBy: string;
+  approvedBy: string;
+  checkedBy: string;
   daysUntilHardDelete: number;
 }
 
 interface CreateCarPerformaProps {
   viewMode: "new" | "edit";
-  selectedCarPerforma?: CarPerformaFormValues;
+  selectedCarPerforma?: CARPERFORMA;
   closeEdit: () => void;
   onSuccess?: () => void;
   createCarPerforma: (
@@ -33,12 +35,20 @@ interface CreateCarPerformaProps {
   ) => Promise<void>;
 }
 
+const statusOptions = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'completed', label: 'Completed' },
+];
+
 const initialFieldValues: CarPerformaFormValues = {
-  carName: "",
-  performanceDate: "",
-  carModel: "",
-  score: 0,
-  remarks: "",
+  customerId: "",
+  invoiceNumber: "",
+  status: "pending",
+  authorizedBy: "",
+  approvedBy: "",
+  checkedBy: "",
   daysUntilHardDelete: 45,
 };
 
@@ -56,8 +66,11 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
 
   useEffect(() => {
     if (viewMode === "edit" && selectedCarPerforma) {
-      initialValues.current = { ...selectedCarPerforma };
-      form.setFieldsValue(selectedCarPerforma);
+      const formattedValues = {
+        ...selectedCarPerforma,
+      };
+      initialValues.current = formattedValues;
+      form.setFieldsValue(formattedValues);
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
@@ -77,11 +90,12 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
     try {
       const carData: CARPERFORMA = {
         id: viewMode === "edit" && selectedCarPerforma?.id ? selectedCarPerforma.id : "",
-        carName: values.carName,
-        performanceDate: values.performanceDate,
-        carModel: values.carModel,
-        score: values.score,
-        remarks: values.remarks || "",
+        customerId: values.customerId,
+        invoiceNumber: values.invoiceNumber,
+        status: values.status,
+        authorizedBy: values.authorizedBy,
+        approvedBy: values.approvedBy,
+        checkedBy: values.checkedBy,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -140,55 +154,53 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="carName"
-                label="Car Name"
-                rules={[{ required: true, message: "Please input car name!" }]}
+                name="customerId"
+                label="Customer ID"
+                rules={[{ required: true, message: "Please input customer ID!" }]}
               >
-                <Input placeholder="Enter car name" />
+                <Input placeholder="Enter customer ID" />
               </Form.Item>
 
               <Form.Item
-                name="performanceDate"
-                label="Performance Date"
-                rules={[
-                  { required: true, message: "Please input performance date!" },
-                  {
-                    pattern: /^\d{4}-\d{2}-\d{2}$/,
-                    message: "Date must be in YYYY-MM-DD format!",
-                  },
-                ]}
+                name="invoiceNumber"
+                label="Invoice Number"
+                rules={[{ required: true, message: "Please input invoice number!" }]}
               >
-                <Input placeholder="Enter performance date (YYYY-MM-DD)" />
+                <Input placeholder="Enter invoice number" />
               </Form.Item>
 
               <Form.Item
-                name="carModel"
-                label="Car Model"
-                rules={[{ required: true, message: "Please input car model!" }]}
+                name="status"
+                label="Status"
+                rules={[{ required: true, message: "Please select status!" }]}
               >
-                <Input placeholder="Enter car model" />
+                <Select options={statusOptions} placeholder="Select status" />
               </Form.Item>
             </Col>
 
             <Col span={12}>
               <Form.Item
-                name="score"
-                label="Score"
-                rules={[
-                  { required: true, message: "Please input score!" },
-                  {
-                    type: "number",
-                    min: 0,
-                    max: 100,
-                    message: "Score must be between 0 and 100",
-                  },
-                ]}
+                name="authorizedBy"
+                label="Authorized By"
+                rules={[{ required: true, message: "Please input authorized by!" }]}
               >
-                <Input type="number" placeholder="Enter score" />
+                <Input placeholder="Enter authorized by" />
               </Form.Item>
 
-              <Form.Item name="remarks" label="Remarks">
-                <Input.TextArea rows={4} placeholder="Enter remarks" />
+              <Form.Item
+                name="approvedBy"
+                label="Approved By"
+                rules={[{ required: true, message: "Please input approved by!" }]}
+              >
+                <Input placeholder="Enter approved by" />
+              </Form.Item>
+
+              <Form.Item
+                name="checkedBy"
+                label="Checked By"
+                rules={[{ required: true, message: "Please input checked by!" }]}
+              >
+                <Input placeholder="Enter checked by" />
               </Form.Item>
 
               <Form.Item

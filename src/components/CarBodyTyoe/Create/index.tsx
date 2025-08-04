@@ -143,30 +143,6 @@ const CreateCarBodyType: React.FC<CreateCarBodyTypeProps> = ({
                 <Input placeholder="Enter car body type name" />
               </Form.Item>
             </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
-            </Col>
-
             <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
               <Form.Item>
                 <Button

@@ -26,16 +26,17 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateFuelType from "../Create";
-import Recovery from "../Recovery";
+import FuelTypeRecovery from "../Recovery";
 import DetailFuelType from "../Detail";
 import type { MenuProps } from "antd";
-import { FUELTYPE } from "../../../state/actions/actionFuelType";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface FuelType extends FUELTYPE {
+interface FuelType {
   id: string;
+  name: string;
+  daysUntilHardDelete: number;
 }
 
 interface NotifyState {
@@ -52,18 +53,21 @@ interface ConfirmDialog {
 }
 
 interface FuelTypeProps {
-  entities: Record<string, FUELTYPE>;
+  entities: Record<string, FuelType>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchFuelTypeTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
   fetchAllFuelTypes: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteFuelType: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -75,15 +79,15 @@ interface FuelTypeProps {
   ) => void;
 }
 
-const FuelType: React.FC<FuelTypeProps> = ({
+const FuelTypeList: React.FC<FuelTypeProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
+  fetchFuelTypeTrashCount,
   trashCount,
   fetchAllFuelTypes,
-  Delete,
+  deleteFuelType,
   multiSoftDeleteFuelTypes,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -117,14 +121,12 @@ const FuelType: React.FC<FuelTypeProps> = ({
     .map((id) => ({ ...entities[id], id }))
     .filter((fuelType) => {
       if (!searchQuery) return true;
-      return (
-        fuelType.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return fuelType.name.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
     fetchAllFuelTypes(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
+    fetchFuelTypeTrashCount(
       () => {},
       (error) => {
         setNotify({
@@ -138,7 +140,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, fetchFuelTypeTrashCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -155,8 +157,8 @@ const FuelType: React.FC<FuelTypeProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Fuel Types List", 14, 15);
-    const headers = [["Name", "Days Until Hard Delete"]];
-    const data = dataSource.map((item) => [item.name, item.daysUntilHardDelete]);
+    const headers = [["Fuel Type Name"]];
+    const data = dataSource.map((item) => [item.name]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -174,7 +176,6 @@ const FuelType: React.FC<FuelTypeProps> = ({
       },
       columnStyles: {
         0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
       },
     });
     doc.save("fuel-types-list.pdf");
@@ -198,10 +199,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
       .no-print { display: none; }
     </style>
   `;
-    const currentData = dataSource.map((item) => [
-      item.name,
-      item.daysUntilHardDelete,
-    ]);
+    const currentData = dataSource.map((item) => [item.name]);
     const printContent = `
     <html>
       <head>
@@ -213,8 +211,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Days Until Hard Delete</th>
+              <th>Fuel Type Name</th>
             </tr>
           </thead>
           <tbody>
@@ -223,7 +220,6 @@ const FuelType: React.FC<FuelTypeProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1]}</td>
               </tr>
             `
               )
@@ -255,12 +251,10 @@ const FuelType: React.FC<FuelTypeProps> = ({
 
   const csvData = dataSource.map((item) => ({
     name: item.name,
-    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
-    { label: "Name", key: "name" },
-    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
+    { label: "Fuel Type Name", key: "name" },
   ];
 
   const onSearch = (query: string) => {
@@ -271,7 +265,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
@@ -281,7 +275,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
     });
   };
 
-  const DeleteError = (action: any) => {
+  const deleteError = (action: any) => {
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete fuel type",
@@ -295,7 +289,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteFuelType(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -305,7 +299,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteFuelTypes(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteFuelTypes(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
@@ -313,7 +307,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
       isOpen: true,
       title: "Are you sure you want to delete this fuel type?",
       subTitle:
-        "The data will be in trash for the specified days and can be recovered",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
     });
   };
@@ -324,7 +318,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected fuel types?`,
       subTitle:
-        "The data will be in trash for the specified days and can be recovered",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
     });
   };
@@ -341,18 +335,10 @@ const FuelType: React.FC<FuelTypeProps> = ({
 
   const columns = [
     {
-      title: "Name",
+      title: "Fuel Type",
       dataIndex: "name",
       key: "name",
-      sorter: (a: FuelType, b: FuelType) =>
-        a.name.localeCompare(b.name),
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      sorter: (a: FuelType, b: FuelType) =>
-        a.daysUntilHardDelete - b.daysUntilHardDelete,
+      sorter: (a: FuelType, b: FuelType) => a.name.localeCompare(b.name),
     },
     {
       title: "Actions",
@@ -496,7 +482,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by name"
+              placeholder="Search by fuel type name"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -541,7 +527,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Fuel Type created successfully!",
+                message: "Fuel type created successfully!",
                 type: "success",
               });
             }}
@@ -556,7 +542,7 @@ const FuelType: React.FC<FuelTypeProps> = ({
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Fuel Type updated successfully!",
+                message: "Fuel type updated successfully!",
                 type: "success",
               });
             }}
@@ -565,14 +551,12 @@ const FuelType: React.FC<FuelTypeProps> = ({
         {viewMode === "detail" && selectedFuelType && (
           <DetailFuelType
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedFuelType={selectedFuelType}
           />
         )}
         {viewMode === "recover" && (
-          <Recovery
+          <FuelTypeRecovery
             closeedit={() => setViewMode("list")}
-            viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
@@ -593,9 +577,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllFuelTypes: actionCreators.fetchAllFuelTypes,
-  Delete: actionCreators.deleteFuelType,
+  deleteFuelType: actionCreators.deleteFuelType,
   multiSoftDeleteFuelTypes: actionCreators.multiSoftDeleteFuelTypes,
-  fetchCount: actionCreators.fetchFuelTypeCount,
+  fetchFuelTypeTrashCount: actionCreators.fetchFuelTypeCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(FuelType);
+export default connect(mapStateToProps, mapActionsToProps)(FuelTypeList);

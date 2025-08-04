@@ -2,11 +2,17 @@ import { TRANSPORT_PERFORMA_ACTION_TYPES } from "../actiontypes";
 
 export interface TRANSPORT_PERFORMA {
   id: string;
-  transportPerformaNo: string;
-  transportDate: string;
-  vehiclePlateNo: string;
-  driverName: string;
-  performedBy: string;
+  customerId: string;
+  pickupAddress: string;
+  deliveryAddress: string;
+  requestedPickupDate: string;
+  deliveryDeadline: string;
+  paymentDue: string;
+  invoiceNumber: string;
+  status: string;
+  authorizedBy: string;
+  approvedBy: string;
+  checkedBy: string;
   daysUntilHardDelete: number;
 }
 

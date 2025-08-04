@@ -13,7 +13,7 @@ interface CarDriveTypeFormValues {
 
 interface CreateCarDriveTypeProps {
   viewMode: "new" | "edit";
-  selectedCarDriveType?: CarDriveTypeFormValues;
+  selectedCarDriveType?: CARDRIVETYPE;
   closeedit: () => void;
   onSuccess?: () => void;
   createCarDriveType: (
@@ -50,13 +50,27 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCarDriveType) {
-      initialValues.current = { ...selectedCarDriveType };
-      form.setFieldsValue(selectedCarDriveType);
+      const editValues = {
+        id: selectedCarDriveType.id,
+        driveTypeName: selectedCarDriveType.driveTypeName,
+        daysUntilHardDelete: selectedCarDriveType.daysUntilHardDelete,
+      };
+      initialValues.current = editValues;
+      form.setFieldsValue(editValues);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedCarDriveType]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -70,7 +84,7 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
   const onFinish = async (values: CarDriveTypeFormValues) => {
     try {
       const carDriveTypeData: CARDRIVETYPE = {
-        id: viewMode === "edit" && selectedCarDriveType?.id ? selectedCarDriveType.id : "",
+        id: values.id,
         driveTypeName: values.driveTypeName,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
@@ -85,9 +99,9 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
           },
           handleError
         );
-      } else if (selectedCarDriveType?.id) {
+      } else {
         await updateCarDriveType(
-          selectedCarDriveType.id,
+          values.id,
           carDriveTypeData,
           () => {
             if (onSuccess) onSuccess();
@@ -102,7 +116,17 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedCarDriveType) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedCarDriveType.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -126,7 +150,13 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
           layout="vertical"
           className="formcss"
           onFinish={onFinish}
+          initialValues={initialValues.current}
         >
+          {/* Hidden ID field */}
+          <Form.Item name="id" hidden>
+            <Input type="hidden" />
+          </Form.Item>
+
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -135,38 +165,18 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
                 rules={[
                   { required: true, message: "Please input drive type name!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
+                    pattern: /^[a-zA-Z\s-]*$/,
+                    message: "Only letters, spaces and hyphens allowed!",
+                  },
+                  {
+                    max: 50,
+                    message: "Maximum 50 characters allowed!",
                   },
                 ]}
               >
-                <Input placeholder="Enter drive type name" />
+                <Input placeholder="e.g., Front-Wheel Drive, All-Wheel Drive" />
               </Form.Item>
             </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
-            </Col>
-
             <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
               <Form.Item>
                 <Button
@@ -174,7 +184,7 @@ const CreateCarDriveType: React.FC<CreateCarDriveTypeProps> = ({
                   htmlType="submit"
                   style={{ marginRight: 8 }}
                 >
-                  {viewMode === "new" ? "Submit" : "Update"}
+                  {viewMode === "new" ? "Create" : "Update"}
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
                   Reset

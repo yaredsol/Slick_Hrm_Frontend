@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Card, Input, Row, Col } from "antd";
-import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 
 interface CustomerDetail {
@@ -15,66 +14,40 @@ interface CustomerDetail {
   daysUntilHardDelete: number;
 }
 
-const DetailCustomer = ({ ...props }) => {
-  const [selectedCustomer] = useState<CustomerDetail>(props.selectedCustomer);
+const DetailCustomer = ({ ...props })=> {
+  const [customer] = useState<CustomerDetail>( props.selectedCustomer);
 
   return (
     <div className="insidefrontcontainer">
-      <Card 
-        title="Customer Details"
-        extra={
-          <CloseCircleOutlined 
-            onClick={() => props.closeDetail()} 
-            style={{ cursor: 'pointer' }}
-          />
-        }
-      >
+      <Card title="Customer Details">
         <Row gutter={16}>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Customer Name
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Customer Name</label>
               <Input
-                value={selectedCustomer.customerName}
+                value={customer.customerName}
                 readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                TIN Number
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>TIN Number</label>
               <Input
-                value={selectedCustomer.tinNo}
+                value={customer.tinNo}
                 readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Email
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Email</label>
               <Input
-                value={selectedCustomer.email || 'Not specified'}
+                value={customer.email || "Not specified"}
                 readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
-              </label>
-              <Input
-                value={selectedCustomer.daysUntilHardDelete}
-                readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
@@ -82,49 +55,41 @@ const DetailCustomer = ({ ...props }) => {
 
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Address
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Address</label>
               <Input.TextArea
                 rows={2}
-                value={selectedCustomer.customerAddress || 'Not specified'}
+                value={customer.customerAddress || "Not specified"}
                 readOnly
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Mobile Number
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Mobile Number</label>
               <Input
-                value={selectedCustomer.mobileNo || 'Not specified'}
+                value={customer.mobileNo || "Not specified"}
                 readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Office Phone
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Office Phone</label>
               <Input
-                value={selectedCustomer.officePhone || 'Not specified'}
+                value={customer.officePhone || "Not specified"}
                 readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Website
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Website</label>
               <Input
-                value={selectedCustomer.website || 'Not specified'}
+                value={customer.website || "Not specified"}
                 readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>

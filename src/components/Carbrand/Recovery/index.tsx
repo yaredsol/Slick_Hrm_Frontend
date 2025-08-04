@@ -9,7 +9,7 @@ interface CarBrand {
   id: string;
   brandName: string;
   description: string;
-  daysUntilHardDelete?: number;
+  daysUntilHardDelete: number;
   [key: string]: any;
 }
 
@@ -17,7 +17,7 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashCarBrand: (
+  fetchTrashCarBrands: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
@@ -42,13 +42,15 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCarBrandTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
-  viewMode: string;
 }
 
 interface StateProps {
@@ -70,12 +72,12 @@ const CarBrandRecovery: React.FC<Props> = ({
   carBrandTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashCarBrand,
+  fetchTrashCarBrands,
   singleRecoverCarBrand,
   multiRecoverCarBrands,
   multiHardDeleteCarBrands,
   singleHardDeleteCarBrand,
-  fetchCount,
+  fetchCarBrandTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -109,7 +111,7 @@ const CarBrandRecovery: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashCarBrand(
+    fetchTrashCarBrands(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -117,7 +119,7 @@ const CarBrandRecovery: React.FC<Props> = ({
       },
       request
     );
-    fetchCount(
+    fetchCarBrandTrashCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -126,7 +128,7 @@ const CarBrandRecovery: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashCarBrand]);
+  }, [request, fetchTrashCarBrands]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
@@ -145,7 +147,6 @@ const CarBrandRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover car brand");
-        console.error("Recovery failed:", error);
       }
     );
   };
@@ -246,8 +247,7 @@ const CarBrandRecovery: React.FC<Props> = ({
       title: "Description",
       dataIndex: "description",
       key: "description",
-      sorter: (a: CarBrand, b: CarBrand) =>
-        (a.description || "").localeCompare(b.description || ""),
+      render: (text: string) => text || "-",
     },
     {
       title: "Remaining Time",
@@ -378,7 +378,7 @@ const CarBrandRecovery: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No car brands on Trash found" }}
+          locale={{ emptyText: "No car brands in Trash found" }}
         />
       </Card>
     </div>
@@ -395,12 +395,12 @@ const mapStateToProps = (state: any): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashCarBrand: actionCreators.fetchTrashCarBrands,
+  fetchTrashCarBrands: actionCreators.fetchTrashCarBrands,
   singleRecoverCarBrand: actionCreators.singleRecoverCarBrand,
   multiRecoverCarBrands: actionCreators.multiRecoverCarBrands,
   multiHardDeleteCarBrands: actionCreators.multiHardDeleteCarBrands,
   singleHardDeleteCarBrand: actionCreators.singleHardDeleteCarBrand,
-  fetchCount: actionCreators.fetchCount,
+  fetchCarBrandTrashCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

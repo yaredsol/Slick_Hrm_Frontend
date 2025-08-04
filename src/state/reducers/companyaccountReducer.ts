@@ -14,12 +14,13 @@ const initialState: COMPANYACCOUNT_STATE = {
 };
 
 const normalizeCompanyAccount = (data: any): COMPANY_ACCOUNT => ({
-  ID: data.ID,
-  CompanyId: data.CompanyId,
-  AccountName: data.AccountName,
-  BankName: data.BankName,
-  BankAccountNumber: data.BankAccountNumber,
-  DaysUntilHardDelete: data.DaysUntilHardDelete, 
+  id: data.id,
+  companyName:data.companyName,
+  companyId: data.companyId,
+  accountName: data.accountName,
+  bankName: data.bankName,
+  bankAccountNumber: data.bankAccountNumber,
+  daysUntilHardDelete: data.daysUntilHardDelete, 
 });
 
 export const companyAccountReducer = (
@@ -31,8 +32,8 @@ export const companyAccountReducer = (
       const all = action.payload.map(normalizeCompanyAccount);
       return {
         ...state,
-        entities: all.reduce((acc, item) => ({ ...acc, [item.ID]: item }), {}),
-        activeIds: all.map((item) => item.ID),
+        entities: all.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+        activeIds: all.map((item) => item.id),
         loading: false,
         error: null,
         lastUpdated: Date.now(),
@@ -51,8 +52,8 @@ export const companyAccountReducer = (
       const trash = action.payload.map(normalizeCompanyAccount);
       return {
         ...state,
-        trash: trash.reduce((acc, item) => ({ ...acc, [item.ID]: item }), {}),
-        trashIds: trash.map((item) => item.ID),
+        trash: trash.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+        trashIds: trash.map((item) => item.id),
         loading: false,
         error: null,
         lastUpdated: Date.now(),
@@ -64,7 +65,7 @@ export const companyAccountReducer = (
         ...state,
         entities: {
           ...state.entities,
-          ...fetched.reduce((acc, item) => ({ ...acc, [item.ID]: item }), {}),
+          ...fetched.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
         },
         loading: false,
         error: null,
@@ -77,11 +78,11 @@ export const companyAccountReducer = (
         ...state,
         entities: {
           ...state.entities,
-          [single.ID]: single,
+          [single.id]: single,
         },
-        activeIds: state.activeIds.includes(single.ID)
+        activeIds: state.activeIds.includes(single.id)
           ? state.activeIds
-          : [...state.activeIds, single.ID],
+          : [...state.activeIds, single.id],
         loading: false,
         error: null,
         lastUpdated: Date.now(),
@@ -93,9 +94,9 @@ export const companyAccountReducer = (
         ...state,
         entities: {
           ...state.entities,
-          [newAccount.ID]: newAccount,
+          [newAccount.id]: newAccount,
         },
-        activeIds: [...state.activeIds, newAccount.ID],
+        activeIds: [...state.activeIds, newAccount.id],
         totalCount: state.totalCount + 1,
         loading: false,
         error: null,
