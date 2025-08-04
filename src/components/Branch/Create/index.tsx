@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Button,
   Card,
@@ -15,46 +15,45 @@ import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/branchActions";
 import { BRANCH } from "../../../state/actions/actionBranch";
 import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
+
 interface BranchFormValues {
   id?: string;
   branchName: string;
   branchAddress: string;
-  companyid: string;
+  companyId: string;
   daysUntilHardDelete: number;
 }
 
-type SuccessCallback = (data?: any) => void;
-type ErrorCallback = (error: any) => void;
 interface CreateBranchProps {
   viewMode: "new" | "edit";
-  selectedBranch?: BRANCH; // Use SUPPLIER to match Redux state
+  selectedBranch?: BranchFormValues;
   closeedit: () => void;
   onSuccess?: () => void;
   createBranch: (
     data: BRANCH,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   updateBranch: (
     id: string,
     data: Partial<BRANCH>,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   fetchCompany: (
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
   ) => Promise<void>;
 }
 
 const initialFieldValues: BranchFormValues = {
   branchName: "",
   branchAddress: "",
-  companyid: "",
+  companyId: "",
   daysUntilHardDelete: 45,
 };
 
-const CreateBranch: React.FC<CreateBranchProps> = ({
+const CreateCompany: React.FC<CreateBranchProps> = ({
   viewMode = "new",
   selectedBranch,
   closeedit,
@@ -66,12 +65,12 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<BranchFormValues>(initialFieldValues);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
   const [fetchCompanyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
-  // Fetch Branch  on component mount
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+
   // Fetch business groups
   useEffect(() => {
     setIsLoading(true);
@@ -87,9 +86,9 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
         setCompanyOptions(options);
         setIsLoading(false);
 
-        if (viewMode === "edit" && selectedBranch?.companyName) {
+        if (viewMode === "edit" && selectedBranch?.companyId) {
           const selectedOption = options.find(
-            (option) => option.value === selectedBranch.companyName
+            (option) => option.value === selectedBranch.companyId
           );
           if (selectedOption) {
             form.setFieldsValue({
@@ -98,7 +97,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
             setSelectedCompanyLabel(selectedOption.label);
           } else {
             console.warn(
-              `Company ID ${selectedBranch.companyid} not found in options`
+              `Company ID ${selectedBranch.companyId} not found in options`
             );
           }
         }
@@ -107,7 +106,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
         console.error("Error details:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch Business Group",
+          description: error?.message || "Failed to fetch Company",
           placement: "topRight",
           duration: 4.5,
         });
@@ -124,16 +123,25 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
         id: selectedBranch.id,
         branchName: selectedBranch.branchName ?? "",
         branchAddress: selectedBranch.branchAddress ?? "",
-        companyid: selectedBranch.companyid ?? "",
+        companyId: selectedBranch.companyId ?? "",
         daysUntilHardDelete: selectedBranch.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedBranch;
       form.setFieldsValue(transformedBranch);
     } else {
-      initialValues.current = { ...initialFieldValues };
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedBranch]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -150,7 +158,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
         id: viewMode === "edit" && selectedBranch?.id ? selectedBranch.id : "",
         branchName: values.branchName,
         branchAddress: values.branchAddress,
-        companyid: values.companyid,
+        companyId: values.companyId,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -161,6 +169,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
+            setSelectedCompanyLabel("");
           },
           handleError
         );
@@ -171,6 +180,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
           () => {
             if (onSuccess) onSuccess();
             closeedit();
+            setSelectedCompanyLabel("");
           },
           handleError
         );
@@ -179,10 +189,20 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
       handleError(error);
     }
   };
-
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
-    setSelectedCompanyLabel("");
+    if (viewMode === "edit" && selectedBranch) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedBranch.id,
+      });
+      setSelectedCompanyLabel("");
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+      setSelectedCompanyLabel("");
+    }
   };
 
   const handleCompanyChange = (
@@ -192,7 +212,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
       | { value: string; label: string }[]
   ) => {
     const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyid: value });
+    form.setFieldsValue({ coompanyId: value });
     setSelectedCompanyLabel(selectedOption.label);
   };
 
@@ -200,7 +220,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Branch" : "Update Branch"}
+        title={viewMode === "new" ? "Create Company" : "Update Company"}
         extra={
           <Button
             type="text"
@@ -234,8 +254,8 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
                 <Input placeholder="Enter branch name" />
               </Form.Item>
               <Form.Item
-                name="companyid"
-                label="Company"
+                name="compnayId"
+                label="Compnay"
                 rules={[
                   {
                     required: true,
@@ -249,10 +269,10 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
                     onSelect={handleCompanyChange}
                     onChange={(value, option) => {
                       if (!value) {
-                        form.setFieldsValue({ companyid: "" });
+                        form.setFieldsValue({ companyId: "" });
                         setSelectedCompanyLabel("");
                       } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyid: option.value });
+                        form.setFieldsValue({ companyId: option.value });
                         setSelectedCompanyLabel(option.label);
                       } else {
                         setSelectedCompanyLabel(value);
@@ -275,12 +295,10 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
                 </Spin>
               </Form.Item>
             </Col>
-
             <Col span={12}>
               <Form.Item name="branchAddress" label="Branch Address">
                 <Input.TextArea rows={4} placeholder="Enter branch address" />
               </Form.Item>
-
               <Form.Item>
                 <Button
                   type="primary"
@@ -309,4 +327,4 @@ const mapActionsToProps = {
   fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateBranch);
+export default connect(mapStateToProps, mapActionsToProps)(CreateCompany);

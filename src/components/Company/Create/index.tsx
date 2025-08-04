@@ -145,10 +145,19 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
       initialValues.current = transformedCompany;
       form.setFieldsValue(transformedCompany);
     } else {
-      initialValues.current = { ...initialFieldValues };
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedCompany]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -202,10 +211,20 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
       handleError(error);
     }
   };
-
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
-    setSelectedBusinessGroupLabel("");
+    if (viewMode === "edit" && selectedCompany) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedCompany.id,
+      });
+      setSelectedBusinessGroupLabel("");
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+      setSelectedBusinessGroupLabel("");
+    }
   };
 
   const handleBusinessGroupChange = (

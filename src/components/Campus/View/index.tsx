@@ -96,7 +96,7 @@ const Campus: React.FC<CampusProps> = ({
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -118,7 +118,8 @@ const Campus: React.FC<CampusProps> = ({
       if (!searchQuery) return true;
       return (
         campus.campusName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        campus.campusCode.toLowerCase().includes(searchQuery.toLowerCase())
+        (campus.campusCode &&
+          campus.campusCode.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -265,10 +266,11 @@ const Campus: React.FC<CampusProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search: query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const DeleteSuccess = () => {
