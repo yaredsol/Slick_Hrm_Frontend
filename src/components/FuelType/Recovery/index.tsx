@@ -8,7 +8,7 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 interface FuelType {
   id: string;
   name: string;
-  daysUntilHardDelete?: number;
+  daysUntilHardDelete: number;
   [key: string]: any;
 }
 
@@ -41,17 +41,19 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchFuelTypeTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
-  viewMode: string;
 }
 
 interface StateProps {
-  fuelTypetrashstate: FuelType[];
+  fuelTypeTrashState: FuelType[];
   loading: boolean;
   total: number;
 }
@@ -66,7 +68,7 @@ interface ConfirmDialog {
 type Props = StateProps & DispatchProps & OwnProps;
 
 const FuelTypeRecovery: React.FC<Props> = ({
-  fuelTypetrashstate = [],
+  fuelTypeTrashState = [],
   loading = false,
   total = 0,
   fetchTrashFuelTypes,
@@ -74,7 +76,7 @@ const FuelTypeRecovery: React.FC<Props> = ({
   multiRecoverFuelTypes,
   multiHardDeleteFuelTypes,
   singleHardDeleteFuelType,
-  fetchCount,
+  fetchFuelTypeTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -116,7 +118,7 @@ const FuelTypeRecovery: React.FC<Props> = ({
       },
       request
     );
-    fetchCount(
+    fetchFuelTypeTrashCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -144,7 +146,6 @@ const FuelTypeRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover fuel type");
-        console.error("Recovery failed:", error);
       }
     );
   };
@@ -351,7 +352,7 @@ const FuelTypeRecovery: React.FC<Props> = ({
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={fuelTypetrashstate}
+          dataSource={fuelTypeTrashState}
           rowSelection={rowSelection}
           scroll={{ x: true }}
           pagination={{
@@ -380,7 +381,7 @@ const FuelTypeRecovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  fuelTypetrashstate: state.FUELTYPE_REDUCER.trashIds.map((id: string) => ({
+  fuelTypeTrashState: state.FUELTYPE_REDUCER.trashIds.map((id: string) => ({
     ...state.FUELTYPE_REDUCER.trash[id],
     key: id,
   })),
@@ -394,7 +395,7 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverFuelTypes: actionCreators.multiRecoverFuelTypes,
   multiHardDeleteFuelTypes: actionCreators.multiHardDeleteFuelTypes,
   singleHardDeleteFuelType: actionCreators.singleHardDeleteFuelType,
-  fetchCount: actionCreators.fetchFuelTypeCount,
+  fetchFuelTypeTrashCount: actionCreators.fetchFuelTypeCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

@@ -1,58 +1,103 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  AutoComplete,
+  Spin,
+  Select,
+  InputNumber,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/carActions";
 import { CAR } from "../../../state/actions/actionCar";
+import * as actionBodyTypeCreators from "../../../state/actionCreators/carBodyTypeActions";
+import * as actionBrandCreators from "../../../state/actionCreators/carBrandActions";
+import * as actionColorCreators from "../../../state/actionCreators/carColorActions";
+import * as actionDriveTypeCreators from "../../../state/actionCreators/carDriveTypeActions";
+import * as actionFuelTypeCreators from "../../../state/actionCreators/fuelTypeActions";
 
 const { TextArea } = Input;
 
 interface CarFormValues {
   id?: string;
-  carName: string;
+ carName: string;
   carShortName: string;
-  carBodyTypeId: string;
-  carBrandId: string;
-  carColorId: string;
-  carDriveTypeId: string;
-  fuelTypeId: string;
-  engineDescription?: string;
-  batteryCapacity?: string;
-  batteryFuelRange?: string;
-  topSpeed?: string;
-  year?: string;
-  transmission?: string;
-  noOfSeat?: string;
-  otherSpec?: string;
+  CarBodyTypeId: string;
+  CarBrandId: string;
+  CarColorId: string;
+  CarDriveTypeId: string;
+  FuelTypeId: string;
+  EngineDescription?: string;
+  BatteryCapacity?: string;
+  BatteryFuelRange?: string;
+  TopSpeed?: string;
+  Year?: string;
+  Transmission?: string;
+  NoOfSeat?: string;
+  OtherSpec?: string;
   daysUntilHardDelete: number;
 }
 
+type SuccessCallback = (data?: any) => void;
+type ErrorCallback = (error: any) => void;
+
 interface CreateCarProps {
   viewMode: "new" | "edit";
-  selectedCar?: CarFormValues;
+  selectedCar?: CAR;
   closeedit: () => void;
   onSuccess?: () => void;
   createCar: (
     data: CAR,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
   updateCar: (
     id: string,
     data: Partial<CAR>,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchCarBodyTypes: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request?: any
+  ) => Promise<void>;
+  fetchCarBrand: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request?: any
+  ) => Promise<void>;
+  fetchCarColor: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request?: any
+  ) => Promise<void>;
+  fetchCarDriveType: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request?: any
+  ) => Promise<void>;
+  fetchFuelType: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request?: any
   ) => Promise<void>;
 }
 
 const initialFieldValues: CarFormValues = {
   carName: "",
   carShortName: "",
-  carBodyTypeId: "",
-  carBrandId: "",
-  carColorId: "",
-  carDriveTypeId: "",
-  fuelTypeId: "",
+  CarBodyTypeId: "",
+  CarBrandId: "",
+  CarColorId: "",
+  CarDriveTypeId: "",
+  FuelTypeId: "",
   daysUntilHardDelete: 45,
 };
 
@@ -63,21 +108,172 @@ const CreateCar: React.FC<CreateCarProps> = ({
   onSuccess,
   createCar,
   updateCar,
+  fetchCarBodyTypes,
+  fetchCarBrand,
+  fetchCarColor,
+  fetchCarDriveType,
+  fetchFuelType,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CarFormValues>(initialFieldValues);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const [selectedBodyTypeLabel, setSelectedBodyTypeLabel] = useState("");
+  const [selectedBrandLabel, setSelectedBrandLabel] = useState("");
+  const [selectedColorLabel, setSelectedColorLabel] = useState("");
+  const [selectedDriveTypeLabel, setSelectedDriveTypeLabel] = useState("");
+  const [selectedFuelTypeLabel, setSelectedFuelTypeLabel] = useState("");
+  
+  const [bodyTypeOptions, setBodyTypeOptions] = useState<{value: string, label: string}[]>([]);
+  const [brandOptions, setBrandOptions] = useState<{value: string, label: string}[]>([]);
+  const [colorOptions, setColorOptions] = useState<{value: string, label: string}[]>([]);
+  const [driveTypeOptions, setDriveTypeOptions] = useState<{value: string, label: string}[]>([]);
+  const [FuelTypeIdOptions, setFuelTypeOptions] = useState<{value: string, label: string}[]>([]);
+
+  // Fetch all dropdown data
+  useEffect(() => {
+    const fetchAllData = async () => {
+      setIsLoading(true);
+      
+      try {
+        await fetchCarBodyTypes(
+          (data) => {
+            const options = Array.isArray(data)
+              ? data.map((type: { id: string; CarBodyTypeName: string }) => ({
+                  value: type.id,
+                  label: type.CarBodyTypeName,
+                }))
+              : [];
+            setBodyTypeOptions(options);
+          },
+          (error) => handleFetchError(error, " Car body types")
+        );
+
+        await fetchCarBrand(
+          (data) => {
+            const options = Array.isArray(data)
+              ? data.map((type: { id: string; brandName: string }) => ({
+                  value: type.id,
+                  label: type.brandName,
+                }))
+              : [];
+            setBrandOptions(options);
+          },
+          (error) => handleFetchError(error, "brands")
+        );
+
+        await fetchCarColor(
+          (data) => {
+            const options = Array.isArray(data)
+              ? data.map((type: { id: string; colorName: string }) => ({
+                  value: type.id,
+                  label: type.colorName,
+                }))
+              : [];
+            setColorOptions(options);
+          },
+          (error) => handleFetchError(error, "colors")
+        );
+
+        await fetchCarDriveType(
+          (data) => {
+            const options = Array.isArray(data)
+              ? data.map((type: { id: string; driveTypeName: string }) => ({
+                  value: type.id,
+                  label: type.driveTypeName,
+                }))
+              : [];
+            setDriveTypeOptions(options);
+          },
+          (error) => handleFetchError(error, "drive types")
+        );
+
+        await fetchFuelType(
+          (data) => {
+            const options = Array.isArray(data)
+              ? data.map((type: { id: string; name: string }) => ({
+                  value: type.id,
+                  label: type.name,
+                }))
+              : [];
+            setFuelTypeOptions(options);
+          },
+          (error) => handleFetchError(error, "fuel types")
+        );
+
+      } catch (error) {
+        console.error("Error in data fetching:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAllData();
+  }, []);
+
+  const handleFetchError = (error: any, resource: string) => {
+    console.error(`Error fetching ${resource}:`, error);
+    api.error({
+      message: "Error",
+      description: error?.message || `Failed to fetch ${resource}`,
+      placement: "topRight",
+      duration: 4.5,
+    });
+  };
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCar) {
-      initialValues.current = { ...selectedCar };
-      form.setFieldsValue(selectedCar);
+      const transformedCar: CarFormValues = {
+        id: selectedCar.id,
+        carName: selectedCar.carName,
+        carShortName: selectedCar.carShortName,
+        CarBodyTypeId: selectedCar.CarBodyTypeId,
+        CarBrandId: selectedCar.CarBrandId,
+        CarColorId: selectedCar.CarColorId,
+        CarDriveTypeId: selectedCar.CarDriveTypeId,
+        FuelTypeId: selectedCar.FuelTypeId,
+        EngineDescription: selectedCar.EngineDescription,
+        BatteryCapacity: selectedCar.BatteryCapacity,
+        BatteryFuelRange: selectedCar.BatteryFuelRange,
+        TopSpeed: selectedCar.TopSpeed,
+        Year: selectedCar.Year,
+        Transmission: selectedCar.Transmission,
+        NoOfSeat: selectedCar.NoOfSeat,
+        OtherSpec: selectedCar.OtherSpec,
+        daysUntilHardDelete: selectedCar.daysUntilHardDelete ?? 45,
+      };
+
+      initialValues.current = transformedCar;
+      form.setFieldsValue(transformedCar);
+
+      // Set labels for dropdowns
+      if (selectedCar.CarBodyTypeId) {
+        const bodyType = bodyTypeOptions.find(opt => opt.value === selectedCar.CarBodyTypeId);
+        if (bodyType) setSelectedBodyTypeLabel(bodyType.label);
+      }
+      if (selectedCar.CarBrandId) {
+        const brand = brandOptions.find(opt => opt.value === selectedCar.CarBrandId);
+        if (brand) setSelectedBrandLabel(brand.label);
+      }
+      if (selectedCar.CarColorId) {
+        const color = colorOptions.find(opt => opt.value === selectedCar.CarColorId);
+        if (color) setSelectedColorLabel(color.label);
+      }
+      if (selectedCar.CarDriveTypeId) {
+        const driveType = driveTypeOptions.find(opt => opt.value === selectedCar.CarDriveTypeId);
+        if (driveType) setSelectedDriveTypeLabel(driveType.label);
+      }
+      if (selectedCar.FuelTypeId) {
+        const FuelTypeId = FuelTypeIdOptions.find(opt => opt.value === selectedCar.FuelTypeId);
+        if (FuelTypeId) setSelectedFuelTypeLabel(FuelTypeId.label);
+      }
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
     }
-  }, [form, viewMode, selectedCar]);
+  }, [form, viewMode, selectedCar, bodyTypeOptions, brandOptions, colorOptions, driveTypeOptions, FuelTypeIdOptions]);
 
   const handleError = (error: any) => {
     api.error({
@@ -94,19 +290,19 @@ const CreateCar: React.FC<CreateCarProps> = ({
         id: viewMode === "edit" && selectedCar?.id ? selectedCar.id : "",
         carName: values.carName,
         carShortName: values.carShortName,
-        carBodyTypeId: values.carBodyTypeId,
-        carBrandId: values.carBrandId,
-        carColorId: values.carColorId,
-        carDriveTypeId: values.carDriveTypeId,
-        fuelTypeId: values.fuelTypeId,
-        engineDescription: values.engineDescription,
-        batteryCapacity: values.batteryCapacity,
-        batteryFuelRange: values.batteryFuelRange,
-        topSpeed: values.topSpeed,
-        year: values.year,
-        transmission: values.transmission,
-        noOfSeat: values.noOfSeat,
-        otherSpec: values.otherSpec,
+        CarBodyTypeId: values.CarBodyTypeId,
+        CarBrandId: values.CarBrandId,
+        CarColorId: values.CarColorId,
+        CarDriveTypeId: values.CarDriveTypeId,
+        FuelTypeId: values.FuelTypeId,
+        EngineDescription: values.EngineDescription,
+        BatteryCapacity: values.BatteryCapacity,
+        BatteryFuelRange: values.BatteryFuelRange,
+        TopSpeed: values.TopSpeed,
+        Year: values.Year,
+        Transmission: values.Transmission,
+        NoOfSeat: values.NoOfSeat,
+        OtherSpec: values.OtherSpec,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -138,6 +334,36 @@ const CreateCar: React.FC<CreateCarProps> = ({
 
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues);
+    setSelectedBodyTypeLabel("");
+    setSelectedBrandLabel("");
+    setSelectedColorLabel("");
+    setSelectedDriveTypeLabel("");
+    setSelectedFuelTypeLabel("");
+  };
+
+  const handleDropdownChange = (field: string, value: string, option: any) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
+    form.setFieldsValue({ [field]: value });
+    
+    switch (field) {
+      case 'CarBodyTypeId':
+        setSelectedBodyTypeLabel(selectedOption?.label || "");
+        break;
+      case 'CarBrandId':
+        setSelectedBrandLabel(selectedOption?.label || "");
+        break;
+      case 'CarColorId':
+        setSelectedColorLabel(selectedOption?.label || "");
+        break;
+      case 'CarDriveTypeId':
+        setSelectedDriveTypeLabel(selectedOption?.label || "");
+        break;
+      case 'FuelTypeId':
+        setSelectedFuelTypeLabel(selectedOption?.label || "");
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -156,12 +382,7 @@ const CreateCar: React.FC<CreateCarProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" className="formcss" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -193,80 +414,225 @@ const CreateCar: React.FC<CreateCarProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="carBodyTypeId"
-                label="Body Type ID"
-                rules={[{ required: true, message: "Please input body type ID!" }]}
+                name="CarBodyTypeId"
+                label="Body Type"
+                rules={[{ required: true, message: "Please select body type!" }]}
               >
-                <Input placeholder="Enter body type ID" />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={bodyTypeOptions}
+                    onSelect={(value, option) => handleDropdownChange('CarBodyTypeId', value, option)}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ CarBodyTypeId: "" });
+                        setSelectedBodyTypeLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ CarBodyTypeId: option.value });
+                        setSelectedBodyTypeLabel(option.label);
+                      } else {
+                        setSelectedBodyTypeLabel(value);
+                      }
+                    }}
+                    value={selectedBodyTypeLabel}
+                    placeholder="Select ar body type"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No body types found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
-                name="carBrandId"
-                label="Brand ID"
-                rules={[{ required: true, message: "Please input brand ID!" }]}
+                name="CarBrandId"
+                label="Brand"
+                rules={[{ required: true, message: "Please select brand!" }]}
               >
-                <Input placeholder="Enter brand ID" />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={brandOptions}
+                    onSelect={(value, option) => handleDropdownChange('CarBrandTypeId', value, option)}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ CarBrandId: "" });
+                        setSelectedBrandLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ CarBrandId: option.value });
+                        setSelectedBrandLabel(option.label);
+                      } else {
+                        setSelectedBrandLabel(value);
+                      }
+                    }}
+                    value={selectedBrandLabel}
+                    placeholder="Select brand"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No brands found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
-                name="carColorId"
-                label="Color ID"
-                rules={[{ required: true, message: "Please input color ID!" }]}
+                name="CarColorId"
+                label="Color"
+                rules={[{ required: true, message: "Please select color!" }]}
               >
-                <Input placeholder="Enter color ID" />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={colorOptions}
+                    onSelect={(value, option) => handleDropdownChange('CarColorId', value, option)}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ CarColorId: "" });
+                        setSelectedColorLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ CarColorId: option.value });
+                        setSelectedColorLabel(option.label);
+                      } else {
+                        setSelectedColorLabel(value);
+                      }
+                    }}
+                    value={selectedColorLabel}
+                    placeholder="Select color"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No colors found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
             </Col>
 
             <Col span={12}>
               <Form.Item
-                name="carDriveTypeId"
-                label="Drive Type ID"
-                rules={[{ required: true, message: "Please input drive type ID!" }]}
+                name="CarDriveTypeId"
+                label="Drive Type"
+                rules={[{ required: true, message: "Please select drive type!" }]}
               >
-                <Input placeholder="Enter drive type ID" />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={driveTypeOptions}
+                    onSelect={(value, option) => handleDropdownChange('CarDriveTypeId', value, option)}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ CarDriveTypeId: "" });
+                        setSelectedDriveTypeLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ CarDriveTypeId: option.value });
+                        setSelectedDriveTypeLabel(option.label);
+                      } else {
+                        setSelectedDriveTypeLabel(value);
+                      }
+                    }}
+                    value={selectedDriveTypeLabel}
+                    placeholder="Select drive type"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No drive types found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
-                name="fuelTypeId"
-                label="Fuel Type ID"
-                rules={[{ required: true, message: "Please input fuel type ID!" }]}
+                name="FuelTypeId"
+                label="Fuel Type"
+                rules={[{ required: true, message: "Please select fuel type!" }]}
               >
-                <Input placeholder="Enter fuel type ID" />
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={FuelTypeIdOptions}
+                    onSelect={(value, option) => handleDropdownChange('FuelTypeId', value, option)}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ FuelTypeId: "" });
+                        setSelectedFuelTypeLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ FuelTypeId: option.value });
+                        setSelectedFuelTypeLabel(option.label);
+                      } else {
+                        setSelectedFuelTypeLabel(value);
+                      }
+                    }}
+                    value={selectedFuelTypeLabel}
+                    placeholder="Select fuel type"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No fuel types found"
+                    }
+                  />
+                </Spin>
               </Form.Item>
 
-              <Form.Item name="engineDescription" label="Engine Description">
+              <Form.Item name="EngineDescription" label="Engine Description">
                 <TextArea rows={2} placeholder="Enter engine description" />
               </Form.Item>
 
-              <Form.Item name="batteryCapacity" label="Battery Capacity">
+              <Form.Item name="BatteryCapacity" label="Battery Capacity">
                 <Input placeholder="Enter battery capacity" />
               </Form.Item>
 
-              <Form.Item name="batteryFuelRange" label="Battery Fuel Range">
+              <Form.Item name="BatteryFuelRange" label="Battery Fuel Range">
                 <Input placeholder="Enter fuel range" />
               </Form.Item>
 
-              <Form.Item name="topSpeed" label="Top Speed">
+              <Form.Item name="TopSpeed" label="Top Speed">
                 <Input placeholder="Enter top speed" />
               </Form.Item>
 
-              <Form.Item name="year" label="Year">
-                <Input placeholder="Enter year" />
+              <Form.Item name="Year" label="Year">
+                <Input placeholder="Enter Year" />
               </Form.Item>
 
-              <Form.Item name="transmission" label="Transmission">
-                <Input placeholder="Enter transmission type" />
+              <Form.Item name="Transmission" label="Transmission">
+                <Input placeholder="Enter Transmission type" />
               </Form.Item>
 
-              <Form.Item name="noOfSeat" label="Number of Seats">
-                <Input type="number" placeholder="Enter number of seats" />
+              <Form.Item name="NoOfSeat" label="Number of Seats">
+                <InputNumber placeholder="Enter number of seats" style={{ width: '100%' }} />
               </Form.Item>
 
-              <Form.Item name="otherSpec" label="Other Specifications">
+              <Form.Item name="OtherSpec" label="Other Specifications">
                 <TextArea rows={2} placeholder="Enter other specifications" />
               </Form.Item>
 
-              <Form.Item
+              {/* <Form.Item
                 name="daysUntilHardDelete"
                 label="Days Until Hard Delete"
                 rules={[
@@ -281,11 +647,11 @@ const CreateCar: React.FC<CreateCarProps> = ({
                   },
                 ]}
               >
-                <Input
-                  type="number"
+                <InputNumber 
                   placeholder="Enter days until hard delete"
+                  style={{ width: '100%' }}
                 />
-              </Form.Item>
+              </Form.Item> */}
 
               <Form.Item>
                 <Button
@@ -312,6 +678,11 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createCar: actionCreators.createCar,
   updateCar: actionCreators.updateCar,
+  fetchCarBodyTypes: actionBodyTypeCreators.fetchCarBodyType,
+  fetchCarBrand: actionBrandCreators.fetchCarBrand,
+  fetchCarColor: actionColorCreators.fetchCarColor,
+  fetchCarDriveType: actionDriveTypeCreators.fetchCarDriveType,
+  fetchFuelType: actionFuelTypeCreators.fetchFuelType,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateCar);

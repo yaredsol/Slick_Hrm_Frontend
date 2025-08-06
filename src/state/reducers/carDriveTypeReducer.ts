@@ -16,7 +16,7 @@ const initialState: CARDRIVETYPE_STATE = {
 const normalizeCarDriveType = (data: any): CARDRIVETYPE => ({
   id: data.id,
   driveTypeName: data.driveTypeName,
-Score
+ daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
 export const carDriveTypeReducer = (

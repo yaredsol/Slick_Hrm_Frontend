@@ -26,7 +26,7 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCompanyAccount from "../Create";
-import CompanyAccountRecovery from "../Recovery";
+import Recovery from "../Recovery";
 import DetailCompanyAccount from "../Detail";
 import type { MenuProps } from "antd";
 import { COMPANY_ACCOUNT } from "../../../state/actions/actioncompanyaccount";
@@ -34,8 +34,8 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CompanyAccountExtended extends COMPANY_ACCOUNT {
-  ID: string;
+interface CompanyAccount extends COMPANY_ACCOUNT {
+  id: string;
 }
 
 interface NotifyState {
@@ -57,13 +57,13 @@ interface CompanyAccountProps {
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchTrashCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
   fetchAllCompanyAccounts: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  deleteCompanyAccount: (
+  Delete: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -75,15 +75,15 @@ interface CompanyAccountProps {
   ) => void;
 }
 
-const CompanyAccountList: React.FC<CompanyAccountProps> = ({
+const CompanyAccount: React.FC<CompanyAccountProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchTrashCount,
+  fetchCount,
   trashCount,
   fetchAllCompanyAccounts,
-  deleteCompanyAccount,
+  Delete,
   multiSoftDeleteCompanyAccounts,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -92,7 +92,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedAccount, setSelectedAccount] = useState<CompanyAccountExtended | null>(null);
+  const [selectedCompanyAccount, setSelectedCompanyAccount] = useState<CompanyAccount | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -114,18 +114,20 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
-    .map((id) => ({ ...entities[id], ID: id }))
+    .map((id) => ({ ...entities[id], id }))
     .filter((account) => {
       if (!searchQuery) return true;
       return (
-        account.AccountName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        account.BankAccountNumber.toLowerCase().includes(searchQuery.toLowerCase())
+        account.accountName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        account.bankName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        account.bankAccountNumber.toLowerCase().includes(searchQuery.toLowerCase ()) ||
+        account.companyName!.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
   const refreshData = () => {
     fetchAllCompanyAccounts(onFetchAllSuccess, onFetchAllError, request);
-    fetchTrashCount(
+    fetchCount(
       () => {},
       (error) => {
         setNotify({
@@ -139,7 +141,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchTrashCount]);
+  }, [request, fetchCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -156,8 +158,13 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Company Accounts List", 14, 15);
-    const headers = [["Account Name", "Bank Account Number"]];
-    const data = dataSource.map((item) => [item.AccountName, item.BankAccountNumber]);
+    const headers = [["Account Name", "Bank Name", "Account Number", "Company "]];
+    const data = dataSource.map((item) => [
+      item.accountName,
+      item.bankName,
+      item.bankAccountNumber,
+      item.companyId
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -176,6 +183,8 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+        3: { cellWidth: "auto" },
       },
     });
     doc.save("company-accounts-list.pdf");
@@ -200,8 +209,10 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.AccountName,
-      item.BankAccountNumber,
+      item.accountName,
+      item.bankName,
+      item.bankAccountNumber,
+      item.companyId,
     ]);
     const printContent = `
     <html>
@@ -215,7 +226,9 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
           <thead>
             <tr>
               <th>Account Name</th>
-              <th>Bank Account Number</th>
+              <th>Bank Name</th>
+              <th>Account Number</th>
+              <th>Company</th>
             </tr>
           </thead>
           <tbody>
@@ -225,6 +238,8 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
               <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
+                <td>${row[2]}</td>
+                <td>${row[3]}</td>
               </tr>
             `
               )
@@ -255,15 +270,17 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    accountName: item.AccountName,
-    bankAccountNumber: item.BankAccountNumber,
-    bankName: item.BankName,
+    accountName: item.accountName,
+    bankName: item.bankName,
+    bankAccountNumber: item.bankAccountNumber,
+    companyId: item.companyId,
   }));
 
   const csvHeaders = [
     { label: "Account Name", key: "accountName" },
-    { label: "Bank Account Number", key: "bankAccountNumber" },
     { label: "Bank Name", key: "bankName" },
+    { label: "Bank Account Number", key: "bankAccountNumber" },
+    { label: "Company", key: "company" },
   ];
 
   const onSearch = (query: string) => {
@@ -279,7 +296,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Account is successfully Deleted!",
+      message: "Success Alert: Company Account is successfully Deleted!",
       type: "success",
     });
   };
@@ -287,7 +304,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete account",
+      message: action?.message || "Failed to delete company account",
       type: "error",
     });
   };
@@ -298,7 +315,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
       title: "",
       subTitle: "",
     });
-    deleteCompanyAccount(id, DeleteSuccess, DeleteError);
+    Delete(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -314,7 +331,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this account?",
+      title: "Are you sure you want to delete this company account?",
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
@@ -325,7 +342,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected accounts?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected company accounts?`,
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
@@ -337,7 +354,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch accounts",
+      message: error?.message || "Failed to fetch company accounts",
       type: "error",
     });
   };
@@ -345,36 +362,43 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
   const columns = [
     {
       title: "Account Name",
-      dataIndex: "AccountName",
-      key: "AccountName",
-      sorter: (a: CompanyAccountExtended, b: CompanyAccountExtended) =>
-        a.AccountName.localeCompare(b.AccountName),
-    },
-    {
-      title: "Bank Account Number",
-      dataIndex: "BankAccountNumber",
-      key: "BankAccountNumber",
-      sorter: (a: CompanyAccountExtended, b: CompanyAccountExtended) =>
-        a.BankAccountNumber.localeCompare(b.BankAccountNumber),
+      dataIndex: "accountName",
+      key: "accountName",
+      sorter: (a: CompanyAccount, b: CompanyAccount) =>
+        a.accountName.localeCompare(b.accountName),
     },
     {
       title: "Bank Name",
-      dataIndex: "BankName",
-      key: "BankName",
-      sorter: (a: CompanyAccountExtended, b: CompanyAccountExtended) =>
-        (a.BankName || "").localeCompare(b.BankName || ""),
+      dataIndex: "bankName",
+      key: "bankName",
+      sorter: (a: CompanyAccount, b: CompanyAccount) =>
+        a.bankName.localeCompare(b.bankName),
+    },
+    {
+      title: "Account Number",
+      dataIndex: "bankAccountNumber",
+      key: "bankAccountNumber",
+      sorter: (a: CompanyAccount, b: CompanyAccount) =>
+        a.bankAccountNumber.localeCompare(b.bankAccountNumber),
+    },
+    {
+     title: "Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
+      sorter: (a:CompanyAccount, b: CompanyAccount) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: CompanyAccountExtended) => (
+      render: (_: any, record: CompanyAccount) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedAccount(record);
+              setSelectedCompanyAccount(record);
               setViewMode("edit");
             }}
           />
@@ -383,7 +407,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
             icon={<InfoCircleOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedAccount(record);
+              setSelectedCompanyAccount(record);
               setViewMode("detail");
             }}
           />
@@ -393,7 +417,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
             icon={<DeleteOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              showDeleteConfirm(record.ID);
+              showDeleteConfirm(record.id);
             }}
           />
         </Space>
@@ -479,7 +503,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedAccount(null);
+                  setSelectedCompanyAccount(null);
                   setViewMode("new");
                 }}
               >
@@ -506,7 +530,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by account name or bank number"
+              placeholder="Search by account name, bank name, or account number"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -515,7 +539,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
             <div ref={tableRef}>
               <Table
                 loading={loading}
-                rowKey="ID"
+                rowKey="id"
                 size="small"
                 dataSource={dataSource}
                 columns={columns}
@@ -538,7 +562,7 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No accounts found" }}
+                locale={{ emptyText: "No company accounts found" }}
               />
             </div>
           </>
@@ -551,36 +575,36 @@ const CompanyAccountList: React.FC<CompanyAccountProps> = ({
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Account created successfully!",
+                message: "Company account created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "edit" && selectedAccount && (
+        {viewMode === "edit" && selectedCompanyAccount && (
           <CreateCompanyAccount
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedAccount={selectedAccount}
+            selectedCompanyAccount={selectedCompanyAccount}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Account updated successfully!",
+                message: "Company account updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "detail" && selectedAccount && (
+        {viewMode === "detail" && selectedCompanyAccount && (
           <DetailCompanyAccount
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedAccount={selectedAccount}
+            selectedCompanyAccount={selectedCompanyAccount}
           />
         )}
         {viewMode === "recover" && (
-          <CompanyAccountRecovery
+          <Recovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
@@ -603,9 +627,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllCompanyAccounts: actionCreators.fetchAllCompanyAccounts,
-  deleteCompanyAccount: actionCreators.deleteCompanyAccount,
+  Delete: actionCreators.deleteCompanyAccount,
   multiSoftDeleteCompanyAccounts: actionCreators.multiSoftDeleteCompanyAccounts,
-  fetchTrashCount: actionCreators.fetchCompanyAccountTrashCount,
+  fetchCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CompanyAccountList);
+export default connect(mapStateToProps, mapActionsToProps)(CompanyAccount);

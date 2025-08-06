@@ -1,19 +1,19 @@
-import React, { useState } from "react";
-import { Card, Col, Row, Input } from "antd";
-import { CloseCircleOutlined } from "@ant-design/icons";
+import React from "react";
+import { Card, Col, Row, Input, AutoComplete } from "antd";
 import { connect } from "react-redux";
+import { COMPANY_ACCOUNT } from "../../../state/actions/actioncompanyaccount";
 
-interface CompanyAccountDetail {
-  ID: string;
-  AccountName: string;
-  BankAccountNumber: string;
-  BankName?: string;
-  CompanyId?: string;
+interface DetailCompanyAccountProps {
+  selectedCompanyAccount: COMPANY_ACCOUNT;
+  companyName: string;
+  companyOptions: { value: string; label: string }[];
 }
 
-const DetailCompanyAccount = ({ ...props }) => {
-  const [selectedAccount] = useState<CompanyAccountDetail>(props.selectedAccount);
-
+const DetailCompanyAccount: React.FC<DetailCompanyAccountProps> = ({
+  selectedCompanyAccount,
+  companyName,
+  companyOptions,
+}) => {
   return (
     <div className="insidefrontcontainer">
       <Card title="Company Account Details">
@@ -24,9 +24,35 @@ const DetailCompanyAccount = ({ ...props }) => {
                 Account Name
               </label>
               <Input
-                value={selectedAccount.AccountName}
+                value={selectedCompanyAccount.accountName}
                 readOnly
-                bordered={true}
+                bordered
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Company
+              </label>
+              <AutoComplete
+                options={companyOptions}
+                value={companyName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
+          </Col>
+
+          <Col span={12}>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Bank Name
+              </label>
+              <Input
+                value={selectedCompanyAccount.bankName}
+                readOnly
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
@@ -36,34 +62,9 @@ const DetailCompanyAccount = ({ ...props }) => {
                 Bank Account Number
               </label>
               <Input
-                value={selectedAccount.BankAccountNumber}
+                value={selectedCompanyAccount.bankAccountNumber}
                 readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-          </Col>
-          <Col span={12}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Bank Name
-              </label>
-              <Input
-                value={selectedAccount.BankName}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Company ID
-              </label>
-              <Input
-                value={selectedAccount.CompanyId}
-                readOnly
-                bordered={true}
+                bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
@@ -74,4 +75,23 @@ const DetailCompanyAccount = ({ ...props }) => {
   );
 };
 
-export default connect()(DetailCompanyAccount);
+const mapStateToProps = (state: any, ownProps: any) => {
+  const selectedCompanyAccount: COMPANY_ACCOUNT = ownProps.selectedCompanyAccount;
+
+  const companyEntities = state.company?.entities || {};
+  const company = companyEntities[selectedCompanyAccount.companyId];
+  const companyName = company ? company.name : "Unknown Company";
+
+  const companyOptions = Object.values(companyEntities).map((comp: any) => ({
+    value: comp.id,
+    label: comp.name,
+  }));
+
+  return {
+    selectedCompanyAccount,
+    companyName,
+    companyOptions,
+  };
+};
+
+export default connect(mapStateToProps)(DetailCompanyAccount);

@@ -6,14 +6,14 @@ import * as actionCreators from "../../../state/actionCreators/fuelTypeActions";
 import { FUELTYPE } from "../../../state/actions/actionFuelType";
 
 interface FuelTypeFormValues {
-  id?: string;
+  id: string;
   name: string;
   daysUntilHardDelete: number;
 }
 
 interface CreateFuelTypeProps {
   viewMode: "new" | "edit";
-  selectedFuelType?: FuelTypeFormValues;
+  selectedFuelType?: FUELTYPE;
   closeedit: () => void;
   onSuccess?: () => void;
   createFuelType: (
@@ -30,6 +30,7 @@ interface CreateFuelTypeProps {
 }
 
 const initialFieldValues: FuelTypeFormValues = {
+  id: "",
   name: "",
   daysUntilHardDelete: 45,
 };
@@ -49,13 +50,27 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedFuelType) {
-      initialValues.current = { ...selectedFuelType };
-      form.setFieldsValue(selectedFuelType);
+      const editValues = {
+        id: selectedFuelType.id,
+        name: selectedFuelType.name,
+        daysUntilHardDelete: selectedFuelType.daysUntilHardDelete,
+      };
+      initialValues.current = editValues;
+      form.setFieldsValue(editValues);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedFuelType]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -69,7 +84,7 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
   const onFinish = async (values: FuelTypeFormValues) => {
     try {
       const fuelTypeData: FUELTYPE = {
-        id: viewMode === "edit" && selectedFuelType?.id ? selectedFuelType.id : "",
+        id: values.id,
         name: values.name,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
@@ -84,9 +99,9 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
           },
           handleError
         );
-      } else if (selectedFuelType?.id) {
+      } else {
         await updateFuelType(
-          selectedFuelType.id,
+          values.id,
           fuelTypeData,
           () => {
             if (onSuccess) onSuccess();
@@ -101,7 +116,17 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedFuelType) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedFuelType.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -126,6 +151,11 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
           className="formcss"
           onFinish={onFinish}
         >
+          {/* Hidden ID field */}
+          <Form.Item name="id" hidden>
+            <Input type="hidden" />
+          </Form.Item>
+
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -134,44 +164,27 @@ const CreateFuelType: React.FC<CreateFuelTypeProps> = ({
                 rules={[
                   { required: true, message: "Please input fuel type name!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
+                    pattern: /^[a-zA-Z\s-]*$/,
+                    message: "Only letters, spaces and hyphens allowed!",
+                  },
+                  {
+                    max: 50,
+                    message: "Maximum 50 characters allowed!",
                   },
                 ]}
               >
-                <Input placeholder="Enter fuel type name" />
+                <Input placeholder="e.g., Premium Gasoline, Diesel-Electric" />
               </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
-
               <Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
                 >
-                  {viewMode === "new" ? "Submit" : "Update"}
+                  {viewMode === "new" ? "Create" : "Update"}
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
                   Reset

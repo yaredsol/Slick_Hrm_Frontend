@@ -2,11 +2,12 @@ import { CARPERFORMA_ACTION_TYPES } from "../actiontypes";
 
 export interface CARPERFORMA {
   id: string;
-  carName: string;
-  performanceDate: string;
-   carModel: string;
-  score: number;
-  remarks: string;
+  customerId: string;
+  invoiceNumber: string;
+  status: string;
+  authorizedBy: string;
+  approvedBy: string;
+  checkedBy: string;
   daysUntilHardDelete: number;
 }
 

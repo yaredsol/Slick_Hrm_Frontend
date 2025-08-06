@@ -86,14 +86,14 @@ export const carBrandReducer = (
       };
 
     case CARBRAND_ACTION_TYPES.CREATE_CARBRAND:
-      const newItem = normalizeCarBrand(action.payload);
+      const newCarBrand = normalizeCarBrand(action.payload);
       return {
         ...state,
         entities: {
           ...state.entities,
-          [newItem.id]: newItem,
+          [newCarBrand.id]: newCarBrand,
         },
-        activeIds: [...state.activeIds, newItem.id],
+        activeIds: [...state.activeIds, newCarBrand.id],
         totalCount: state.totalCount + 1,
         loading: false,
         error: null,

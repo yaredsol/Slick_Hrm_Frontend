@@ -15,11 +15,12 @@ const initialState: CARPERFORMA_STATE = {
 
 const normalizeCarPerforma = (data: any): CARPERFORMA => ({
   id: data.id,
-  carName:data.carName,
-  carModel: data.carModel,
-  performanceDate: data.performanceScore,
-  score: data.Score,
-  remarks:data.remarks,
+  customerId: data.customerId,
+  invoiceNumber: data.invoiceNumber,
+  status: data.status,
+  authorizedBy: data.authorizedBy,
+  approvedBy: data.approvedBy,
+  checkedBy: data.checkedBy,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

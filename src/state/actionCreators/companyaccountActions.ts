@@ -67,7 +67,27 @@ export const fetchTrashCompanyAccounts = (
     dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-
+export const fetchCount = (
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_COMPANY_ACCOUNT>) => {
+  try {
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await companyAccountApi().getTrashCount();
+    const data: TrashCountResponse = response.data;
+    dispatch({
+      type: COMPANY_ACCOUNT_ACTION_TYPES.FETCH_TRASH_COMPANY_ACCOUNT_COUNT,
+      payload: data.count,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 export const fetchCompanyAccount = (
   onSuccess: (data: any) => void,
   onError: ErrorCallback

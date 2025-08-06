@@ -1,31 +1,45 @@
-import React, { useState } from "react";
-import { Card, Col, Row, Input, InputNumber } from "antd";
+import React from "react";
+import { Card, Col, Row, Input, Select, Button } from "antd";
 import { connect } from "react-redux";
+import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
+import { CloseCircleOutlined } from "@ant-design/icons";
 
-interface CarPerformaDetail {
-  id: string;
-  carName: string;
-  performanceDate: string;
-  carModel: string;
-  score: number;
-  remarks: string;
-  daysUntilHardDelete: number;
+interface DetailCarPerformaProps {
+  selectedCarPerforma: CARPERFORMA;
+  closeEdit: () => void;  // Changed to camelCase and made required
+  viewMode?: string;
 }
 
-const DetailCarPerforma = ({ ...props }) => {
-  const [selectedCarPerforma] = useState<CarPerformaDetail>(
-    props.selectedCarPerforma
-  );
+const statusOptions = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'completed', label: 'Completed' },
+];
 
+const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({ 
+  selectedCarPerforma, 
+  closeEdit,
+  viewMode 
+}) => {
   return (
     <div className="insidefrontcontainer">
-      <Card title="Car Performa Details">
+      <Card
+        title="Car Performa Details"
+        extra={
+          <Button
+            type="text"
+            icon={<CloseCircleOutlined />}
+            onClick={closeEdit}
+          />
+        }
+      >
         <Row gutter={16}>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Car Name</label>
+              <label style={{ display: "block", marginBottom: 4 }}>Customer ID</label>
               <Input
-                value={selectedCarPerforma.carName}
+                value={selectedCarPerforma.customerId}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -33,9 +47,9 @@ const DetailCarPerforma = ({ ...props }) => {
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Car Model</label>
+              <label style={{ display: "block", marginBottom: 4 }}>Invoice Number</label>
               <Input
-                value={selectedCarPerforma.carModel}
+                value={selectedCarPerforma.invoiceNumber}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -43,42 +57,54 @@ const DetailCarPerforma = ({ ...props }) => {
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Performance Date</label>
-              <Input
-                value={selectedCarPerforma.performanceDate}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              <label style={{ display: "block", marginBottom: 4 }}>Status</label>
+              <Select
+                value={selectedCarPerforma.status}
+                options={statusOptions}
+                disabled
+                style={{ width: '100%', background: "#f5f5f5" }}
               />
             </div>
           </Col>
 
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Score</label>
-              <InputNumber
-                value={selectedCarPerforma.score}
+              <label style={{ display: "block", marginBottom: 4 }}>Authorized By</label>
+              <Input
+                value={selectedCarPerforma.authorizedBy}
                 readOnly
-                style={{ width: "100%", background: "#f5f5f5" }}
+                bordered={true}
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>Remarks</label>
-              <Input.TextArea
-                value={selectedCarPerforma.remarks}
-                rows={3}
+              <label style={{ display: "block", marginBottom: 4 }}>Approved By</label>
+              <Input
+                value={selectedCarPerforma.approvedBy}
                 readOnly
+                bordered={true}
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>Checked By</label>
+              <Input
+                value={selectedCarPerforma.checkedBy}
+                readOnly
+                bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>Days Until Hard Delete</label>
-              <InputNumber
+              <Input
                 value={selectedCarPerforma.daysUntilHardDelete}
                 readOnly
-                style={{ width: "100%", background: "#f5f5f5" }}
+                bordered={true}
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
           </Col>
@@ -88,4 +114,6 @@ const DetailCarPerforma = ({ ...props }) => {
   );
 };
 
-export default connect()(DetailCarPerforma);
+const mapStateToProps = (state: any) => ({});
+
+export default connect(mapStateToProps)(DetailCarPerforma);

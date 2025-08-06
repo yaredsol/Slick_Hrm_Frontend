@@ -1,67 +1,143 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  AutoComplete,
+  Spin,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/companyaccountActions";
 import { COMPANY_ACCOUNT } from "../../../state/actions/actioncompanyaccount";
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 
 interface CompanyAccountFormValues {
-  ID?: string;
-  CompanyId: string;
-  AccountName: string;
-  BankName: string;
-  BankAccountNumber: string;
-  DaysUntilHardDelete: number;
+  id?: string;
+  companyId: string;
+  accountName: string;
+  bankName: string;
+  bankAccountNumber: string;
+   daysUntilHardDelete: number;
 }
+
+type SuccessCallback = (data?: any) => void;
+type ErrorCallback = (error: any) => void;
 
 interface CreateCompanyAccountProps {
   viewMode: "new" | "edit";
-  selectedAccount?: CompanyAccountFormValues;
+  selectedCompanyAccount?: COMPANY_ACCOUNT;
   closeedit: () => void;
   onSuccess?: () => void;
   createCompanyAccount: (
     data: COMPANY_ACCOUNT,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
   updateCompanyAccount: (
     id: string,
     data: Partial<COMPANY_ACCOUNT>,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchCompany: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
 }
 
 const initialFieldValues: CompanyAccountFormValues = {
-  CompanyId: "",
-  AccountName: "",
-  BankName: "",
-  BankAccountNumber: "",
-  DaysUntilHardDelete: 45,
+  companyId: "",
+  accountName: "",
+  bankName: "",
+  bankAccountNumber: "",
+   daysUntilHardDelete: 45,
 };
 
 const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
   viewMode = "new",
-  selectedAccount,
+  selectedCompanyAccount,
   closeedit,
   onSuccess,
   createCompanyAccount,
   updateCompanyAccount,
+  fetchCompany,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CompanyAccountFormValues>(initialFieldValues);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [companyOptions, setCompanyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+
+  // Fetch companies on component mount
+  useEffect(() => {
+    setIsLoading(true);
+    fetchCompany(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((company: { id: string; name: string }) => ({
+              value: company.id,
+              label: company.name,
+            }))
+          : [];
+        setCompanyOptions(options);
+        setIsLoading(false);
+
+        if (viewMode === "edit" && selectedCompanyAccount?.companyName) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedCompanyAccount.companyName
+          );
+          if (selectedOption) {
+            form.setFieldsValue({
+              companyId: selectedOption.value,
+            });
+            setSelectedCompanyLabel(selectedOption.label);
+          } else {
+            console.warn(
+              `Company ID ${selectedCompanyAccount.companyId} not found in options`
+            );
+          }
+        }
+      },
+      (error) => {
+        console.error("Error details:", error);
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch Companies",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setCompanyOptions([]);
+        setIsLoading(false);
+      }
+    );
+  }, [fetchCompany, viewMode, selectedCompanyAccount, form, api]);
 
   // Initialize form values
   useEffect(() => {
-    if (viewMode === "edit" && selectedAccount) {
-      initialValues.current = { ...selectedAccount };
-      form.setFieldsValue(selectedAccount);
+    if (viewMode === "edit" && selectedCompanyAccount) {
+      const transformedValues: CompanyAccountFormValues = {
+        id: selectedCompanyAccount.id,
+        companyId: selectedCompanyAccount.companyId ?? "",
+        accountName: selectedCompanyAccount.accountName ?? "",
+        bankName: selectedCompanyAccount.bankName ?? "",
+        bankAccountNumber: selectedCompanyAccount.bankAccountNumber ?? "",
+                daysUntilHardDelete: selectedCompanyAccount.daysUntilHardDelete ?? 45,
+      };
+      initialValues.current = transformedValues;
+      form.setFieldsValue(transformedValues);
     } else {
       initialValues.current = { ...initialFieldValues };
       form.setFieldsValue(initialFieldValues);
     }
-  }, [form, viewMode, selectedAccount]);
+  }, [form, viewMode, selectedCompanyAccount]);
 
   const handleError = (error: any) => {
     api.error({
@@ -74,18 +150,18 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
 
   const onFinish = async (values: CompanyAccountFormValues) => {
     try {
-      const accountData: COMPANY_ACCOUNT = {
-        ID: viewMode === "edit" && selectedAccount?.ID ? selectedAccount.ID : "",
-        CompanyId: values.CompanyId,
-        AccountName: values.AccountName,
-        BankName: values.BankName,
-        BankAccountNumber: values.BankAccountNumber,
-        DaysUntilHardDelete: values.DaysUntilHardDelete,
+      const companyAccountData: COMPANY_ACCOUNT = {
+        id: viewMode === "edit" && selectedCompanyAccount?.id ? selectedCompanyAccount.id : "",
+        companyId: values.companyId,
+        accountName: values.accountName,
+        bankName: values.bankName,
+        bankAccountNumber: values.bankAccountNumber,
+        daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
         await createCompanyAccount(
-          accountData,
+          companyAccountData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
@@ -93,10 +169,10 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
           },
           handleError
         );
-      } else if (selectedAccount?.ID) {
+      } else if (selectedCompanyAccount?.id) {
         await updateCompanyAccount(
-          selectedAccount.ID,
-          accountData,
+          selectedCompanyAccount.id,
+          companyAccountData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
@@ -111,6 +187,18 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
 
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues);
+    setSelectedCompanyLabel("");
+  };
+
+  const handleCompanyChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
+    form.setFieldsValue({ companyId: value });
+    setSelectedCompanyLabel(selectedOption.label);
   };
 
   return (
@@ -138,74 +226,96 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="AccountName"
+                name="companyId"
+                label="Company"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select a Company!",
+                  },
+                ]}
+              >
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={companyOptions}
+                    onSelect={handleCompanyChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ companyId: "" });
+                        setSelectedCompanyLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ companyId: option.value });
+                        setSelectedCompanyLabel(option.label);
+                      } else {
+                        setSelectedCompanyLabel(value);
+                      }
+                    }}
+                    value={selectedCompanyLabel}
+                    placeholder="Select Company"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No Company found"
+                    }
+                  />
+                </Spin>
+              </Form.Item>
+
+              <Form.Item
+                name="accountName"
                 label="Account Name"
                 rules={[
                   { required: true, message: "Please input account name!" },
+                  {
+                    pattern: /^[a-zA-Z0-9\s]*$/,
+                    message: "Please use only letters, numbers and spaces!",
+                  },
+                ]}
+              >
+                <Input placeholder="Enter account name" />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                name="bankName"
+                label="Bank Name"
+                rules={[
+                  { required: true, message: "Please input bank name!" },
                   {
                     pattern: /^[a-zA-Z\s]*$/,
                     message: "Please use only letters and spaces!",
                   },
                 ]}
               >
-                <Input placeholder="Enter account name" />
-              </Form.Item>
-
-              <Form.Item
-                name="BankAccountNumber"
-                label="Bank Account Number"
-                rules={[
-                  { required: true, message: "Please input account number!" },
-                  {
-                    pattern: /^[A-Z0-9]*$/,
-                    message: "Please use capital letters and numbers only!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter bank account number" />
-              </Form.Item>
-
-              <Form.Item
-                name="CompanyId"
-                label="Company ID"
-                // rules={[
-                //   { required: true, message: "Please input company ID!" },
-                // ]}
-              >
-                <Input placeholder="Enter company ID" />
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="BankName"
-                label="Bank Name"
-                rules={[
-                  { required: true, message: "Please input bank name!" },
-                ]}
-              >
                 <Input placeholder="Enter bank name" />
               </Form.Item>
 
               <Form.Item
-                name="DaysUntilHardDelete"
-                label="Days Until Hard Delete"
+                name="bankAccountNumber"
+                label="Bank Account Number"
                 rules={[
                   {
                     required: true,
-                    message: "Please enter days until hard delete!",
+                    message: "Please input bank account number!",
                   },
                   {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
+                    pattern: /^[0-9]*$/,
+                    message: "Please use only numbers!",
+                  },
+                  {
+                    min: 8,
+                    message: "Account number must be at least 8 digits!",
                   },
                 ]}
               >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
+                <Input placeholder="Enter bank account number" />
               </Form.Item>
 
               <Form.Item>
@@ -233,6 +343,7 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createCompanyAccount: actionCreators.createCompanyAccount,
   updateCompanyAccount: actionCreators.updateCompanyAccount,
+  fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateCompanyAccount);

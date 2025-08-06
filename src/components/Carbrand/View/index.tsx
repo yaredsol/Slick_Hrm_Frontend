@@ -26,16 +26,18 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarBrand from "../Create";
-import Recovery from "../Recovery";
+import CarBrandRecovery from "../Recovery";
 import DetailCarBrand from "../Detail";
 import type { MenuProps } from "antd";
-import { CARBRAND } from "../../../state/actions/actionCarBrand";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CarBrand extends CARBRAND {
+interface CarBrand {
   id: string;
+  brandName: string;
+  description: string;
+  daysUntilHardDelete: number;
 }
 
 interface NotifyState {
@@ -52,18 +54,21 @@ interface ConfirmDialog {
 }
 
 interface CarBrandProps {
-  entities: Record<string, CARBRAND>;
+  entities: Record<string, CarBrand>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchCarBrandTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
   fetchAllCarBrands: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCarBrand: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -75,15 +80,15 @@ interface CarBrandProps {
   ) => void;
 }
 
-const CarBrand: React.FC<CarBrandProps> = ({
+const CarBrandList: React.FC<CarBrandProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
+  fetchCarBrandTrashCount,
   trashCount,
   fetchAllCarBrands,
-  Delete,
+  deleteCarBrand,
   multiSoftDeleteCarBrands,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -119,13 +124,13 @@ const CarBrand: React.FC<CarBrandProps> = ({
       if (!searchQuery) return true;
       return (
         carBrand.brandName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carBrand.description.toLowerCase().includes(searchQuery.toLowerCase())
+        carBrand.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
   const refreshData = () => {
     fetchAllCarBrands(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
+    fetchCarBrandTrashCount(
       () => {},
       (error) => {
         setNotify({
@@ -139,7 +144,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, fetchCarBrandTrashCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -224,7 +229,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1]}</td>
+                <td>${row[1] || '-'}</td>
               </tr>
             `
               )
@@ -272,7 +277,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
@@ -282,7 +287,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
     });
   };
 
-  const DeleteError = (action: any) => {
+  const deleteError = (action: any) => {
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete car brand",
@@ -296,7 +301,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteCarBrand(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -306,7 +311,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCarBrands(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteCarBrands(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
@@ -352,8 +357,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
       title: "Description",
       dataIndex: "description",
       key: "description",
-      sorter: (a: CarBrand, b: CarBrand) =>
-        a.description.localeCompare(b.description),
+      render: (text: string) => text || "-",
     },
     {
       title: "Actions",
@@ -537,7 +541,7 @@ const CarBrand: React.FC<CarBrandProps> = ({
         {viewMode === "new" && (
           <CreateCarBrand
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+           viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -566,14 +570,12 @@ const CarBrand: React.FC<CarBrandProps> = ({
         {viewMode === "detail" && selectedCarBrand && (
           <DetailCarBrand
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedCarBrand={selectedCarBrand}
           />
         )}
         {viewMode === "recover" && (
-          <Recovery
+          <CarBrandRecovery
             closeedit={() => setViewMode("list")}
-            viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
@@ -594,9 +596,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllCarBrands: actionCreators.fetchAllCarBrands,
-  Delete: actionCreators.deleteCarBrand,
+  deleteCarBrand: actionCreators.deleteCarBrand,
   multiSoftDeleteCarBrands: actionCreators.multiSoftDeleteCarBrands,
-  fetchCount: actionCreators.fetchCount,
+  fetchCarBrandTrashCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CarBrand);
+export default connect(mapStateToProps, mapActionsToProps)(CarBrandList);

@@ -10,7 +10,6 @@ import {
   notification,
   Dropdown,
   Modal,
-  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -26,17 +25,16 @@ import {
   RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateCarPerformance from "../Create";
+import CreateCarPerforma from "../Create";
 import Recovery from "../Recovery";
-import DetailCarPerformance from "../Detail";
+import DetailCarPerforma from "../Detail";
 import type { MenuProps } from "antd";
+import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
-import dayjs from "dayjs";
 
-interface CarPerformance extends CARPERFORMA {
+interface CarPerforma extends CARPERFORMA {
   id: string;
 }
 
@@ -53,40 +51,40 @@ interface ConfirmDialog {
   onConfirm?: () => void;
 }
 
-interface CarPerformanceProps {
+interface CarPerformaProps {
   entities: Record<string, CARPERFORMA>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
   fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
-  fetchAllCarPerformances: (
+  fetchAllCarPerformas: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCarPerforma: (
     id: string,
     success: () => void,
     error: (error: any) => void
   ) => void;
-  multiSoftDeleteCarPerformances: (
+  multiSoftDeleteCarPerformas: (
     ids: string[],
     success: () => void,
     error: (error: any) => void
   ) => void;
 }
 
-const CarPerformance: React.FC<CarPerformanceProps> = ({
+const CarPerformaView: React.FC<CarPerformaProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
   fetchCount,
   trashCount,
-  fetchAllCarPerformances,
-  Delete,
-  multiSoftDeleteCarPerformances,
+  fetchAllCarPerformas,
+  deleteCarPerforma,
+  multiSoftDeleteCarPerformas,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
@@ -94,8 +92,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedCarPerformance, setSelectedCarPerformance] =
-    useState<CarPerformance | null>(null);
+  const [selectedCarPerforma, setSelectedCarPerforma] = useState<CarPerforma | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -118,24 +115,17 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((performance) => {
+    .filter((carPerforma) => {
       if (!searchQuery) return true;
       return (
-        performance.carName
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        performance.carModel
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        performance.remarks
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        performance.score.toString().includes(searchQuery)
+        carPerforma.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        carPerforma.customerId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        carPerforma.status.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
   const refreshData = () => {
-    fetchAllCarPerformances(onFetchAllSuccess, onFetchAllError, request);
+    fetchAllCarPerformas(onFetchAllSuccess, onFetchAllError, request);
     fetchCount(
       () => {},
       (error) => {
@@ -166,15 +156,9 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Car Performance Records", 14, 15);
-    const headers = [["Car Name", "Model", "Date", "Score", "Remarks"]];
-    const data = dataSource.map((item) => [
-      item.carName,
-      item.carModel,
-      dayjs(item.performanceDate).format("YYYY-MM-DD"),
-      item.score,
-      item.remarks,
-    ]);
+    doc.text("Car Performa List", 14, 15);
+    const headers = [["Invoice Number", "Customer ID", "Status"]];
+    const data = dataSource.map((item) => [item.invoiceNumber, item.customerId, item.status]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -190,8 +174,13 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
         cellPadding: 3,
         overflow: "linebreak",
       },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+      },
     });
-    doc.save("car-performance-records.pdf");
+    doc.save("car-performa-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -213,28 +202,24 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.carName,
-      item.carModel,
-      dayjs(item.performanceDate).format("YYYY-MM-DD"),
-      item.score,
-      item.remarks,
+      item.invoiceNumber,
+      item.customerId,
+      item.status,
     ]);
     const printContent = `
     <html>
       <head>
-        <title>Car Performance Records</title>
+        <title>Car Performa List</title>
         ${printStyles}
       </head>
       <body>
-        <h1>Car Performance Records</h1>
+        <h1>Car Performa List</h1>
         <table>
           <thead>
             <tr>
-              <th>Car Name</th>
-              <th>Model</th>
-              <th>Date</th>
-              <th>Score</th>
-              <th>Remarks</th>
+              <th>Invoice Number</th>
+              <th>Customer ID</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -245,8 +230,6 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
-                <td>${row[3]}</td>
-                <td>${row[4]}</td>
               </tr>
             `
               )
@@ -277,19 +260,21 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    carName: item.carName,
-    carModel: item.carModel,
-    performanceDate: dayjs(item.performanceDate).format("YYYY-MM-DD"),
-    score: item.score,
-    remarks: item.remarks,
+    invoiceNumber: item.invoiceNumber,
+    customerId: item.customerId,
+    status: item.status,
+    authorizedBy: item.authorizedBy,
+    approvedBy: item.approvedBy,
+    checkedBy: item.checkedBy,
   }));
 
   const csvHeaders = [
-    { label: "Car Name", key: "carName" },
-    { label: "Model", key: "carModel" },
-    { label: "Date", key: "performanceDate" },
-    { label: "Score", key: "score" },
-    { label: "Remarks", key: "remarks" },
+    { label: "Invoice Number", key: "invoiceNumber" },
+    { label: "Customer ID", key: "customerId" },
+    { label: "Status", key: "status" },
+    { label: "Authorized By", key: "authorizedBy" },
+    { label: "Approved By", key: "approvedBy" },
+    { label: "Checked By", key: "checkedBy" },
   ];
 
   const onSearch = (query: string) => {
@@ -300,20 +285,20 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Car performance record is successfully Deleted!",
+      message: "Success Alert: Car Performa is successfully Deleted!",
       type: "success",
     });
   };
 
-  const DeleteError = (action: any) => {
+  const deleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete car performance record",
+      message: action?.message || "Failed to delete car performa",
       type: "error",
     });
   };
@@ -324,7 +309,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteCarPerforma(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -334,18 +319,13 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCarPerformances(
-      selectedRowKeys,
-      DeleteSuccess,
-      DeleteError
-    );
+    multiSoftDeleteCarPerformas(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title:
-        "Are you sure you want to delete this car performance record?",
+      title: "Are you sure you want to delete this car performa?",
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
@@ -356,7 +336,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected car performance records?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected car performas?`,
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
@@ -368,68 +348,72 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message:
-        error?.message || "Failed to fetch car performance records",
+      message: error?.message || "Failed to fetch car performas",
       type: "error",
     });
   };
 
   const columns = [
     {
-      title: "Car Name",
-      dataIndex: "carName",
-      key: "carName",
-      sorter: (a: CarPerformance, b: CarPerformance) =>
-        a.carName.localeCompare(b.carName),
+      title: "Invoice Number",
+      dataIndex: "invoiceNumber",
+      key: "invoiceNumber",
+      sorter: (a: CarPerforma, b: CarPerforma) =>
+        a.invoiceNumber.localeCompare(b.invoiceNumber),
     },
     {
-      title: "Model",
-      dataIndex: "carModel",
-      key: "carModel",
-      sorter: (a: CarPerformance, b: CarPerformance) =>
-        a.carModel.localeCompare(b.carModel),
+      title: "Customer ID",
+      dataIndex: "customerId",
+      key: "customerId",
+      sorter: (a: CarPerforma, b: CarPerforma) =>
+        a.customerId.localeCompare(b.customerId),
     },
     {
-      title: "Date",
-      dataIndex: "performanceDate",
-      key: "performanceDate",
-      render: (date: string) =>
-        dayjs(date).format("YYYY-MM-DD"),
-      sorter: (a: CarPerformance, b: CarPerformance) =>
-        new Date(a.performanceDate).getTime() -
-        new Date(b.performanceDate).getTime(),
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (status: string) => {
+        const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+        let color;
+        switch (status) {
+          case 'pending':
+            color = 'orange';
+            break;
+          case 'approved':
+            color = 'green';
+            break;
+          case 'rejected':
+            color = 'red';
+            break;
+          case 'completed':
+            color = 'blue';
+            break;
+          default:
+            color = 'gray';
+        }
+        return <span style={{ color }}>{statusText}</span>;
+      },
+      sorter: (a: CarPerforma, b: CarPerforma) =>
+        a.status.localeCompare(b.status),
     },
     {
-      title: "Score",
-      dataIndex: "score",
-      key: "score",
-      render: (score: number) => (
-        <Tag
-          color={
-            score >= 80
-              ? "green"
-              : score >= 60
-              ? "orange"
-              : "red"
-          }
-        >
-          {score}
-        </Tag>
-      ),
-      sorter: (a: CarPerformance, b: CarPerformance) =>
-        a.score - b.score,
+      title: "Authorized By",
+      dataIndex: "authorizedBy",
+      key: "authorizedBy",
+      sorter: (a: CarPerforma, b: CarPerforma) =>
+        (a.authorizedBy || "").localeCompare(b.authorizedBy || ""),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: CarPerformance) => (
+      render: (_: any, record: CarPerforma) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCarPerformance(record);
+              setSelectedCarPerforma(record);
               setViewMode("edit");
             }}
           />
@@ -438,7 +422,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
             icon={<InfoCircleOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCarPerformance(record);
+              setSelectedCarPerforma(record);
               setViewMode("detail");
             }}
           />
@@ -494,7 +478,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="car-performance-records.csv"
+        filename="car-performa-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
@@ -515,7 +499,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
       </Modal>
 
       <Card
-        title="Car Performance Records"
+        title="Car Performas"
         extra={
           viewMode !== "list" ? (
             <Button
@@ -534,18 +518,14 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedCarPerformance(null);
+                  setSelectedCarPerforma(null);
                   setViewMode("new");
                 }}
               >
-                Add Performance Record
+                Create Car Performa
               </Button>
               {selectedRowKeys.length > 0 && (
-                <Button
-                  type="primary"
-                  danger
-                  onClick={showBulkDeleteConfirm}
-                >
+                <Button type="primary" danger onClick={showBulkDeleteConfirm}>
                   Delete Selected ({selectedRowKeys.length})
                 </Button>
               )}
@@ -565,7 +545,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by car name, model, score or remarks"
+              placeholder="Search by invoice number, customer ID or status"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -583,7 +563,7 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} records`,
+                    `${range[0]}-${range[1]} of ${total} car performas`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -597,47 +577,44 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No performance records found" }}
+                locale={{ emptyText: "No car performas found" }}
               />
             </div>
           </>
         )}
         {viewMode === "new" && (
-          <CreateCarPerformance
+          <CreateCarPerforma
             closeEdit={() => setViewMode("list")}
             viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message:
-                  "Performance record created successfully!",
+                message: "Car Performa created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "edit" && selectedCarPerformance && (
-          <CreateCarPerformance
+        {viewMode === "edit" && selectedCarPerforma && (
+          <CreateCarPerforma
             closeEdit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedCarPerforma={selectedCarPerformance}
+            selectedCarPerforma={selectedCarPerforma}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message:
-                  "Performance record updated successfully!",
+                message: "Car Performa updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "detail" && selectedCarPerformance && (
-          <DetailCarPerformance
+        {viewMode === "detail" && selectedCarPerforma && (
+          <DetailCarPerforma
             closeEdit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCarPerformance={selectedCarPerformance}
+            selectedCarPerforma={selectedCarPerforma}
           />
         )}
         {viewMode === "recover" && (
@@ -655,11 +632,18 @@ const CarPerformance: React.FC<CarPerformanceProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.carPerformance.entities,
-  activeIds: state.carPerformance.activeIds,
-  loading: state.carPerformance.loading,
-  totalCount: state.carPerformance.totalCount,
-  trashCount: state.carPerformance.trashCount,
+  entities: state.CARPERFORMA_REDUCER.entities,
+  activeIds: state.CARPERFORMA_REDUCER.activeIds,
+  loading: state.CARPERFORMA_REDUCER.loading,
+  totalCount: state.CARPERFORMA_REDUCER.totalCount,
+  trashCount: state.CARPERFORMA_REDUCER.trashCount,
 });
 
-export default connect(mapStateToProps, actionCreators)(CarPerformance);
+const mapActionsToProps = {
+  fetchAllCarPerformas: actionCreators.fetchAllCarPerformas,
+  deleteCarPerforma: actionCreators.deleteCarPerforma,
+  multiSoftDeleteCarPerformas: actionCreators.multiSoftDeleteCarPerformas,
+  fetchCount: actionCreators.fetchCount,
+};
+
+export default connect(mapStateToProps, mapActionsToProps)(CarPerformaView);

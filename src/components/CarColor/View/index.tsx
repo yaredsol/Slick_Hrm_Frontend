@@ -169,7 +169,7 @@ const CarColor: React.FC<CarColorProps> = ({
     const data = dataSource.map((item) => [
       item.colorName, 
       item.colorCode,
-      item.daysUntilHardDelete.toString()
+      // item.daysUntilHardDelete.toString()
     ]);
     autoTable(doc, {
       head: headers,
@@ -211,7 +211,7 @@ const CarColor: React.FC<CarColorProps> = ({
     const currentData = dataSource.map((item) => [
       item.colorName,
       item.colorCode,
-      item.daysUntilHardDelete.toString()
+      // item.daysUntilHardDelete.toString()
     ]);
     const printContent = `
       <html>
@@ -269,7 +269,7 @@ const CarColor: React.FC<CarColorProps> = ({
   const csvData = dataSource.map((item) => ({
     colorName: item.colorName,
     colorCode: item.colorCode,
-    daysUntilHardDelete: item.daysUntilHardDelete.toString()
+    // daysUntilHardDelete: item.daysUntilHardDelete.toString()
   }));
 
   const csvHeaders = [

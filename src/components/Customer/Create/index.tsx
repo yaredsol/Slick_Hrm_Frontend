@@ -1,5 +1,14 @@
 import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col, InputNumber } from "antd";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  Row,
+  Col,
+  notification,
+  InputNumber,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/customerAction";
@@ -19,7 +28,7 @@ interface CustomerFormValues {
 
 interface CreateCustomerProps {
   viewMode: "new" | "edit";
-  selectedCustomer?: CustomerFormValues;
+  selectedCustomer?: CUSTOMER;
   closeedit: () => void;
   onSuccess?: () => void;
   createCustomer: (
@@ -59,16 +68,23 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CustomerFormValues>(initialFieldValues);
 
-  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCustomer) {
       initialValues.current = { ...selectedCustomer };
       form.setFieldsValue(selectedCustomer);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedCustomer]);
+
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -82,7 +98,7 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
   const onFinish = async (values: CustomerFormValues) => {
     try {
       const customerData: CUSTOMER = {
-        id: viewMode === "edit" && selectedCustomer?.id ? selectedCustomer.id : "",
+        id: values.id,
         customerName: values.customerName,
         customerAddress: values.customerAddress,
         website: values.website,
@@ -94,25 +110,16 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
       };
 
       if (viewMode === "new") {
-        await createCustomer(
-          customerData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-          },
-          handleError
-        );
-      } else if (selectedCustomer?.id) {
-        await updateCustomer(
-          selectedCustomer.id,
-          customerData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-          },
-          handleError
-        );
+        await createCustomer(customerData, () => {
+          onSuccess?.();
+          closeedit();
+          form.resetFields();
+        }, handleError);
+      } else {
+        await updateCustomer(values.id, customerData, () => {
+          onSuccess?.();
+          closeedit();
+        }, handleError);
       }
     } catch (error) {
       handleError(error);
@@ -120,7 +127,17 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedCustomer) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedCustomer.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -144,7 +161,12 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
           layout="vertical"
           className="formcss"
           onFinish={onFinish}
+          initialValues={initialValues.current}
         >
+          <Form.Item name="id" hidden>
+            <Input type="hidden" />
+          </Form.Item>
+
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -167,8 +189,8 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
                 rules={[
                   { required: true, message: "Please input TIN number!" },
                   {
-                    pattern: /^[A-Z0-9]*$/,
-                    message: "Please use capital letters and numbers only!",
+                    pattern: /^[0-9]*$/,
+                    message: "Use numbers only!",
                   },
                 ]}
               >
@@ -181,7 +203,7 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
                 rules={[
                   {
                     type: "email",
-                    message: "Please enter a valid email address!",
+                    message: "Enter a valid email address!",
                   },
                 ]}
               >
@@ -190,11 +212,8 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="customerAddress"
-                label="Address"
-              >
-                <Input.TextArea rows={2} placeholder="Enter customer address" />
+              <Form.Item name="customerAddress" label="Address">
+                <Input.TextArea rows={2} placeholder="Enter address" />
               </Form.Item>
 
               <Form.Item
@@ -203,7 +222,7 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
                 rules={[
                   {
                     pattern: /^[0-9]*$/,
-                    message: "Please enter numbers only!",
+                    message: "Numbers only!",
                   },
                 ]}
               >
@@ -216,43 +235,18 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
                 rules={[
                   {
                     pattern: /^[0-9]*$/,
-                    message: "Please enter numbers only!",
+                    message: "Numbers only!",
                   },
                 ]}
               >
                 <Input placeholder="Enter office phone" />
               </Form.Item>
 
-              <Form.Item
-                name="website"
-                label="Website"
-              >
+              <Form.Item name="website" label="Website">
                 <Input placeholder="Enter website URL" />
               </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
             </Col>
-
-            <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
+            <Col span={24} style={{ textAlign: "right", marginTop: 16 }}>
               <Form.Item>
                 <Button
                   type="primary"
