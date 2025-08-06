@@ -124,7 +124,7 @@ export const createRolePermission = (
 };
 
 export const updateRolePermission = (
-  id: number,
+  id: string,
   data: Partial<ROLE_PERMISSION>,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -147,7 +147,7 @@ export const updateRolePermission = (
 };
 
 export const deleteRolePermission = (
-  id: number,
+  id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -169,7 +169,7 @@ export const deleteRolePermission = (
 };
 
 export const fetchRolePermissionById = (
-  id: number,
+  id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -191,7 +191,7 @@ export const fetchRolePermissionById = (
 };
 
 export const multiSoftDeleteRolePermissions = (
-  ids: number[],
+  ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -213,7 +213,7 @@ export const multiSoftDeleteRolePermissions = (
 };
 
 export const multiHardDeleteRolePermissions = (
-  ids: number[],
+  ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -235,7 +235,7 @@ export const multiHardDeleteRolePermissions = (
 };
 
 export const multiRecoverRolePermissions = (
-  ids: number[],
+  ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -257,7 +257,7 @@ export const multiRecoverRolePermissions = (
 };
 
 export const singleRecoverRolePermission = (
-  id: number,
+  id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {
@@ -279,7 +279,7 @@ export const singleRecoverRolePermission = (
 };
 
 export const singleHardDeleteRolePermission = (
-  id: number,
+  id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE_PERMISSION>) => {

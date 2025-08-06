@@ -23,7 +23,6 @@ import {
   PrinterOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreatePermission from "../Create";
 import DetailPermission from "../Detail";
 import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
@@ -58,34 +57,23 @@ interface PermissionProps {
     onError: (error: string) => void,
     request: CollectionQuery
   ) => void;
-  fetchPermissionById: (
-    id: string,
-    onSuccess: () => void,
-    onError: (error: string) => void
-  ) => void;
-  createPermission: (
-    data: PERMISSION,
-    onSuccess: () => void,
-    onError: (error: string) => void
-  ) => void;
 }
 
-const PermissionManagement: React.FC<PermissionProps> = ({
+const Permission: React.FC<PermissionProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
   fetchAllPermissions,
-  fetchPermissionById,
-  createPermission,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
-  const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail"
-  >("list");
+  const [viewMode, setViewMode] = useState<"list" | "new" | "edit" | "detail">(
+    "list"
+  );
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedPermission, setSelectedPermission] = useState<Permission | null>(null);
+  const [selectedPermission, setSelectedPermission] =
+    useState<Permission | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -110,11 +98,9 @@ const PermissionManagement: React.FC<PermissionProps> = ({
     .map((id) => ({ ...entities[id], id }))
     .filter((permission) => {
       if (!searchQuery) return true;
-      return (
-        permission.permissionName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        permission.permissioncompanyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        permission.permissionAddress.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return permission.permissionTitle
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
@@ -150,12 +136,8 @@ const PermissionManagement: React.FC<PermissionProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Permissions List", 14, 15);
-    const headers = [["Permission Name", "Company Name", "Address"]];
-    const data = dataSource.map((item) => [
-      item.permissionName,
-      item.permissioncompanyName,
-      item.permissionAddress,
-    ]);
+    const headers = [["Permission "]];
+    const data = dataSource.map((item) => [item.permissionTitle]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -198,11 +180,7 @@ const PermissionManagement: React.FC<PermissionProps> = ({
       .no-print { display: none; }
     </style>
   `;
-    const currentData = dataSource.map((item) => [
-      item.permissionName,
-      item.permissioncompanyName,
-      item.permissionAddress,
-    ]);
+    const currentData = dataSource.map((item) => [item.permissionTitle]);
     const printContent = `
     <html>
       <head>
@@ -214,9 +192,7 @@ const PermissionManagement: React.FC<PermissionProps> = ({
         <table>
           <thead>
             <tr>
-              <th>Permission Name</th>
-              <th>Company Name</th>
-              <th>Address</th>
+              <th>Permission </th>
             </tr>
           </thead>
           <tbody>
@@ -225,8 +201,6 @@ const PermissionManagement: React.FC<PermissionProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
               </tr>
             `
               )
@@ -257,23 +231,18 @@ const PermissionManagement: React.FC<PermissionProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    permissionName: item.permissionName,
-    companyName: item.permissioncompanyName,
-    address: item.permissionAddress,
+    permissionTitle: item.permissionTitle,
   }));
 
-  const csvHeaders = [
-    { label: "Permission Name", key: "permissionName" },
-    { label: "Company Name", key: "companyName" },
-    { label: "Address", key: "address" },
-  ];
+  const csvHeaders = [{ label: "Permission ", key: "permissionTitle" }];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search:query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const onFetchByIdSuccess = () => {
@@ -292,45 +261,13 @@ const PermissionManagement: React.FC<PermissionProps> = ({
     });
   };
 
-  const onCreateSuccess = () => {
-    setViewMode("list");
-    refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Permission created successfully!",
-      type: "success",
-    });
-  };
-
-  const onCreateError = (error: string) => {
-    setNotify({
-      isOpen: true,
-      message: error,
-      type: "error",
-    });
-  };
-
   const columns = [
     {
-      title: "Permission Name",
-      dataIndex: "permissionName",
-      key: "permissionName",
+      title: "Permission ",
+      dataIndex: "permissionTitle",
+      key: "permissionTitle",
       sorter: (a: Permission, b: Permission) =>
-        a.permissionName.localeCompare(b.permissionName),
-    },
-    {
-      title: "Company Name",
-      dataIndex: "permissioncompanyName",
-      key: "permissioncompanyName",
-      sorter: (a: Permission, b: Permission) =>
-        a.permissioncompanyName.localeCompare(b.permissioncompanyName),
-    },
-    {
-      title: "Address",
-      dataIndex: "permissionAddress",
-      key: "permissionAddress",
-      sorter: (a: Permission, b: Permission) =>
-        a.permissionAddress.localeCompare(b.permissionAddress),
+        a.permissionTitle.localeCompare(b.permissionTitle),
     },
     {
       title: "Actions",
@@ -339,23 +276,9 @@ const PermissionManagement: React.FC<PermissionProps> = ({
         <Space size="middle">
           <Button
             type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedPermission(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
             icon={<InfoCircleOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              fetchPermissionById(
-                record.id,
-                onFetchByIdSuccess,
-                onFetchByIdError
-              );
               setSelectedPermission(record);
               setViewMode("detail");
             }}
@@ -439,16 +362,6 @@ const PermissionManagement: React.FC<PermissionProps> = ({
                   Export <DownOutlined />
                 </Button>
               </Dropdown>
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  setSelectedPermission(null);
-                  setViewMode("new");
-                }}
-              >
-                Create Permission
-              </Button>
             </Space>
           )
         }
@@ -456,7 +369,7 @@ const PermissionManagement: React.FC<PermissionProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by permission name, company or address"
+              placeholder="Search by permission title"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -493,22 +406,7 @@ const PermissionManagement: React.FC<PermissionProps> = ({
             </div>
           </>
         )}
-        {viewMode === "new" && (
-          <CreatePermission
-            viewMode={viewMode}
-            closeedit={() => setViewMode("list")}
-            onSuccess={onCreateSuccess}
-          />
-        )}
-        {viewMode === "edit" && selectedPermission && (
-          <CreatePermission
-            viewMode={viewMode}
-            selectedPermission={selectedPermission}
-            closeedit={() => setViewMode("list")}
-            onSuccess={onCreateSuccess}
-           
-          />
-        )}
+
         {viewMode === "detail" && selectedPermission && (
           <DetailPermission
             selectedPermission={selectedPermission}
@@ -529,8 +427,7 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllPermissions: permissionActionCreators.fetchAllPermissionActions,
-  fetchPermissionById: permissionActionCreators.fetchBranchById,
-  createPermission: permissionActionCreators.createPermissionAction,
+  fetchPermissionById: permissionActionCreators.fetchPermissionById,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(PermissionManagement);
+export default connect(mapStateToProps, mapActionsToProps)(Permission);

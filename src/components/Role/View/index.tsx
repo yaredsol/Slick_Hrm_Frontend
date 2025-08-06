@@ -26,7 +26,8 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateRole from "../Create";
-import Recovery from "../Recovery";
+import Recovery from "../Recevory";
+import Update from "../Edit";
 import DetailRole from "../Detail";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
@@ -35,7 +36,7 @@ import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
 interface Role extends ROLE {
-  id: number;
+  id: string;
 }
 
 interface NotifyState {
@@ -52,8 +53,8 @@ interface ConfirmDialog {
 }
 
 interface RoleProps {
-  entities: Record<number, ROLE>;
-  activeIds: number[];
+  entities: Record<string, ROLE>;
+  activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
@@ -63,13 +64,13 @@ interface RoleProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
-    id: number,
+  deleteRole: (
+    id: string,
     success: () => void,
     error: (error: any) => void
   ) => void;
   multiSoftDeleteRoles: (
-    ids: number[],
+    ids: string[],
     success: () => void,
     error: (error: any) => void
   ) => void;
@@ -83,7 +84,7 @@ const Role: React.FC<RoleProps> = ({
   fetchCount,
   trashCount,
   fetchAllRoles,
-  Delete,
+  deleteRole,
   multiSoftDeleteRoles,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -93,11 +94,10 @@ const Role: React.FC<RoleProps> = ({
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -119,7 +119,10 @@ const Role: React.FC<RoleProps> = ({
       if (!searchQuery) return true;
       return (
         role.roleName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (role.roleDescription || "").toLowerCase().includes(searchQuery.toLowerCase())
+        (role.roleDescription &&
+          role.roleDescription
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -156,8 +159,12 @@ const Role: React.FC<RoleProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Roles List", 14, 15);
-    const headers = [["Role Name", "Description"]];
-    const data = dataSource.map((item) => [item.roleName, item.roleDescription || ""]);
+    const headers = [["Role Name", "Description", "Days Until Hard Delete"]];
+    const data = dataSource.map((item) => [
+      item.roleName,
+      item.roleDescription || "",
+      item.daysUntilHardDelete,
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -176,6 +183,7 @@ const Role: React.FC<RoleProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
       },
     });
     doc.save("roles-list.pdf");
@@ -189,51 +197,52 @@ const Role: React.FC<RoleProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .no-print { display: none; }
+      </style>
+    `;
     const currentData = dataSource.map((item) => [
       item.roleName,
       item.roleDescription || "",
+      item.daysUntilHardDelete,
     ]);
     const printContent = `
-    <html>
-      <head>
-        <title>Roles List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Roles List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Role Name</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head>
+          <title>Roles List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Roles List</h1>
+          <table>
+            <thead>
               <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
+                <th>Role Name</th>
+                <th>Description</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -257,6 +266,7 @@ const Role: React.FC<RoleProps> = ({
   const csvData = dataSource.map((item) => ({
     roleName: item.roleName,
     roleDescription: item.roleDescription || "",
+    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
@@ -266,10 +276,11 @@ const Role: React.FC<RoleProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search: query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const DeleteSuccess = () => {
@@ -290,13 +301,13 @@ const Role: React.FC<RoleProps> = ({
     });
   };
 
-  const onDelete = (id: number) => {
+  const onDelete = (id: string) => {
     setConfirmDialog({
       isOpen: false,
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteRole(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -309,7 +320,7 @@ const Role: React.FC<RoleProps> = ({
     multiSoftDeleteRoles(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
-  const showDeleteConfirm = (id: number) => {
+  const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
       title: "Are you sure you want to delete this role?",
@@ -392,7 +403,7 @@ const Role: React.FC<RoleProps> = ({
   ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys as number[]);
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
 
   const rowSelection = {
@@ -457,6 +468,7 @@ const Role: React.FC<RoleProps> = ({
               type="text"
               icon={<CloseCircleOutlined />}
               onClick={() => setViewMode("list")}
+              className="text-red-500 hover:text-red-700"
             />
           ) : (
             <Space>
@@ -487,7 +499,7 @@ const Role: React.FC<RoleProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Trash({trashCount ?? 0})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -529,6 +541,7 @@ const Role: React.FC<RoleProps> = ({
                 }}
                 rowSelection={rowSelection}
                 locale={{ emptyText: "No roles found" }}
+                className="w-full"
               />
             </div>
           </>
@@ -536,7 +549,6 @@ const Role: React.FC<RoleProps> = ({
         {viewMode === "new" && (
           <CreateRole
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -547,37 +559,35 @@ const Role: React.FC<RoleProps> = ({
             }}
           />
         )}
-        {viewMode === "edit" && selectedRole && (
-          <CreateRole
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedRole={selectedRole}
-            onSuccess={() => {
-              refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Role updated successfully!",
-                type: "success",
-              });
-            }}
-          />
-        )}
+        {/* {viewMode === "edit" && selectedRole && ( */}
+        {/* <Update
+          closeedit={() => setViewMode("list")}
+          selectedRole={selectedRole}
+          onSuccess={() => {
+            refreshData();
+            setNotify({
+              isOpen: true,
+              message: "Role updated successfully!",
+              type: "success",
+            });
+          }}
+        /> */}
+        {/* )} */}
         {viewMode === "detail" && selectedRole && (
           <DetailRole
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedRole={selectedRole}
           />
         )}
-        {viewMode === "recover" && (
-          <Recovery
+        {/* {viewMode === "recover" && ( */}
+        {/* <Recovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
-          />
-        )}
+          /> */}
+        {/* )} */}
       </Card>
     </div>
   );
@@ -593,7 +603,7 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllRoles: actionCreators.fetchAllRoles,
-  Delete: actionCreators.deleteRole,
+  deleteRole: actionCreators.deleteRole,
   multiSoftDeleteRoles: actionCreators.multiSoftDeleteRoles,
   fetchCount: actionCreators.fetchCount,
 };

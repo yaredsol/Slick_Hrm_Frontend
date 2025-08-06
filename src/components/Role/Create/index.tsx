@@ -1,20 +1,29 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col } from "antd";
-import { CloseCircleOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  Table,
+  Space,
+} from "antd";
+import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/roleActions";
+import * as actionPermission from "../../../state/actionCreators/permissionActions";
 import { ROLE } from "../../../state/actions/actionRole";
 
-interface RoleFormValues {
-  id: number;
+interface ROLE_FORM {
   roleName: string;
-  roleDescription?: string;
+  roleDescription: string;
+  permissionIds: string[];
   daysUntilHardDelete: number;
 }
 
 interface CreateRoleProps {
-  viewMode: "new" | "edit";
-  selectedRole?: RoleFormValues;
   closeedit: () => void;
   onSuccess?: () => void;
   createRole: (
@@ -22,43 +31,68 @@ interface CreateRoleProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  updateRole: (
-    id: number,
-    data: Partial<ROLE>,
+  fetchAllPermissionActions: (
     onSuccess: () => void,
-    onError: (error: any) => void
-  ) => Promise<void>;
+    onError: (error: string) => void
+  ) => void;
+  entities: Record<string, any>;
+  activeIds: string[];
+  loading: boolean;
+  totalCount: number;
 }
 
-const initialFieldValues: RoleFormValues = {
-  id: 0, // Default ID for new roles
+const initialFieldValues: ROLE_FORM = {
   roleName: "",
   roleDescription: "",
+  permissionIds: [],
   daysUntilHardDelete: 45,
 };
 
 const CreateRole: React.FC<CreateRoleProps> = ({
-  viewMode = "new",
-  selectedRole,
   closeedit,
   onSuccess,
   createRole,
-  updateRole,
+  fetchAllPermissionActions,
+  entities,
+  activeIds,
+  loading,
+  totalCount,
 }) => {
   const [form] = Form.useForm();
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [searchText, setSearchText] = useState("");
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<RoleFormValues>(initialFieldValues);
+  const initialValues = useRef<ROLE_FORM>(initialFieldValues);
 
-  // Initialize form values
+  // Get permissions data in same format as your working component
+  const dataSource = activeIds
+    .map((id) => ({ ...entities[id], id }))
+    .filter((permission) => {
+      if (!searchText) return true;
+      return permission.permissionTitle
+        .toLowerCase()
+        .includes(searchText.toLowerCase());
+    });
+
   useEffect(() => {
-    if (viewMode === "edit" && selectedRole) {
-      initialValues.current = { ...selectedRole };
-      form.setFieldsValue(selectedRole);
-    } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
-    }
-  }, [form, viewMode, selectedRole]);
+    fetchAllPermissionActions(
+      () => {},
+      (error) => {
+        api.error({
+          message: "Error",
+          description: error,
+          placement: "topRight",
+          duration: 4.5,
+        });
+      }
+    );
+  }, [fetchAllPermissionActions]);
+
+  useEffect(() => {
+    initialValues.current = { ...initialFieldValues };
+    form.setFieldsValue(initialFieldValues);
+    setSelectedRowKeys([]);
+  }, [form]);
 
   const handleError = (error: any) => {
     api.error({
@@ -69,50 +103,59 @@ const CreateRole: React.FC<CreateRoleProps> = ({
     });
   };
 
-  const onFinish = async (values: RoleFormValues) => {
-    try {
-      const roleData: ROLE = {
-        id: values.id,
-        roleName: values.roleName,
-        roleDescription: values.roleDescription || undefined,
-        daysUntilHardDelete: values.daysUntilHardDelete,
-      };
-
-      if (viewMode === "new") {
-        await createRole(
-          roleData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-          },
-          handleError
-        );
-      } else {
-        await updateRole(
-          roleData.id,
-          roleData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-          },
-          handleError
-        );
-      }
-    } catch (error) {
-      handleError(error);
+  const onFinish = async (values: ROLE_FORM) => {
+    if (selectedRowKeys.length === 0) {
+      handleError({ message: "Please select at least one permission." });
+      return;
     }
+
+    const roleData: ROLE = {
+      id: "",
+      roleName: values.roleName,
+      roleDescription: values.roleDescription,
+      permissionIds: selectedRowKeys,
+      daysUntilHardDelete: values.daysUntilHardDelete,
+    };
+
+    await createRole(
+      roleData,
+      () => {
+        if (onSuccess) onSuccess();
+        closeedit();
+        form.resetFields();
+        setSelectedRowKeys([]);
+      },
+      handleError
+    );
   };
 
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues);
+    setSelectedRowKeys([]);
+    setSearchText("");
+  };
+
+  const columns = [
+    {
+      title: "Permission",
+      dataIndex: "permissionTitle",
+      key: "permissionTitle",
+      sorter: (a: any, b: any) =>
+        a.permissionTitle.localeCompare(b.permissionTitle),
+    },
+  ];
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (selectedKeys: React.Key[]) =>
+      setSelectedRowKeys(selectedKeys as string[]),
   };
 
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Role" : "Update Role"}
+        title="Create Role"
         extra={
           <Button
             type="text"
@@ -129,7 +172,6 @@ const CreateRole: React.FC<CreateRoleProps> = ({
           layout="vertical"
           className="formcss"
           onFinish={onFinish}
-          initialValues={initialFieldValues}
         >
           <Row gutter={16}>
             <Col span={12}>
@@ -139,41 +181,17 @@ const CreateRole: React.FC<CreateRoleProps> = ({
                 rules={[
                   { required: true, message: "Please input role name!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
+                    pattern: /^[a-zA-Z\s-_]*$/,
+                    message:
+                      "Only letters, hyphens, underscores and spaces allowed",
                   },
                 ]}
               >
                 <Input placeholder="Enter role name" />
               </Form.Item>
-            </Col>
 
-            <Col span={12}>
               <Form.Item name="roleDescription" label="Description">
                 <Input.TextArea rows={4} placeholder="Enter description" />
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
               </Form.Item>
 
               <Form.Item>
@@ -182,11 +200,36 @@ const CreateRole: React.FC<CreateRoleProps> = ({
                   htmlType="submit"
                   style={{ marginRight: 8 }}
                 >
-                  {viewMode === "new" ? "Submit" : "Update"}
+                  Submit
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
                   Reset
                 </Button>
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item label="Select Permissions">
+                <Input
+                  placeholder="Search permissions"
+                  prefix={<SearchOutlined />}
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  style={{ marginBottom: 16 }}
+                />
+                <Table
+                  rowKey="id"
+                  columns={columns}
+                  dataSource={dataSource}
+                  rowSelection={rowSelection}
+                  loading={loading}
+                  pagination={{
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    pageSizeOptions: ["10", "20", "50"],
+                  }}
+                  size="small"
+                />
               </Form.Item>
             </Col>
           </Row>
@@ -196,11 +239,16 @@ const CreateRole: React.FC<CreateRoleProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({});
+const mapStateToProps = (state: any) => ({
+  entities: state.PERMISSION_REDUCER.entities,
+  activeIds: state.PERMISSION_REDUCER.activeIds,
+  loading: state.PERMISSION_REDUCER.loading,
+  totalCount: state.PERMISSION_REDUCER.totalCount,
+});
 
 const mapActionsToProps = {
   createRole: actionCreators.createRole,
-  updateRole: actionCreators.updateRole,
+  fetchAllPermissionActions: actionPermission.fetchAllPermissionActions,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateRole);

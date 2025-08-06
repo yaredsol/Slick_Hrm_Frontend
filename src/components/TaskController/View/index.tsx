@@ -1,19 +1,31 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import { taskControllerActions } from "../../../state/actionCreators/taskcontrollerActions";
-import { Card, Table, Button, Input, Space, notification, Dropdown, Tag } from "antd";
-import { 
-  CloseCircleOutlined, 
-  SearchOutlined, 
-  DownOutlined, 
-  FilePdfOutlined, 
-  FileExcelOutlined, 
-  PlusOutlined, 
-  InfoCircleOutlined, 
-  PrinterOutlined 
+import * as actionCreators from "../../../state/actionCreators/taskcontrollerActions";
+import {
+  Card,
+  Table,
+  Button,
+  Input,
+  Space,
+  notification,
+  Dropdown,
+  Modal,
+} from "antd";
+import {
+  CloseCircleOutlined,
+  SearchOutlined,
+  DownOutlined,
+  FilePdfOutlined,
+  FileExcelOutlined,
+  PlusOutlined,
+  EditOutlined,
+  InfoCircleOutlined,
+  DeleteOutlined,
+  PrinterOutlined,
+  RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateTaskController from "../Create";
+
 import DetailTaskController from "../Detail";
 import type { MenuProps } from "antd";
 import { TASKCONTROLLER } from "../../../state/actions/actionTaskController";
@@ -22,7 +34,7 @@ import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
 interface TaskController extends TASKCONTROLLER {
-  key: string;
+  id: string;
 }
 
 interface NotifyState {
@@ -31,86 +43,79 @@ interface NotifyState {
   type: "success" | "error" | "info" | "warning";
 }
 
+interface ConfirmDialog {
+  isOpen: boolean;
+  title: string;
+  subTitle: string;
+  onConfirm?: () => void;
+}
+
 interface TaskControllerProps {
   entities: Record<string, TASKCONTROLLER>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
-  fetchAll: (
+  trashCount: number;
+  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchAllTaskController: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  fetch: (onSuccess: () => void, onError: (error: any) => void) => void;
-  create: (
-    data: TASKCONTROLLER,
-    onSuccess: () => void,
-    onError: (error: any) => void
-  ) => void;
-  fetchById: (
-    id: string,
-    onSuccess: () => void,
-    onError: (error: any) => void
-  ) => void;
 }
 
-const TaskControllerComponent: React.FC<TaskControllerProps> = ({
+const TaskController: React.FC<TaskControllerProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchAll,
-  fetch,
-  create,
-  fetchById,
+  fetchAllTaskController,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
-  const [viewMode, setViewMode] = useState<"list" | "new" | "detail">("list");
-  const [selectedTaskController, setSelectedTaskController] = useState<TaskController | null>(null);
+  const [viewMode, setViewMode] = useState<
+    "list" | "new" | "edit" | "detail" | "recover"
+  >("list");
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [selectedTaskController, setSelectedTaskController] =
+    useState<TaskController | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
     message: "",
     type: "info",
   });
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
+    isOpen: false,
+    title: "",
+    subTitle: "",
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
-    .map((id) => {
-      const entity = entities[id];
-      return {
-        ...entity,
-        key: id,
-        id,
-      };
-    })
-    .filter((item) => {
+    .map((id) => ({ ...entities[id], id }))
+    .filter((taskController) => {
       if (!searchQuery) return true;
       return (
-        item.taskcontrollerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.taskcontrollercompanyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.taskcontrollerAddress.toLowerCase().includes(searchQuery.toLowerCase())
+        taskController.displayController
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (taskController.controllerDesciption &&
+          taskController.controllerDesciption
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
   const refreshData = () => {
-    fetchAll(onFetchAllSuccess, onFetchAllError, request);
-  };
-
-  const onFetchAllSuccess = () => {};
-  const onFetchAllError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error || "Failed to fetch task controllers",
-      type: "error",
-    });
+    fetchAllTaskController(onFetchAllSuccess, onFetchAllError, request);
   };
 
   useEffect(() => {
@@ -126,119 +131,184 @@ const TaskControllerComponent: React.FC<TaskControllerProps> = ({
       });
       setNotify((prev) => ({ ...prev, isOpen: false }));
     }
-  }, [notify]);
+  }, [notify, api]);
 
-  // Export handlers
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Task Controllers List", 14, 15);
-    const headers = [["Controller Name", "Company", "Address", "Days Until Hard Delete"]];
+    doc.text("Task Controller List", 14, 15);
+    const headers = [
+      ["Display Controller", "Routing Controller", "Controller Desciption"],
+    ];
     const data = dataSource.map((item) => [
-      item.taskcontrollerName,
-      item.taskcontrollercompanyName,
-      item.taskcontrollerAddress,
-      item.daysUntilHardDelete.toString()
+      item.displayController,
+      item.routingController,
+      item.controllerDesciption,
     ]);
     autoTable(doc, {
       head: headers,
       body: data,
       startY: 25,
       theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 10,
+        cellPadding: 3,
+        overflow: "linebreak",
+      },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+      },
     });
-    doc.save("task-controllers-list.pdf");
+    doc.save("taskController-list.pdf");
   };
 
   const handleExportCsv = () => {
-    csvLinkRef.current?.link.click();
+    if (csvLinkRef.current) {
+      csvLinkRef.current.link.click();
+    }
   };
 
   const handlePrint = () => {
-    const content = dataSource
-      .map((item) => `
-        <tr>
-          <td>${item.taskcontrollerName}</td>
-          <td>${item.taskcontrollercompanyName}</td>
-          <td>${item.taskcontrollerAddress}</td>
-          <td>${item.daysUntilHardDelete}</td>
-        </tr>`
-      )
-      .join("");
-    const win = window.open("", "_blank");
-    win?.document.write(`
-      <html>
-        <head><title>Print</title></head>
-        <body>
-          <h1>Task Controllers List</h1>
-          <table border="1">
+    const printStyles = `
+    <style>
+      @page { size: auto; margin: 5mm; }
+      body { margin: 0; padding: 20px; }
+      h1 { text-align: center; margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #f2f2f2; font-weight: bold; }
+      .no-print { display: none; }
+    </style>
+  `;
+    const currentData = dataSource.map((item) => [
+      item.displayController,
+      item.routingController,
+      item.controllerDesciption,
+    ]);
+    const printContent = `
+    <html>
+      <head>
+        <title>Task Controller List</title>
+        ${printStyles}
+      </head>
+      <body>
+        <h1>Task Controller List</h1>
+        <table>
+          <thead>
             <tr>
-              <th>Controller Name</th>
-              <th>Company</th>
-              <th>Address</th>
-              <th>Days Until Hard Delete</th>
+              <th>Display Controller</th>
+               <th>Routing Controller</th>
+              <th>Controller Desciption</th>
             </tr>
-            ${content}
-          </table>
-        </body>
-      </html>
-    `);
-    win?.print();
-    win?.close();
+          </thead>
+          <tbody>
+            ${currentData
+              .map(
+                (row) => `
+              <tr>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `;
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        document.body.removeChild(iframe);
+      }, 300);
+    };
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
   };
 
   const csvData = dataSource.map((item) => ({
-    "Controller Name": item.taskcontrollerName,
-    "Company": item.taskcontrollercompanyName,
-    "Address": item.taskcontrollerAddress,
-    "Days Until Hard Delete": item.daysUntilHardDelete
+    displayController: item.displayController,
+    controllerDesciption: item.controllerDesciption,
   }));
 
   const csvHeaders = [
-    { label: "Controller Name", key: "Controller Name" },
-    { label: "Company", key: "Company" },
-    { label: "Address", key: "Address" },
-    { label: "Days Until Hard Delete", key: "Days Until Hard Delete" },
+    { label: "Display Controller", key: "displayController" },
+    { label: "Routing Controller", key: "routingController" },
+    { label: "Controller Description", key: "controllerDesciption" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({ ...prev, pageNumber: 1 }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    // search:query
+    //   pageNumber: 1,
+    // }));
+  };
+  const onFetchAllSuccess = () => {};
+
+  const onFetchAllError = (error: any) => {
+    setNotify({
+      isOpen: true,
+      message: error?.message || "Failed to fetch branches",
+      type: "error",
+    });
   };
 
   const columns = [
     {
-      title: "Controller Name",
-      dataIndex: "taskcontrollerName",
-      key: "taskcontrollerName",
+      title: "Display Controller",
+      dataIndex: "displayController",
+      key: "displayController",
+      sorter: (a: TaskController, b: TaskController) =>
+        a.displayController.localeCompare(b.displayController),
     },
     {
-      title: "Company",
-      dataIndex: "taskcontrollercompanyName",
-      key: "taskcontrollercompanyName",
+      title: "Routing Controller",
+      dataIndex: "routingController",
+      key: "routingController",
+      sorter: (a: TaskController, b: TaskController) =>
+        a.routingController.localeCompare(b.routingController),
     },
     {
-      title: "Address",
-      dataIndex: "taskcontrollerAddress",
-      key: "taskcontrollerAddress",
+      title: "Controller Description",
+      dataIndex: "controllerDesciption",
+      key: "controllerDesciption",
+      sorter: (a: TaskController, b: TaskController) =>
+        (a.controllerDesciption || "").localeCompare(
+          b.controllerDesciption || ""
+        ),
     },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (days: number) => (
-        <Tag color={days <= 3 ? "red" : days <= 7 ? "orange" : "green"}>
-          {days} Days
-        </Tag>
-      ),
-    },
+
     {
       title: "Actions",
       key: "actions",
       render: (_: any, record: TaskController) => (
-        <Space>
+        <Space size="middle">
           <Button
+            type="text"
             icon={<InfoCircleOutlined />}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setSelectedTaskController(record);
               setViewMode("detail");
             }}
@@ -248,30 +318,73 @@ const TaskControllerComponent: React.FC<TaskControllerProps> = ({
     },
   ];
 
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
+
   const exportMenuItems: MenuProps["items"] = [
-    { key: "pdf", label: "Export as PDF", icon: <FilePdfOutlined />, onClick: handleExportPdf },
-    { key: "csv", label: "Export as CSV", icon: <FileExcelOutlined />, onClick: handleExportCsv },
-    { key: "print", label: "Print", icon: <PrinterOutlined />, onClick: handlePrint },
+    {
+      key: "pdf",
+      label: "Export as PDF",
+      icon: <FilePdfOutlined />,
+      onClick: handleExportPdf,
+    },
+    {
+      key: "csv",
+      label: "Export as CSV",
+      icon: <FileExcelOutlined />,
+      onClick: handleExportCsv,
+    },
+    {
+      key: "print",
+      label: "Print",
+      icon: <PrinterOutlined />,
+      onClick: handlePrint,
+    },
   ];
 
   return (
-    <div>
+    <div className="appcontainer">
       {contextHolder}
 
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="task-controllers.csv"
+        filename="taskController-list.csv"
+        className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
       />
 
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Yes, delete it"
+        okType="danger"
+        cancelText="No, cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
       <Card
-        title="Task Controllers"
+        title="Task Controller"
         extra={
           viewMode !== "list" ? (
-            <Button icon={<CloseCircleOutlined />} onClick={() => setViewMode("list")} />
+            <Button
+              type="text"
+              icon={<CloseCircleOutlined />}
+              onClick={() => setViewMode("list")}
+            />
           ) : (
             <Space>
               <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
@@ -279,13 +392,6 @@ const TaskControllerComponent: React.FC<TaskControllerProps> = ({
                   Export <DownOutlined />
                 </Button>
               </Dropdown>
-              <Button
-                icon={<PlusOutlined />}
-                type="primary"
-                onClick={() => setViewMode("new")}
-              >
-                Create
-              </Button>
             </Space>
           )
         }
@@ -293,44 +399,42 @@ const TaskControllerComponent: React.FC<TaskControllerProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by controller name, company or address"
+              placeholder="Search by task Controller"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 900 }}
+              style={{ marginBottom: 16, width: 300 }}
               allowClear
             />
-            <Table
-              rowKey="id"
-              loading={loading}
-              dataSource={dataSource}
-              columns={columns}
-              pagination={{
-                current: pageNumber,
-                pageSize: pageSize,
-                total: totalCount,
-                onChange: (page, size) => {
-                  setPageNumber(page);
-                  setPageSize(size);
-                  setRequest((prev) => ({
-                    ...prev,
-                    pageNumber: page,
-                    pageSize: size,
-                  }));
-                },
-                showSizeChanger: true,
-              }}
-            />
+            <div ref={tableRef}>
+              <Table
+                loading={loading}
+                rowKey="id"
+                size="small"
+                dataSource={dataSource}
+                columns={columns}
+                pagination={{
+                  current: pageNumber,
+                  pageSize: pageSize,
+                  total: totalCount,
+                  showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} Task Controller`,
+                  onChange: (page, size) => {
+                    setPageNumber(page);
+                    setPageSize(size);
+                    setRequest((prev) => ({
+                      ...prev,
+                      pageNumber: page,
+                      pageSize: size,
+                    }));
+                  },
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                }}
+                rowSelection={rowSelection}
+                locale={{ emptyText: "No task Controller found" }}
+              />
+            </div>
           </>
-        )}
-
-        {viewMode === "new" && (
-          <CreateTaskController
-            onSuccess={() => {
-              setViewMode("list");
-              refreshData();
-            }}
-            closeedit={() => setViewMode("list")}
-          />
         )}
 
         {viewMode === "detail" && selectedTaskController && (
@@ -345,17 +449,13 @@ const TaskControllerComponent: React.FC<TaskControllerProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.taskController.entities,
-  activeIds: state.taskController.activeIds,
-  loading: state.taskController.loading,
-  totalCount: state.taskController.totalCount,
+  entities: state.TASKCONTROLLER_REDUCER.entities,
+  activeIds: state.TASKCONTROLLER_REDUCER.activeIds,
+  loading: state.TASKCONTROLLER_REDUCER.loading,
+  totalCount: state.TASKCONTROLLER_REDUCER.totalCount,
+  trashCount: state.TASKCONTROLLER_REDUCER.trashCount,
 });
-
 const mapActionsToProps = {
-  fetchAll: taskControllerActions.fetchAll,
-  fetch: taskControllerActions.fetch,
-  create: taskControllerActions.create,
-  fetchById: taskControllerActions.fetchById,
+  fetchAllTaskController: actionCreators.fetchAllTaskControllers,
 };
-
-export default connect(mapStateToProps, mapActionsToProps)(TaskControllerComponent);
+export default connect(mapStateToProps, mapActionsToProps)(TaskController);

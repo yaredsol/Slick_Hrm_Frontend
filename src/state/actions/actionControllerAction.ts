@@ -3,10 +3,8 @@ import { CONTROLLERACTION_ACTION_TYPES } from "../actiontypes";
 
 export interface CONTROLLERACTION {
    id: string;
-   contolleractionName: string;
-    contolleractionAddress: string;
-    contolleractioncompanyName: string;
-    daysUntilHardDelete: number;
+   displayController: string;
+   actionName: string;
 }
 
 
@@ -26,20 +24,12 @@ interface FetchAllAction {
   payload: CONTROLLERACTION[];
 }
 
-interface FetchControllerAction {
-  type: typeof CONTROLLERACTION_ACTION_TYPES.FETCH_CONTROLLERACTION;
-  payload: CONTROLLERACTION[];
-}
 
 interface FetchByIdAction {
   type: typeof CONTROLLERACTION_ACTION_TYPES.FETCH_BY_ID_CONTROLLERACTION;
   payload: CONTROLLERACTION;
 }
 
-interface CreateAction {
-  type: typeof CONTROLLERACTION_ACTION_TYPES.CREATE_CONTROLLERACTION;
-  payload: CONTROLLERACTION;
-}
 
 interface SetLoadingAction {
   type: typeof CONTROLLERACTION_ACTION_TYPES.SET_LOADING;
@@ -53,8 +43,6 @@ interface SetErrorAction {
 
 export type ACTION_CONTROLLERACTION =
   | FetchAllAction
-  | FetchControllerAction
   | FetchByIdAction
-  | CreateAction
   | SetLoadingAction
   | SetErrorAction;

@@ -212,7 +212,6 @@ const CreateCompany: React.FC<CreateBranchProps> = ({
       | { value: string; label: string }[]
   ) => {
     const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ coompanyId: value });
     setSelectedCompanyLabel(selectedOption.label);
   };
 
@@ -254,7 +253,6 @@ const CreateCompany: React.FC<CreateBranchProps> = ({
                 <Input placeholder="Enter branch name" />
               </Form.Item>
               <Form.Item
-                name="compnayId"
                 label="Compnay"
                 rules={[
                   {

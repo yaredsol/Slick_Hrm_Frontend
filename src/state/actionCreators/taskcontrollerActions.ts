@@ -23,57 +23,13 @@ const getErrorMessage = (err: any): string =>
 export const fetchAllTaskControllers = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
-  request: CollectionQuery
 ) => async (dispatch: Dispatch<ACTION_TASKCONTROLLER>) => {
   try {
     dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await taskControllerApi().fetchAll(request);
+    const response = await taskControllerApi().fetchAll();
     dispatch({
       type: TASKCONTROLLER_ACTION_TYPES.FETCH_ALL_TASKCONTROLLER,
       payload: Array.isArray(response.data) ? response.data : response.data.items,
-    });
-    onSuccess();
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
-
-export const fetchTaskController = (
-  onSuccess: (data: any) => void,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_TASKCONTROLLER>) => {
-  try {
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await taskControllerApi().fetchTaskController();
-    dispatch({
-      type: TASKCONTROLLER_ACTION_TYPES.FETCH_TASKCONTROLLER,
-      payload: response.data,
-    });
-    onSuccess(response.data);
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
-
-export const createTaskController = (
-  data: TASKCONTROLLER,
-  onSuccess: SuccessCallback,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_TASKCONTROLLER>) => {
-  try {
-    dispatch({ type: TASKCONTROLLER_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await taskControllerApi().create(data);
-    dispatch({
-      type: TASKCONTROLLER_ACTION_TYPES.CREATE_TASKCONTROLLER,
-      payload: response.data,
     });
     onSuccess();
   } catch (err) {
@@ -109,7 +65,5 @@ export const fetchTaskControllerById = (
 
 export const taskControllerActions = {
   fetchAll: fetchAllTaskControllers,
-  fetch: fetchTaskController,
-  create: createTaskController,
   fetchById: fetchTaskControllerById,
 };

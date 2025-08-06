@@ -45,49 +45,6 @@ export const fetchAllControllerActions = (
   }
 };
 
-export const fetchControllerAction = (
-  onSuccess: (data: any) => void,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CONTROLLERACTION>) => {
-  try {
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await controllerActionApi().fetchControllerAction();
-    dispatch({
-      type: CONTROLLERACTION_ACTION_TYPES.FETCH_CONTROLLERACTION,
-      payload: response.data,
-    });
-    onSuccess(response.data);
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
-
-
-export const createControllerAction = (
-  data: CONTROLLERACTION,
-  onSuccess: SuccessCallback,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_CONTROLLERACTION>) => {
-  try {
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await controllerActionApi().create(data);
-    dispatch({
-      type: CONTROLLERACTION_ACTION_TYPES.CREATE_CONTROLLERACTION,
-      payload: response.data,
-    });
-    onSuccess();
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: CONTROLLERACTION_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
 
 export const fetchControllerActionById = (
   id: string,
@@ -113,7 +70,5 @@ export const fetchControllerActionById = (
 
 export const controllerActionActions = {
   fetchAll: fetchAllControllerActions,
-  fetch: fetchControllerAction,
-  create: createControllerAction,
   fetchById: fetchControllerActionById,
 };

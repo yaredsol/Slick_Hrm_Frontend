@@ -26,13 +26,12 @@ const getErrorMessage = (err: any): string =>
 export const fetchAllTaskActions = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
-  request: CollectionQuery
 ) => async (dispatch: Dispatch<ACTION_TASK_ACTION>) => {
   try {
     dispatch({ type: TASKACTION_ACTION_TYPES.SET_LOADING, payload: true });
 
     const response: ApiResponse<PagedResponse<TASKACTION> | TASKACTION[]> =
-      await taskActionApi().fetchAll(request);
+      await taskActionApi().fetchAll();
 
     if (!response.data) {
       throw new Error("API returned no data for fetchAllTaskAction");
@@ -63,76 +62,6 @@ export const fetchAllTaskActions = (
   }
 };
 
-export const fetchTaskAction = (
-  onSuccess: (data: any) => void,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_TASK_ACTION>) => {
-  try {
-    dispatch({ type: TASKACTION_ACTION_TYPES.SET_LOADING, payload: true });
-
-    const response: ApiResponse<TASKACTION[]> =
-      await taskActionApi().fetchTASKACTION();
-
-    if (!response.data) {
-      throw new Error("API returned no data for fetchTaskAction");
-    }
-
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.FETCH_TASKACTION,
-      payload: response.data,
-    });
-
-    onSuccess(response.data);
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.SET_ERROR,
-      payload: errorMessage,
-    });
-    onError(errorMessage);
-  } finally {
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.SET_LOADING,
-      payload: false,
-    });
-  }
-};
-
-export const createTaskAction = (
-  data: TASKACTION,
-  onSuccess: SuccessCallback,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_TASK_ACTION>) => {
-  try {
-    dispatch({ type: TASKACTION_ACTION_TYPES.SET_LOADING, payload: true });
-
-    const response: ApiResponse<TASKACTION> =
-      await taskActionApi().create(data);
-
-    if (!response.data) {
-      throw new Error("API returned no data for createTaskAction");
-    }
-
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.CREATE_TASKACTION,
-      payload: response.data,
-    });
-
-    onSuccess();
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.SET_ERROR,
-      payload: errorMessage,
-    });
-    onError(errorMessage);
-  } finally {
-    dispatch({
-      type: TASKACTION_ACTION_TYPES.SET_LOADING,
-      payload: false,
-    });
-  }
-};
 
 export const fetchTaskActionById = (
   id: string,
@@ -172,7 +101,5 @@ export const fetchTaskActionById = (
 
 export const taskActionActions = {
   fetchAll: fetchAllTaskActions,
-  fetch: fetchTaskAction,
-  create: createTaskAction,
   fetchById: fetchTaskActionById,
 };

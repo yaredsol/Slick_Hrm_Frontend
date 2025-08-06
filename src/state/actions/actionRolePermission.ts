@@ -1,17 +1,17 @@
 import { ROLE_PERMISSION_ACTION_TYPES } from "../actiontypes";
 
 export interface ROLE_PERMISSION {
-  id: number;
-  roleId: number;
-  permissionId: number;
+  id: string;
+  roleId: string;
+  permissionId: string[];
   daysUntilHardDelete: number;
 }
 
 export interface ROLE_PERMISSION_STATE {
-  entities: Record<number, ROLE_PERMISSION>;
-  trash: Record<number, ROLE_PERMISSION>;
-  activeIds: number[];
-  trashIds: number[];
+  entities: Record<string, ROLE_PERMISSION>;
+  trash: Record<string, ROLE_PERMISSION>;
+  activeIds: string[];
+  trashIds: string[];
   loading: boolean;
   error: string | null;
   lastUpdated?: number;
@@ -52,39 +52,39 @@ interface CreateAction {
 interface UpdateAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.UPDATE_ROLE_PERMISSION;
   payload: {
-    id: number;
+    id: string;
     updatedData: Partial<ROLE_PERMISSION>;
   };
 }
 
 interface DeleteAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.DELETE_ROLE_PERMISSION;
-  payload: number;
+  payload: string;
 }
 
 interface MultiHardDeleteAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.MULTIHARD_DELETE_ROLE_PERMISSION;
-  payload: number[];
+  payload: string[];
 }
 
 interface MultiSoftDeleteAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.MULTISOFT_DELETE_ROLE_PERMISSION;
-  payload: number[];
+  payload: string[];
 }
 
 interface MultiRecoverAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.MULTI_RECOVER_ROLE_PERMISSION;
-  payload: number[];
+  payload: string[];
 }
 
 interface SingleRecoverAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.SINGLE_RECOVER_ROLE_PERMISSION;
-  payload: number;
+  payload: string;
 }
 
 interface SingleHardDeleteAction {
   type: typeof ROLE_PERMISSION_ACTION_TYPES.SINGLE_HARD_DELETE_ROLE_PERMISSION;
-  payload: number;
+  payload: string;
 }
 
 interface SetLoadingAction {

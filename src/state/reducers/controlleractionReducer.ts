@@ -12,10 +12,8 @@ const initialState: CONTROLLERACTION_STATE = {
 
 const normalizeControllerAction = (data: any): CONTROLLERACTION => ({
   id: data.id,
-  contolleractionName: data.contolleractionName,          
-  contolleractionAddress: data.contolleractionAddress,     
-  contolleractioncompanyName: data.contolleractioncompanyName, 
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  displayController: data.displayController,          
+  actionName: data.actionName,     
 });
 
 export const controllerReducer = (
@@ -71,32 +69,6 @@ export const controllerReducer = (
         activeIds: state.activeIds.includes(single.id)
           ? state.activeIds
           : [...state.activeIds, single.id],
-        loading: false,
-        error: null,
-        lastUpdated: Date.now(),
-      };
-    }
-
-    case CONTROLLERACTION_ACTION_TYPES.CREATE_CONTROLLERACTION: {
-      if (!action.payload || typeof action.payload !== "object") {
-        return {
-          ...state,
-          loading: false,
-          error: "Invalid payload for CREATE_CONTROLLERACTION",
-        };
-      }
-
-      const newItem = normalizeControllerAction(action.payload as CONTROLLERACTION);
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          [newItem.id]: newItem,
-        },
-        activeIds: state.activeIds.includes(newItem.id)
-          ? state.activeIds
-          : [...state.activeIds, newItem.id],
-        totalCount: state.totalCount + 1,
         loading: false,
         error: null,
         lastUpdated: Date.now(),

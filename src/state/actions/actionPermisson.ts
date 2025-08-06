@@ -2,10 +2,7 @@ import { PERMISSION_ACTION_TYPES } from "../actiontypes";
 
 export interface PERMISSION {
    id: string;
-  permissionName: string;
-  permissionAddress: string;
-  permissioncompanyName: string;
-  daysUntilHardDelete: number;
+  permissionTitle: string;
 }
 
 export interface PERMISSION_STATE {
@@ -24,18 +21,8 @@ interface FetchAllAction {
   payload: PERMISSION[];
 }
 
-interface FetchPermissionAction {
-  type: typeof PERMISSION_ACTION_TYPES.FETCH_PERMISSION;
-  payload: PERMISSION[];
-}
-
 interface FetchByIdAction {
   type: typeof PERMISSION_ACTION_TYPES.FETCH_BY_ID_PERMISSION;
-  payload: PERMISSION;
-}
-
-interface CreateAction {
-  type: typeof PERMISSION_ACTION_TYPES.CREATE_PERMISSION;
   payload: PERMISSION;
 }
 
@@ -51,8 +38,6 @@ interface SetErrorAction {
 
 export type ACTION_PERMISSION =
   | FetchAllAction
-  | FetchPermissionAction
   | FetchByIdAction
-  | CreateAction
   | SetLoadingAction
   | SetErrorAction;

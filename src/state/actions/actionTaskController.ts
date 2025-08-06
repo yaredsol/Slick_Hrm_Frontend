@@ -2,9 +2,9 @@ import { TASKCONTROLLER_ACTION_TYPES } from "../actiontypes";
 
 export interface TASKCONTROLLER {
   id: string;
-  taskcontrollerName: string;
-  taskcontrollerAddress: string;
-  taskcontrollercompanyName: string;
+  displayController: string;
+  routingController: string;
+  controllerDesciption: string;
   daysUntilHardDelete: number;
 }
 
@@ -24,20 +24,11 @@ interface FetchAllAction {
   payload: TASKCONTROLLER[];
 }
 
-interface FetchTaskControllerAction {
-  type: typeof TASKCONTROLLER_ACTION_TYPES.FETCH_TASKCONTROLLER;
-  payload: TASKCONTROLLER[];
-}
-
 interface FetchByIdAction {
   type: typeof TASKCONTROLLER_ACTION_TYPES.FETCH_BY_ID_TASKCONTROLLER;
   payload: TASKCONTROLLER;
 }
 
-interface CreateAction {
-  type: typeof TASKCONTROLLER_ACTION_TYPES.CREATE_TASKCONTROLLER;
-  payload: TASKCONTROLLER;
-}
 
 interface SetLoadingAction {
   type: typeof TASKCONTROLLER_ACTION_TYPES.SET_LOADING;
@@ -51,8 +42,6 @@ interface SetErrorAction {
 
 export type ACTION_TASKCONTROLLER =
   | FetchAllAction
-  | FetchTaskControllerAction
   | FetchByIdAction
-  | CreateAction
   | SetLoadingAction
   | SetErrorAction;

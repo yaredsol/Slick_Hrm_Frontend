@@ -64,7 +64,7 @@ const mapStateToProps = (state: any, ownProps: any) => {
   const selectedBranch: BRANCH = ownProps.selectedBranch;
 
   const companyEntities = state.company?.entities || {};
-  const company = companyEntities[selectedBranch.companyid];
+  const company = companyEntities[selectedBranch.companyId];
   const companyName = company ? company.name : "Unknown Company";
 
   const companyOptions = Object.values(companyEntities).map((comp: any) => ({

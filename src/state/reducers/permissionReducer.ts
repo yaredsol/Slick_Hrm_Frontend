@@ -16,10 +16,7 @@ const initialState: PERMISSION_STATE = {
 
 const normalizePermission = (data: any): PERMISSION => ({
   id: data.id,
-  permissionName: data.permissionName,           
-  permissionAddress: data.permissionAddress,         
-  permissioncompanyName: data.permissioncompanyName, 
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  permissionTitle: data.permissionTitle,    
 });
 
 export const permissionReducer = (
@@ -85,34 +82,7 @@ export const permissionReducer = (
       };
     }
 
-    // CREATE new permission
-    case PERMISSION_ACTION_TYPES.CREATE_PERMISSION: {
-      if (!action.payload || typeof action.payload !== "object") {
-        return {
-          ...state,
-          loading: false,
-          error: "Invalid payload for CREATE_PERMISSION",
-        };
-      }
-
-      const newPermission = normalizePermission(action.payload as PERMISSION);
-
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          [newPermission.id]: newPermission,
-        },
-        activeIds: state.activeIds.includes(newPermission.id)
-          ? state.activeIds
-          : [...state.activeIds, newPermission.id],
-        totalCount: state.totalCount + 1,
-        loading: false,
-        error: null,
-        lastUpdated: Date.now(),
-      };
-    }
-
+   
     // Set loading
     case PERMISSION_ACTION_TYPES.SET_LOADING:
       return {

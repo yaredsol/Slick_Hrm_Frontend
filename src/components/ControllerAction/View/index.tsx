@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/controlleractionActions";
+import * as controllerActionActionCreators from "../../../state/actionCreators/controlleractionActions";
 import {
   Card,
   Table,
@@ -10,8 +10,6 @@ import {
   notification,
   Dropdown,
   Modal,
-  Descriptions,
-  Tag
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -22,15 +20,15 @@ import {
   PlusOutlined,
   EditOutlined,
   InfoCircleOutlined,
-  DeleteOutlined,
-  PrinterOutlined
+  PrinterOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import { CONTROLLERACTION } from "../../../state/actions/actionControllerAction";
+import DetailControllerAction from "../Detail";
+import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-import type { MenuProps } from "antd";
+import { CONTROLLERACTION } from "../../../state/actions/actionControllerAction";
 
 interface ControllerAction extends CONTROLLERACTION {
   id: string;
@@ -53,44 +51,44 @@ interface ControllerActionProps {
   entities: Record<string, CONTROLLERACTION>;
   activeIds: string[];
   loading: boolean;
-  error: string | null;
   totalCount: number;
   fetchAllControllerActions: (
     onSuccess: () => void,
     onError: (error: string) => void,
     request: CollectionQuery
   ) => void;
-  fetchControllerActionById: (
-    id: string,
-    onSuccess: () => void,
-    onError: (error: string) => void
-  ) => void;
-  createControllerAction: (
-    data: CONTROLLERACTION,
-    onSuccess: () => void,
-    onError: (error: string) => void
-  ) => void;
 }
 
-const ControllerActionView: React.FC<ControllerActionProps> = ({
+const ControllerAction: React.FC<ControllerActionProps> = ({
   entities,
   activeIds,
   loading,
-  error,
   totalCount,
   fetchAllControllerActions,
-  fetchControllerActionById,
-  createControllerAction,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
-  const [viewMode, setViewMode] = useState<"list" | "new" | "detail">("list");
+  const [viewMode, setViewMode] = useState<"list" | "new" | "edit" | "detail">(
+    "list"
+  );
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedControllerAction, setSelectedControllerAction] = useState<ControllerAction | null>(null);
+  const [selectedControllerAction, setSelectedControllerAction] =
+    useState<ControllerAction | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
+  });
+  const [notify, setNotify] = useState<NotifyState>({
+    isOpen: false,
+    message: "",
+    type: "info",
+  });
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog>({
+    isOpen: false,
+    title: "",
+    subTitle: "",
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
@@ -98,18 +96,29 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((controllerAction) => {
+    .filter((permission) => {
       if (!searchQuery) return true;
       return (
-        controllerAction.contolleractionName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        controllerAction.contolleractioncompanyName?.toLowerCase().includes(searchQuery.toLowerCase())
+        permission.actionName
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (permission.displayController &&
+          permission.displayController
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
   const refreshData = () => {
     fetchAllControllerActions(
       () => {},
-      (error) => showNotification("error", error),
+      (error) => {
+        setNotify({
+          isOpen: true,
+          message: error,
+          type: "error",
+        });
+      },
       request
     );
   };
@@ -119,29 +128,24 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
   }, [request]);
 
   useEffect(() => {
-    if (error) {
-      showNotification("error", error);
+    if (notify.isOpen) {
+      api[notify.type]({
+        message: notify.message,
+        placement: "topRight",
+        duration: 4.5,
+      });
+      setNotify((prev) => ({ ...prev, isOpen: false }));
     }
-  }, [error]);
-
-  const showNotification = (type: "success" | "error", message: string) => {
-    api[type]({
-      message: type === "success" ? "Success" : "Error",
-      description: message,
-      placement: "topRight",
-      duration: 4.5,
-    });
-  };
+  }, [notify, api]);
 
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Controller Actions List", 14, 15);
-    const headers = [["Controller Action Name", "Company Name", "Address"]];
+    doc.text("Controller Action List", 14, 15);
+    const headers = [["Display Controller", "Action Name"]];
     const data = dataSource.map((item) => [
-      item.contolleractionName,
-      item.contolleractioncompanyName,
-      item.contolleractionAddress
+      item.displayController,
+      item.actionName,
     ]);
     autoTable(doc, {
       head: headers,
@@ -158,8 +162,12 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
         cellPadding: 3,
         overflow: "linebreak",
       },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: "auto" },
+      },
     });
-    doc.save("controller-actions-list.pdf");
+    doc.save("controleAction-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -170,52 +178,51 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-      <style>
-        @page { size: auto; margin: 5mm; }
-        body { margin: 0; padding: 20px; }
-        h1 { text-align: center; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; font-weight: bold; }
-      </style>
-    `;
-    
+    <style>
+      @page { size: auto; margin: 5mm; }
+      body { margin: 0; padding: 20px; }
+      h1 { text-align: center; margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #f2f2f2; font-weight: bold; }
+      .no-print { display: none; }
+    </style>
+  `;
     const currentData = dataSource.map((item) => [
-      item.contolleractionName,
-      item.contolleractioncompanyName,
-      item.contolleractionAddress
+      item.displayController,
+      item.actionName,
     ]);
-    
     const printContent = `
-      <html>
-        <head>
-          <title>Controller Actions List</title>
-          ${printStyles}
-        </head>
-        <body>
-          <h1>Controller Actions List</h1>
-          <table>
-            <thead>
+    <html>
+      <head>
+        <title>Controller Action List</title>
+        ${printStyles}
+      </head>
+      <body>
+        <h1>Controller Action List</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Display Controller </th>
+               <th>Action Name </th>
+            </tr>
+          </thead>
+          <tbody>
+            ${currentData
+              .map(
+                (row) => `
               <tr>
-                <th>Controller Action Name</th>
-                <th>Company Name</th>
-                <th>Address</th>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
               </tr>
-            </thead>
-            <tbody>
-              ${currentData.map(row => `
-                <tr>
-                  <td>${row[0]}</td>
-                  <td>${row[1]}</td>
-                  <td>${row[2]}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
-    
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -237,57 +244,54 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    controllerActionName: item.contolleractionName,
-    companyName: item.contolleractioncompanyName,
-    address: item.contolleractionAddress,
-    daysUntilHardDelete: item.daysUntilHardDelete
+    displayController: item.displayController,
+    actionName: item.actionName,
   }));
 
   const csvHeaders = [
-    { label: "Controller Action Name", key: "controllerActionName" },
-    { label: "Company Name", key: "companyName" },
-    { label: "Address", key: "address" },
-    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" }
+    { label: " Display Controller ", key: "displayController" },
+    { label: " Actin Name ", key: "actionName" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search:query,
+    //   pageNumber: 1,
+    // }));
   };
 
-  const handleCreateSuccess = () => {
-    refreshData();
-    setViewMode("list");
-    showNotification("success", "Controller Action created successfully!");
+  const onFetchByIdSuccess = () => {
+    setNotify({
+      isOpen: true,
+      message: "Controlle Action details loaded successfully!",
+      type: "success",
+    });
   };
 
-  const handleCreateError = (error: string) => {
-    showNotification("error", error);
+  const onFetchByIdError = (error: string) => {
+    setNotify({
+      isOpen: true,
+      message: error,
+      type: "error",
+    });
   };
 
   const columns = [
     {
-      title: "Controller Action Name",
-      dataIndex: "contolleractionName",
-      key: "contolleractionName",
+      title: "Display Controller ",
+      dataIndex: "displayController",
+      key: "displayController",
       sorter: (a: ControllerAction, b: ControllerAction) =>
-        (a.contolleractionName || "").localeCompare(b.contolleractionName || ""),
+        a.displayController.localeCompare(b.displayController),
     },
     {
-      title: "Company Name",
-      dataIndex: "contolleractioncompanyName",
-      key: "contolleractioncompanyName",
+      title: " Action Name ",
+      dataIndex: "actionName",
+      key: "actionName",
       sorter: (a: ControllerAction, b: ControllerAction) =>
-        (a.contolleractioncompanyName || "").localeCompare(b.contolleractioncompanyName || ""),
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (days: number) => <Tag color="blue">{days} days</Tag>,
+        a.actionName.localeCompare(b.actionName),
     },
     {
       title: "Actions",
@@ -307,6 +311,15 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
       ),
     },
   ];
+
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
 
   const exportMenuItems: MenuProps["items"] = [
     {
@@ -337,14 +350,28 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="controller-actions-list.csv"
+        filename="ControllerAction-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
       />
 
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Confirm"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
       <Card
-        title="Controller Actions"
+        title="Controller Action"
         extra={
           viewMode !== "list" ? (
             <Button
@@ -359,16 +386,6 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
                   Export <DownOutlined />
                 </Button>
               </Dropdown>
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  setSelectedControllerAction(null);
-                  setViewMode("new");
-                }}
-              >
-                Create Controller Action
-              </Button>
             </Space>
           )
         }
@@ -376,7 +393,7 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by name or company"
+              placeholder="Search Controller Action"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -394,7 +411,7 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} controller actions`,
+                    `${range[0]}-${range[1]} of ${total} Controller Action`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -407,75 +424,18 @@ const ControllerActionView: React.FC<ControllerActionProps> = ({
                   showSizeChanger: true,
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
-                locale={{ emptyText: "No controller actions found" }}
+                rowSelection={rowSelection}
+                locale={{ emptyText: "No Controller Action found" }}
               />
             </div>
           </>
         )}
 
         {viewMode === "detail" && selectedControllerAction && (
-          <Card
-            title="Controller Action Details"
-            extra={
-              <Button
-                type="text"
-                icon={<CloseCircleOutlined />}
-                onClick={() => setViewMode("list")}
-              />
-            }
-          >
-            <Descriptions bordered column={1}>
-              <Descriptions.Item label="Controller Action Name">
-                {selectedControllerAction.contolleractionName}
-              </Descriptions.Item>
-              <Descriptions.Item label="Company Name">
-                {selectedControllerAction.contolleractioncompanyName}
-              </Descriptions.Item>
-              <Descriptions.Item label="Address">
-                {selectedControllerAction.contolleractionAddress}
-              </Descriptions.Item>
-              <Descriptions.Item label="Days Until Hard Delete">
-                {selectedControllerAction.daysUntilHardDelete}
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
-        )}
-
-        {viewMode === "new" && (
-          <Card
-            title="Create New Controller Action"
-            extra={
-              <Button
-                type="text"
-                icon={<CloseCircleOutlined />}
-                onClick={() => setViewMode("list")}
-              />
-            }
-          >
-            {/* You would need to implement a form component here */}
-            <div style={{ padding: 24 }}>
-              <p>Controller Action creation form would go here</p>
-              <Button 
-                type="primary" 
-                onClick={() => {
-                  // Example create action
-                  createControllerAction(
-                    {
-                      id: "",
-                      contolleractionName: "New Action",
-                      contolleractionAddress: "123 Main St",
-                      contolleractioncompanyName: "Example Corp",
-                      daysUntilHardDelete: 45
-                    },
-                    handleCreateSuccess,
-                    handleCreateError
-                  );
-                }}
-              >
-                Submit
-              </Button>
-            </div>
-          </Card>
+          <DetailControllerAction
+            selectedControllerAction={selectedControllerAction}
+            closeedit={() => setViewMode("list")}
+          />
         )}
       </Card>
     </div>
@@ -486,14 +446,12 @@ const mapStateToProps = (state: any) => ({
   entities: state.CONTROLLERACTION_REDUCER.entities,
   activeIds: state.CONTROLLERACTION_REDUCER.activeIds,
   loading: state.CONTROLLERACTION_REDUCER.loading,
-  error: state.CONTROLLERACTION_REDUCER.error,
   totalCount: state.CONTROLLERACTION_REDUCER.totalCount,
 });
 
-const mapDispatchToProps = {
-  fetchAllControllerActions: actionCreators.fetchAllControllerActions,
-  fetchControllerActionById: actionCreators.fetchControllerActionById,
-  createControllerAction: actionCreators.createControllerAction,
+const mapActionsToProps = {
+  fetchAllControllerActions:
+    controllerActionActionCreators.fetchAllControllerActions,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(ControllerActionView);
+export default connect(mapStateToProps, mapActionsToProps)(ControllerAction);

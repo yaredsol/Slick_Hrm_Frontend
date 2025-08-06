@@ -1,7 +1,7 @@
 import { TASKACTION_ACTION_TYPES } from "../actiontypes";
 
 export interface TASKACTION {
-  id: number;
+  id: string;
   actionName: string;
   actionDesciption?: string;
 }

@@ -4,7 +4,9 @@ import { connect } from "react-redux";
 import { TASKCONTROLLER } from "../../../state/actions/actionTaskController";
 
 const DetailTaskController = ({ ...props }) => {
-  const [selectedTaskController] = useState<TASKCONTROLLER>(props.selectedTaskController);
+  const [selectedTaskController] = useState<TASKCONTROLLER>(
+    props.selectedTaskController
+  );
 
   return (
     <div className="insidefrontcontainer">
@@ -13,10 +15,21 @@ const DetailTaskController = ({ ...props }) => {
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Controller Name
+                Display Controller
               </label>
               <Input
-                value={selectedTaskController.taskcontrollerName}
+                value={selectedTaskController.displayController}
+                readOnly
+                bordered={true}
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Routing Controller
+              </label>
+              <Input
+                value={selectedTaskController.routingController}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -25,36 +38,10 @@ const DetailTaskController = ({ ...props }) => {
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Company Name
+                Controller Description
               </label>
               <Input
-                value={selectedTaskController.taskcontrollercompanyName}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-          </Col>
-
-          <Col span={12}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Controller Address
-              </label>
-              <Input
-                value={selectedTaskController.taskcontrollerAddress}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
-              </label>
-              <Input
-                value={selectedTaskController.daysUntilHardDelete}
+                value={selectedTaskController.controllerDesciption}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}

@@ -16,9 +16,9 @@ const initialState: TASKCONTROLLER_STATE = {
 
 const normalizeTaskController = (data: any): TASKCONTROLLER => ({
   id: data.id,
-  taskcontrollerName: data.taskcontrollerName,
-  taskcontrollerAddress: data.taskcontrollerAddress,
-  taskcontrollercompanyName: data.taskcontrollercompanyName, 
+  displayController: data.displayController,
+  routingController: data.routingController,
+  controllerDesciption: data.controllerDesciption, 
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
@@ -53,32 +53,7 @@ export const taskcontrollerReducer = (
       };
     }
 
-    case TASKCONTROLLER_ACTION_TYPES.FETCH_TASKCONTROLLER: {
-      if (!action.payload || !Array.isArray(action.payload)) {
-        return {
-          ...state,
-          loading: false,
-          error: "Invalid payload for FETCH_TASKCONTROLLER",
-        };
-      }
-
-      const fetched = action.payload.map(normalizeTaskController);
-      const entities = fetched.reduce((acc: Record<string, TASKCONTROLLER>, item) => {
-        acc[item.id] = item;
-        return acc;
-      }, {});
-
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          ...entities,
-        },
-        loading: false,
-        error: null,
-        lastUpdated: Date.now(),
-      };
-    }
+    
 
     case TASKCONTROLLER_ACTION_TYPES.FETCH_BY_ID_TASKCONTROLLER: {
       if (!action.payload || typeof action.payload !== "object") {
@@ -104,33 +79,7 @@ export const taskcontrollerReducer = (
         lastUpdated: Date.now(),
       };
     }
-
-    case TASKCONTROLLER_ACTION_TYPES.CREATE_TASKCONTROLLER: {
-      if (!action.payload || typeof action.payload !== "object") {
-        return {
-          ...state,
-          loading: false,
-          error: "Invalid payload for CREATE_TASKCONTROLLER",
-        };
-      }
-
-      const newItem = normalizeTaskController(action.payload as TASKCONTROLLER);
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          [newItem.id]: newItem,
-        },
-        activeIds: state.activeIds.includes(newItem.id)
-          ? state.activeIds
-          : [...state.activeIds, newItem.id],
-        totalCount: state.totalCount + 1,
-        loading: false,
-        error: null,
-      };
-    }
-
-    case TASKCONTROLLER_ACTION_TYPES.SET_LOADING:
+ case TASKCONTROLLER_ACTION_TYPES.SET_LOADING:
       return {
         ...state,
         loading: Boolean(action.payload),
