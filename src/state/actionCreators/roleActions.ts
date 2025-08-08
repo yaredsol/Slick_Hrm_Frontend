@@ -329,16 +329,16 @@ export const singleHardDeleteRole = (
   }
 };
 export const removeRolePermission = (
-  data: { roleId: string; permissionId: string },
+  id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
     dispatch({ type: ROLE_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await roleApi().removeRolePermission(data);
+    const response = await roleApi().removeRolePermission(id.toString());
     dispatch({
       type: ROLE_ACTION_TYPES.REMOVE_ROLE_PERMISSION,
-      payload: { roleId: data.roleId, permissionId: data.permissionId },
+      payload: id,
     });
     onSuccess();
   } catch (err) {

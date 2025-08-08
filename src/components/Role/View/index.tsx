@@ -410,7 +410,6 @@ const Role: React.FC<RoleProps> = ({
     selectedRowKeys,
     onChange: onSelectChange,
   };
-
   const exportMenuItems: MenuProps["items"] = [
     {
       key: "pdf",
@@ -559,35 +558,35 @@ const Role: React.FC<RoleProps> = ({
             }}
           />
         )}
-        {/* {viewMode === "edit" && selectedRole && ( */}
-        {/* <Update
-          closeedit={() => setViewMode("list")}
-          selectedRole={selectedRole}
-          onSuccess={() => {
-            refreshData();
-            setNotify({
-              isOpen: true,
-              message: "Role updated successfully!",
-              type: "success",
-            });
-          }}
-        /> */}
-        {/* )} */}
+        {viewMode === "edit" && selectedRole && (
+          <Update
+            closeedit={() => setViewMode("list")}
+            selectedRole={selectedRole}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "Role updated successfully!",
+                type: "success",
+              });
+            }}
+          />
+        )}
         {viewMode === "detail" && selectedRole && (
           <DetailRole
             closeedit={() => setViewMode("list")}
             selectedRole={selectedRole}
           />
         )}
-        {/* {viewMode === "recover" && ( */}
-        {/* <Recovery
+        {viewMode === "recover" && (
+          <Recovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
-          /> */}
-        {/* )} */}
+          />
+        )}
       </Card>
     </div>
   );

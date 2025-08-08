@@ -113,10 +113,7 @@ interface AddRolePermissionsAction {
 }
 interface RemoveRolePermissionAction {
   type: typeof ROLE_ACTION_TYPES.REMOVE_ROLE_PERMISSION;
-  payload: {
-    roleId: string;
-    permissionId: string;
-  };
+  payload: string;
 }
 export type ACTION_ROLE =
   | FetchAllAction

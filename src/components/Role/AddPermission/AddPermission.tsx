@@ -66,7 +66,6 @@ const AddPermission: React.FC<AddPermissionProps> = ({
         });
       }
     );
-  }, [fetchAllPermissions]);
 
   const handleSubmit = () => {
     form
@@ -169,7 +168,6 @@ const AddPermission: React.FC<AddPermissionProps> = ({
   );
 };
 
-// Redux state props
 interface StateProps {
   PERMISSION_REDUCER: {
     entities: Record<string, PERMISSION>;
@@ -187,7 +185,6 @@ const mapStateToProps = (state: StateProps) => ({
   loading: state.role?.loading ?? false,
 });
 
-// Redux actions
 const mapDispatchToProps = {
   addRolePermissions: (
     data: { roleId: string; permissionIds: string[] },

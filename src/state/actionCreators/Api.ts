@@ -689,16 +689,11 @@ export const roleApi = (url: string = appUrl + "Role") => ({
     axiosInstance.post(`${url}/add-role-permissions`, data),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-roles", {
+    axiosInstance.get(url + "/get-trash-role", {
       params: collectionQueryBuilder(request),
     }),
-  removeRolePermission: (data: { roleId: string; permissionId: string }) =>
-    axiosInstance.delete(`${url}/remove-role-permission`, { 
-      data: {
-        roleId: data.roleId,
-        permissionId: data.permissionId
-      }
-    }),
+  removeRolePermission:
+  (id: string) => axiosInstance.delete(`${url}/remove-role-permission`, { params: { id } }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
   create: (data: ROLE) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<ROLE>) => axiosInstance.put(`${url}/update`, data),

@@ -235,21 +235,15 @@ export const roleReducer = (
       };
     // In your role reducer
     case ROLE_ACTION_TYPES.REMOVE_ROLE_PERMISSION:
-      const { roleId, permissionId } = action.payload;
       return {
         ...state,
-        entities: {
-          ...state.entities,
-          [roleId]: {
-            ...state.entities[roleId],
-            permissions: state.entities[roleId].permissions?.filter(
-              perm => perm.permissionId !== permissionId
-            ),
-            permissionIds: state.entities[roleId].permissionIds?.filter(
-              id => id !== permissionId
-            ),
-          },
-        },
+        entities: Object.fromEntries(
+          Object.entries(state.entities).filter(([key]) => key !== action.payload)
+        ),
+        activeIds: state.activeIds.filter((cid) => cid !== action.payload),
+        totalCount: state.totalCount - 1,
+        loading: false,
+        error: null,
       };
     default:
       return state;

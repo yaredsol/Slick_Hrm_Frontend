@@ -67,6 +67,7 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
 
   useEffect(() => {
     form.setFieldsValue({
+      id: selectedRole.id,
       roleName: selectedRole.roleName || "",
       roleDescription: selectedRole.roleDescription || "",
     });
@@ -89,6 +90,7 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
     }
 
     const roleData: Partial<ROLE> = {
+      id: selectedRole.id,
       roleName: values.roleName,
       roleDescription: values.roleDescription,
     };
@@ -108,6 +110,7 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
 
   const handleReset = () => {
     form.setFieldsValue({
+      id: selectedRole.id,
       roleName: selectedRole.roleName || "",
       roleDescription: selectedRole.roleDescription || "",
     });
