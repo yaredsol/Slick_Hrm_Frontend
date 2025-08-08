@@ -253,8 +253,10 @@ const Branch: React.FC<BranchProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+        if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
