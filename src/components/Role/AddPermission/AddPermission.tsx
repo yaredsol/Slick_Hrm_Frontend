@@ -5,6 +5,7 @@ import { CloseCircleOutlined } from "@ant-design/icons";
 import { permissionActions } from "../../../state/actionCreators/permissionActions";
 import { roleActions } from "../../../state/actionCreators/roleActions";
 import { PERMISSION } from "../../../state/actions/actionPermisson";
+import { useNavigate } from "react-router-dom";
 
 type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
@@ -44,6 +45,7 @@ const AddPermission: React.FC<AddPermissionProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const [permissionsLoading, setPermissionsLoading] = useState(true);
   const [permissionsError, setPermissionsError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const availablePermissions = activeIds
     .map((id) => entities[id])
@@ -66,6 +68,7 @@ const AddPermission: React.FC<AddPermissionProps> = ({
         });
       }
     );
+  }, [fetchAllPermissions, api]);
 
   const handleSubmit = () => {
     form
@@ -86,6 +89,8 @@ const AddPermission: React.FC<AddPermissionProps> = ({
             form.resetFields();
             setSelectedPermissionIds([]);
             onSuccess?.();
+            navigate("/role");
+            window.location.reload();
           },
           (error) => {
             api.error({
