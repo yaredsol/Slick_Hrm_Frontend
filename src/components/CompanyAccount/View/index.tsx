@@ -163,7 +163,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       item.accountName,
       item.bankName,
       item.bankAccountNumber,
-      item.companyId
+      item.companyName || "N/A",
     ]);
     autoTable(doc, {
       head: headers,
@@ -212,7 +212,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       item.accountName,
       item.bankName,
       item.bankAccountNumber,
-      item.companyId,
+      item.companyName || "N/A",
     ]);
     const printContent = `
     <html>
@@ -260,8 +260,10 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+        if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -273,14 +275,14 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
     accountName: item.accountName,
     bankName: item.bankName,
     bankAccountNumber: item.bankAccountNumber,
-    companyId: item.companyId,
+    companyName: item.companyName || "N/A",
   }));
 
   const csvHeaders = [
     { label: "Account Name", key: "accountName" },
     { label: "Bank Name", key: "bankName" },
     { label: "Bank Account Number", key: "bankAccountNumber" },
-    { label: "Company", key: "company" },
+    { label: "Company", key: "companyName" },
   ];
 
   const onSearch = (query: string) => {

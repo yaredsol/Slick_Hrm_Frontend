@@ -100,7 +100,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -159,13 +159,13 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Body Types List", 14, 15);
-    const headers = [["Car Body Type Name", "Days Until Delete"]];
+    // const headers = [["Car Body Type Name", "Days Until Delete"]];
     const data = dataSource.map((item) => [
       item.carBodyTypeName,
-      item.daysUntilHardDelete.toString()
+      // item.daysUntilHardDelete.toString()
     ]);
     autoTable(doc, {
-      head: headers,
+      // head: headers,
       body: data,
       startY: 25,
       theme: "grid",
@@ -202,7 +202,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     `;
     const currentData = dataSource.map((item) => [
       item.carBodyTypeName,
-      item.daysUntilHardDelete.toString()
+      // item.daysUntilHardDelete.toString()
     ]);
     const printContent = `
       <html>
@@ -216,7 +216,6 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
             <thead>
               <tr>
                 <th>Car Body Type Name</th>
-                <th>Days Until Delete</th>
               </tr>
             </thead>
             <tbody>
@@ -225,7 +224,6 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
                   (row) => `
                 <tr>
                   <td>${row[0]}</td>
-                  <td>${row[1]}</td>
                 </tr>
               `
                 )
@@ -246,8 +244,10 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+       if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -257,12 +257,12 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
 
   const csvData = dataSource.map((item) => ({
     carBodyTypeName: item.carBodyTypeName,
-    daysUntilHardDelete: item.daysUntilHardDelete.toString()
+    // daysUntilHardDelete: item.daysUntilHardDelete.toString()
   }));
 
   const csvHeaders = [
     { label: "Car Body Type Name", key: "carBodyTypeName" },
-    { label: "Days Until Delete", key: "daysUntilHardDelete" }
+    // { label: "Days Until Delete", key: "daysUntilHardDelete" }
   ];
 
   const onSearch = (query: string) => {
@@ -347,14 +347,14 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       sorter: (a: CarBodyType, b: CarBodyType) =>
         a.carBodyTypeName.localeCompare(b.carBodyTypeName),
     },
-    {
-      title: "Days Until Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (days: number) => <span>{days} days</span>,
-      sorter: (a: CarBodyType, b: CarBodyType) =>
-        a.daysUntilHardDelete - b.daysUntilHardDelete,
-    },
+    // {
+    //   title: "Days Until Delete",
+    //   dataIndex: "daysUntilHardDelete",
+    //   key: "daysUntilHardDelete",
+    //   render: (days: number) => <span>{days} days</span>,
+    //   sorter: (a: CarBodyType, b: CarBodyType) =>
+    //     a.daysUntilHardDelete - b.daysUntilHardDelete,
+    // },
     {
       title: "Actions",
       key: "actions",

@@ -51,7 +51,7 @@ export const carBodyTypeApi = (url: string = appUrl + "CarBodyType") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCarBodyType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -72,7 +72,7 @@ export const businessGroupApi = (url: string = appUrl + "BusinessGroup") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchBusinessGroup: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -93,7 +93,7 @@ export const carColorApi = (url: string = appUrl + "CarColor") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCarColor: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -114,7 +114,7 @@ export const carBrandApi = (url: string = appUrl + "CarBrand") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCarBrand: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -156,7 +156,7 @@ export const carDriveTypeApi = (url: string = appUrl + "CarDriveType") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCarDriveType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -177,7 +177,7 @@ export const campusApi = (url: string = appUrl + "Campus") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCampus: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`,ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`,ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`,ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -198,7 +198,7 @@ export const fuelTypeApi = (url: string = appUrl + "FuelType") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchFuelType: () => axiosInstance.get(`${url}/get-names`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -211,7 +211,7 @@ export const companyApi = (url: string = appUrl + "Company") => ({
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-companies", {
+    axiosInstance.get(url + "/get-trash-compaines", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
@@ -220,7 +220,7 @@ export const companyApi = (url: string = appUrl + "Company") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCompany: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -261,7 +261,7 @@ export const customerApi = (url: string = appUrl + "Customer") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCustomer: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -295,7 +295,7 @@ export const carApi = (url: string = appUrl + "Car") => ({
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -343,7 +343,7 @@ export const supplierApi = (
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -394,7 +394,7 @@ export const supplierTypeApi = (
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -463,7 +463,7 @@ export const transportPerformaApi = (url: string = appUrl + "TransportPerforma")
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -512,7 +512,7 @@ export const termAndConditionApi = (
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -557,7 +557,7 @@ export const cancellationPolicyApi = (url: string = appUrl + "CancellationPolicy
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -596,7 +596,7 @@ export const carperformaApi = (url: string = appUrl + "CarPerforma") => ({
   
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   
@@ -623,7 +623,7 @@ export const paymentMethodApi = (url: string = appUrl + "PaymentMethod") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchPaymentMethod: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -666,7 +666,7 @@ export const specialInstructionApi = (
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
   multiHardDelete: (ids: string[]) =>
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -705,7 +705,7 @@ export const roleApi = (url: string = appUrl + "Role") => ({
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchRole: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -737,7 +737,7 @@ export const rolePermissionApi = (url: string = appUrl + "RolePermission") => ({
 
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
 
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-delete-hard`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
 
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
 
@@ -776,7 +776,7 @@ export const companyAccountApi = (url: string = appUrl + "CompanyAccount") => ({
     axiosInstance.post(`${url}/multi-soft-delete`, ids),
   
   multiHardDelete: (ids: string[]) => 
-    axiosInstance.post(`${url}/multi-delete-hard`, ids),
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
   
   multiRecover: (ids: string[]) => 
     axiosInstance.post(`${url}/multi-recovery`, ids),

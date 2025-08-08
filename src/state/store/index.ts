@@ -43,6 +43,17 @@ import { TRANSPORT_PERFORMA_STATE } from "../actions/actionTransportPerforma";
 import * as CARPERFORMA_REDUCER from "../../state/reducers/carperformaReducer";
 import { CARPERFORMA_STATE } from "../actions/actionCarPerforma";
 
+import * as PAYMENTMETHOD_REDUCER from "../../state/reducers/paymentmethodeducer";
+import { PAYMENTMETHOD_STATE } from "../actions/actionPaymentmethod";
+import * as SPECIALINSTRUCTION_REDUCER from "../../state/reducers/specialinstructionReducer";
+import { SPECIALINSTRUCTION_STATE } from "../actions/actionSpecialinstraction";
+
+import * as CANCELLATIONPOLICY_REDUCER from "../../state/reducers/cancellationpolicyReducer";
+import { CANCELLATIONPOLICY_STATE } from "../actions/actionCancellationPolicy";
+
+import * as TERM_AND_CONDITION_REDUCER from "../../state/reducers/term&conditionReducer";
+import { TERM_AND_CONDITION_STATE } from "../actions/actionTerm&Condition";
+
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
 import { loadingReducer } from "../reducers/loadingReducer";
@@ -70,6 +81,10 @@ TASKCONTROLLER_REDUCER:TASKCONTROLLER_REDUCER.taskcontrollerReducer,
 COMPANYACCOUNT_REDUCER:COMPANYACCOUNT_REDUCER.companyAccountReducer,
 TRANSPORT_PERFORMA_REDUCER:TRANSPORT_PERFORMA_REDUCER.transportPerformaReducer,
 CARPERFORMA_REDUCER:CARPERFORMA_REDUCER.carPerformaReducer,
+PAYMENTMETHOD_REDUCER:PAYMENTMETHOD_REDUCER.paymentMethodReducer,
+SPECIALINSTRUCTION_REDUCER:SPECIALINSTRUCTION_REDUCER.specialinstructionReducer,
+CANCELLATIONPOLICY_REDUCER:CANCELLATIONPOLICY_REDUCER.cancellationPolicyReducer,
+TERM_AND_CONDITION_REDUCER:TERM_AND_CONDITION_REDUCER.termAndConditionReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -97,6 +112,10 @@ export interface ApplicationState {
   COMPANYACCOUNT_STATE :COMPANYACCOUNT_STATE;
   TRANSPORT_PERFORMA_STATE:TRANSPORT_PERFORMA_STATE;
   CARPERFORMA_STATE:CARPERFORMA_STATE;
+  PAYMENTMETHOD_STATE:PAYMENTMETHOD_STATE;
+  SPECIALINSTRUCTION_STATE:SPECIALINSTRUCTION_STATE;
+  CANCELLATIONPOLICY_STATE:CANCELLATIONPOLICY_STATE;
+  TERM_AND_CONDITION_STATE:TERM_AND_CONDITION_STATE;
   ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }
