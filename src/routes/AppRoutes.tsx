@@ -26,8 +26,12 @@ import SUPPLIER from "../components/Supplier/View";
 import TASKCONTROLLER from "../components/TaskController/View";
 import COMPANYACCOUNT from "../components/CompanyAccount/View";
 import TRANSPORTPERFORMA from "../components/TransportPerfornma/View";
+import SPECIALINSTRACTION from "../components/Special_Instraction/View";
+import CANCELLATIONPOLICY from "../components/CancellationPolicy/View";
+import TERMANDCONDTION from "../components/Term&Condition/View";
 import FUELTYPE from "../components/FuelType/View";
 import CARPERFORMA from "../components/CarPerforma/View";
+import PAYMENTMETHOD from "../components/PaymentMethod/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -79,6 +83,10 @@ const AppRoutes = () => {
           <Route path="/fueltype" element={<PrivateRoute component={FUELTYPE} />} />
           <Route path="/transportperforma" element={<PrivateRoute component={TRANSPORTPERFORMA} />} />
            <Route path="/carperforma" element={<PrivateRoute component={CARPERFORMA} />} />
+           <Route path="/paymentmethod" element={<PrivateRoute component={PAYMENTMETHOD} />} />
+           <Route path="/specialinstraction" element={<PrivateRoute component={SPECIALINSTRACTION} />} />
+           <Route path="/cancellationpolicy" element={<PrivateRoute component={CANCELLATIONPOLICY} />} />
+           <Route path="/termandcondtion" element={<PrivateRoute component={TERMANDCONDTION} />} />
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

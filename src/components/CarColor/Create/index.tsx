@@ -163,7 +163,7 @@ const CreateCarColor: React.FC<CreateCarColorProps> = ({
           </Row>
 
           <Row gutter={16}>
-            <Col span={12}>
+            {/* <Col span={12}>
               <Form.Item
                 name="daysUntilHardDelete"
                 label="Days Until Hard Delete"
@@ -184,7 +184,7 @@ const CreateCarColor: React.FC<CreateCarColorProps> = ({
                   placeholder="Enter days until hard delete"
                 />
               </Form.Item>
-            </Col>
+            </Col> */}
 
             <Col span={12} style={{ textAlign: 'right', marginTop: 24 }}>
               <Form.Item>

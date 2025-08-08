@@ -17,9 +17,10 @@ const normalizeCancellationPolicy = (data: any): CANCELLATIONPOLICY => ({
   id: data.id,
   policyName: data.policyName,
   policyDescription: data.policyDescription,
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  daysUntilHardDelete: data.daysUntilHardDelete || 0,
+  penaltyPercentage: 0, // Default value
+  daysBeforeCancellationAllowed: 0, // Default value
 });
-
 export const cancellationPolicyReducer = (
   state: CANCELLATIONPOLICY_STATE = initialState,
   action: ACTION_CANCELLATIONPOLICY

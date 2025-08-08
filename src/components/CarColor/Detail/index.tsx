@@ -19,7 +19,7 @@ const DetailCarColor = ({ ...props }) => {
         title="Car Color Details"
         extra={
           <CloseCircleOutlined 
-            onClick={() => props.closeDetail()} 
+            onClick={() => props.closeedit()} 
             style={{ cursor: 'pointer' }}
           />
         }
@@ -38,7 +38,7 @@ const DetailCarColor = ({ ...props }) => {
               />
             </div>
 
-            <div style={{ marginBottom: 16 }}>
+            {/* <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Days Until Hard Delete
               </label>
@@ -48,7 +48,7 @@ const DetailCarColor = ({ ...props }) => {
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
-            </div>
+            </div> */}
           </Col>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>

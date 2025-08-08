@@ -165,7 +165,7 @@ const CarColor: React.FC<CarColorProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Colors List", 14, 15);
-    const headers = [["Color Name", "Color Code", "Days Until Delete"]];
+    const headers = [["Color Name", "Color Code"]];
     const data = dataSource.map((item) => [
       item.colorName, 
       item.colorCode,
@@ -226,7 +226,6 @@ const CarColor: React.FC<CarColorProps> = ({
               <tr>
                 <th>Color Name</th>
                 <th>Color Code</th>
-                <th>Days Until Delete</th>
               </tr>
             </thead>
             <tbody>
@@ -236,7 +235,6 @@ const CarColor: React.FC<CarColorProps> = ({
                 <tr>
                   <td>${row[0]}</td>
                   <td>${row[1]}</td>
-                  <td>${row[2]}</td>
                 </tr>
               `
                 )
@@ -257,8 +255,10 @@ const CarColor: React.FC<CarColorProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+       if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -275,7 +275,7 @@ const CarColor: React.FC<CarColorProps> = ({
   const csvHeaders = [
     { label: "Color Name", key: "colorName" },
     { label: "Color Code", key: "colorCode" },
-    { label: "Days Until Delete", key: "daysUntilHardDelete" }
+    // { label: "Days Until Delete", key: "daysUntilHardDelete" }
   ];
 
   const onSearch = (query: string) => {
@@ -368,19 +368,19 @@ const CarColor: React.FC<CarColorProps> = ({
       render: (colorCode: string) => (
         colorCode === 'Not specified' ? 
           <span>Not specified</span> : 
-          <Tag color={colorCode}>{colorCode}</Tag>
+          <Tag color={colorCode} style={{ color: 'black' }}>{colorCode}</Tag>
       ),
       sorter: (a: CarColor, b: CarColor) => 
         (a.colorCode || '').localeCompare(b.colorCode || ''),
     },
-    {
-      title: "Days Until Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (days: number) => <span>{days} days</span>,
-      sorter: (a: CarColor, b: CarColor) => 
-        a.daysUntilHardDelete - b.daysUntilHardDelete,
-    },
+    // {
+    //   title: "Days Until Delete",
+    //   dataIndex: "daysUntilHardDelete",
+    //   key: "daysUntilHardDelete",
+    //   render: (days: number) => <span>{days} days</span>,
+    //   sorter: (a: CarColor, b: CarColor) => 
+    //     a.daysUntilHardDelete - b.daysUntilHardDelete,
+    // },
     {
       title: "Actions",
       key: "actions",

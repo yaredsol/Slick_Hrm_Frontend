@@ -414,8 +414,7 @@ const mapStateToProps = (state: any) => ({
 const mapActionsToProps = {
   fetchAllCancellationPolicies: actionCreators.fetchAllCancellationPolicies,
   Delete: actionCreators.deleteCancellationPolicy,
-  multiSoftDeleteCancellationPolicies:
-    actionCreators.multiSoftDeleteCancellationPolicies,
+  multiSoftDeleteCancellationPolicies:actionCreators.multiSoftDeleteCancellationPolicies,
   fetchCount: actionCreators.fetchCount,
 };
 

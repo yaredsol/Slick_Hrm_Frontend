@@ -1,19 +1,40 @@
 import React from "react";
-import { Card, Col, Row, Input, AutoComplete } from "antd";
+import { Card, Col, Row, Input, AutoComplete, Skeleton } from "antd";
 import { connect } from "react-redux";
 import { COMPANY_ACCOUNT } from "../../../state/actions/actioncompanyaccount";
 
+interface Company {
+  id: string;
+  name: string;
+}
+
 interface DetailCompanyAccountProps {
-  selectedCompanyAccount: COMPANY_ACCOUNT;
+  selectedCompanyAccount: COMPANY_ACCOUNT | null;
   companyName: string;
   companyOptions: { value: string; label: string }[];
+  loading?: boolean;
+  closeedit?: () => void;
+  viewMode?: string;
 }
 
 const DetailCompanyAccount: React.FC<DetailCompanyAccountProps> = ({
   selectedCompanyAccount,
   companyName,
   companyOptions,
+  loading = false,
+  closeedit,
+  viewMode,
 }) => {
+  if (loading || !selectedCompanyAccount) {
+    return (
+      <div className="insidefrontcontainer">
+        <Card title="Company Account Details">
+          <Skeleton active paragraph={{ rows: 4 }} />
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="insidefrontcontainer">
       <Card title="Company Account Details">
@@ -75,14 +96,42 @@ const DetailCompanyAccount: React.FC<DetailCompanyAccountProps> = ({
   );
 };
 
-const mapStateToProps = (state: any, ownProps: any) => {
-  const selectedCompanyAccount: COMPANY_ACCOUNT = ownProps.selectedCompanyAccount;
+interface RootState {
+  company: {
+    entities: Record<string, Company>;
+    loading: boolean;
+  };
+}
 
-  const companyEntities = state.company?.entities || {};
-  const company = companyEntities[selectedCompanyAccount.companyId];
-  const companyName = company ? company.name : "Unknown Company";
+const mapStateToProps = (
+  state: RootState, 
+  ownProps: { selectedCompanyAccount: COMPANY_ACCOUNT | null }
+) => {
+  const { selectedCompanyAccount } = ownProps;
+  
+  if (!selectedCompanyAccount) {
+    return {
+      selectedCompanyAccount: null,
+      companyName: "",
+      companyOptions: [],
+      loading: true
+    };
+  }
 
-  const companyOptions = Object.values(companyEntities).map((comp: any) => ({
+  const companyState = state.company || {};
+  const companyEntities = companyState.entities || {};
+  
+  const allCompanies = Object.values(companyEntities) as Company[];
+  const company = allCompanies.find(c => c.id === selectedCompanyAccount.companyId) || null;
+
+  let companyName = "Unknown Company";
+  if (company) {
+    companyName = company.name;
+  } else if (selectedCompanyAccount.companyName) {
+    companyName = selectedCompanyAccount.companyName;
+  }
+
+  const companyOptions = allCompanies.map((comp) => ({
     value: comp.id,
     label: comp.name,
   }));
@@ -91,6 +140,7 @@ const mapStateToProps = (state: any, ownProps: any) => {
     selectedCompanyAccount,
     companyName,
     companyOptions,
+    loading: companyState.loading
   };
 };
 
