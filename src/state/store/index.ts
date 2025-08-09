@@ -54,6 +54,10 @@ import { CANCELLATIONPOLICY_STATE } from "../actions/actionCancellationPolicy";
 import * as TERM_AND_CONDITION_REDUCER from "../../state/reducers/term&conditionReducer";
 import { TERM_AND_CONDITION_STATE } from "../actions/actionTerm&Condition";
 
+import * as EMPLOYEE_REDUCER from "../../state/reducers/employeeReducer";
+import { EMPLOYEE_STATE } from "../actions/actionEmployee";
+
+
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
 import { loadingReducer } from "../reducers/loadingReducer";
@@ -85,6 +89,7 @@ PAYMENTMETHOD_REDUCER:PAYMENTMETHOD_REDUCER.paymentMethodReducer,
 SPECIALINSTRUCTION_REDUCER:SPECIALINSTRUCTION_REDUCER.specialinstructionReducer,
 CANCELLATIONPOLICY_REDUCER:CANCELLATIONPOLICY_REDUCER.cancellationPolicyReducer,
 TERM_AND_CONDITION_REDUCER:TERM_AND_CONDITION_REDUCER.termAndConditionReducer,
+EMPLOYEE_REDUCER:EMPLOYEE_REDUCER.employeeReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -116,6 +121,7 @@ export interface ApplicationState {
   SPECIALINSTRUCTION_STATE:SPECIALINSTRUCTION_STATE;
   CANCELLATIONPOLICY_STATE:CANCELLATIONPOLICY_STATE;
   TERM_AND_CONDITION_STATE:TERM_AND_CONDITION_STATE;
+  EMPLOYEE_STATE:EMPLOYEE_STATE;
   ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }

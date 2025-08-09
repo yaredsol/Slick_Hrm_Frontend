@@ -8,8 +8,6 @@ export interface CANCELLATIONPOLICY {
   daysBeforeCancellationAllowed: number;
   daysUntilHardDelete: number;
 }
-
-
 export interface CANCELLATIONPOLICY_STATE {
   entities: Record<string, CANCELLATIONPOLICY>;
   trash: Record<string, CANCELLATIONPOLICY>;
