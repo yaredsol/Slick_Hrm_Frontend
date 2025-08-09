@@ -12,7 +12,7 @@ interface Role {
 }
 
 type SuccessCallback = () => void;
-type ErrorCallback = (error: string) => void;
+type ErrorCallback = (error: string | any) => void;
 
 interface DispatchProps {
   fetchTrashRoles: (
@@ -94,10 +94,18 @@ const RoleRecovery: React.FC<Props> = ({
     subTitle: "",
   });
 
-  const showNotification = (type: "success" | "error", message: string) => {
+  // ✅ FIXED showNotification to prevent rendering object error
+  const showNotification = (type: "success" | "error", message: any) => {
+    const getMessage = (msg: any): string => {
+      if (typeof msg === "string") return msg;
+      if (msg?.message) return msg.message;
+      if (msg?.error)
+        return "Role Can not be deleted, it might be refernced by other data"; // Custom error message
+      return JSON.stringify(msg);
+    };
     api[type]({
       message: type === "success" ? "Success" : "Error",
-      description: message,
+      description: getMessage(message),
     });
   };
 
@@ -143,7 +151,6 @@ const RoleRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover role");
-        console.error("Recovery failed:", error);
       }
     );
   };
