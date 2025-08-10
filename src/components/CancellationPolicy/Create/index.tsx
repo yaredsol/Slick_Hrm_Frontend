@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Button,
   Card,
@@ -8,6 +8,8 @@ import {
   notification,
   Row,
   Col,
+  Spin,
+  Select,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -15,11 +17,10 @@ import * as actionCreators from "../../../state/actionCreators/cancellationpolic
 import { CANCELLATIONPOLICY } from "../../../state/actions/actionCancellationPolicy";
 
 interface CancellationPolicyFormValues {
-  id?: string;
-  policyName: string;
-  description: string;
-  penaltyPercentage: number;
-  daysBeforeCancellationAllowed: number;
+  id: string;
+  TransportPerforma: string;
+  CancilationPolcy: string;
+  daysUntilHardDelete: number;
 }
 
 interface CreateCancellationPolicyProps {
@@ -41,11 +42,23 @@ interface CreateCancellationPolicyProps {
 }
 
 const initialFieldValues: CancellationPolicyFormValues = {
-  policyName: "",
-  description: "",
-  penaltyPercentage: 0,
-  daysBeforeCancellationAllowed: 0,
+  id: "",
+  TransportPerforma: "",
+  CancilationPolcy: "",
+  daysUntilHardDelete: 45,
 };
+
+// const transportPerformaOptions = [
+//   { value: "Standard", label: "Standard" },
+//   { value: "Express", label: "Express" },
+//   { value: "Premium", label: "Premium" },
+// ];
+
+// const cancellationPolicyOptions = [
+//   { value: "Flexible", label: "Flexible" },
+//   { value: "Moderate", label: "Moderate" },
+//   { value: "Strict", label: "Strict" },
+// ];
 
 const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
   viewMode = "new",
@@ -58,16 +71,31 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CancellationPolicyFormValues>(initialFieldValues);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (viewMode === "edit" && selectedPolicy) {
-      initialValues.current = { ...selectedPolicy };
-      form.setFieldsValue(selectedPolicy);
+      const transformedPolicy: CancellationPolicyFormValues = {
+        id: selectedPolicy.id,
+        TransportPerforma: selectedPolicy.TransportPerforma || "",
+        CancilationPolcy: selectedPolicy.CancilationPolcy || "",
+        daysUntilHardDelete: selectedPolicy.daysUntilHardDelete || 45,
+      };
+      initialValues.current = transformedPolicy;
+      form.setFieldsValue(transformedPolicy);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedPolicy]);
+
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -80,13 +108,12 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
 
   const onFinish = async (values: CancellationPolicyFormValues) => {
     try {
+      setIsLoading(true);
       const policyData: CANCELLATIONPOLICY = {
-        id: viewMode === "edit" && selectedPolicy?.id ? selectedPolicy.id : "",
-        policyName: values.policyName,
-        policyDescription: values.description || "",
-        penaltyPercentage: values.penaltyPercentage,
-        daysBeforeCancellationAllowed: values.daysBeforeCancellationAllowed,
-        daysUntilHardDelete: 45, // you can adjust this default value as needed
+        id: values.id,
+        TransportPerforma: values.TransportPerforma,
+        CancilationPolcy: values.CancilationPolcy,
+        daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
@@ -99,9 +126,9 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
           },
           handleError
         );
-      } else if (selectedPolicy?.id) {
+      } else {
         await updateCancellationPolicy(
-          selectedPolicy.id,
+          values.id,
           policyData,
           () => {
             if (onSuccess) onSuccess();
@@ -112,11 +139,20 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
       }
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedPolicy) {
+      form.setFieldsValue(selectedPolicy);
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -136,92 +172,65 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
               closeedit();
               handleReset();
             }}
+            disabled={isLoading}
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="policyName"
-                label="Policy Name"
-                rules={[
-                  { required: true, message: "Please input policy name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter policy name" />
-              </Form.Item>
-
-              <Form.Item
-                name="penaltyPercentage"
-                label="Penalty Percentage (%)"
-                rules={[
-                  { required: true, message: "Please input penalty percentage!" },
-                  {
-                    type: "number",
-                    min: 0,
-                    max: 100,
-                    message: "Must be between 0 and 100",
-                  },
-                ]}
-              >
-                <InputNumber
-                  min={0}
-                  max={100}
-                  style={{ width: "100%" }}
-                  placeholder="Enter penalty percentage"
-                />
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="daysBeforeCancellationAllowed"
-                label="Days Before Cancellation Allowed"
-                rules={[
-                  { required: true, message: "Please input days allowed!" },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <InputNumber
-                  min={0}
-                  style={{ width: "100%" }}
-                  placeholder="Enter days allowed for cancellation"
-                />
-              </Form.Item>
-
-              <Form.Item name="description" label="Description">
-                <Input.TextArea rows={4} placeholder="Enter description" />
-              </Form.Item>
-
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
+        <Spin spinning={isLoading}>
+          <Form
+            form={form}
+            layout="vertical"
+            className="formcss"
+            onFinish={onFinish}
+          >
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  name="TransportPerforma"
+                  label="Transport Performa"
+                  rules={[
+                    { required: true, message: "Please select transport performa!" },
+                  ]}
                 >
-                  {viewMode === "new" ? "Submit" : "Update"}
-                </Button>
-                <Button htmlType="button" onClick={handleReset}>
-                  Reset
-                </Button>
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
+                  <Select
+                    // options={transportPerformaOptions}
+                    placeholder="Select transport performa"
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={12}>
+                <Form.Item name="CancilationPolcy" label="CancilationPolcy">
+                <Input placeholder="Enter Transmission type" />
+                </Form.Item>
+              </Col>
+            </Row>
+
+            <Row gutter={16}>
+              <Col span={12}>
+          
+              </Col>
+            </Row>
+
+            <Row>
+              <Col span={24}>
+                <Form.Item>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    style={{ marginRight: 8 }}
+                    loading={isLoading}
+                  >
+                    {viewMode === "new" ? "Submit" : "Update"}
+                  </Button>
+                  <Button htmlType="button" onClick={handleReset} disabled={isLoading}>
+                    Reset
+                  </Button>
+                </Form.Item>
+              </Col>
+            </Row>
+          </Form>
+        </Spin>
       </Card>
     </div>
   );

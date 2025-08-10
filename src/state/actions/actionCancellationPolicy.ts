@@ -2,10 +2,8 @@ import { CANCELLATIONPOLICY_ACTION_TYPES } from "../actiontypes";
 
 export interface CANCELLATIONPOLICY {
   id: string;
-  policyName: string;
-  policyDescription: string;
-  penaltyPercentage: number;
-  daysBeforeCancellationAllowed: number;
+  TransportPerforma: string;
+  CancilationPolcy: string;
   daysUntilHardDelete: number;
 }
 export interface CANCELLATIONPOLICY_STATE {

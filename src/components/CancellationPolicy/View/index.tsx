@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -33,20 +34,18 @@ import DetailCancellationPolicy from "../Detail";
 import Recovery from "../Recovery";
 import type { MenuProps } from "antd";
 
-// Original CancellationPolicy from your entities
 interface CancellationPolicy {
   id: string;
-  policyName: string;
-  policyDescription: string;
+  TransportPerforma: string;
+  CancilationPolcy: string;
+  daysUntilHardDelete: number;
 }
 
-// The form values type expected by CreateCancellationPolicy
 interface CancellationPolicyFormValues {
-  id?: string;
-  policyName: string;
-  description: string;
-  penaltyPercentage: number;
-  daysBeforeCancellationAllowed: number;
+  id: string;
+  TransportPerforma: string;
+  CancilationPolcy: string;
+  daysUntilHardDelete: number;
 }
 
 interface NotifyState {
@@ -85,6 +84,18 @@ interface CancellationPolicyProps {
     error: (error: any) => void
   ) => void;
 }
+
+const transportPerformaColors: Record<string, string> = {
+  Standard: "blue",
+  Express: "orange",
+  Premium: "gold",
+};
+
+const cancellationPolicyColors: Record<string, string> = {
+  Flexible: "green",
+  Moderate: "orange",
+  Strict: "red",
+};
 
 const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
   entities,
@@ -125,15 +136,13 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
 
-  // Map CancellationPolicy entity to CancellationPolicyFormValues for the form component
   const mapPolicyToFormValues = (
     policy: CancellationPolicy
   ): CancellationPolicyFormValues => ({
     id: policy.id,
-    policyName: policy.policyName,
-    description: policy.policyDescription || "",
-    penaltyPercentage: 0, // Set default or adjust as per your data
-    daysBeforeCancellationAllowed: 0, // Set default or adjust as per your data
+    TransportPerforma: policy.TransportPerforma,
+    CancilationPolcy: policy.CancilationPolcy,
+    daysUntilHardDelete: policy.daysUntilHardDelete,
   });
 
   const dataSource = activeIds
@@ -141,8 +150,8 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     .filter((policy) => {
       if (!searchQuery) return true;
       return (
-        policy.policyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        policy.policyDescription?.toLowerCase().includes(searchQuery.toLowerCase())
+        policy.TransportPerforma.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        policy.CancilationPolcy.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -174,8 +183,6 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
       setNotify((prev) => ({ ...prev, isOpen: false }));
     }
   }, [notify, api]);
-
-  // Rest of your export and print handlers (omitted here for brevity)...
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
@@ -238,16 +245,68 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     });
   };
 
-  const columns = [
+  const exportMenuItems: MenuProps['items'] = [
     {
-      title: "Policy Name",
-      dataIndex: "policyName",
-      key: "policyName",
+      key: 'pdf',
+      icon: <FilePdfOutlined />,
+      label: 'Export as PDF',
+      onClick: () => generatePDF(),
     },
     {
-      title: "Policy Description",
-      dataIndex: "policyDescription",
-      key: "policyDescription",
+      key: 'excel',
+      icon: <FileExcelOutlined />,
+      label: 'Export as Excel',
+      onClick: () => csvLinkRef.current?.link.click(),
+    },
+    {
+      key: 'print',
+      icon: <PrinterOutlined />,
+      label: 'Print',
+      onClick: () => window.print(),
+    },
+  ];
+
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    doc.text('Cancellation Policies', 14, 16);
+    autoTable(doc, {
+      head: [['Transport Performa', 'Cancellation Policy', 'Days Until Hard Delete']],
+      body: dataSource.map(policy => [
+        policy.TransportPerforma,
+        policy.CancilationPolcy,
+        policy.daysUntilHardDelete.toString(),
+      ]),
+      startY: 20,
+    });
+    doc.save('cancellation_policies.pdf');
+  };
+
+  const columns = [
+    {
+      title: "Transport Performa",
+      dataIndex: "TransportPerforma",
+      key: "TransportPerforma",
+      render: (value: string) => (
+        <Tag color={transportPerformaColors[value] || 'default'}>
+          {value}
+        </Tag>
+      ),
+    },
+    {
+      title: "Cancellation Policy",
+      dataIndex: "CancilationPolcy",
+      key: "CancilationPolcy",
+      render: (value: string) => (
+        <Tag color={cancellationPolicyColors[value] || 'default'}>
+          {value}
+        </Tag>
+      ),
+    },
+    {
+      title: "Days Until Hard Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (value: number) => `${value} days`,
     },
     {
       title: "Actions",
@@ -283,8 +342,6 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     onChange: (keys: React.Key[]) => setSelectedRowKeys(keys.map(String)),
   };
 
-  // exportMenuItems code omitted for brevity
-
   const onFetchAllSuccess = () => {};
   const onFetchAllError = (error: any) => {
     setNotify({
@@ -298,7 +355,34 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     <div className="appcontainer">
       {contextHolder}
 
-      {/* CSVLink and Modal omitted for brevity */}
+      <CSVLink
+        data={dataSource.map(policy => ({
+          'Transport Performa': policy.TransportPerforma,
+          'Cancellation Policy': policy.CancilationPolcy,
+          'Days Until Hard Delete': policy.daysUntilHardDelete,
+        }))}
+        filename="cancellation_policies.csv"
+        ref={csvLinkRef}
+        style={{ display: 'none' }}
+      />
+
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({
+            isOpen: false,
+            title: "",
+            subTitle: "",
+          })
+        }
+        okText="Confirm"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
 
       <Card
         title="Cancellation Policies"
@@ -311,7 +395,33 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
             />
           ) : (
             <Space>
-              {/* Export dropdown, Create Policy, Delete Selected, Trash button */}
+              <Dropdown menu={{ items: exportMenuItems }}>
+                <Button>
+                  Export <DownOutlined />
+                </Button>
+              </Dropdown>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => setViewMode("new")}
+              >
+                Create Policy
+              </Button>
+              {selectedRowKeys.length > 0 && (
+                <Button
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={showBulkDeleteConfirm}
+                >
+                  Delete Selected
+                </Button>
+              )}
+              <Button
+                icon={<RestOutlined />}
+                onClick={() => setViewMode("recover")}
+              >
+                Trash ({trashCount})
+              </Button>
             </Space>
           )
         }
@@ -319,7 +429,7 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by policy name or description"
+              placeholder="Search by transport performa or policy type"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -404,11 +514,11 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.CANCELLATION_POLICY_REDUCER.entities,
-  activeIds: state.CANCELLATION_POLICY_REDUCER.activeIds,
-  loading: state.CANCELLATION_POLICY_REDUCER.loading,
-  totalCount: state.CANCELLATION_POLICY_REDUCER.totalCount,
-  trashCount: state.CANCELLATION_POLICY_REDUCER.trashCount,
+  entities: state.CANCELLATIONPOLICY_REDUCER.entities,
+  activeIds: state.CANCELLATIONPOLICY_REDUCER.activeIds,
+  loading: state.CANCELLATIONPOLICY_REDUCER.loading,
+  totalCount: state.CANCELLATIONPOLICY_REDUCER.totalCount,
+  trashCount: state.CANCELLATIONPOLICY_REDUCER.trashCount,
 });
 
 const mapActionsToProps = {

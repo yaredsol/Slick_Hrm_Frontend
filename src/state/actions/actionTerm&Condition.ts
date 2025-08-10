@@ -2,10 +2,8 @@ import { TERM_AND_CONDITION_ACTION_TYPES } from "../actiontypes";
 
 export interface TERM_AND_CONDITION {
   id: string;
-  termName: string;
   description: string;
-  createdBy: string;
-  daysUntilHardDelete: number;
+   daysUntilHardDelete: number;
 }
 
 export interface TERM_AND_CONDITION_STATE {

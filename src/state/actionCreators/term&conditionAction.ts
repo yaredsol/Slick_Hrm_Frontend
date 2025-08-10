@@ -7,15 +7,22 @@ import { termAndConditionApi } from "./Api";
 type SuccessCallback = () => void;
 type ErrorCallback = (message: string) => void;
 
+interface ApiResponse<T> {
+  data: T;
+  message?: string;
+}
+
+interface PagedResponse<T> {
+  items: T[];
+  totalCount: number;
+}
+
 interface TrashCountResponse {
   count: number;
 }
 
 const getErrorMessage = (err: any): string =>
-  err?.response?.data?.message ||
-  err?.response?.data ||
-  err.message ||
-  "An unknown error occurred";
+  err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
 
 export const fetchAllTermAndConditions = (
   onSuccess: SuccessCallback,
@@ -307,6 +314,7 @@ export const termAndConditionActions = {
   fetchAll: fetchAllTermAndConditions,
   fetchTrash: fetchTrashTermAndConditions,
   fetch: fetchTermAndCondition,
+  fetchCount: fetchTermAndConditionCount,
   create: createTermAndCondition,
   update: updateTermAndCondition,
   delete: deleteTermAndCondition,

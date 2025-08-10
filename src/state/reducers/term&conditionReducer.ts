@@ -19,10 +19,8 @@ const initialState: TERM_AND_CONDITION_STATE = {
 
 const normalize = (data: any): TERM_AND_CONDITION => ({
   id: data.id,
-  termName: data.termName,
-  description: data.description,
-  createdBy: data.createdBy,
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  description: data.description || '',
+  daysUntilHardDelete: data.daysUntilHardDelete|| 45,
 });
 
 export const termAndConditionReducer = (
@@ -90,19 +88,22 @@ export const termAndConditionReducer = (
         lastUpdated: Date.now(),
       };
 
-    case TERM_AND_CONDITION_ACTION_TYPES.CREATE_TERM_AND_CONDITION:
-      const newItem = normalize(action.payload);
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          [newItem.id]: newItem,
-        },
-        activeIds: [...state.activeIds, newItem.id],
-        totalCount: state.totalCount + 1,
-        loading: false,
-        error: null,
-      };
+   case TERM_AND_CONDITION_ACTION_TYPES.CREATE_TERM_AND_CONDITION:
+  const newItem = {
+    ...normalize(action.payload),
+    description: action.payload.description || state.entities[action.payload.id]?.description || ''
+  };
+  return {
+    ...state,
+    entities: {
+      ...state.entities,
+      [newItem.id]: newItem,
+    },
+    activeIds: [...state.activeIds, newItem.id],
+    totalCount: state.totalCount + 1,
+    loading: false,
+    error: null,
+  };
 
     case TERM_AND_CONDITION_ACTION_TYPES.UPDATE_TERM_AND_CONDITION:
       const { id, updatedData } = action.payload;

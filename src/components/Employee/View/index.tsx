@@ -127,12 +127,15 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     .map((id) => ({ ...entities[id], id }))
     .filter((employee) => {
       if (!searchQuery) return true;
+      const searchTerm = searchQuery.toLowerCase();
       return (
-        employee.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        employee.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        employee.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        employee.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        employee.position.toLowerCase().includes(searchQuery.toLowerCase())
+        employee.firstName?.toLowerCase().includes(searchTerm) ||
+        employee.lastName?.toLowerCase().includes(searchTerm) ||
+        employee.email?.toLowerCase().includes(searchTerm) ||
+        employee.username?.toLowerCase().includes(searchTerm) ||
+        employee.position?.toLowerCase().includes(searchTerm) ||
+        employee.employmentIdNumber?.toLowerCase().includes(searchTerm) ||
+        employee.tinNumber?.toLowerCase().includes(searchTerm)
       );
     });
 
@@ -152,7 +155,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchEmployeeTrashCount]);
+  }, [request]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -169,11 +172,12 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Employees List", 14, 15);
-    const headers = [["Name", "Email", "Position", "Date of Birth"]];
+    const headers = [["Name", "Email", "Position", "Employment ID", "Date of Birth"]];
     const data = dataSource.map((item) => [
       `${item.firstName} ${item.lastName}`,
       item.email,
       item.position,
+      item.employmentIdNumber,
       formatDate(item.dateOfBirth),
     ]);
     autoTable(doc, {
@@ -217,6 +221,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
       `${item.firstName} ${item.lastName}`,
       item.email,
       item.position,
+      item.employmentIdNumber,
       formatDate(item.dateOfBirth),
     ]);
     const printContent = `
@@ -233,6 +238,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                 <th>Name</th>
                 <th>Email</th>
                 <th>Position</th>
+                <th>Employment ID</th>
                 <th>Date of Birth</th>
               </tr>
             </thead>
@@ -245,6 +251,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                   <td>${row[1]}</td>
                   <td>${row[2]}</td>
                   <td>${row[3]}</td>
+                  <td>${row[4]}</td>
                 </tr>
               `
                 )
@@ -284,6 +291,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     dateOfBirth: formatDate(item.dateOfBirth),
     employmentId: item.employmentIdNumber,
     tinNumber: item.tinNumber,
+    phoneNumber: item.phoneNumber,
   }));
 
   const csvHeaders = [
@@ -294,6 +302,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     { label: "Date of Birth", key: "dateOfBirth" },
     { label: "Employment ID", key: "employmentId" },
     { label: "TIN Number", key: "tinNumber" },
+    { label: "Phone Number", key: "phoneNumber" },
   ];
 
   const onSearch = (query: string) => {
@@ -383,13 +392,20 @@ const EmployeeList: React.FC<EmployeeProps> = ({
       title: "Email",
       dataIndex: "email",
       key: "email",
-      sorter: (a: Employee, b: Employee) => a.email.localeCompare(b.email),
+      sorter: (a: Employee, b: Employee) => (a.email || "").localeCompare(b.email || ""),
     },
     {
       title: "Position",
       dataIndex: "position",
       key: "position",
-      sorter: (a: Employee, b: Employee) => a.position.localeCompare(b.position),
+      sorter: (a: Employee, b: Employee) => (a.position || "").localeCompare(b.position || ""),
+    },
+    {
+      title: "Employment ID",
+      dataIndex: "employmentIdNumber",
+      key: "employmentIdNumber",
+      sorter: (a: Employee, b: Employee) => 
+        (a.employmentIdNumber || "").localeCompare(b.employmentIdNumber || ""),
     },
     {
       title: "Date of Birth",
@@ -541,7 +557,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by name, email, or position"
+              placeholder="Search by name, email, position, or ID"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}

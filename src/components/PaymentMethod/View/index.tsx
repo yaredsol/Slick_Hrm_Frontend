@@ -617,11 +617,11 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({
-  entities: state.PAYMENT_METHOD_REDUCER.entities,
-  activeIds: state.PAYMENT_METHOD_REDUCER.activeIds,
-  loading: state.PAYMENT_METHOD_REDUCER.loading,
-  totalCount: state.PAYMENT_METHOD_REDUCER.totalCount,
-  trashCount: state.PAYMENT_METHOD_REDUCER.trashCount,
+  entities: state.PAYMENTMETHOD_REDUCER.entities,
+  activeIds: state.PAYMENTMETHOD_REDUCER.activeIds,
+  loading: state.PAYMENTMETHOD_REDUCER.loading,
+  totalCount: state.PAYMENTMETHOD_REDUCER.totalCount,
+  trashCount: state.PAYMENTMETHOD_REDUCER.trashCount,
 });
 
 const mapActionsToProps = {

@@ -1,23 +1,13 @@
 import React, { useEffect, useRef } from "react";
-import {
-  Button,
-  Card,
-  Form,
-  Input,
-  notification,
-  Row,
-  Col,
-} from "antd";
+import { Button, Card, Form, Input, notification, Row, Col } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/term&conditionAction";
 import { TERM_AND_CONDITION } from "../../../state/actions/actionTerm&Condition";
+import * as termAndConditionActions from "../../../state/actionCreators/term&conditionAction";
 
 interface TermAndConditionFormValues {
-  id?: string;
-  termName: string;
+  id: string;
   description: string;
-  createdBy: string;
   daysUntilHardDelete: number;
 }
 
@@ -40,9 +30,8 @@ interface CreateTermAndConditionProps {
 }
 
 const initialFieldValues: TermAndConditionFormValues = {
-  termName: "",
+  id: "",
   description: "",
-  createdBy: "",
   daysUntilHardDelete: 45,
 };
 
@@ -58,15 +47,29 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<TermAndConditionFormValues>(initialFieldValues);
 
+  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedTermAndCondition) {
-      initialValues.current = { ...selectedTermAndCondition };
-      form.setFieldsValue(selectedTermAndCondition);
+      const editValues = {
+        id: selectedTermAndCondition?.id,
+        description: selectedTermAndCondition.description,
+        daysUntilHardDelete: selectedTermAndCondition.daysUntilHardDelete,
+      };
+      initialValues.current = editValues;
+      form.setFieldsValue(editValues);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedTermAndCondition]);
+
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -79,33 +82,24 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
 
   const onFinish = async (values: TermAndConditionFormValues) => {
     try {
-      const data: TERM_AND_CONDITION = {
-        id:
-          viewMode === "edit" && selectedTermAndCondition?.id
-            ? selectedTermAndCondition.id
-            : "",
-        termName: values.termName,
-        description: values.description || "",
-        createdBy: values.createdBy,
+      const termAndConditionData: TERM_AND_CONDITION = {
+        id: values.id,
+        description: values.description,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
-        await createTermAndCondition(
-          data,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-          },
-          handleError
-        );
-      } else if (selectedTermAndCondition?.id) {
+        await createTermAndCondition(termAndConditionData, () => {
+          onSuccess?.();
+          closeedit();
+          form.resetFields();
+        }, handleError);
+      } else {
         await updateTermAndCondition(
-          selectedTermAndCondition.id,
-          data,
+          values.id,
+          termAndConditionData,
           () => {
-            if (onSuccess) onSuccess();
+            onSuccess?.();
             closeedit();
           },
           handleError
@@ -117,7 +111,17 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedTermAndCondition) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedTermAndCondition.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -125,9 +129,7 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
       {contextHolder}
       <Card
         title={
-          viewMode === "new"
-            ? "Create Term and Condition"
-            : "Update Term and Condition"
+          viewMode === "new" ? "Create Term & Condition" : "Update Term & Condition"
         }
         extra={
           <Button
@@ -145,67 +147,26 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
           layout="vertical"
           className="formcss"
           onFinish={onFinish}
+          initialValues={initialValues.current}
         >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="termName"
-                label="Term Name"
-                rules={[
-                  { required: true, message: "Please input term name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter term name" />
-              </Form.Item>
+          {/* Hidden ID field - required but not visible to users */}
+          <Form.Item name="id" hidden>
+            <Input type="hidden" />
+          </Form.Item>
 
+          <Row gutter={16}>
+            <Col span={24}>
               <Form.Item
-                name="createdBy"
-                label="Created By"
-                rules={[
-                  { required: true, message: "Please input creator name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
+                name="description"
+                label="Description"
+                rules={[{ required: true, message: "Please enter description!" }]}
               >
-                <Input placeholder="Enter creator name" />
+                <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
             </Col>
-
             <Col span={12}>
-              <Form.Item name="description" label="Description">
-                <Input.TextArea
-                  rows={4}
-                  placeholder="Enter description"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter days until hard delete!",
-                  },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input
-                  type="number"
-                  placeholder="Enter days until hard delete"
-                />
-              </Form.Item>
-
+            </Col>
+            <Col span={24}>
               <Form.Item>
                 <Button
                   type="primary"
@@ -228,12 +189,9 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
 
 const mapStateToProps = (state: any) => ({});
 
-const mapActionsToProps = {
-  createTermAndCondition: actionCreators.createTermAndCondition,
-  updateTermAndCondition: actionCreators.updateTermAndCondition,
+const mapDispatchToProps = {
+  createTermAndCondition: termAndConditionActions.createTermAndCondition,
+  updateTermAndCondition: termAndConditionActions.updateTermAndCondition,
 };
 
-export default connect(
-  mapStateToProps,
-  mapActionsToProps
-)(CreateTermAndCondition);
+export default connect(mapStateToProps, mapDispatchToProps)(CreateTermAndCondition);

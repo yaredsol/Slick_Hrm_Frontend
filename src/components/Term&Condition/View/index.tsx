@@ -26,36 +26,17 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateTermAndCondition from "../Create";
-import Recovery from "../Recovery";
+import TermAndConditionRecovery from "../Recovery";
 import DetailTermAndCondition from "../Detail";
 import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-import { TERM_AND_CONDITION } from "../../../state/actions/actionTerm&Condition";
 
-interface TermAndConditionProps {
-  entities: Record<string, TERM_AND_CONDITION>;
-  activeIds: string[];
-  loading: boolean;
-  totalCount: number;
-  trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
-  fetchAllTermAndConditions: (
-    success: () => void,
-    error: (error: any) => void,
-    request: CollectionQuery
-  ) => void;
-  Delete: (
-    id: string,
-    success: () => void,
-    error: (error: any) => void
-  ) => void;
-  multiSoftDeleteTermAndConditions: (
-    ids: string[],
-    success: () => void,
-    error: (error: any) => void
-  ) => void;
+interface TermAndCondition {
+  id: string;
+  description: string;
+  daysUntilHardDelete: number;
 }
 
 interface NotifyState {
@@ -71,15 +52,42 @@ interface ConfirmDialog {
   onConfirm?: () => void;
 }
 
-const TermAndCondition: React.FC<TermAndConditionProps> = ({
+interface TermAndConditionProps {
+  entities: Record<string, TermAndCondition>;
+  activeIds: string[];
+  loading: boolean;
+  totalCount: number;
+  trashCount: number;
+  fetchTermAndConditionTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
+  fetchAllTermAndConditions: (
+    success: () => void,
+    error: (error: any) => void,
+    request: CollectionQuery
+  ) => void;
+  deleteTermAndCondition: (
+    id: string,
+    success: () => void,
+    error: (error: any) => void
+  ) => void;
+  multiSoftDeleteTermAndConditions: (
+    ids: string[],
+    success: () => void,
+    error: (error: any) => void
+  ) => void;
+}
+
+const TermAndConditionList: React.FC<TermAndConditionProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
+  fetchTermAndConditionTrashCount,
   trashCount,
   fetchAllTermAndConditions,
-  Delete,
+  deleteTermAndCondition,
   multiSoftDeleteTermAndConditions,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -87,16 +95,14 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
   const [viewMode, setViewMode] = useState<
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
-  const [selectedTerm, setSelectedTerm] = useState<TERM_AND_CONDITION | null>(
-    null
-  );
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [selectedTermAndCondition, setSelectedTermAndCondition] = useState<TermAndCondition | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
     filters: [],
   });
-  const [searchQuery, setSearchQuery] = useState("");
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
     message: "",
@@ -107,22 +113,20 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
     title: "",
     subTitle: "",
   });
+  const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((item) => {
+    .filter((term) => {
       if (!searchQuery) return true;
-      return (
-        item.termName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return term.description?.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
     fetchAllTermAndConditions(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
+    fetchTermAndConditionTrashCount(
       () => {},
       (error) => {
         setNotify({
@@ -136,7 +140,7 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, fetchTermAndConditionTrashCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -152,9 +156,9 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Terms and Conditions", 14, 15);
-    const headers = [["Term Name", "Description"]];
-    const data = dataSource.map((item) => [item.termName, item.description]);
+    doc.text("Terms & Conditions List", 14, 15);
+    const headers = [["Description"]];
+    const data = dataSource.map((item) => [item.description]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -171,7 +175,7 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
         overflow: "linebreak",
       },
     });
-    doc.save("terms-and-conditions.pdf");
+    doc.save("terms-and-conditions-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -182,60 +186,73 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-      <style>
-        body { margin: 0; font-family: Arial; }
-        h1 { text-align: center; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; }
-        th { background-color: #f2f2f2; }
-      </style>
-    `;
-    const rows = dataSource
-      .map(
-        (item) => `
-      <tr>
-        <td>${item.termName}</td>
-        <td>${item.description}</td>
-      </tr>`
-      )
-      .join("");
-    const html = `
-      <html>
-        <head>
-          <title>Terms and Conditions</title>
-          ${printStyles}
-        </head>
-        <body>
-          <h1>Terms and Conditions</h1>
-          <table>
-            <thead>
+    <style>
+      @page { size: auto; margin: 5mm; }
+      body { margin: 0; padding: 20px; }
+      h1 { text-align: center; margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #f2f2f2; font-weight: bold; }
+      .no-print { display: none; }
+    </style>
+  `;
+    const currentData = dataSource.map((item) => [item.description]);
+    const printContent = `
+    <html>
+      <head>
+        <title>Terms & Conditions List</title>
+        ${printStyles}
+      </head>
+      <body>
+        <h1>Terms & Conditions List</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${currentData
+              .map(
+                (row) => `
               <tr>
-                <th>Term Name</th>
-                <th>Description</th>
+                <td>${row[0] || '-'}</td>
               </tr>
-            </thead>
-            <tbody>
-              ${rows}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.write(html);
-      win.document.close();
-      win.print();
-    }
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `;
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 300);
+    };
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
   };
 
   const csvData = dataSource.map((item) => ({
-    termName: item.termName,
     description: item.description,
   }));
 
   const csvHeaders = [
-    { label: "Term Name", key: "termName" },
     { label: "Description", key: "description" },
   ];
 
@@ -247,99 +264,103 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Term and Condition deleted successfully!",
+      message: "Success Alert: Term & Condition is successfully Deleted!",
       type: "success",
     });
   };
 
-  const DeleteError = (error: any) => {
+  const deleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to delete term and condition",
+      message: action?.message || "Failed to delete term & condition",
       type: "error",
     });
   };
 
   const onDelete = (id: string) => {
-    Delete(id, DeleteSuccess, DeleteError);
+    setConfirmDialog({
+      isOpen: false,
+      title: "",
+      subTitle: "",
+    });
+    deleteTermAndCondition(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
     if (selectedRowKeys.length === 0) return;
-    multiSoftDeleteTermAndConditions(
-      selectedRowKeys,
-      DeleteSuccess,
-      DeleteError
-    );
+    setConfirmDialog({
+      isOpen: false,
+      title: "",
+      subTitle: "",
+    });
+    multiSoftDeleteTermAndConditions(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this term?",
+      title: "Are you sure you want to delete this term & condition?",
       subTitle:
-        "The data will be in trash for 45 Days and can be restored.",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
     });
   };
 
   const showBulkDeleteConfirm = () => {
+    if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} terms?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected terms & conditions?`,
       subTitle:
-        "The data will be in trash for 45 Days and can be restored.",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
     });
   };
 
   const onFetchAllSuccess = () => {};
+
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch terms and conditions",
+      message: error?.message || "Failed to fetch terms & conditions",
       type: "error",
     });
   };
 
   const columns = [
     {
-      title: "Term Name",
-      dataIndex: "termName",
-      key: "termName",
-      sorter: (a: TERM_AND_CONDITION, b: TERM_AND_CONDITION) =>
-        a.termName.localeCompare(b.termName),
-    },
-    {
       title: "Description",
       dataIndex: "description",
       key: "description",
-      sorter: (a: TERM_AND_CONDITION, b: TERM_AND_CONDITION) =>
-        a.description.localeCompare(b.description),
+      render: (text: string) => text || "-",
+      sorter: (a: TermAndCondition, b: TermAndCondition) =>
+        (a.description || "").localeCompare(b.description || ""),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: TERM_AND_CONDITION) => (
+      render: (_: any, record: TermAndCondition) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
-            onClick={() => {
-              setSelectedTerm(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedTermAndCondition(record);
               setViewMode("edit");
             }}
           />
           <Button
             type="text"
             icon={<InfoCircleOutlined />}
-            onClick={() => {
-              setSelectedTerm(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedTermAndCondition(record);
               setViewMode("detail");
             }}
           />
@@ -347,15 +368,18 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
             type="text"
             danger
             icon={<DeleteOutlined />}
-            onClick={() => showDeleteConfirm(record.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              showDeleteConfirm(record.id);
+            }}
           />
         </Space>
       ),
     },
   ];
 
-  const onSelectChange = (keys: React.Key[]) => {
-    setSelectedRowKeys(keys.map(String));
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
 
   const rowSelection = {
@@ -392,7 +416,8 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="terms-and-conditions.csv"
+        filename="terms-and-conditions-list.csv"
+        className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
       />
@@ -412,7 +437,7 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
       </Modal>
 
       <Card
-        title="Terms and Conditions"
+        title="Terms & Conditions"
         extra={
           viewMode !== "list" ? (
             <Button
@@ -431,11 +456,11 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedTerm(null);
+                  setSelectedTermAndCondition(null);
                   setViewMode("new");
                 }}
               >
-                Create Term
+                Create Term & Condition
               </Button>
               {selectedRowKeys.length > 0 && (
                 <Button type="primary" danger onClick={showBulkDeleteConfirm}>
@@ -445,9 +470,11 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
               <Button
                 type="primary"
                 icon={<RestOutlined />}
-                onClick={() => setViewMode("recover")}
+                onClick={() => {
+                  setViewMode("recover");
+                }}
               >
-                Trash ({trashCount ?? 0})
+                Trash({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -456,41 +483,43 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by term name or description"
+              placeholder="Search by description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
               allowClear
             />
-            <Table
-              loading={loading}
-              rowKey="id"
-              dataSource={dataSource}
-              columns={columns}
-              pagination={{
-                current: pageNumber,
-                pageSize,
-                total: totalCount,
-                onChange: (page, size) => {
-                  setPageNumber(page);
-                  setPageSize(size);
-                  setRequest((prev) => ({
-                    ...prev,
-                    pageNumber: page,
-                    pageSize: size,
-                  }));
-                },
-                showTotal: (total, range) =>
-                  `${range[0]}-${range[1]} of ${total} terms`,
-                showSizeChanger: true,
-                pageSizeOptions: ["10", "20", "50", "100"],
-              }}
-              rowSelection={rowSelection}
-              locale={{ emptyText: "No terms found" }}
-            />
+            <div ref={tableRef}>
+              <Table
+                loading={loading}
+                rowKey="id"
+                size="small"
+                dataSource={dataSource}
+                columns={columns}
+                pagination={{
+                  current: pageNumber,
+                  pageSize: pageSize,
+                  total: totalCount,
+                  showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} terms & conditions`,
+                  onChange: (page, size) => {
+                    setPageNumber(page);
+                    setPageSize(size);
+                    setRequest((prev) => ({
+                      ...prev,
+                      pageNumber: page,
+                      pageSize: size,
+                    }));
+                  },
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                }}
+                rowSelection={rowSelection}
+                locale={{ emptyText: "No terms & conditions found" }}
+              />
+            </div>
           </>
         )}
-
         {viewMode === "new" && (
           <CreateTermAndCondition
             closeedit={() => setViewMode("list")}
@@ -499,39 +528,39 @@ const TermAndCondition: React.FC<TermAndConditionProps> = ({
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Term created successfully!",
+                message: "Term & condition created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "edit" && selectedTerm && (
+        {viewMode === "edit" && selectedTermAndCondition && (
           <CreateTermAndCondition
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedTermAndCondition={selectedTerm}
+            selectedTermAndCondition={selectedTermAndCondition}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Term updated successfully!",
+                message: "Term & condition updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "detail" && selectedTerm && (
+        {viewMode === "detail" && selectedTermAndCondition && (
           <DetailTermAndCondition
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedTermAndCondition={selectedTerm}
+            selectedTermAndCondition={selectedTermAndCondition}
           />
         )}
         {viewMode === "recover" && (
-          <Recovery
+          <TermAndConditionRecovery
             closeedit={() => setViewMode("list")}
-            viewMode="recover"
-            onSuccess={() => refreshData()}
+            onSuccess={() => {
+              refreshData();
+            }}
           />
         )}
       </Card>
@@ -547,12 +576,11 @@ const mapStateToProps = (state: any) => ({
   trashCount: state.TERM_AND_CONDITION_REDUCER.trashCount,
 });
 
-const mapDispatchToProps = {
+const mapActionsToProps = {
   fetchAllTermAndConditions: actionCreators.fetchAllTermAndConditions,
-  Delete: actionCreators.deleteTermAndCondition,
-  multiSoftDeleteTermAndConditions:
-    actionCreators.multiSoftDeleteTermAndConditions,
-  fetchCount: actionCreators.fetchTermAndConditionCount,
+  deleteTermAndCondition: actionCreators.deleteTermAndCondition,
+  multiSoftDeleteTermAndConditions: actionCreators.multiSoftDeleteTermAndConditions,
+  fetchTermAndConditionTrashCount: actionCreators.fetchTermAndConditionCount,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(TermAndCondition);
+export default connect(mapStateToProps, mapActionsToProps)(TermAndConditionList);

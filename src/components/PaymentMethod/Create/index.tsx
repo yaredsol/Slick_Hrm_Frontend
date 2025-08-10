@@ -39,16 +39,16 @@ const initialFieldValues: PaymentMethodFormValues = {
   paymentType: "",
   processingFee: 0,
   isActive: true,
-    daysUntilHardDelete: 0,
+  daysUntilHardDelete: 0,
 };
 
-const paymentTypes = [
-  { value: "credit_card", label: "Credit Card" },
-  { value: "debit_card", label: "Debit Card" },
-  { value: "bank_transfer", label: "Bank Transfer" },
-  { value: "digital_wallet", label: "Digital Wallet" },
-  { value: "other", label: "Other" },
-];
+// const paymentTypes = [
+//   { value: "credit_card", label: "Credit Card" },
+//   { value: "debit_card", label: "Debit Card" },
+//   { value: "bank_transfer", label: "Bank Transfer" },
+//   { value: "digital_wallet", label: "Digital Wallet" },
+//   { value: "other", label: "Other" },
+// ];
 
 const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
   viewMode = "new",
@@ -167,24 +167,14 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
                   { required: true, message: "Please select payment type!" },
                 ]}
               >
-                <Select placeholder="Select payment type" options={paymentTypes} />
+                <Input placeholder="Enter payment type" />
               </Form.Item>
-                                  <Form.Item
-                      name="daysUntilHardDelete"
-                      label="Days Until Hard Delete"
-                      rules={[{ required: true, message: "Please input days until hard delete!" }]}
-                    >
-                      <Input type="number" placeholder="Enter days until hard delete" />
-                    </Form.Item>
-
-
               <Form.Item
                 name="processingFee"
-                label="Processing Fee (%)"
+                label="Processing Fee"
                 rules={[
                   { required: true, message: "Please input processing fee!" },
                   {
-                    type: "number",
                     min: 0,
                     max: 100,
                     message: "Must be between 0 and 100!"
@@ -208,6 +198,7 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
                 <Select placeholder="Select status">
                   <Select.Option value={true}>Active</Select.Option>
                   <Select.Option value={false}>Inactive</Select.Option>
+                  <Select.Option value={false}>Pending</Select.Option>
                 </Select>
               </Form.Item>
 

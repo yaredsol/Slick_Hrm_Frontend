@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
-import {
-  CloseCircleOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
-import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import * as actionCreators from "../../../state/actionCreators/term&conditionAction";
-import { TERM_AND_CONDITION } from "../../../state/actions/actionTerm&Condition";
+import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
+import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
+import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface TermAndCondition extends TERM_AND_CONDITION {}
+interface TermAndCondition {
+  id: string;
+  description: string;
+  daysUntilHardDelete: number;
+  [key: string]: any;
+}
 
 type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
@@ -40,13 +41,15 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchTermAndConditionTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
-  viewMode: string;
 }
 
 interface StateProps {
@@ -64,7 +67,7 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const RecoveryTermAndCondition: React.FC<Props> = ({
+const TermAndConditionRecovery: React.FC<Props> = ({
   termAndConditionTrashState = [],
   loading = false,
   total = 0,
@@ -73,7 +76,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
   multiRecoverTermAndConditions,
   multiHardDeleteTermAndConditions,
   singleHardDeleteTermAndCondition,
-  fetchTrashCount,
+  fetchTermAndConditionTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -94,10 +97,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
     subTitle: "",
   });
 
-  const showNotification = (
-    type: "success" | "error",
-    message: string
-  ) => {
+  const showNotification = (type: "success" | "error", message: string) => {
     api[type]({
       message: type === "success" ? "Success" : "Error",
       description: message,
@@ -105,11 +105,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
   };
 
   const onSearch = (query: string) => {
-    setRequest((prev) => ({
-      ...prev,
-      search: query,
-      pageNumber: 1,
-    }));
+    setRequest((prev) => ({ ...prev, search: query, pageNumber: 1 }));
     setPageNumber(1);
   };
 
@@ -118,13 +114,13 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
-        showNotification("error", error || "Failed to fetch trash.");
+        showNotification("error", error || "Failed to fetch trash");
       },
       request
     );
-    fetchTrashCount(
+    fetchTermAndConditionTrashCount(
       () => {},
-      (error) => showNotification("error", error || "Failed to fetch count.")
+      (error) => showNotification("error", error || "Failed to fetch count")
     );
   };
 
@@ -135,7 +131,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
-      showNotification("error", "Invalid term ID");
+      showNotification("error", "Invalid term & condition ID");
       return;
     }
     setRecoveryLoading(id);
@@ -143,13 +139,13 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Term recovered successfully!");
+        showNotification("success", "Term & condition recovered successfully!");
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover term.");
+        showNotification("error", error || "Failed to recover term & condition");
       }
     );
   };
@@ -158,30 +154,22 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this term?",
+      subTitle: "Are you sure you want to permanently delete this term & condition?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteTermAndCondition(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification("success", "Term permanently deleted!");
+            showNotification("success", "Term & condition permanently deleted!");
             refreshData();
             onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete term.");
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            showNotification("error", error || "Failed to delete term & condition");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
@@ -190,37 +178,29 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No terms selected.");
+      showNotification("error", "No terms & conditions selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} terms?`,
+      subTitle: `Recover ${selectedRowKeys.length} terms & conditions?`,
       onConfirm: () => {
         setIsLoading(true);
         multiRecoverTermAndConditions(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Terms recovered successfully!");
+            showNotification("success", "Terms & conditions recovered successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover terms.");
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            showNotification("error", error || "Failed to recover terms & conditions");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
@@ -228,38 +208,26 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
   };
 
   const handleBulkDelete = () => {
-    if (selectedRowKeys.length === 0) {
-      showNotification("error", "No terms selected.");
-      return;
-    }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} terms?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} terms & conditions?`,
       onConfirm: () => {
         setIsLoading(true);
         multiHardDeleteTermAndConditions(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Terms deleted successfully!");
+            showNotification("success", "Terms & conditions deleted successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete terms.");
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            showNotification("error", error || "Failed to delete terms & conditions");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
@@ -268,18 +236,12 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Term Name",
-      dataIndex: "termName",
-      key: "termName",
+      title: "Description",
+      dataIndex: "description",
+      key: "description",
+      render: (text: string) => text || "-",
       sorter: (a: TermAndCondition, b: TermAndCondition) =>
-        (a.termName || "").localeCompare(b.termName || ""),
-    },
-    {
-      title: "Created By",
-      dataIndex: "createdBy",
-      key: "createdBy",
-      sorter: (a: TermAndCondition, b: TermAndCondition) =>
-        (a.createdBy || "").localeCompare(b.createdBy || ""),
+        (a.description || "").localeCompare(b.description || ""),
     },
     {
       title: "Remaining Time",
@@ -347,7 +309,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
       </Modal>
 
       <Card
-        title="Term and Condition Trash"
+        title="Term & Condition Trash"
         extra={
           <a onClick={closeedit}>
             <CloseCircleOutlined />
@@ -377,7 +339,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search terms"
+            placeholder="Search terms & conditions"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
             style={{ width: 200 }}
@@ -399,7 +361,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} trashed terms`,
+              `${range[0]}-${range[1]} of ${total} Trashed terms & conditions`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
@@ -410,7 +372,7 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No trashed terms found." }}
+          locale={{ emptyText: "No terms & conditions in Trash found" }}
         />
       </Card>
     </div>
@@ -418,31 +380,24 @@ const RecoveryTermAndCondition: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  termAndConditionTrashState: state.TERM_AND_CONDITION_REDUCER.trashIds.map(
-    (id: string) => ({
-      ...state.TERM_AND_CONDITION_REDUCER.trash[id],
-      key: id,
-    })
-  ),
+  termAndConditionTrashState: state.TERM_AND_CONDITION_REDUCER.trashIds.map((id: string) => ({
+    ...state.TERM_AND_CONDITION_REDUCER.trash[id],
+    key: id,
+  })),
   loading: state.TERM_AND_CONDITION_REDUCER.loading,
   total: state.TERM_AND_CONDITION_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashTermAndConditions:
-    actionCreators.fetchTrashTermAndConditions,
-  singleRecoverTermAndCondition:
-    actionCreators.singleRecoverTermAndCondition,
-  multiRecoverTermAndConditions:
-    actionCreators.multiRecoverTermAndConditions,
-  multiHardDeleteTermAndConditions:
-    actionCreators.multiHardDeleteTermAndConditions,
-  singleHardDeleteTermAndCondition:
-    actionCreators.singleHardDeleteTermAndCondition,
-  fetchTrashCount: actionCreators.fetchTermAndConditionCount,
+  fetchTrashTermAndConditions: actionCreators.fetchTrashTermAndConditions,
+  singleRecoverTermAndCondition: actionCreators.singleRecoverTermAndCondition,
+  multiRecoverTermAndConditions: actionCreators.multiRecoverTermAndConditions,
+  multiHardDeleteTermAndConditions: actionCreators.multiHardDeleteTermAndConditions,
+  singleHardDeleteTermAndCondition: actionCreators.singleHardDeleteTermAndCondition,
+  fetchTermAndConditionTrashCount: actionCreators.fetchTermAndConditionCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(RecoveryTermAndCondition);
+)(TermAndConditionRecovery);

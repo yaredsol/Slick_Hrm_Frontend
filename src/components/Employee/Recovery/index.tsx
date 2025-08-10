@@ -13,11 +13,15 @@ interface Employee {
   firstName: string;
   lastName: string;
   email: string;
+  phoneNumber: string;
   username: string;
   position: string;
-  branchId: string;
-  daysUntilHardDelete?: number;
+  companyid: string;
+  roleid: string;
   dateOfBirth: string;
+  employmentIdNumber: string;
+  tinNumber: string;
+  daysUntilHardDelete?: number;
   [key: string]: any;
 }
 
@@ -270,6 +274,13 @@ const EmployeeRecovery: React.FC<Props> = ({
       key: "position",
       sorter: (a: Employee, b: Employee) =>
         (a.position || "").localeCompare(b.position || ""),
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+      sorter: (a: Employee, b: Employee) =>
+        (a.email || "").localeCompare(b.email || ""),
     },
     {
       title: "Date of Birth",

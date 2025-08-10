@@ -1,14 +1,25 @@
 import React, { useState } from "react";
-import { Card, Col, Row, Input, InputNumber } from "antd";
+import { Card, Col, Row, Input, InputNumber, Select } from "antd";
 import { connect } from "react-redux";
 
 interface CancellationPolicyDetail {
   id: string;
-  policyName: string;
-  description?: string;
-  penaltyPercentage: number;
-  daysBeforeCancellationAllowed: number;
+  TransportPerforma: string;
+  CancilationPolcy: string;
+  daysUntilHardDelete: number;
 }
+
+const transportPerformaOptions = [
+  { value: "Standard", label: "Standard" },
+  { value: "Express", label: "Express" },
+  { value: "Premium", label: "Premium" },
+];
+
+const cancellationPolicyOptions = [
+  { value: "Flexible", label: "Flexible" },
+  { value: "Moderate", label: "Moderate" },
+  { value: "Strict", label: "Strict" },
+];
 
 const DetailCancellationPolicy = (props: any) => {
   const [selectedPolicy] = useState<CancellationPolicyDetail>(props.selectedPolicy);
@@ -20,32 +31,13 @@ const DetailCancellationPolicy = (props: any) => {
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Policy Name
+                Transport Performa
               </label>
-              <Input
-                value={selectedPolicy.policyName}
-                readOnly
-                bordered={true}
-                style={{
-                  background: "#f5f5f5",
-                  color: "rgba(0, 0, 0, 0.85)",
-                }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Penalty Percentage (%)
-              </label>
-              <InputNumber
-                value={selectedPolicy.penaltyPercentage}
-                readOnly
-                bordered={true}
-                style={{
-                  width: "100%",
-                  background: "#f5f5f5",
-                  color: "rgba(0, 0, 0, 0.85)",
-                }}
+              <Select
+                value={selectedPolicy.TransportPerforma}
+                options={transportPerformaOptions}
+                style={{ width: "100%" }}
+                disabled
               />
             </div>
           </Col>
@@ -53,12 +45,27 @@ const DetailCancellationPolicy = (props: any) => {
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Days Before Cancellation Allowed
+                Cancellation Policy
+              </label>
+              <Select
+                value={selectedPolicy.CancilationPolcy}
+                options={cancellationPolicyOptions}
+                style={{ width: "100%" }}
+                disabled
+              />
+            </div>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={12}>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Days Until Hard Delete
               </label>
               <InputNumber
-                value={selectedPolicy.daysBeforeCancellationAllowed}
+                value={selectedPolicy.daysUntilHardDelete}
                 readOnly
-                bordered={true}
                 style={{
                   width: "100%",
                   background: "#f5f5f5",
@@ -66,20 +73,6 @@ const DetailCancellationPolicy = (props: any) => {
                 }}
               />
             </div>
-
-            <label style={{ display: "block", marginBottom: 4 }}>
-              Description
-            </label>
-            <Input.TextArea
-              rows={4}
-              value={selectedPolicy.description}
-              readOnly
-              bordered={true}
-              style={{
-                background: "#f5f5f5",
-                color: "rgba(0, 0, 0, 0.85)",
-              }}
-            />
           </Col>
         </Row>
       </Card>

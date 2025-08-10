@@ -8,14 +8,18 @@ const { Text } = Typography;
 
 interface DetailEmployeeProps {
   selectedEmployee: EMPLOYEE;
-  branchName: string;
-  branchOptions: { value: string; label: string }[];
+  companyName: string;
+  roleName: string;
+  companyOptions: { value: string; label: string }[];
+  roleOptions: { value: string; label: string }[];
 }
 
 const DetailEmployee: React.FC<DetailEmployeeProps> = ({
   selectedEmployee,
-  branchName,
-  branchOptions,
+  companyName,
+  roleName,
+  companyOptions,
+  roleOptions,
 }) => {
   const formatDate = (dateString: string) => {
     return dateString ? dayjs(dateString).format("YYYY-MM-DD") : "N/A";
@@ -112,11 +116,23 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Branch
+                Company
               </label>
               <AutoComplete
-                options={branchOptions}
-                value={branchName}
+                options={companyOptions}
+                value={companyName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Role
+              </label>
+              <AutoComplete
+                options={roleOptions}
+                value={roleName}
                 disabled
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
@@ -155,19 +171,33 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
 const mapStateToProps = (state: any, ownProps: any) => {
   const selectedEmployee: EMPLOYEE = ownProps.selectedEmployee;
 
-  const branchEntities = state.branch?.entities || {};
-  const branch = branchEntities[selectedEmployee.branchId];
-  const branchName = branch ? branch.branchName : "Unknown Branch";
+  // Get company name
+  const companyEntities = state.company?.entities || {};
+  const company = companyEntities[selectedEmployee.companyid];
+  const companyName = company ? company.name : "Unknown Company";
 
-  const branchOptions = Object.values(branchEntities).map((branch: any) => ({
-    value: branch.id,
-    label: branch.branchName,
+  // Get role name
+  const roleEntities = state.role?.entities || {};
+  const role = roleEntities[selectedEmployee.roleid];
+  const roleName = role ? role.name : "Unknown Role";
+
+  // Prepare options for dropdowns
+  const companyOptions = Object.values(companyEntities).map((company: any) => ({
+    value: company.id,
+    label: company.name,
+  }));
+
+  const roleOptions = Object.values(roleEntities).map((role: any) => ({
+    value: role.id,
+    label: role.name,
   }));
 
   return {
     selectedEmployee,
-    branchName,
-    branchOptions,
+    companyName,
+    roleName,
+    companyOptions,
+    roleOptions,
   };
 };
 

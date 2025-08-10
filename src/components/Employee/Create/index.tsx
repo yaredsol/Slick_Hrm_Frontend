@@ -7,20 +7,22 @@ import {
   notification,
   Row,
   Col,
-  AutoComplete,
   Spin,
   DatePicker,
-  Select,
   Typography,
+  AutoComplete,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/employeeAction";
 import { EMPLOYEE } from "../../../state/actions/actionEmployee";
-import * as actionBranchCreators from "../../../state/actionCreators/branchActions";
+import * as actioncompanyCreators from "../../../state/actionCreators/companyActions";
+import * as actionroleCreators from "../../../state/actionCreators/roleActions";
 import dayjs from "dayjs";
 
 const { Text } = Typography;
+
+type ErrorCallback = (error: any) => void;
 
 interface EmployeeFormValues {
   id: string;
@@ -33,7 +35,8 @@ interface EmployeeFormValues {
   username: string;
   dateOfBirth: string;
   position: string;
-  branchId: string;
+  companyid: string;
+  roleid: string;
   employmentIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
@@ -47,18 +50,27 @@ interface CreateEmployeeProps {
   createEmployee?: (
     data: EMPLOYEE,
     onSuccess: () => void,
-    onError: (error: any) => void
+    onError: ErrorCallback
   ) => Promise<void>;
   updateEmployee?: (
     id: string,
     data: Partial<EMPLOYEE>,
     onSuccess: () => void,
-    onError: (error: any) => void
+    onError: ErrorCallback
   ) => Promise<void>;
-  fetchBranches?: (
-    onSuccess: (data: any) => void,
-    onError: (error: any) => void
+  fetchCompany: (
+    onSuccess: () => void,
+    onError: ErrorCallback,
+    request?: any
   ) => Promise<void>;
+  fetchRole: (
+    onSuccess: () => void,
+    onError: ErrorCallback,
+    request?: any
+  ) => Promise<void>;
+
+  companies: { id: string; companyName: string }[];
+  roles: { id: string; roleName: string }[];
 }
 
 const initialFieldValues: EmployeeFormValues = {
@@ -72,7 +84,8 @@ const initialFieldValues: EmployeeFormValues = {
   username: "",
   dateOfBirth: "",
   position: "",
-  branchId: "",
+  companyid: "",
+  roleid: "",
   employmentIdNumber: "",
   tinNumber: "",
   daysUntilHardDelete: 45,
@@ -85,75 +98,69 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   onSuccess,
   createEmployee,
   updateEmployee,
-  fetchBranches,
+  fetchCompany,
+  fetchRole,
+  companies,
+  roles,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<EmployeeFormValues>(initialFieldValues);
-  const [fetchBranchOptions, setBranchOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedBranchLabel, setSelectedBranchLabel] = useState<string>("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
+  const [selectedRoleLabel, setSelectedRoleLabel] = useState("");
+  const [companyOptions, setCompanyOptions] = useState<{ value: string; label: string }[]>([]);
+  const [roleOptions, setRoleOptions] = useState<{ value: string; label: string }[]>([]);
 
-  // Fetch branches
+  // Map companies and roles from Redux store to AutoComplete options
   useEffect(() => {
-    if (fetchBranches) {
+    setCompanyOptions(companies.map((c) => ({ value: c.id, label: c.companyName })));
+  }, [companies]);
+
+  useEffect(() => {
+    setRoleOptions(roles.map((r) => ({ value: r.id, label: r.roleName })));
+  }, [roles]);
+
+  // Fetch companies and roles once on mount
+  useEffect(() => {
+    const fetchDropdownData = async () => {
       setIsLoading(true);
-      fetchBranches(
-        (data) => {
-          const options = Array.isArray(data)
-            ? data.map((branch: { id: string; branchName: string }) => ({
-                value: branch.id,
-                label: branch.branchName,
-              }))
-            : [];
-          setBranchOptions(options);
-          setIsLoading(false);
+      try {
+        await fetchCompany(
+          () => {},
+          (error) => handleFetchError(error, "companies")
+        );
+        await fetchRole(
+          () => {},
+          (error) => handleFetchError(error, "roles")
+        );
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-          if (viewMode !== "new" && selectedEmployee?.branchId) {
-            const selectedOption = options.find(
-              (option) => option.value === selectedEmployee.branchId
-            );
-            if (selectedOption) {
-              form.setFieldsValue({
-                branchId: selectedOption.value,
-              });
-              setSelectedBranchLabel(selectedOption.label);
-            }
-          }
-        },
-        (error) => {
-          console.error("Error fetching branches:", error);
-          api.error({
-            message: "Error",
-            description: error?.message || "Failed to fetch branches",
-            placement: "topRight",
-            duration: 4.5,
-          });
-          setIsLoading(false);
-        }
-      );
-    }
-  }, [fetchBranches, viewMode, selectedEmployee, form, api]);
+    fetchDropdownData();
+  }, [fetchCompany, fetchRole]);
 
-  // Initialize form values
+  const handleFetchError = (error: any, resource: string) => {
+    api.error({
+      message: "Error",
+      description: error?.message || `Failed to fetch ${resource}`,
+      placement: "topRight",
+      duration: 4.5,
+    });
+  };
+
+  // Initialize or reset form based on mode and selectedEmployee
   useEffect(() => {
     if (viewMode !== "new" && selectedEmployee) {
       const transformedEmployee: EmployeeFormValues = {
         ...selectedEmployee,
-        firstName: selectedEmployee.firstName ?? "",
-        lastName: selectedEmployee.lastName ?? "",
-        email: selectedEmployee.email ?? "",
-        phoneNumber: selectedEmployee.phoneNumber ?? "",
-        username: selectedEmployee.username ?? "",
-        dateOfBirth: selectedEmployee.dateOfBirth ?? "",
-        position: selectedEmployee.position ?? "",
-        branchId: selectedEmployee.branchId ?? "",
-        employmentIdNumber: selectedEmployee.employmentIdNumber ?? "",
-        tinNumber: selectedEmployee.tinNumber ?? "",
-        daysUntilHardDelete: selectedEmployee.daysUntilHardDelete ?? 45,
+        password: "",
+        confirmPassword: "",
       };
       initialValues.current = transformedEmployee;
       form.setFieldsValue({
@@ -162,6 +169,13 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           ? dayjs(transformedEmployee.dateOfBirth)
           : null,
       });
+
+      // Set labels for dropdowns
+      const comp = companyOptions.find((opt) => opt.value === selectedEmployee.companyid);
+      setSelectedCompanyLabel(comp?.label || "");
+
+      const rol = roleOptions.find((opt) => opt.value === selectedEmployee.roleid);
+      setSelectedRoleLabel(rol?.label || "");
     } else {
       const newValues = {
         ...initialFieldValues,
@@ -169,8 +183,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       };
       initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
+      setSelectedCompanyLabel("");
+      setSelectedRoleLabel("");
     }
-  }, [form, viewMode, selectedEmployee]);
+  }, [form, viewMode, selectedEmployee, companyOptions, roleOptions]);
 
   const generateTempId = (): string => {
     return `temp-${Math.random().toString(36).substr(2, 9)}`;
@@ -200,7 +216,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
             onSuccess?.();
             closeedit();
             form.resetFields();
-            setSelectedBranchLabel("");
           },
           handleError
         );
@@ -211,7 +226,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           () => {
             onSuccess?.();
             closeedit();
-            setSelectedBranchLabel("");
           },
           handleError
         );
@@ -229,19 +243,29 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           ? dayjs(selectedEmployee.dateOfBirth)
           : null,
       });
+      const comp = companyOptions.find((opt) => opt.value === selectedEmployee.companyid);
+      setSelectedCompanyLabel(comp?.label || "");
+      const rol = roleOptions.find((opt) => opt.value === selectedEmployee.roleid);
+      setSelectedRoleLabel(rol?.label || "");
     } else {
       form.setFieldsValue(initialFieldValues);
+      setSelectedCompanyLabel("");
+      setSelectedRoleLabel("");
     }
-    setSelectedBranchLabel("");
   };
 
-  const handleBranchChange = (
-    value: string,
-    option: { value: string; label: string } | { value: string; label: string }[]
-  ) => {
+  const handleDropdownChange = (field: string, value: string, option: any) => {
     const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ branchId: value });
-    setSelectedBranchLabel(selectedOption.label);
+    form.setFieldsValue({ [field]: value });
+
+    switch (field) {
+      case "companyid":
+        setSelectedCompanyLabel(selectedOption?.label || "");
+        break;
+      case "roleid":
+        setSelectedRoleLabel(selectedOption?.label || "");
+        break;
+    }
   };
 
   const validatePassword = ({ getFieldValue }: any) => ({
@@ -256,19 +280,19 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   const passwordRules = [
     { required: true, message: "Please input password!" },
     { min: 8, message: "Minimum 8 characters" },
-    { 
+    {
       pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      message: "Must contain uppercase, lowercase, number, and special character"
-    }
+      message: "Must contain uppercase, lowercase, number, and special character",
+    },
   ];
 
   const isViewMode = viewMode === "view";
-  const inputProps = isViewMode 
-    ? { 
-        bordered: false, 
-        readOnly: true, 
-        className: "view-mode-input" 
-      } 
+  const inputProps = isViewMode
+    ? {
+        bordered: false,
+        readOnly: true,
+        className: "view-mode-input",
+      }
     : {};
 
   return (
@@ -276,10 +300,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       {contextHolder}
       <Card
         title={
-          viewMode === "new" 
-            ? "Create Employee" 
-            : viewMode === "edit" 
-            ? "Update Employee" 
+          viewMode === "new"
+            ? "Create Employee"
+            : viewMode === "edit"
+            ? "Update Employee"
             : "Employee Details"
         }
         extra={
@@ -313,10 +337,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   },
                 ]}
               >
-                <Input 
-                  placeholder="Enter first name" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter first name" {...inputProps} />
               </Form.Item>
 
               <Form.Item
@@ -330,10 +351,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   },
                 ]}
               >
-                <Input 
-                  placeholder="Enter last name" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter last name" {...inputProps} />
               </Form.Item>
 
               <Form.Item
@@ -344,11 +362,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   { type: "email", message: "Invalid email format" },
                 ]}
               >
-                <Input 
-                  placeholder="Enter email" 
-                  type="email"
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter email" type="email" {...inputProps} />
               </Form.Item>
 
               <Form.Item
@@ -362,10 +376,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   },
                 ]}
               >
-                <Input 
-                  placeholder="Enter phone number" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter phone number" {...inputProps} />
               </Form.Item>
 
               {viewMode === "new" && (
@@ -419,32 +430,25 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   },
                 ]}
               >
-                <Input 
-                  placeholder="Enter username" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter username" {...inputProps} />
               </Form.Item>
 
               <Form.Item
                 name="dateOfBirth"
                 label="Date of Birth"
-                rules={[
-                  { required: true, message: "Please select date of birth!" },
-                ]}
+                rules={[{ required: true, message: "Please select date of birth!" }]}
               >
                 {isViewMode ? (
                   <Text>
-                    {form.getFieldValue('dateOfBirth') 
-                      ? dayjs(form.getFieldValue('dateOfBirth')).format('YYYY-MM-DD') 
-                      : 'N/A'}
+                    {form.getFieldValue("dateOfBirth")
+                      ? dayjs(form.getFieldValue("dateOfBirth")).format("YYYY-MM-DD")
+                      : "N/A"}
                   </Text>
                 ) : (
                   <DatePicker
                     style={{ width: "100%" }}
                     placeholder="Select date of birth"
-                    disabledDate={(current) => 
-                      current && current > dayjs().endOf('day')
-                    }
+                    disabledDate={(current) => current && current > dayjs().endOf("day")}
                   />
                 )}
               </Form.Item>
@@ -452,70 +456,91 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               <Form.Item
                 name="position"
                 label="Position"
-               rules={[
-                  { required: true, message: "Please input employment ID!" },
-                ]}
+                rules={[{ required: true, message: "Please input position!" }]}
               >
-                <Input 
-                  placeholder="Enter Postion" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter position" {...inputProps} />
               </Form.Item>
 
               <Form.Item
-                name="branchId"
-                label="Branch"
-                rules={[
-                  { required: true, message: "Please select a branch!" },
-                ]}
+                name="companyid"
+                label="Company"
+                rules={[{ required: true, message: "Please select a company!" }]}
               >
-                {isViewMode ? (
-                  <Text>{selectedBranchLabel || 'N/A'}</Text>
-                ) : (
-                  <Spin spinning={isLoading}>
-                    <AutoComplete
-                      options={fetchBranchOptions}
-                      onSelect={handleBranchChange}
-                      onChange={(value, option) => {
-                        if (!value) {
-                          form.setFieldsValue({ branchId: "" });
-                          setSelectedBranchLabel("");
-                        } else if (!Array.isArray(option) && option) {
-                          form.setFieldsValue({ branchId: option.value });
-                          setSelectedBranchLabel(option.label);
-                        } else {
-                          setSelectedBranchLabel(value);
-                        }
-                      }}
-                      value={selectedBranchLabel}
-                      placeholder="Select branch"
-                      filterOption={(inputValue, option) =>
-                        option?.label
-                          ? String(option.label)
-                              .toUpperCase()
-                              .includes(String(inputValue).toUpperCase())
-                          : false
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={companyOptions}
+                    onSelect={(value, option) =>
+                      handleDropdownChange("companyid", value, option)
+                    }
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ companyid: "" });
+                        setSelectedCompanyLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ companyid: option.value });
+                        setSelectedCompanyLabel(option.label);
+                      } else {
+                        setSelectedCompanyLabel(value);
                       }
-                      disabled={isLoading}
-                      notFoundContent={
-                        isLoading ? "Loading..." : "No branches found"
+                    }}
+                    value={selectedCompanyLabel}
+                    placeholder="Select company"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading || isViewMode}
+                    notFoundContent={isLoading ? "Loading..." : "No companies found"}
+                  />
+                </Spin>
+              </Form.Item>
+
+              <Form.Item
+                name="roleid"
+                label="Role"
+                rules={[{ required: true, message: "Please select a role!" }]}
+              >
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={roleOptions}
+                    onSelect={(value, option) =>
+                      handleDropdownChange("roleid", value, option)
+                    }
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ roleid: "" });
+                        setSelectedRoleLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({ roleid: option.value });
+                        setSelectedRoleLabel(option.label);
+                      } else {
+                        setSelectedRoleLabel(value);
                       }
-                    />
-                  </Spin>
-                )}
+                    }}
+                    value={selectedRoleLabel}
+                    placeholder="Select role"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading || isViewMode}
+                    notFoundContent={isLoading ? "Loading..." : "No roles found"}
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
                 name="employmentIdNumber"
                 label="Employment ID"
-                rules={[
-                  { required: true, message: "Please input employment ID!" },
-                ]}
+                rules={[{ required: true, message: "Please input employment ID!" }]}
               >
-                <Input 
-                  placeholder="Enter employment ID" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter employment ID" {...inputProps} />
               </Form.Item>
 
               <Form.Item
@@ -529,19 +554,12 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   },
                 ]}
               >
-                <Input 
-                  placeholder="Enter TIN number" 
-                  {...inputProps} 
-                />
+                <Input placeholder="Enter TIN number" {...inputProps} />
               </Form.Item>
 
               {!isViewMode && (
                 <Form.Item>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    style={{ marginRight: 8 }}
-                  >
+                  <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
                     {viewMode === "new" ? "Submit" : "Update"}
                   </Button>
                   <Button htmlType="button" onClick={handleReset}>
@@ -557,12 +575,16 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({});
+const mapStateToProps = (state: any) => ({
+  companies: state.companyReducer?.companies || [],
+  roles: state.roleReducer?.roles || [],
+});
 
 const mapActionsToProps = {
   createEmployee: actionCreators.createEmployee,
   updateEmployee: actionCreators.updateEmployee,
-  fetchBranches: actionBranchCreators.fetchBranch,
+  fetchCompany: actioncompanyCreators.fetchCompany,
+  fetchRole: actionroleCreators.fetchRole,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateEmployee);

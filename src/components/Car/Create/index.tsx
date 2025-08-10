@@ -140,9 +140,9 @@ const CreateCar: React.FC<CreateCarProps> = ({
         await fetchCarBodyTypes(
           (data) => {
             const options = Array.isArray(data)
-              ? data.map((type: { id: string; CarBodyTypeName: string }) => ({
+              ? data.map((type: { id: string; carBodyTypeName: string }) => ({
                   value: type.id,
-                  label: type.CarBodyTypeName,
+                  label: type.carBodyTypeName,
                 }))
               : [];
             setBodyTypeOptions(options);
@@ -301,7 +301,7 @@ const CreateCar: React.FC<CreateCarProps> = ({
         TopSpeed: values.TopSpeed,
         Year: values.Year,
         Transmission: values.Transmission,
-        NoOfSeat: values.NoOfSeat,
+        NoOfSeat: values.NoOfSeat?.toString(),
         OtherSpec: values.OtherSpec,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
@@ -424,7 +424,7 @@ const CreateCar: React.FC<CreateCarProps> = ({
                     onSelect={(value, option) => handleDropdownChange('CarBodyTypeId', value, option)}
                     onChange={(value, option) => {
                       if (!value) {
-                        form.setFieldsValue({ CarBodyTypeId: "" });
+                        form.setFieldsValue({ carBodyTypeName: "" });
                         setSelectedBodyTypeLabel("");
                       } else if (!Array.isArray(option) && option) {
                         form.setFieldsValue({ CarBodyTypeId: option.value });
@@ -625,8 +625,15 @@ const CreateCar: React.FC<CreateCarProps> = ({
               </Form.Item>
 
               <Form.Item name="NoOfSeat" label="Number of Seats">
-                <InputNumber placeholder="Enter number of seats" style={{ width: '100%' }} />
-              </Form.Item>
+  <Input 
+    placeholder="Enter number of seats" 
+    onChange={(e) => {
+      // Ensure only numbers are entered
+      const value = e.target.value.replace(/[^0-9]/g, "");
+      form.setFieldsValue({ NoOfSeat: value });
+    }}
+  />
+</Form.Item>
 
               <Form.Item name="OtherSpec" label="Other Specifications">
                 <TextArea rows={2} placeholder="Enter other specifications" />

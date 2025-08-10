@@ -9,6 +9,7 @@ import {
   Space,
   notification,
   Modal,
+  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -18,10 +19,9 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface CancellationPolicy {
   id: string;
-  policyName: string;
-  penaltyPercentage: number;
-  daysBeforeCancellationAllowed: number;
-  description?: string;
+  TransportPerforma: string;
+  CancilationPolcy: string;
+  daysUntilHardDelete: number;
   [key: string]: any;
 }
 
@@ -107,6 +107,18 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
     title: "",
     subTitle: "",
   });
+
+  const transportPerformaColors: Record<string, string> = {
+    Standard: "blue",
+    Express: "orange",
+    Premium: "gold",
+  };
+
+  const cancellationPolicyColors: Record<string, string> = {
+    Flexible: "green",
+    Moderate: "orange",
+    Strict: "red",
+  };
 
   const showNotification = (
     type: "success" | "error",
@@ -297,34 +309,36 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Policy Name",
-      dataIndex: "policyName",
-      key: "policyName",
+      title: "Transport Performa",
+      dataIndex: "TransportPerforma",
+      key: "TransportPerforma",
+      render: (value: string) => (
+        <Tag color={transportPerformaColors[value] || 'default'}>
+          {value}
+        </Tag>
+      ),
       sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.policyName || "").localeCompare(b.policyName || ""),
+        (a.TransportPerforma || "").localeCompare(b.TransportPerforma || ""),
     },
     {
-      title: "Description",
-      dataIndex: "description",
-      key: "description",
-      ellipsis: true,
+      title: "Cancellation Policy",
+      dataIndex: "CancilationPolcy",
+      key: "CancilationPolcy",
+      render: (value: string) => (
+        <Tag color={cancellationPolicyColors[value] || 'default'}>
+          {value}
+        </Tag>
+      ),
+      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
+        (a.CancilationPolcy || "").localeCompare(b.CancilationPolcy || ""),
     },
     {
-      title: "Penalty (%)",
-      dataIndex: "penaltyPercentage",
-      key: "penaltyPercentage",
-      render: (value: number) => `${value}%`,
+      title: "Days Until Hard Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (value: number) => `${value} days`,
       sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.penaltyPercentage || 0) -
-        (b.penaltyPercentage || 0),
-    },
-    {
-      title: "Days Before Allowed",
-      dataIndex: "daysBeforeCancellationAllowed",
-      key: "daysBeforeCancellationAllowed",
-      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.daysBeforeCancellationAllowed || 0) -
-        (b.daysBeforeCancellationAllowed || 0),
+        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
       title: "Action",
@@ -460,8 +474,6 @@ const mapStateToProps = (state: any): StateProps => ({
   policyTrashState: state.CANCELLATION_POLICY_REDUCER.trashIds.map(
     (id: string) => ({
       ...state.CANCELLATION_POLICY_REDUCER.trash[id],
-      description:
-        state.CANCELLATION_POLICY_REDUCER.trash[id].policyDescription,
       key: id,
     })
   ),

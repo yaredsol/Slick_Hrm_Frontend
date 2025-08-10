@@ -24,10 +24,11 @@ const normalizeEmployee = (data: any): EMPLOYEE => ({
   username: data.username,
   dateOfBirth: data.dateOfBirth,
   position: data.position,
-  branchId: data.branchId,
+  companyid: data.companyid,           
+  roleid: data.roleid,                 
   employmentIdNumber: data.employmentIdNumber,
   tinNumber: data.tinNumber,
-  daysUntilHardDelete: data.daysUntilHardDelete || 30,
+  daysUntilHardDelete: data.daysUntilHardDelete ?? 30,
 });
 
 export const employeeReducer = (
