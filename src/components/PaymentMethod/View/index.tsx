@@ -25,21 +25,17 @@ import {
   RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
-import { CSVLink } from "react-csv";
 import CreatePaymentMethod from "../Create";
 import Recovery from "../Recovery";
 import DetailPaymentMethod from "../Detail";
 import type { MenuProps } from "antd";
+import { PAYMENTMETHOD } from "../../../state/actions/actionPaymentmethod";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import { CSVLink } from "react-csv";
 
-interface PaymentMethod {
+interface PaymentMethod extends PAYMENTMETHOD {
   id: string;
-  methodName: string;
-  paymentType: string;
-  processingFee: number;
-  isActive: boolean;
-  description: string; 
 }
 
 interface NotifyState {
@@ -56,7 +52,7 @@ interface ConfirmDialog {
 }
 
 interface PaymentMethodProps {
-  entities: Record<string, PaymentMethod>;
+  entities: Record<string, PAYMENTMETHOD>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -67,7 +63,7 @@ interface PaymentMethodProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  softDeletePaymentMethod: (
+  Delete: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -79,23 +75,15 @@ interface PaymentMethodProps {
   ) => void;
 }
 
-const paymentTypeLabels: Record<string, string> = {
-  credit_card: "Credit Card",
-  debit_card: "Debit Card",
-  bank_transfer: "Bank Transfer",
-  digital_wallet: "Digital Wallet",
-  other: "Other",
-};
-
 const PaymentMethod: React.FC<PaymentMethodProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  trashCount,
   fetchCount,
+  trashCount,
   fetchAllPaymentMethods,
-  softDeletePaymentMethod,
+  Delete,
   multiSoftDeletePaymentMethods,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -104,14 +92,11 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
-    PaymentMethod | null
-  >(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -129,11 +114,10 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((pm) => {
+    .filter((paymentMethod) => {
       if (!searchQuery) return true;
       return (
-        pm.methodName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        paymentTypeLabels[pm.paymentType]?.toLowerCase().includes(searchQuery.toLowerCase())
+        paymentMethod.PaymentMethodDescription.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -166,17 +150,14 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     }
   }, [notify, api]);
 
-  // Exports and Print handlers
-
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Payment Methods List", 14, 15);
-    const headers = [["Method Name", "Payment Type", "Processing Fee"]];
+    const headers = [["Payment Method Description", "Days Until Hard Delete"]];
     const data = dataSource.map((item) => [
-      item.methodName,
-      paymentTypeLabels[item.paymentType] || item.paymentType,
-      `${item.processingFee}%`,
+      item.PaymentMethodDescription,
+      item.daysUntilHardDelete.toString(),
     ]);
     autoTable(doc, {
       head: headers,
@@ -196,7 +177,6 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
       },
     });
     doc.save("payment-methods-list.pdf");
@@ -210,54 +190,51 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-      <style>
-        @page { size: auto; margin: 5mm; }
-        body { margin: 0; padding: 20px; }
-        h1 { text-align: center; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; font-weight: bold; }
-        .no-print { display: none; }
-      </style>
-    `;
+    <style>
+      @page { size: auto; margin: 5mm; }
+      body { margin: 0; padding: 20px; }
+      h1 { text-align: center; margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #f2f2f2; font-weight: bold; }
+      .no-print { display: none; }
+    </style>
+  `;
     const currentData = dataSource.map((item) => [
-      item.methodName,
-      paymentTypeLabels[item.paymentType] || item.paymentType,
-      `${item.processingFee}%`,
+      item.PaymentMethodDescription,
+      item.daysUntilHardDelete.toString(),
     ]);
     const printContent = `
-      <html>
-        <head>
-          <title>Payment Methods List</title>
-          ${printStyles}
-        </head>
-        <body>
-          <h1>Payment Methods List</h1>
-          <table>
-            <thead>
+    <html>
+      <head>
+        <title>Payment Methods List</title>
+        ${printStyles}
+      </head>
+      <body>
+        <h1>Payment Methods List</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Method Description</th>
+              <th>Days Until Hard Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${currentData
+              .map(
+                (row) => `
               <tr>
-                <th>Method Name</th>
-                <th>Payment Type</th>
-                <th>Processing Fee</th>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
               </tr>
-            </thead>
-            <tbody>
-              ${currentData
-                .map(
-                  (row) => `
-                <tr>
-                  <td>${row[0]}</td>
-                  <td>${row[1]}</td>
-                  <td>${row[2]}</td>
-                </tr>
-              `
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -269,7 +246,9 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
       }, 300);
     };
     document.body.appendChild(iframe);
@@ -279,36 +258,30 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    methodName: item.methodName,
-    paymentType: paymentTypeLabels[item.paymentType] || item.paymentType,
-    processingFee: item.processingFee,
+    paymentMethodDescription: item.PaymentMethodDescription,
+    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
-    { label: "Method Name", key: "methodName" },
-    { label: "Payment Type", key: "paymentType" },
-    { label: "Processing Fee", key: "processingFee" },
+    { label: "Payment Method Description", key: "paymentMethodDescription" },
+    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
   };
 
-  const deleteSuccess = () => {
+  const DeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Payment method deleted successfully!",
+      message: "Success Alert: Payment Method is successfully Deleted!",
       type: "success",
     });
   };
 
-  const deleteError = (action: any) => {
+  const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete payment method",
@@ -322,7 +295,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       title: "",
       subTitle: "",
     });
-    softDeletePaymentMethod(id, deleteSuccess, deleteError);
+    Delete(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -332,7 +305,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeletePaymentMethods(selectedRowKeys, deleteSuccess, deleteError);
+    multiSoftDeletePaymentMethods(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
@@ -340,7 +313,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       isOpen: true,
       title: "Are you sure you want to delete this payment method?",
       subTitle:
-        "The data will be moved to trash and can be recovered within the allowed period.",
+        "The data will be in trash for the specified days and can be recovered",
       onConfirm: () => onDelete(id),
     });
   };
@@ -351,12 +324,13 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected payment methods?`,
       subTitle:
-        "The data will be moved to trash and can be recovered within the allowed period.",
+        "The data will be in trash for the specified days and can be recovered",
       onConfirm: () => onBulkDelete(),
     });
   };
 
   const onFetchAllSuccess = () => {};
+
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
@@ -367,26 +341,18 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
 
   const columns = [
     {
-      title: "Method Name",
-      dataIndex: "methodName",
-      key: "methodName",
+      title: "Payment Method Description",
+      dataIndex: "PaymentMethodDescription",
+      key: "PaymentMethodDescription",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        a.methodName.localeCompare(b.methodName),
+        a.PaymentMethodDescription.localeCompare(b.PaymentMethodDescription),
     },
     {
-      title: "Payment Type",
-      dataIndex: "paymentType",
-      key: "paymentType",
-      render: (type: string) => paymentTypeLabels[type] || type,
+      title: "Days Until Hard Delete",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        (a.paymentType || "").localeCompare(b.paymentType || ""),
-    },
-    {
-      title: "Processing Fee",
-      dataIndex: "processingFee",
-      key: "processingFee",
-      render: (fee: number) => `${fee}%`,
-      sorter: (a: PaymentMethod, b: PaymentMethod) => a.processingFee - b.processingFee,
+        a.daysUntilHardDelete - b.daysUntilHardDelete,
     },
     {
       title: "Actions",
@@ -530,7 +496,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by method name or payment type"
+              placeholder="Search by payment method description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -598,7 +564,8 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
         )}
         {viewMode === "detail" && selectedPaymentMethod && (
           <DetailPaymentMethod
-            closeDetail={() => setViewMode("list")}
+            closeedit={() => setViewMode("list")}
+            viewMode={viewMode}
             selectedPaymentMethod={selectedPaymentMethod}
           />
         )}
@@ -626,6 +593,7 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllPaymentMethods: actionCreators.fetchAllPaymentMethods,
+  Delete: actionCreators.deletePaymentMethod,
   multiSoftDeletePaymentMethods: actionCreators.multiSoftDeletePaymentMethods,
   fetchCount: actionCreators.fetchCount,
 };

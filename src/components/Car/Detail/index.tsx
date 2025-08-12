@@ -66,11 +66,10 @@ const DetailCar: React.FC<DetailCarProps> = ({
               <AutoComplete
                 options={bodyTypeOptions}
                 value={bodyTypeName}
-                disabled
+                onChange={(val) => console.log("Selected body type:", val)}
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
             </div>
-
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Brand
@@ -82,7 +81,6 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
             </div>
-
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Color
@@ -101,7 +99,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
               </label>
               <Input.TextArea
                 rows={2}
-                value={selectedCar.EngineDescription}
+                value={selectedCar.engineDescription}
                 readOnly
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
@@ -138,7 +136,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Battery Capacity
               </label>
               <Input
-                value={selectedCar.BatteryCapacity}
+                value={selectedCar.batteryCapacity}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -150,7 +148,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Battery Fuel Range
               </label>
               <Input
-                value={selectedCar.BatteryFuelRange}
+                value={selectedCar.batteryFuelRange}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -162,7 +160,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Top Speed
               </label>
               <Input
-                value={selectedCar.TopSpeed}
+                value={selectedCar.topSpeed}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -174,7 +172,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Year
               </label>
               <Input
-                value={selectedCar.Year}
+                value={selectedCar.year}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -186,7 +184,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Transmission
               </label>
               <Input
-                value={selectedCar.Transmission}
+                value={selectedCar.transmission}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -198,7 +196,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Number of Seats
               </label>
               <InputNumber
-                value={selectedCar.NoOfSeat ? Number(selectedCar.NoOfSeat) : undefined}
+                value={selectedCar.noOfSeat ? Number(selectedCar.noOfSeat) : undefined}
                 readOnly
                 style={{ width: '100%', background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
@@ -210,7 +208,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
               </label>
               <Input.TextArea
                 rows={2}
-                value={selectedCar.OtherSpec}
+                value={selectedCar.otherSpec}
                 readOnly
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />

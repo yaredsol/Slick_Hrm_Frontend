@@ -7,10 +7,8 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface PaymentMethod {
   id: string;
-  methodName: string;
-  paymentType: string;
-  processingFee: number;
-  isActive: boolean;
+  PaymentMethodDescription: string;
+  daysUntilHardDelete?: number;
   [key: string]: any;
 }
 
@@ -43,7 +41,7 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchPaymentMethodCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -53,7 +51,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  paymentMethodTrashState: PaymentMethod[];
+  paymentMethodTrash: PaymentMethod[];
   loading: boolean;
   total: number;
 }
@@ -68,7 +66,7 @@ interface ConfirmDialog {
 type Props = StateProps & DispatchProps & OwnProps;
 
 const PaymentMethodRecovery: React.FC<Props> = ({
-  paymentMethodTrashState = [],
+  paymentMethodTrash = [],
   loading = false,
   total = 0,
   fetchTrashPaymentMethods,
@@ -76,7 +74,7 @@ const PaymentMethodRecovery: React.FC<Props> = ({
   multiRecoverPaymentMethods,
   multiHardDeletePaymentMethods,
   singleHardDeletePaymentMethod,
-  fetchPaymentMethodCount,
+  fetchTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -96,14 +94,6 @@ const PaymentMethodRecovery: React.FC<Props> = ({
     title: "",
     subTitle: "",
   });
-
-  const paymentTypeLabels: Record<string, string> = {
-    'credit_card': 'Credit Card',
-    'debit_card': 'Debit Card',
-    'bank_transfer': 'Bank Transfer',
-    'digital_wallet': 'Digital Wallet',
-    'other': 'Other'
-  };
 
   const showNotification = (type: "success" | "error", message: string) => {
     api[type]({
@@ -126,7 +116,7 @@ const PaymentMethodRecovery: React.FC<Props> = ({
       },
       request
     );
-    fetchPaymentMethodCount(
+    fetchTrashCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -245,26 +235,21 @@ const PaymentMethodRecovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Method Name",
-      dataIndex: "methodName",
-      key: "methodName",
+      title: "Payment Method",
+      dataIndex: "PaymentMethodDescription",
+      key: "PaymentMethodDescription",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        (a.methodName || "").localeCompare(b.methodName || ""),
+        (a.PaymentMethodDescription || "").localeCompare(b.PaymentMethodDescription || ""),
     },
     {
-      title: "Payment Type",
-      dataIndex: "paymentType",
-      key: "paymentType",
-      render: (type: string) => paymentTypeLabels[type] || type,
+      title: "Remaining Time",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => (
+        <span style={{ color: "red" }}>{days} Days Remaining</span>
+      ),
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        (a.paymentType || "").localeCompare(b.paymentType || ""),
-    },
-    {
-      title: "Processing Fee",
-      dataIndex: "processingFee",
-      key: "processingFee",
-      render: (fee: number) => `${fee}%`,
-      sorter: (a: PaymentMethod, b: PaymentMethod) => a.processingFee - b.processingFee,
+        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
       title: "Action",
@@ -364,7 +349,7 @@ const PaymentMethodRecovery: React.FC<Props> = ({
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={paymentMethodTrashState}
+          dataSource={paymentMethodTrash}
           rowSelection={rowSelection}
           scroll={{ x: true }}
           pagination={{
@@ -393,12 +378,12 @@ const PaymentMethodRecovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  paymentMethodTrashState: state.PAYMENT_METHOD_REDUCER.trashIds.map((id: string) => ({
-    ...state.PAYMENT_METHOD_REDUCER.trash[id],
+  paymentMethodTrash: state.PAYMENTMETHOD_REDUCER.trashIds.map((id: string) => ({
+    ...state.PAYMENTMETHOD_REDUCER.trash[id],
     key: id,
   })),
-  loading: state.PAYMENT_METHOD_REDUCER.loading,
-  total: state.PAYMENT_METHOD_REDUCER.trashCount || 0,
+  loading: state.PAYMENTMETHOD_REDUCER.loading,
+  total: state.PAYMENTMETHOD_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
@@ -407,7 +392,7 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverPaymentMethods: actionCreators.multiRecoverPaymentMethods,
   multiHardDeletePaymentMethods: actionCreators.multiHardDeletePaymentMethods,
   singleHardDeletePaymentMethod: actionCreators.singleHardDeletePaymentMethod,
-    fetchPaymentMethodCount: actionCreators.fetchCount,
+  fetchTrashCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(

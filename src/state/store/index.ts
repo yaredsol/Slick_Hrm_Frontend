@@ -50,7 +50,7 @@ import * as SPECIALINSTRUCTION_REDUCER from "../../state/reducers/specialinstruc
 import { SPECIALINSTRUCTION_STATE } from "../actions/actionSpecialinstraction";
 
 import * as CANCELLATIONPOLICY_REDUCER from "../../state/reducers/cancellationpolicyReducer";
-import { CANCELLATIONPOLICY_STATE } from "../actions/actionCancellationPolicy";
+import { CANCELLATION_POLICY_STATE } from "../actions/actionCancellationPolicy";
 
 import * as TERM_AND_CONDITION_REDUCER from "../../state/reducers/term&conditionReducer";
 import { TERM_AND_CONDITION_STATE } from "../actions/actionTerm&Condition";
@@ -120,7 +120,7 @@ export interface ApplicationState {
   CARPERFORMA_STATE:CARPERFORMA_STATE;
   PAYMENTMETHOD_STATE:PAYMENTMETHOD_STATE;
   SPECIALINSTRUCTION_STATE:SPECIALINSTRUCTION_STATE;
-  CANCELLATIONPOLICY_STATE:CANCELLATIONPOLICY_STATE;
+  CANCELLATION_POLICY_STATE:CANCELLATION_POLICY_STATE;
   TERM_AND_CONDITION_STATE:TERM_AND_CONDITION_STATE;
   EMPLOYEE_STATE:EMPLOYEE_STATE;
   ROLE_STATE: ROLE_STATE;

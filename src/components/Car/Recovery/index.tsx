@@ -247,7 +247,7 @@ const CarRecovery: React.FC<Props> = ({
       dataIndex: "Year",
       key: "Year",
       sorter: (a: CAR, b: CAR) =>
-        (a.Year || "").localeCompare(b.Year || ""),
+        (a.year || "").localeCompare(b.year || ""),
     },
     {
       title: "Remaining Time",

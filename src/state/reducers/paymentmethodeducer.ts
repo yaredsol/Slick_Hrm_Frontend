@@ -15,8 +15,7 @@ const initialState: PAYMENTMETHOD_STATE = {
 
 const normalizePaymentMethod = (data: any): PAYMENTMETHOD => ({
   id: data.id,
-  methodName: data.methodName,
-  description: data.description,
+  PaymentMethodDescription: data.PaymentMethodDescription,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

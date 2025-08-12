@@ -2,12 +2,12 @@ import React, { useEffect, useRef } from "react";
 import { Button, Card, Form, Input, notification, Row, Col } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
+import * as actionCreators from "../../../state/actionCreators/term&conditionAction";
 import { TERM_AND_CONDITION } from "../../../state/actions/actionTerm&Condition";
-import * as termAndConditionActions from "../../../state/actionCreators/term&conditionAction";
 
 interface TermAndConditionFormValues {
   id: string;
-  description: string;
+  termandConditionDescription: string;
   daysUntilHardDelete: number;
 }
 
@@ -31,7 +31,7 @@ interface CreateTermAndConditionProps {
 
 const initialFieldValues: TermAndConditionFormValues = {
   id: "",
-  description: "",
+  termandConditionDescription: "",
   daysUntilHardDelete: 45,
 };
 
@@ -50,26 +50,13 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedTermAndCondition) {
-      const editValues = {
-        id: selectedTermAndCondition?.id,
-        description: selectedTermAndCondition.description,
-        daysUntilHardDelete: selectedTermAndCondition.daysUntilHardDelete,
-      };
-      initialValues.current = editValues;
-      form.setFieldsValue(editValues);
+      initialValues.current = { ...selectedTermAndCondition };
+      form.setFieldsValue(selectedTermAndCondition);
     } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
-      initialValues.current = newValues;
-      form.setFieldsValue(newValues);
+      initialValues.current = { ...initialFieldValues };
+      form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedTermAndCondition]);
-
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  };
 
   const handleError = (error: any) => {
     api.error({
@@ -83,23 +70,27 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
   const onFinish = async (values: TermAndConditionFormValues) => {
     try {
       const termAndConditionData: TERM_AND_CONDITION = {
-        id: values.id,
-        description: values.description,
+        id: viewMode === "edit" && selectedTermAndCondition?.id ? selectedTermAndCondition.id : "",
+        termandConditionDescription: values.termandConditionDescription,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
-        await createTermAndCondition(termAndConditionData, () => {
-          onSuccess?.();
-          closeedit();
-          form.resetFields();
-        }, handleError);
-      } else {
-        await updateTermAndCondition(
-          values.id,
+        await createTermAndCondition(
           termAndConditionData,
           () => {
-            onSuccess?.();
+            if (onSuccess) onSuccess();
+            closeedit();
+            form.resetFields();
+          },
+          handleError
+        );
+      } else if (selectedTermAndCondition?.id) {
+        await updateTermAndCondition(
+          selectedTermAndCondition.id,
+          termAndConditionData,
+          () => {
+            if (onSuccess) onSuccess();
             closeedit();
           },
           handleError
@@ -111,26 +102,14 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
   };
 
   const handleReset = () => {
-    if (viewMode === "edit" && selectedTermAndCondition) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedTermAndCondition.id,
-      });
-    } else {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: generateTempId(),
-      });
-    }
+    form.setFieldsValue(initialFieldValues);
   };
 
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={
-          viewMode === "new" ? "Create Term & Condition" : "Update Term & Condition"
-        }
+        title={viewMode === "new" ? "Create Term & Condition" : "Update Term & Condition"}
         extra={
           <Button
             type="text"
@@ -147,26 +126,20 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
           layout="vertical"
           className="formcss"
           onFinish={onFinish}
-          initialValues={initialValues.current}
         >
-          {/* Hidden ID field - required but not visible to users */}
-          <Form.Item name="id" hidden>
-            <Input type="hidden" />
-          </Form.Item>
-
           <Row gutter={16}>
             <Col span={24}>
               <Form.Item
-                name="description"
+                name="termandConditionDescription"
                 label="Description"
-                rules={[{ required: true, message: "Please enter description!" }]}
+                rules={[
+                  { required: true, message: "Please enter termandConditionDescription!" },
+                ]}
               >
-                <Input.TextArea rows={4} placeholder="Enter description" />
+                <Input.TextArea rows={2} placeholder="Enter termandConditionDescription" />
               </Form.Item>
             </Col>
-            <Col span={12}>
-            </Col>
-            <Col span={24}>
+            <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
               <Form.Item>
                 <Button
                   type="primary"
@@ -189,9 +162,9 @@ const CreateTermAndCondition: React.FC<CreateTermAndConditionProps> = ({
 
 const mapStateToProps = (state: any) => ({});
 
-const mapDispatchToProps = {
-  createTermAndCondition: termAndConditionActions.createTermAndCondition,
-  updateTermAndCondition: termAndConditionActions.updateTermAndCondition,
+const mapActionsToProps = {
+  createTermAndCondition: actionCreators.createTermAndCondition,
+  updateTermAndCondition: actionCreators.updateTermAndCondition,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(CreateTermAndCondition);
+export default connect(mapStateToProps, mapActionsToProps)(CreateTermAndCondition);

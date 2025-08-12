@@ -1,8 +1,8 @@
 import { TERM_AND_CONDITION_ACTION_TYPES } from "../actiontypes";
-import {
-  TERM_AND_CONDITION,
-  TERM_AND_CONDITION_STATE,
-  ACTION_TERM_AND_CONDITION,
+import { 
+  TERM_AND_CONDITION_STATE, 
+  ACTION_TERM_AND_CONDITION, 
+  TERM_AND_CONDITION 
 } from "../actions/actionTerm&Condition";
 
 const initialState: TERM_AND_CONDITION_STATE = {
@@ -17,10 +17,10 @@ const initialState: TERM_AND_CONDITION_STATE = {
   trashCount: 0,
 };
 
-const normalize = (data: any): TERM_AND_CONDITION => ({
+const normalizeTermAndCondition = (data: any): TERM_AND_CONDITION => ({
   id: data.id,
-  description: data.description || '',
-  daysUntilHardDelete: data.daysUntilHardDelete|| 45,
+  termandConditionDescription: data.termandConditionDescription || '',
+  daysUntilHardDelete: data.daysUntilHardDelete || 45,
 });
 
 export const termAndConditionReducer = (
@@ -29,15 +29,15 @@ export const termAndConditionReducer = (
 ): TERM_AND_CONDITION_STATE => {
   switch (action.type) {
     case TERM_AND_CONDITION_ACTION_TYPES.FETCH_ALL_TERM_AND_CONDITION:
-      const all = action.payload.map(normalize);
+      const all = action.payload.map(normalizeTermAndCondition);
       return {
         ...state,
-        entities: Object.fromEntries(all.map((item) => [item.id, item])),
+        entities: all.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
         activeIds: all.map((item) => item.id),
-        totalCount: all.length,
         loading: false,
         error: null,
         lastUpdated: Date.now(),
+        totalCount: all.length,
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.FETCH_TRASH_TERM_AND_CONDITION_COUNT:
@@ -49,23 +49,23 @@ export const termAndConditionReducer = (
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.FETCH_TRASH_TERM_AND_CONDITIONS:
-      const trashItems = action.payload.map(normalize);
+      const trash = action.payload.map(normalizeTermAndCondition);
       return {
         ...state,
-        trash: Object.fromEntries(trashItems.map((item) => [item.id, item])),
-        trashIds: trashItems.map((item) => item.id),
+        trash: trash.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+        trashIds: trash.map((item) => item.id),
         loading: false,
         error: null,
         lastUpdated: Date.now(),
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.FETCH_TERM_AND_CONDITION:
-      const fetched = action.payload.map(normalize);
+      const fetched = action.payload.map(normalizeTermAndCondition);
       return {
         ...state,
         entities: {
           ...state.entities,
-          ...Object.fromEntries(fetched.map((item) => [item.id, item])),
+          ...fetched.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
         },
         loading: false,
         error: null,
@@ -73,7 +73,7 @@ export const termAndConditionReducer = (
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.FETCH_BY_ID_TERM_AND_CONDITION:
-      const single = normalize(action.payload);
+      const single = normalizeTermAndCondition(action.payload);
       return {
         ...state,
         entities: {
@@ -88,22 +88,19 @@ export const termAndConditionReducer = (
         lastUpdated: Date.now(),
       };
 
-   case TERM_AND_CONDITION_ACTION_TYPES.CREATE_TERM_AND_CONDITION:
-  const newItem = {
-    ...normalize(action.payload),
-    description: action.payload.description || state.entities[action.payload.id]?.description || ''
-  };
-  return {
-    ...state,
-    entities: {
-      ...state.entities,
-      [newItem.id]: newItem,
-    },
-    activeIds: [...state.activeIds, newItem.id],
-    totalCount: state.totalCount + 1,
-    loading: false,
-    error: null,
-  };
+    case TERM_AND_CONDITION_ACTION_TYPES.CREATE_TERM_AND_CONDITION:
+      const newTerm = normalizeTermAndCondition(action.payload);
+      return {
+        ...state,
+        entities: {
+          ...state.entities,
+          [newTerm.id]: newTerm,
+        },
+        activeIds: [...state.activeIds, newTerm.id],
+        totalCount: state.totalCount + 1,
+        loading: false,
+        error: null,
+      };
 
     case TERM_AND_CONDITION_ACTION_TYPES.UPDATE_TERM_AND_CONDITION:
       const { id, updatedData } = action.payload;
@@ -128,7 +125,7 @@ export const termAndConditionReducer = (
         entities: Object.fromEntries(
           Object.entries(state.entities).filter(([key]) => key !== action.payload)
         ),
-        activeIds: state.activeIds.filter((id) => id !== action.payload),
+        activeIds: state.activeIds.filter((tid) => tid !== action.payload),
         totalCount: state.totalCount - 1,
         loading: false,
         error: null,
@@ -149,15 +146,19 @@ export const termAndConditionReducer = (
 
     case TERM_AND_CONDITION_ACTION_TYPES.MULTISOFT_DELETE_TERM_AND_CONDITION:
       const softDeleted = action.payload;
-      const movedToTrash = Object.fromEntries(
-        softDeleted.map((id) => [id, state.entities[id]])
+      const newTrash = softDeleted.reduce(
+        (acc, id) => ({
+          ...acc,
+          [id]: state.entities[id],
+        }),
+        {}
       );
       return {
         ...state,
-        trash: { ...state.trash, ...movedToTrash },
+        trash: { ...state.trash, ...newTrash },
         trashIds: [...state.trashIds, ...softDeleted],
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => !softDeleted.includes(key))
+          Object.entries(state.entities).filter(([id]) => !softDeleted.includes(id))
         ),
         activeIds: state.activeIds.filter((id) => !softDeleted.includes(id)),
         loading: false,
@@ -165,35 +166,39 @@ export const termAndConditionReducer = (
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.MULTI_RECOVER_TERM_AND_CONDITION:
-      const recovered = action.payload.reduce((acc, id) => {
-        acc[id] = state.trash[id];
-        return acc;
-      }, {} as Record<string, TERM_AND_CONDITION>);
+      const recoveredIds = action.payload;
+      const recovered = recoveredIds.reduce(
+        (acc, id) => ({
+          ...acc,
+          [id]: state.trash[id],
+        }),
+        {}
+      );
       return {
         ...state,
         entities: { ...state.entities, ...recovered },
-        activeIds: [...state.activeIds, ...action.payload],
+        activeIds: [...state.activeIds, ...recoveredIds],
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([key]) => !action.payload.includes(key))
+          Object.entries(state.trash).filter(([id]) => !recoveredIds.includes(id))
         ),
-        trashIds: state.trashIds.filter((id) => !action.payload.includes(id)),
+        trashIds: state.trashIds.filter((id) => !recoveredIds.includes(id)),
         loading: false,
         error: null,
       };
 
     case TERM_AND_CONDITION_ACTION_TYPES.SINGLE_RECOVER_TERM_AND_CONDITION:
       const recoverId = action.payload;
-      const recoverItem = state.trash[recoverId];
+      const recoverTerm = state.trash[recoverId];
       return {
         ...state,
         entities: {
           ...state.entities,
-          [recoverId]: recoverItem,
+          [recoverId]: recoverTerm,
         },
         activeIds: [...state.activeIds, recoverId],
         trashIds: state.trashIds.filter((id) => id !== recoverId),
         trash: Object.fromEntries(
-          Object.entries(state.trash).filter(([key]) => key !== recoverId)
+          Object.entries(state.trash).filter(([id]) => id !== recoverId)
         ),
         loading: false,
         error: null,

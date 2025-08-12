@@ -2,8 +2,7 @@ import { PAYMENTMETHOD_ACTION_TYPES } from "../actiontypes";
 
 export interface PAYMENTMETHOD {
   id: string;
-  methodName: string;
-  description: string;
+  PaymentMethodDescription: string;
   daysUntilHardDelete: number;
   
 }

@@ -1,7 +1,7 @@
-import { CANCELLATIONPOLICY_ACTION_TYPES } from "../actiontypes";
-import { CANCELLATIONPOLICY_STATE, ACTION_CANCELLATIONPOLICY, CANCELLATIONPOLICY } from "../actions/actionCancellationPolicy";
+import { CANCELLATION_POLICY_ACTION_TYPES } from "../actiontypes";
+import { CANCELLATION_POLICY_STATE, ACTION_CANCELLATION_POLICY, CANCELLATION_POLICY } from "../actions/actionCancellationPolicy";
 
-const initialState: CANCELLATIONPOLICY_STATE = {
+const initialState: CANCELLATION_POLICY_STATE = {
   entities: {},
   trash: {},
   activeIds: [],
@@ -13,18 +13,18 @@ const initialState: CANCELLATIONPOLICY_STATE = {
   trashCount: 0,
 };
 
-const normalizeCancellationPolicy = (data: any): CANCELLATIONPOLICY => ({
+const normalizeCancellationPolicy = (data: any): CANCELLATION_POLICY => ({
   id: data.id,
-  CancilationPolcy: data.CancilationPolcy,
-  TransportPerforma: data.TransportPerforma,
+  cancilationPolicyDescription: data.cancilationPolicyDescription,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
+
 export const cancellationPolicyReducer = (
-  state: CANCELLATIONPOLICY_STATE = initialState,
-  action: ACTION_CANCELLATIONPOLICY
-): CANCELLATIONPOLICY_STATE => {
+  state: CANCELLATION_POLICY_STATE = initialState,
+  action: ACTION_CANCELLATION_POLICY
+): CANCELLATION_POLICY_STATE => {
   switch (action.type) {
-    case CANCELLATIONPOLICY_ACTION_TYPES.FETCH_ALL_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.FETCH_ALL_CANCELLATION_POLICIES:
       const all = action.payload.map(normalizeCancellationPolicy);
       return {
         ...state,
@@ -36,7 +36,7 @@ export const cancellationPolicyReducer = (
         totalCount: all.length,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATIONPOLICY_COUNT:
+    case CANCELLATION_POLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATION_POLICY_COUNT:
       return {
         ...state,
         trashCount: action.payload,
@@ -44,7 +44,7 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATION_POLICIES:
       const trash = action.payload.map(normalizeCancellationPolicy);
       return {
         ...state,
@@ -55,7 +55,7 @@ export const cancellationPolicyReducer = (
         lastUpdated: Date.now(),
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.FETCH_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.FETCH_CANCELLATION_POLICY:
       const fetched = action.payload.map(normalizeCancellationPolicy);
       return {
         ...state,
@@ -68,7 +68,7 @@ export const cancellationPolicyReducer = (
         lastUpdated: Date.now(),
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.FETCH_BY_ID_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.FETCH_BY_ID_CANCELLATION_POLICY:
       const single = normalizeCancellationPolicy(action.payload);
       return {
         ...state,
@@ -84,21 +84,21 @@ export const cancellationPolicyReducer = (
         lastUpdated: Date.now(),
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.CREATE_CANCELLATIONPOLICY:
-      const newItem = normalizeCancellationPolicy(action.payload);
+    case CANCELLATION_POLICY_ACTION_TYPES.CREATE_CANCELLATION_POLICY:
+      const newPolicy = normalizeCancellationPolicy(action.payload);
       return {
         ...state,
         entities: {
           ...state.entities,
-          [newItem.id]: newItem,
+          [newPolicy.id]: newPolicy,
         },
-        activeIds: [...state.activeIds, newItem.id],
+        activeIds: [...state.activeIds, newPolicy.id],
         totalCount: state.totalCount + 1,
         loading: false,
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.UPDATE_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.UPDATE_CANCELLATION_POLICY:
       const { id, updatedData } = action.payload;
       return {
         ...state,
@@ -114,8 +114,8 @@ export const cancellationPolicyReducer = (
         lastUpdated: Date.now(),
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.DELETE_CANCELLATIONPOLICY:
-    case CANCELLATIONPOLICY_ACTION_TYPES.SINGLE_HARD_DELETE_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.DELETE_CANCELLATION_POLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.SINGLE_HARD_DELETE_CANCELLATION_POLICY:
       return {
         ...state,
         entities: Object.fromEntries(
@@ -127,7 +127,7 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.MULTIHARD_DELETE_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.MULTIHARD_DELETE_CANCELLATION_POLICIES:
       const idsToDelete = action.payload;
       return {
         ...state,
@@ -140,7 +140,7 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.MULTISOFT_DELETE_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.MULTISOFT_DELETE_CANCELLATION_POLICIES:
       const softDeleted = action.payload;
       const newTrash = softDeleted.reduce(
         (acc, id) => ({
@@ -161,7 +161,7 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.MULTI_RECOVER_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.MULTI_RECOVER_CANCELLATION_POLICIES:
       const recoveredIds = action.payload;
       const recovered = recoveredIds.reduce(
         (acc, id) => ({
@@ -182,14 +182,14 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.SINGLE_RECOVER_CANCELLATIONPOLICY:
+    case CANCELLATION_POLICY_ACTION_TYPES.SINGLE_RECOVER_CANCELLATION_POLICY:
       const recoverId = action.payload;
-      const recoverItem = state.trash[recoverId];
+      const recoverPolicy = state.trash[recoverId];
       return {
         ...state,
         entities: {
           ...state.entities,
-          [recoverId]: recoverItem,
+          [recoverId]: recoverPolicy,
         },
         activeIds: [...state.activeIds, recoverId],
         trashIds: state.trashIds.filter((id) => id !== recoverId),
@@ -200,13 +200,13 @@ export const cancellationPolicyReducer = (
         error: null,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.SET_LOADING:
+    case CANCELLATION_POLICY_ACTION_TYPES.SET_LOADING:
       return {
         ...state,
         loading: action.payload,
       };
 
-    case CANCELLATIONPOLICY_ACTION_TYPES.SET_ERROR:
+    case CANCELLATION_POLICY_ACTION_TYPES.SET_ERROR:
       return {
         ...state,
         error: action.payload,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/cancellationpolicyAction";
 import {
@@ -10,7 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
-  Tag,
+  Tag
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -25,27 +25,20 @@ import {
   PrinterOutlined,
   RestOutlined,
 } from "@ant-design/icons";
+import { CollectionQuery } from "../../../shared/models/collection-query.model";
+import CreateCancellationPolicy from "../Create";
+import Recovery from "../Recovery";
+import DetailCancellationPolicy from "../Detail";
+import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateCancellationPolicy from "../Create";
-import DetailCancellationPolicy from "../Detail";
-import Recovery from "../Recovery";
-import type { MenuProps } from "antd";
 
 interface CancellationPolicy {
   id: string;
-  TransportPerforma: string;
-  CancilationPolcy: string;
+  cancilationPolicyDescription: string;
   daysUntilHardDelete: number;
-}
-
-interface CancellationPolicyFormValues {
-  id: string;
-  TransportPerforma: string;
-  CancilationPolcy: string;
-  daysUntilHardDelete: number;
+  [key: string]: any;
 }
 
 interface NotifyState {
@@ -73,7 +66,7 @@ interface CancellationPolicyProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCancellationPolicy: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -85,19 +78,7 @@ interface CancellationPolicyProps {
   ) => void;
 }
 
-const transportPerformaColors: Record<string, string> = {
-  Standard: "blue",
-  Express: "orange",
-  Premium: "gold",
-};
-
-const cancellationPolicyColors: Record<string, string> = {
-  Flexible: "green",
-  Moderate: "orange",
-  Strict: "red",
-};
-
-const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
+const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
   entities,
   activeIds,
   loading,
@@ -105,7 +86,7 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
   fetchCount,
   trashCount,
   fetchAllCancellationPolicies,
-  Delete,
+  deleteCancellationPolicy,
   multiSoftDeleteCancellationPolicies,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -113,11 +94,13 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
   const [viewMode, setViewMode] = useState<
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
-  const [selectedPolicy, setSelectedPolicy] = useState<CancellationPolicy | null>(
-    null
-  );
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [selectedCancellationPolicy, setSelectedCancellationPolicy] = useState<CancellationPolicy | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [request, setRequest] = useState<CollectionQuery>({
+    pageNumber: 1,
+    pageSize: 10,
+  });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
     message: "",
@@ -128,31 +111,18 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     title: "",
     subTitle: "",
   });
-  const [request, setRequest] = useState<CollectionQuery>({
-    pageNumber: 1,
-    pageSize: 10,
-    filters: [],
-  });
+  const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
 
-  const mapPolicyToFormValues = (
-    policy: CancellationPolicy
-  ): CancellationPolicyFormValues => ({
-    id: policy.id,
-    TransportPerforma: policy.TransportPerforma,
-    CancilationPolcy: policy.CancilationPolcy,
-    daysUntilHardDelete: policy.daysUntilHardDelete,
-  });
-
   const dataSource = activeIds
-    .map((id) => ({ ...entities[id], id }))
+    .map((id) => ({ 
+      ...entities[id], 
+      id
+    }))
     .filter((policy) => {
       if (!searchQuery) return true;
-      return (
-        policy.TransportPerforma.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        policy.CancilationPolcy.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return policy.cancilationPolicyDescription.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
@@ -171,7 +141,7 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request]);
+  }, [request, fetchCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -184,6 +154,110 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     }
   }, [notify, api]);
 
+  const handleExportPdf = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text("Cancellation Policies List", 14, 15);
+    const data = dataSource.map((item) => [
+      item.cancilationPolicyDescription,
+    ]);
+    autoTable(doc, {
+      body: data,
+      startY: 25,
+      theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 10,
+        cellPadding: 3,
+        overflow: "linebreak",
+      },
+    });
+    doc.save("cancellation-policies-list.pdf");
+  };
+
+  const handleExportCsv = () => {
+    if (csvLinkRef.current) {
+      csvLinkRef.current.link.click();
+    }
+  };
+
+  const handlePrint = () => {
+    const printStyles = `
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+      </style>
+    `;
+    const currentData = dataSource.map((item) => [
+      item.cancilationPolicyDescription,
+    ]);
+    const printContent = `
+      <html>
+        <head>
+          <title>Cancellation Policies List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Cancellation Policies List</h1>
+          <table>
+            <thead>
+              <tr>
+                <th>Cancellation Policy Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 300);
+    };
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
+  };
+
+  const csvData = dataSource.map((item) => ({
+    CancellationPolicyDescription: item.cancilationPolicyDescription,
+  }));
+
+  const csvHeaders = [
+    { label: "Cancellation Policy Description", key: "cancilationPolicyDescription" },
+  ];
+
   const onSearch = (query: string) => {
     setSearchQuery(query);
     setRequest((prev) => ({
@@ -192,37 +266,31 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
     }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Cancellation policy deleted successfully!",
+      message: "Cancellation policy successfully deleted!",
       type: "success",
     });
   };
 
-  const DeleteError = (error: any) => {
+  const deleteError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to delete policy",
+      message: error?.message || "Failed to delete cancellation policy",
       type: "error",
     });
   };
 
   const onDelete = (id: string) => {
-    setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-    Delete(id, DeleteSuccess, DeleteError);
-  };
-
-  const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
-      isOpen: true,
-      title: "Are you sure you want to delete this policy?",
-      subTitle:
-        "The policy will be moved to Trash for 45 days and can be recovered.",
-      onConfirm: () => onDelete(id),
+      isOpen: false,
+      title: "",
+      subTitle: "",
     });
+    deleteCancellationPolicy(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -232,138 +300,125 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCancellationPolicies(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteCancellationPolicies(selectedRowKeys, deleteSuccess, deleteError);
+  };
+
+  const showDeleteConfirm = (id: string) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: "Delete Cancellation Policy",
+      subTitle: "Are you sure you want to delete this cancellation policy?",
+      onConfirm: () => onDelete(id),
+    });
   };
 
   const showBulkDeleteConfirm = () => {
+    if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Delete ${selectedRowKeys.length} selected policies?`,
-      subTitle:
-        "The policies will be moved to Trash for 45 days and can be recovered.",
-      onConfirm: onBulkDelete,
+      title: `Delete ${selectedRowKeys.length} Cancellation Policies`,
+      subTitle: "Are you sure you want to delete the selected cancellation policies?",
+      onConfirm: () => onBulkDelete(),
     });
   };
 
-  const exportMenuItems: MenuProps['items'] = [
-    {
-      key: 'pdf',
-      icon: <FilePdfOutlined />,
-      label: 'Export as PDF',
-      onClick: () => generatePDF(),
-    },
-    {
-      key: 'excel',
-      icon: <FileExcelOutlined />,
-      label: 'Export as Excel',
-      onClick: () => csvLinkRef.current?.link.click(),
-    },
-    {
-      key: 'print',
-      icon: <PrinterOutlined />,
-      label: 'Print',
-      onClick: () => window.print(),
-    },
-  ];
+  const onFetchAllSuccess = () => {};
 
-  const generatePDF = () => {
-    const doc = new jsPDF();
-    doc.text('Cancellation Policies', 14, 16);
-    autoTable(doc, {
-      head: [['Transport Performa', 'Cancellation Policy', 'Days Until Hard Delete']],
-      body: dataSource.map(policy => [
-        policy.TransportPerforma,
-        policy.CancilationPolcy,
-        policy.daysUntilHardDelete.toString(),
-      ]),
-      startY: 20,
+  const onFetchAllError = (error: any) => {
+    setNotify({
+      isOpen: true,
+      message: error?.message || "Failed to fetch cancellation policies",
+      type: "error",
     });
-    doc.save('cancellation_policies.pdf');
   };
 
   const columns = [
     {
-      title: "Transport Performa",
-      dataIndex: "TransportPerforma",
-      key: "TransportPerforma",
-      render: (value: string) => (
-        <Tag color={transportPerformaColors[value] || 'default'}>
-          {value}
-        </Tag>
-      ),
-    },
-    {
       title: "Cancellation Policy",
-      dataIndex: "CancilationPolcy",
-      key: "CancilationPolcy",
-      render: (value: string) => (
-        <Tag color={cancellationPolicyColors[value] || 'default'}>
-          {value}
-        </Tag>
-      ),
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (value: number) => `${value} days`,
+      dataIndex: "cancilationPolicyDescription",
+      key: "cancilationPolicyDescription",
+      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
+        a.cancilationPolicyDescription.localeCompare(b.cancilationPolicyDescription),
     },
     {
       title: "Actions",
       key: "actions",
       render: (_: any, record: CancellationPolicy) => (
-        <Space>
+        <Space size="middle">
           <Button
+            type="text"
             icon={<EditOutlined />}
-            onClick={() => {
-              setSelectedPolicy(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCancellationPolicy(record);
               setViewMode("edit");
             }}
           />
           <Button
+            type="text"
             icon={<InfoCircleOutlined />}
-            onClick={() => {
-              setSelectedPolicy(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCancellationPolicy(record);
               setViewMode("detail");
             }}
           />
           <Button
+            type="text"
             danger
             icon={<DeleteOutlined />}
-            onClick={() => showDeleteConfirm(record.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              showDeleteConfirm(record.id);
+            }}
           />
         </Space>
       ),
     },
   ];
 
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys.map(String)),
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
 
-  const onFetchAllSuccess = () => {};
-  const onFetchAllError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error?.message || "Failed to fetch policies",
-      type: "error",
-    });
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
   };
+
+  const exportMenuItems: MenuProps["items"] = [
+    {
+      key: "pdf",
+      label: "Export as PDF",
+      icon: <FilePdfOutlined />,
+      onClick: handleExportPdf,
+    },
+    {
+      key: "csv",
+      label: "Export as CSV",
+      icon: <FileExcelOutlined />,
+      onClick: handleExportCsv,
+    },
+    {
+      key: "print",
+      label: "Print",
+      icon: <PrinterOutlined />,
+      onClick: handlePrint,
+    },
+  ];
 
   return (
     <div className="appcontainer">
       {contextHolder}
 
       <CSVLink
-        data={dataSource.map(policy => ({
-          'Transport Performa': policy.TransportPerforma,
-          'Cancellation Policy': policy.CancilationPolcy,
-          'Days Until Hard Delete': policy.daysUntilHardDelete,
-        }))}
-        filename="cancellation_policies.csv"
         ref={csvLinkRef}
-        style={{ display: 'none' }}
+        data={csvData}
+        headers={csvHeaders}
+        filename="cancellation-policies-list.csv"
+        className="hidden-csv-link"
+        style={{ display: "none" }}
+        target="_blank"
       />
 
       <Modal
@@ -371,11 +426,7 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
         open={confirmDialog.isOpen}
         onOk={confirmDialog.onConfirm}
         onCancel={() =>
-          setConfirmDialog({
-            isOpen: false,
-            title: "",
-            subTitle: "",
-          })
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
         }
         okText="Confirm"
         okType="danger"
@@ -395,7 +446,7 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
             />
           ) : (
             <Space>
-              <Dropdown menu={{ items: exportMenuItems }}>
+              <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
                 <Button>
                   Export <DownOutlined />
                 </Button>
@@ -403,24 +454,28 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
-                onClick={() => setViewMode("new")}
+                onClick={() => {
+                  setSelectedCancellationPolicy(null);
+                  setViewMode("new");
+                }}
               >
-                Create Policy
+                Create
               </Button>
               {selectedRowKeys.length > 0 && (
                 <Button
+                  type="primary"
                   danger
-                  icon={<DeleteOutlined />}
                   onClick={showBulkDeleteConfirm}
                 >
-                  Delete Selected
+                  Delete Selected ({selectedRowKeys.length})
                 </Button>
               )}
               <Button
+                type="primary"
                 icon={<RestOutlined />}
                 onClick={() => setViewMode("recover")}
               >
-                Trash ({trashCount})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -429,83 +484,86 @@ const CancellationPolicyPage: React.FC<CancellationPolicyProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by transport performa or policy type"
+              placeholder="Search by description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
               allowClear
             />
-            <Table
-              loading={loading}
-              rowKey="id"
-              size="small"
-              dataSource={dataSource}
-              columns={columns}
-              rowSelection={rowSelection}
-              pagination={{
-                current: pageNumber,
-                pageSize,
-                total: totalCount,
-                onChange: (page, size) => {
-                  setPageNumber(page);
-                  setPageSize(size);
-                  setRequest((prev) => ({
-                    ...prev,
-                    pageNumber: page,
-                    pageSize: size,
-                  }));
-                },
-                showSizeChanger: true,
-                pageSizeOptions: ["10", "20", "50", "100"],
-              }}
-              locale={{ emptyText: "No policies found" }}
-            />
+            <div ref={tableRef}>
+              <Table
+                loading={loading}
+                rowKey="id"
+                size="small"
+                dataSource={dataSource}
+                columns={columns}
+                pagination={{
+                  current: pageNumber,
+                  pageSize: pageSize,
+                  total: totalCount,
+                  showTotal: (total, range) =>
+                    `${range[0]}-${range[1]} of ${total} items`,
+                  onChange: (page, size) => {
+                    setPageNumber(page);
+                    setPageSize(size);
+                    setRequest((prev) => ({
+                      ...prev,
+                      pageNumber: page,
+                      pageSize: size,
+                    }));
+                  },
+                  showSizeChanger: true,
+                  pageSizeOptions: ["10", "20", "50", "100"],
+                }}
+                rowSelection={rowSelection}
+                locale={{ emptyText: "No cancellation policies found" }}
+              />
+            </div>
           </>
         )}
-
         {viewMode === "new" && (
           <CreateCancellationPolicy
-            viewMode="new"
             closeedit={() => setViewMode("list")}
+            viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Policy created successfully!",
+                message: "Cancellation policy created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-
-        {viewMode === "edit" && selectedPolicy && (
+        {viewMode === "edit" && selectedCancellationPolicy && (
           <CreateCancellationPolicy
-            viewMode="edit"
             closeedit={() => setViewMode("list")}
-            selectedPolicy={mapPolicyToFormValues(selectedPolicy)}
+            viewMode={viewMode}
+            selectedCancellationPolicy={selectedCancellationPolicy}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Policy updated successfully!",
+                message: "Cancellation policy updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-
-        {viewMode === "detail" && selectedPolicy && (
+        {viewMode === "detail" && selectedCancellationPolicy && (
           <DetailCancellationPolicy
             closeedit={() => setViewMode("list")}
-            selectedPolicy={selectedPolicy}
+            viewMode={viewMode}
+            selectedCancellationPolicy={selectedCancellationPolicy}
           />
         )}
-
         {viewMode === "recover" && (
           <Recovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
-            onSuccess={refreshData}
+            onSuccess={() => {
+              refreshData();
+            }}
           />
         )}
       </Card>
@@ -523,12 +581,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllCancellationPolicies: actionCreators.fetchAllCancellationPolicies,
-  Delete: actionCreators.deleteCancellationPolicy,
-  multiSoftDeleteCancellationPolicies:actionCreators.multiSoftDeleteCancellationPolicies,
+  deleteCancellationPolicy: actionCreators.deleteCancellationPolicy,
+  multiSoftDeleteCancellationPolicies: actionCreators.multiSoftDeleteCancellationPolicies,
   fetchCount: actionCreators.fetchCount,
 };
 
-export default connect(
-  mapStateToProps,
-  mapActionsToProps
-)(CancellationPolicyPage);
+export default connect(mapStateToProps, mapActionsToProps)(CancellationPolicy);
