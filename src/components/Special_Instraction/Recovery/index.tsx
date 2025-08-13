@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/specialinstractionAction"; 
+import * as actionCreators from "../../../state/actionCreators/specialinstractionAction";
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface SpecialInstruction {
   id: string;
-  instructionName: string;
-  instructionDescription: string;
-  companyName: string;
+  specialInstructionDescription: string;
   daysUntilHardDelete: number;
   [key: string]: any;
 }
@@ -18,7 +16,7 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashSpecialInstruction: (
+  fetchTrashSpecialInstructions: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
@@ -43,13 +41,15 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchSpecialInstructionTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
-  viewMode: string;
 }
 
 interface StateProps {
@@ -71,12 +71,12 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
   specialInstructionTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashSpecialInstruction,
+  fetchTrashSpecialInstructions,
   singleRecoverSpecialInstruction,
   multiRecoverSpecialInstructions,
   multiHardDeleteSpecialInstructions,
   singleHardDeleteSpecialInstruction,
-  fetchTrashCount,
+  fetchSpecialInstructionTrashCount,
   closeedit,
   onSuccess,
 }) => {
@@ -110,7 +110,7 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashSpecialInstruction(
+    fetchTrashSpecialInstructions(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -118,7 +118,7 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
       },
       request
     );
-    fetchTrashCount(
+    fetchSpecialInstructionTrashCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -127,7 +127,7 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashSpecialInstruction]);
+  }, [request, fetchTrashSpecialInstructions]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
@@ -146,7 +146,6 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover special instruction");
-        console.error("Recovery failed:", error);
       }
     );
   };
@@ -209,10 +208,6 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
   };
 
   const handleBulkDelete = () => {
-    if (selectedRowKeys.length === 0) {
-      showNotification("error", "No special instructions selected");
-      return;
-    }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
@@ -241,18 +236,11 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Instruction Name",
-      dataIndex: "instructionName",
-      key: "instructionName",
+      title: "Special Instruction",
+      dataIndex: "specialInstructionDescription",
+      key: "specialInstructionDescription",
       sorter: (a: SpecialInstruction, b: SpecialInstruction) =>
-        (a.instructionName || "").localeCompare(b.instructionName || ""),
-    },
-    {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: SpecialInstruction, b: SpecialInstruction) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.specialInstructionDescription || "").localeCompare(b.specialInstructionDescription || ""),
     },
     {
       title: "Remaining Time",
@@ -309,7 +297,9 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
         title={confirmDialog.title}
         open={confirmDialog.isOpen}
         onOk={confirmDialog.onConfirm}
-        onCancel={() => setConfirmDialog({ isOpen: false, title: "", subTitle: "" })}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
         okText="Confirm"
         okType="danger"
         cancelText="Cancel"
@@ -320,9 +310,11 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
       <Card
         title="Special Instruction Trash"
         extra={
-          <a onClick={closeedit}>
-            <CloseCircleOutlined />
-          </a>
+          <Button
+            type="text"
+            icon={<CloseCircleOutlined />}
+            onClick={closeedit}
+          />
         }
         style={{ minHeight: "80vh" }}
       >
@@ -336,7 +328,11 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
             >
               Hard Delete ({selectedRowKeys.length})
             </Button>
-            <Button type="primary" onClick={handleMultiRecovery} loading={isLoading}>
+            <Button
+              type="primary"
+              onClick={handleMultiRecovery}
+              loading={isLoading}
+            >
               Recover Selected ({selectedRowKeys.length})
             </Button>
           </Space>
@@ -347,7 +343,7 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
             placeholder="Search special instructions"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
-            style={{ width: 250 }}
+            style={{ width: 200 }}
             allowClear
           />
         </div>
@@ -365,18 +361,19 @@ const SpecialInstructionRecovery: React.FC<Props> = ({
             total: total,
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} Trashed special instructions`,
-            onChange: (page, size) => {
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} Trashed special instructions`,
+            onChange: (page, pageSize) => {
               setPageNumber(page);
-              setPageSize(size);
+              setPageSize(pageSize);
               setRequest((prev) => ({
                 ...prev,
                 pageNumber: page,
-                pageSize: size,
+                pageSize,
               }));
             },
           }}
-          locale={{ emptyText: "No special instructions on Trash found" }}
+          locale={{ emptyText: "No special instructions in Trash found" }}
         />
       </Card>
     </div>
@@ -393,14 +390,13 @@ const mapStateToProps = (state: any): StateProps => ({
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashSpecialInstruction: actionCreators.fetchTrashSpecialInstructions,
+  fetchTrashSpecialInstructions: actionCreators.fetchTrashSpecialInstructions,
   singleRecoverSpecialInstruction: actionCreators.singleRecoverSpecialInstruction,
   multiRecoverSpecialInstructions: actionCreators.multiRecoverSpecialInstructions,
   multiHardDeleteSpecialInstructions: actionCreators.multiHardDeleteSpecialInstructions,
   singleHardDeleteSpecialInstruction: actionCreators.singleHardDeleteSpecialInstruction,
-  fetchTrashCount: actionCreators.fetchSpecialInstructionCount,
+  fetchSpecialInstructionTrashCount: actionCreators.fetchSpecialInstructionCount,
 };
-
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,

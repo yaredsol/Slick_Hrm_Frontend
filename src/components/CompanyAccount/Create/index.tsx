@@ -25,28 +25,28 @@ interface CompanyAccountFormValues {
    daysUntilHardDelete: number;
 }
 
-type SuccessCallback = (data?: any) => void;
-type ErrorCallback = (error: any) => void;
+// type SuccessCallback = (data?: any) => void;
+// type ErrorCallback = (error: any) => void;
 
 interface CreateCompanyAccountProps {
-  viewMode: "new" | "edit";
-  selectedCompanyAccount?: COMPANY_ACCOUNT;
+   viewMode: "new" | "edit";
+  selectedCompanyAccount?: CompanyAccountFormValues;
   closeedit: () => void;
   onSuccess?: () => void;
   createCompanyAccount: (
     data: COMPANY_ACCOUNT,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+   onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   updateCompanyAccount: (
     id: string,
     data: Partial<COMPANY_ACCOUNT>,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   fetchCompany: (
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+ onSuccess: (data: any) => void,
+    onError: (error: any) => void
   ) => Promise<void>;
 }
 
@@ -58,7 +58,7 @@ const initialFieldValues: CompanyAccountFormValues = {
    daysUntilHardDelete: 45,
 };
 
-const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
+const CreateCompany: React.FC<CreateCompanyAccountProps> = ({
   viewMode = "new",
   selectedCompanyAccount,
   closeedit,
@@ -72,7 +72,7 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
   const initialValues = useRef<CompanyAccountFormValues>(initialFieldValues);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-  const [companyOptions, setCompanyOptions] = useState<
+  const [fetchCompanyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
 
@@ -82,17 +82,17 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
     fetchCompany(
       (data) => {
         const options = Array.isArray(data)
-          ? data.map((company: { id: string; name: string }) => ({
-              value: company.id,
-              label: company.name,
+          ? data.map((type: { id: string; name: string }) => ({
+              value: type.id,
+              label: type.name,
             }))
           : [];
         setCompanyOptions(options);
         setIsLoading(false);
 
-        if (viewMode === "edit" && selectedCompanyAccount?.companyName) {
+        if (viewMode === "edit" && selectedCompanyAccount?.companyId) {
           const selectedOption = options.find(
-            (option) => option.value === selectedCompanyAccount.companyName
+            (option) => option.value === selectedCompanyAccount.companyId
           );
           if (selectedOption) {
             form.setFieldsValue({
@@ -110,7 +110,7 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
         console.error("Error details:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch Companies",
+          description: error?.message || "Failed to fetch Company",
           placement: "topRight",
           duration: 4.5,
         });
@@ -123,7 +123,7 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCompanyAccount) {
-      const transformedValues: CompanyAccountFormValues = {
+      const transformedCompanyAccount: CompanyAccountFormValues = {
         id: selectedCompanyAccount.id,
         companyId: selectedCompanyAccount.companyId ?? "",
         accountName: selectedCompanyAccount.accountName ?? "",
@@ -131,14 +131,21 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
         bankAccountNumber: selectedCompanyAccount.bankAccountNumber ?? "",
                 daysUntilHardDelete: selectedCompanyAccount.daysUntilHardDelete ?? 45,
       };
-      initialValues.current = transformedValues;
-      form.setFieldsValue(transformedValues);
+      initialValues.current = transformedCompanyAccount;
+      form.setFieldsValue(transformedCompanyAccount);
     } else {
-      initialValues.current = { ...initialFieldValues };
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedCompanyAccount]);
 
+   const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
   const handleError = (error: any) => {
     api.error({
       message: "Error",
@@ -186,8 +193,19 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
-    setSelectedCompanyLabel("");
+     if (viewMode === "edit" && selectedCompanyAccount) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedCompanyAccount.id,
+      });
+      setSelectedCompanyLabel("");
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+      setSelectedCompanyLabel("");
+    }
   };
 
   const handleCompanyChange = (
@@ -225,6 +243,19 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
         >
           <Row gutter={16}>
             <Col span={12}>
+            <Form.Item
+                name="accountName"
+                label="Account Name"
+                rules={[
+                  { required: true, message: "Please input account name!" },
+                  {
+                    pattern: /^[a-zA-Z0-9\s]*$/,
+                    message: "Please use only letters, numbers and spaces!",
+                  },
+                ]}
+              >
+                <Input placeholder="Enter account name" />
+              </Form.Item>
               <Form.Item
                 name="companyId"
                 label="Company"
@@ -237,7 +268,7 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
-                    options={companyOptions}
+                    options={fetchCompanyOptions}
                     onSelect={handleCompanyChange}
                     onChange={(value, option) => {
                       if (!value) {
@@ -266,22 +297,7 @@ const CreateCompanyAccount: React.FC<CreateCompanyAccountProps> = ({
                   />
                 </Spin>
               </Form.Item>
-
-              <Form.Item
-                name="accountName"
-                label="Account Name"
-                rules={[
-                  { required: true, message: "Please input account name!" },
-                  {
-                    pattern: /^[a-zA-Z0-9\s]*$/,
-                    message: "Please use only letters, numbers and spaces!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter account name" />
-              </Form.Item>
-            </Col>
-
+              </Col>       
             <Col span={12}>
               <Form.Item
                 name="bankName"
@@ -346,4 +362,4 @@ const mapActionsToProps = {
   fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCompanyAccount);
+export default connect(mapStateToProps, mapActionsToProps)(CreateCompany);

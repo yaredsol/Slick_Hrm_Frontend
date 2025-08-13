@@ -15,9 +15,7 @@ const initialState: SPECIALINSTRUCTION_STATE = {
 
 const normalizeSpecialInstruction = (data: any): SPECIALINSTRUCTION => ({
   id: data.id,
-  instructionName: data.instructionName,
-  instructionDescription: data.instructionDescription,
-  companyName: data.companyName,
+  specialInstructionDescription: data.specialInstructionDescription,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

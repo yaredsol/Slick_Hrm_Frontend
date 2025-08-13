@@ -186,7 +186,7 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
                 <Button
                   type="primary"
                   htmlType="submit"
-                  style={{ marginRight: 8 }}
+                  style={{ marginRight: 4 }}
                 >
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>

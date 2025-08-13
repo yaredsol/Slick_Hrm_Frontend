@@ -6,16 +6,14 @@ import * as actionCreators from "../../../state/actionCreators/specialinstractio
 import { SPECIALINSTRUCTION } from "../../../state/actions/actionSpecialinstraction";
 
 interface SpecialInstructionFormValues {
-  id?: string;
-  instructionName: string;
-  instructionDescription: string;
-  companyName: string;
+  id: string;
+  specialInstructionDescription: string;
   daysUntilHardDelete: number;
 }
 
 interface CreateSpecialInstructionProps {
   viewMode: "new" | "edit";
-  selectedSpecialInstruction?: SpecialInstructionFormValues;
+  selectedSpecialInstruction?: SPECIALINSTRUCTION;
   closeedit: () => void;
   onSuccess?: () => void;
   createSpecialInstruction: (
@@ -32,9 +30,8 @@ interface CreateSpecialInstructionProps {
 }
 
 const initialFieldValues: SpecialInstructionFormValues = {
-  instructionName: "",
-  instructionDescription: "",
-  companyName: "",
+  id: "",
+  specialInstructionDescription: "",
   daysUntilHardDelete: 45,
 };
 
@@ -50,15 +47,30 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<SpecialInstructionFormValues>(initialFieldValues);
 
+  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedSpecialInstruction) {
-      initialValues.current = { ...selectedSpecialInstruction };
-      form.setFieldsValue(selectedSpecialInstruction);
+      const editValues = {
+        id: selectedSpecialInstruction.id,
+        specialInstructionDescription: selectedSpecialInstruction.specialInstructionDescription,
+        daysUntilHardDelete: selectedSpecialInstruction.daysUntilHardDelete,
+      };
+      initialValues.current = editValues;
+      form.setFieldsValue(editValues);
     } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
+      form.setFieldsValue(newValues);
     }
   }, [form, viewMode, selectedSpecialInstruction]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -72,14 +84,9 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
   const onFinish = async (values: SpecialInstructionFormValues) => {
     try {
       const specialInstructionData: SPECIALINSTRUCTION = {
-        id:
-          viewMode === "edit" && selectedSpecialInstruction?.id
-            ? selectedSpecialInstruction.id
-            : "",
-        instructionName: values.instructionName,
-        instructionDescription: values.instructionDescription || "",
-        companyName: values.companyName,
-        daysUntilHardDelete: values.daysUntilHardDelete ?? 0,
+        id: values.id,
+        specialInstructionDescription: values.specialInstructionDescription,
+        daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
@@ -92,9 +99,9 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
           },
           handleError
         );
-      } else if (selectedSpecialInstruction?.id) {
+      } else {
         await updateSpecialInstruction(
-          selectedSpecialInstruction.id,
+          values.id,
           specialInstructionData,
           () => {
             if (onSuccess) onSuccess();
@@ -109,7 +116,17 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedSpecialInstruction) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedSpecialInstruction.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -138,57 +155,42 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
           className="formcss"
           onFinish={onFinish}
         >
+          {/* Hidden ID field */}
+          <Form.Item name="id" hidden>
+            <Input type="hidden" />
+          </Form.Item>
+
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="instructionName"
-                label="Instruction Name"
+                name="specialInstructionDescription"
+                label="Special Instruction Description"
                 rules={[
-                  { required: true, message: "Please input instruction name!" },
+                  { 
+                    required: true, 
+                    message: "Please input special instruction description!" 
+                  },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
+                    max: 500,
+                    message: "Maximum 500 characters allowed!",
                   },
                 ]}
               >
-                <Input placeholder="Enter instruction name" />
-              </Form.Item>
-
-              <Form.Item
-                name="companyName"
-                label="Company Name"
-                rules={[{ required: true, message: "Please input company name!" }]}
-              >
-                <Input placeholder="Enter company name" />
+                <Input.TextArea 
+                  rows={4} 
+                  placeholder="Enter special instruction description" 
+                />
               </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="instructionDescription"
-                label="Instruction Description"
-              >
-                <Input.TextArea rows={4} placeholder="Enter description" />
-              </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-                rules={[
-                  { required: true, message: "Please enter days until hard delete!" },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Must be a positive number!",
-                  },
-                ]}
-              >
-                <Input type="number" placeholder="Enter days until hard delete" />
-              </Form.Item>
-
               <Form.Item>
-                <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
-                  {viewMode === "new" ? "Submit" : "Update"}
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  style={{ marginRight: 8 }}
+                >
+                  {viewMode === "new" ? "Create" : "Update"}
                 </Button>
                 <Button htmlType="button" onClick={handleReset}>
                   Reset
@@ -209,7 +211,4 @@ const mapActionsToProps = {
   updateSpecialInstruction: actionCreators.updateSpecialInstruction,
 };
 
-export default connect(
-  mapStateToProps,
-  mapActionsToProps
-)(CreateSpecialInstruction);
+export default connect(mapStateToProps, mapActionsToProps)(CreateSpecialInstruction);

@@ -633,7 +633,7 @@ export const paymentMethodApi = (url: string = appUrl + "PaymentMethod") => ({
 
 
 export const specialInstructionApi = (
-  url: string = appUrl + "SpecialInstruction"
+  url: string = appUrl + "Specialinstruction"
 ) => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
@@ -644,7 +644,7 @@ export const specialInstructionApi = (
     axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-specialinstructions", {
+    axiosInstance.get(url + "/get-trash-specialInstryction", {
       params: collectionQueryBuilder(request),
     }),
 

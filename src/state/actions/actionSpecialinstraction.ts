@@ -2,9 +2,7 @@ import { SPECIALINSTRUCTION_ACTION_TYPES } from "../actiontypes";
 
 export interface SPECIALINSTRUCTION {
   id: string;
-  instructionName: string;
-  instructionDescription: string;
-  companyName: string;
+  specialInstructionDescription: string;
   daysUntilHardDelete: number;
 }
 

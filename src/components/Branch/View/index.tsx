@@ -161,8 +161,8 @@ const Branch: React.FC<BranchProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Branches List", 14, 15);
-    const headers = [["Branch Name", "Company ID"]];
-    const data = dataSource.map((item) => [item.branchName, item.companyId]);
+    const headers = [["Branch Name", "Company Name","branch Address"]];
+    const data = dataSource.map((item) => [item.branchName, item.companyName || "",item.branchAddress]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -181,6 +181,7 @@ const Branch: React.FC<BranchProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
       },
     });
     doc.save("branches-list.pdf");
@@ -207,7 +208,7 @@ const Branch: React.FC<BranchProps> = ({
     const currentData = dataSource.map((item) => [
       item.branchName,
       item.branchAddress,
-      item.companyName,
+      item.companyName || "",
     ]);
     const printContent = `
     <html>

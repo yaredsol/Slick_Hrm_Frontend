@@ -25,15 +25,19 @@ import {
   RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import Recovery from "../Recovery";
 import CreateSpecialInstruction from "../Create";
+import SpecialInstructionRecovery from "../Recovery";
 import DetailSpecialInstruction from "../Detail";
+import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-import { SPECIALINSTRUCTION } from "../../../state/actions/actionSpecialinstraction";
-import type { MenuProps } from "antd";
+interface SpecialInstruction {
+  id: string;
+  specialInstructionDescription: string;
+  daysUntilHardDelete: number;
+}
 
 interface NotifyState {
   isOpen: boolean;
@@ -49,18 +53,21 @@ interface ConfirmDialog {
 }
 
 interface SpecialInstructionProps {
-  entities: Record<string, SPECIALINSTRUCTION>;
+  entities: Record<string, SpecialInstruction>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchSpecialInstructionCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchSpecialInstructionTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
   fetchAllSpecialInstructions: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteSpecialInstruction: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -72,15 +79,15 @@ interface SpecialInstructionProps {
   ) => void;
 }
 
-const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
+const SpecialInstructionList: React.FC<SpecialInstructionProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
+  fetchSpecialInstructionTrashCount,
   trashCount,
-  fetchSpecialInstructionCount,
   fetchAllSpecialInstructions,
-  Delete,
+  deleteSpecialInstruction,
   multiSoftDeleteSpecialInstructions,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -89,8 +96,8 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
+  const [selectedSpecialInstruction, setSelectedSpecialInstruction] = useState<SpecialInstruction | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const [selectedItem, setSelectedItem] = useState<SPECIALINSTRUCTION | null>(null);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
@@ -112,17 +119,14 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((item) => {
+    .filter((specialInstruction) => {
       if (!searchQuery) return true;
-      return (
-        item.instructionName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.companyName.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return specialInstruction.specialInstructionDescription.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
     fetchAllSpecialInstructions(onFetchAllSuccess, onFetchAllError, request);
-    fetchSpecialInstructionCount(
+    fetchSpecialInstructionTrashCount(
       () => {},
       (error) => {
         setNotify({
@@ -136,7 +140,7 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request]);
+  }, [request, fetchSpecialInstructionTrashCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -153,12 +157,8 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Special Instructions List", 14, 15);
-    const headers = [["Instruction Name", "Company", "Description"]];
-    const data = dataSource.map((item) => [
-      item.instructionName,
-      item.companyName,
-      item.instructionDescription,
-    ]);
+    const headers = [["Special Instruction Description"]];
+    const data = dataSource.map((item) => [item.specialInstructionDescription]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -174,8 +174,11 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
         cellPadding: 3,
         overflow: "linebreak",
       },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+      },
     });
-    doc.save("special-instructions.pdf");
+    doc.save("special-instructions-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -185,71 +188,75 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
   };
 
   const handlePrint = () => {
-    const currentData = dataSource.map((item) => [
-      item.instructionName,
-      item.companyName,
-      item.instructionDescription,
-    ]);
+    const printStyles = `
+    <style>
+      @page { size: auto; margin: 5mm; }
+      body { margin: 0; padding: 20px; }
+      h1 { text-align: center; margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th { background-color: #f2f2f2; font-weight: bold; }
+      .no-print { display: none; }
+    </style>
+  `;
+    const currentData = dataSource.map((item) => [item.specialInstructionDescription]);
     const printContent = `
-      <html>
-        <head>
-          <title>Special Instructions</title>
-          <style>
-            body { font-family: Arial; padding: 20px; }
-            table { width: 100%; border-collapse: collapse; }
-            th, td { border: 1px solid #ddd; padding: 8px; }
-            th { background-color: #f2f2f2; }
-          </style>
-        </head>
-        <body>
-          <h1>Special Instructions</h1>
-          <table>
-            <thead>
+    <html>
+      <head>
+        <title>Special Instructions List</title>
+        ${printStyles}
+      </head>
+      <body>
+        <h1>Special Instructions List</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Special Instruction Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${currentData
+              .map(
+                (row) => `
               <tr>
-                <th>Instruction Name</th>
-                <th>Company</th>
-                <th>Description</th>
+                <td>${row[0]}</td>
               </tr>
-            </thead>
-            <tbody>
-              ${currentData
-                .map(
-                  (row) => `
-                  <tr>
-                    <td>${row[0]}</td>
-                    <td>${row[1]}</td>
-                    <td>${row[2]}</td>
-                  </tr>
-                `
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </body>
+    </html>
+  `;
     const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 300);
+    };
     document.body.appendChild(iframe);
-    const doc = iframe.contentDocument;
-    doc?.open();
-    doc?.write(printContent);
-    doc?.close();
-    iframe.contentWindow?.focus();
-    iframe.contentWindow?.print();
-    document.body.removeChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
   };
 
   const csvData = dataSource.map((item) => ({
-    instructionName: item.instructionName,
-    companyName: item.companyName,
-    instructionDescription: item.instructionDescription,
+    specialInstructionDescription: item.specialInstructionDescription,
   }));
 
   const csvHeaders = [
-    { label: "Instruction Name", key: "instructionName" },
-    { label: "Company", key: "companyName" },
-    { label: "Description", key: "instructionDescription" },
+    { label: "Special Instruction Description", key: "specialInstructionDescription" },
   ];
 
   const onSearch = (query: string) => {
@@ -260,35 +267,41 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
     }));
   };
 
+  const deleteSuccess = () => {
+    setSelectedRowKeys([]);
+    refreshData();
+    setNotify({
+      isOpen: true,
+      message: "Success Alert: Special Instruction is successfully Deleted!",
+      type: "success",
+    });
+  };
+
+  const deleteError = (action: any) => {
+    setNotify({
+      isOpen: true,
+      message: action?.message || "Failed to delete special instruction",
+      type: "error",
+    });
+  };
+
   const onDelete = (id: string) => {
     setConfirmDialog({
       isOpen: false,
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
-  };
-
-  const DeleteSuccess = () => {
-    setSelectedRowKeys([]);
-    refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Special Instruction deleted successfully!",
-      type: "success",
-    });
-  };
-
-  const DeleteError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error?.message || "Failed to delete",
-      type: "error",
-    });
+    deleteSpecialInstruction(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
-    multiSoftDeleteSpecialInstructions(selectedRowKeys, DeleteSuccess, DeleteError);
+    if (selectedRowKeys.length === 0) return;
+    setConfirmDialog({
+      isOpen: false,
+      title: "",
+      subTitle: "",
+    });
+    multiSoftDeleteSpecialInstructions(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
@@ -296,7 +309,7 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
       isOpen: true,
       title: "Are you sure you want to delete this special instruction?",
       subTitle:
-        "The data will be in trash for 45 Days and can be recovered.",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
     });
   };
@@ -307,12 +320,13 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected special instructions?`,
       subTitle:
-        "The data will be in trash for 45 Days and can be recovered.",
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
     });
   };
 
   const onFetchAllSuccess = () => {};
+
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
@@ -323,37 +337,32 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
 
   const columns = [
     {
-      title: "Instruction Name",
-      dataIndex: "instructionName",
-      key: "instructionName",
-      sorter: (a: SPECIALINSTRUCTION, b: SPECIALINSTRUCTION) =>
-        a.instructionName.localeCompare(b.instructionName),
-    },
-    {
-      title: "Company",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: SPECIALINSTRUCTION, b: SPECIALINSTRUCTION) =>
-        a.companyName.localeCompare(b.companyName),
+      title: "Special Instruction Description",
+      dataIndex: "specialInstructionDescription",
+      key: "specialInstructionDescription",
+      sorter: (a: SpecialInstruction, b: SpecialInstruction) => 
+        a.specialInstructionDescription.localeCompare(b.specialInstructionDescription),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: SPECIALINSTRUCTION) => (
+      render: (_: any, record: SpecialInstruction) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
-            onClick={() => {
-              setSelectedItem(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedSpecialInstruction(record);
               setViewMode("edit");
             }}
           />
           <Button
             type="text"
             icon={<InfoCircleOutlined />}
-            onClick={() => {
-              setSelectedItem(record);
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedSpecialInstruction(record);
               setViewMode("detail");
             }}
           />
@@ -361,18 +370,23 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
             type="text"
             danger
             icon={<DeleteOutlined />}
-            onClick={() => showDeleteConfirm(record.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              showDeleteConfirm(record.id);
+            }}
           />
         </Space>
       ),
     },
   ];
 
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
+  };
+
   const rowSelection = {
     selectedRowKeys,
-    onChange: (keys: React.Key[]) => {
-      setSelectedRowKeys(keys.map(String));
-    },
+    onChange: onSelectChange,
   };
 
   const exportMenuItems: MenuProps["items"] = [
@@ -404,7 +418,8 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="special-instructions.csv"
+        filename="special-instructions-list.csv"
+        className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
       />
@@ -443,7 +458,7 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedItem(null);
+                  setSelectedSpecialInstruction(null);
                   setViewMode("new");
                 }}
               >
@@ -457,9 +472,11 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
               <Button
                 type="primary"
                 icon={<RestOutlined />}
-                onClick={() => setViewMode("recover")}
+                onClick={() => {
+                  setViewMode("recover");
+                }}
               >
-                Trash ({trashCount ?? 0})
+                Trash({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -468,7 +485,7 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by instruction name or company"
+              placeholder="Search by special instruction description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -483,10 +500,10 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
                 columns={columns}
                 pagination={{
                   current: pageNumber,
-                  pageSize,
+                  pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} instructions`,
+                    `${range[0]}-${range[1]} of ${total} special instructions`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -519,11 +536,11 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
             }}
           />
         )}
-        {viewMode === "edit" && selectedItem && (
+        {viewMode === "edit" && selectedSpecialInstruction && (
           <CreateSpecialInstruction
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
-            selectedSpecialInstruction={selectedItem}
+            selectedSpecialInstruction={selectedSpecialInstruction}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -534,17 +551,15 @@ const SpecialInstruction: React.FC<SpecialInstructionProps> = ({
             }}
           />
         )}
-        {viewMode === "detail" && selectedItem && (
+        {viewMode === "detail" && selectedSpecialInstruction && (
           <DetailSpecialInstruction
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedSpecialInstruction={selectedItem}
+            selectedSpecialInstruction={selectedSpecialInstruction}
           />
         )}
         {viewMode === "recover" && (
-          <Recovery
+          <SpecialInstructionRecovery
             closeedit={() => setViewMode("list")}
-            viewMode="recover"
             onSuccess={() => {
               refreshData();
             }}
@@ -565,9 +580,9 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllSpecialInstructions: actionCreators.fetchAllSpecialInstructions,
-  Delete: actionCreators.deleteSpecialInstruction,
+  deleteSpecialInstruction: actionCreators.deleteSpecialInstruction,
   multiSoftDeleteSpecialInstructions: actionCreators.multiSoftDeleteSpecialInstructions,
-  fetchSpecialInstructionCount: actionCreators.fetchSpecialInstructionCount,
+  fetchSpecialInstructionTrashCount: actionCreators.fetchSpecialInstructionCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(SpecialInstruction);
+export default connect(mapStateToProps, mapActionsToProps)(SpecialInstructionList);

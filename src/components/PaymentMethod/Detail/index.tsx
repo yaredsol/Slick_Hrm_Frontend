@@ -20,7 +20,7 @@ const DetailPaymentMethod: React.FC<DetailPaymentMethodProps> = ({
                 Payment Method Description
               </label>
               <Input
-                value={selectedPaymentMethod.PaymentMethodDescription}
+                value={selectedPaymentMethod.paymentMethodDescription}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
