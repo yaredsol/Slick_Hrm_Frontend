@@ -536,7 +536,7 @@ export const CancilationPolicyApi = (url: string = appUrl + "CancilationPolicy")
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-campuses", {
+    axiosInstance.get(url + "/get-trash-cancilationpolicy", {
       params: collectionQueryBuilder(request),
     }),
 

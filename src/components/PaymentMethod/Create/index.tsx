@@ -17,7 +17,7 @@ import { PAYMENTMETHOD } from "../../../state/actions/actionPaymentmethod";
 
 interface PaymentMethodFormValues {
   id?: string;
-  PaymentMethodDescription: string;
+  paymentMethodDescription: string;
   daysUntilHardDelete: number;
 }
 
@@ -40,7 +40,7 @@ interface CreatePaymentMethodProps {
 }
 
 const initialFieldValues: PaymentMethodFormValues = {
-  PaymentMethodDescription: "",
+  paymentMethodDescription: "",
   daysUntilHardDelete: 45,
 };
 
@@ -62,7 +62,7 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
     if (viewMode === "edit" && selectedPaymentMethod) {
       const transformedPaymentMethod: PaymentMethodFormValues = {
         id: selectedPaymentMethod.id,
-        PaymentMethodDescription: selectedPaymentMethod.PaymentMethodDescription ?? "",
+        paymentMethodDescription: selectedPaymentMethod.paymentMethodDescription ?? "",
         daysUntilHardDelete: selectedPaymentMethod.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedPaymentMethod;
@@ -95,7 +95,7 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
     try {
       const paymentMethodData: PAYMENTMETHOD = {
         id: viewMode === "edit" && selectedPaymentMethod?.id ? selectedPaymentMethod.id : "",
-        PaymentMethodDescription: values.PaymentMethodDescription,
+        paymentMethodDescription: values.paymentMethodDescription,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -164,7 +164,7 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="PaymentMethodDescription"
+                name="paymentMethodDescription"
                 label="Payment Method Description"
                 rules={[
                   { required: true, message: "Please input payment method description!" },

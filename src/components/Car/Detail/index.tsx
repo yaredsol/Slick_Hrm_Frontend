@@ -5,31 +5,12 @@ import { CAR } from "../../../state/actions/actionCar";
 
 interface DetailCarProps {
   selectedCar: CAR;
-  bodyTypeName: string;
-  brandName: string;
-  colorName: string;
-  driveTypeName: string;
-  fuelTypeName: string;
-  bodyTypeOptions: { value: string; label: string }[];
-  brandOptions: { value: string; label: string }[];
-  colorOptions: { value: string; label: string }[];
-  driveTypeOptions: { value: string; label: string }[];
-  fuelTypeOptions: { value: string; label: string }[];
 }
 
 const DetailCar: React.FC<DetailCarProps> = ({
   selectedCar,
-  bodyTypeName,
-  brandName,
-  colorName,
-  driveTypeName,
-  fuelTypeName,
-  bodyTypeOptions,
-  brandOptions,
-  colorOptions,
-  driveTypeOptions,
-  fuelTypeOptions,
 }) => {
+  console.log("selected car",selectedCar)
   return (
     <div className="insidefrontcontainer">
       <Card title="Car Details">
@@ -46,7 +27,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
-
+            
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Car Short Name
@@ -64,34 +45,31 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Body Type
               </label>
               <AutoComplete
-                options={bodyTypeOptions}
-                value={bodyTypeName}
-                onChange={(val) => console.log("Selected body type:", val)}
-                style={{ width: "100%", background: "#f5f5f5" }}
-              />
-            </div>
+                 value={selectedCar.CarBodyTypeId}
+                  disabled
+                  style={{ width: "100%", background: "#f5f5f5" }}
+                />
+              </div>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Brand
               </label>
-              <AutoComplete
-                options={brandOptions}
-                value={brandName}
-                disabled
-                style={{ width: "100%", background: "#f5f5f5" }}
-              />
-            </div>
+             <AutoComplete
+                 value={selectedCar.CarBrandId}
+                  disabled
+                  style={{ width: "100%", background: "#f5f5f5" }}
+                />
+              </div>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Color
               </label>
               <AutoComplete
-                options={colorOptions}
-                value={colorName}
-                disabled
-                style={{ width: "100%", background: "#f5f5f5" }}
-              />
-            </div>
+                 value={selectedCar.CarColorId}
+                  disabled
+                  style={{ width: "100%", background: "#f5f5f5" }}
+                />
+              </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
@@ -111,25 +89,23 @@ const DetailCar: React.FC<DetailCarProps> = ({
               <label style={{ display: "block", marginBottom: 4 }}>
                 Drive Type
               </label>
-              <AutoComplete
-                options={driveTypeOptions}
-                value={driveTypeName}
-                disabled
-                style={{ width: "100%", background: "#f5f5f5" }}
-              />
-            </div>
+             <AutoComplete
+                 value={selectedCar.CarDriveTypeId}
+                  disabled
+                  style={{ width: "100%", background: "#f5f5f5" }}
+                />
+              </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Fuel Type
               </label>
               <AutoComplete
-                options={fuelTypeOptions}
-                value={fuelTypeName}
-                disabled
-                style={{ width: "100%", background: "#f5f5f5" }}
-              />
-            </div>
+                 value={selectedCar.FuelTypeId}
+                  disabled
+                  style={{ width: "100%", background: "#f5f5f5" }}
+                />
+              </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
@@ -223,58 +199,6 @@ const DetailCar: React.FC<DetailCarProps> = ({
 const mapStateToProps = (state: any, ownProps: any) => {
   const selectedCar: CAR = ownProps.selectedCar;
 
-  // Get names from entities
-  const bodyTypeEntities = state.carBodyType?.entities || {};
-  const brandEntities = state.carBrand?.entities || {};
-  const colorEntities = state.carColor?.entities || {};
-  const driveTypeEntities = state.carDriveType?.entities || {};
-  const fuelTypeEntities = state.fuelType?.entities || {};
-
-  const bodyType = bodyTypeEntities[selectedCar.CarBodyTypeId];
-  const brand = brandEntities[selectedCar.CarBrandId];
-  const color = colorEntities[selectedCar.CarColorId];
-  const driveType = driveTypeEntities[selectedCar.CarDriveTypeId];
-  const fuelType = fuelTypeEntities[selectedCar.FuelTypeId];
-
-  // Prepare options for dropdowns
-  const bodyTypeOptions = Object.values(bodyTypeEntities).map((type: any) => ({
-    value: type.id,
-    label: type.CarBodyType,
-  }));
-
-  const brandOptions = Object.values(brandEntities).map((brand: any) => ({
-    value: brand.id,
-    label: brand.brandName,
-  }));
-
-  const colorOptions = Object.values(colorEntities).map((color: any) => ({
-    value: color.id,
-    label: color.colorName,
-  }));
-
-  const driveTypeOptions = Object.values(driveTypeEntities).map((type: any) => ({
-    value: type.id,
-    label: type.driveTypeName,
-  }));
-
-  const fuelTypeOptions = Object.values(fuelTypeEntities).map((type: any) => ({
-    value: type.id,
-    label: type.name,
-  }));
-
-  return {
-    selectedCar,
-    bodyTypeName: bodyType ? bodyType.CarBodyType : "Unknown Body Type",
-    brandName: brand ? brand.brandName : "Unknown Brand",
-    colorName: color ? color.colorName : "Unknown Color",
-    driveTypeName: driveType ? driveType.driveTypeName : "Unknown Drive Type",
-    fuelTypeName: fuelType ? fuelType.name : "Unknown Fuel Type",
-    bodyTypeOptions,
-    brandOptions,
-    colorOptions,
-    driveTypeOptions,
-    fuelTypeOptions,
-  };
 };
 
 export default connect(mapStateToProps)(DetailCar);

@@ -121,7 +121,8 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
         account.accountName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.bankName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.bankAccountNumber.toLowerCase().includes(searchQuery.toLowerCase ()) ||
-        account.companyName!.toLowerCase().includes(searchQuery.toLowerCase())
+        (account.companyName &&
+        account.companyName!.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -163,7 +164,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       item.accountName,
       item.bankName,
       item.bankAccountNumber,
-      item.companyName || "N/A",
+      item.companyId,
     ]);
     autoTable(doc, {
       head: headers,
@@ -212,7 +213,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       item.accountName,
       item.bankName,
       item.bankAccountNumber,
-      item.companyName || "N/A",
+      item.companyName,
     ]);
     const printContent = `
     <html>
@@ -275,14 +276,14 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
     accountName: item.accountName,
     bankName: item.bankName,
     bankAccountNumber: item.bankAccountNumber,
-    companyName: item.companyName || "N/A",
+    companyName: item.companyName,
   }));
 
   const csvHeaders = [
     { label: "Account Name", key: "accountName" },
     { label: "Bank Name", key: "bankName" },
     { label: "Bank Account Number", key: "bankAccountNumber" },
-    { label: "Company", key: "companyName" },
+    { label: "Company Name", key: "companyName" },
   ];
 
   const onSearch = (query: string) => {

@@ -9,7 +9,7 @@ interface Branch {
   id: string;
   branchName: string;
   branchAddress: string;
-  companyid: string;
+  companyName: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -244,11 +244,11 @@ const Recovery: React.FC<Props> = ({
         (a.branchName || "").localeCompare(b.branchName || ""),
     },
     {
-      title: "Company ID",
-      dataIndex: "companyid",
-      key: "companyid",
+      title: "Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
       sorter: (a: Branch, b: Branch) =>
-        (a.companyid || "").localeCompare(b.companyid || ""),
+        (a.companyName || "").localeCompare(b.companyName || ""),
     },
     {
       title: "Remaining Time",

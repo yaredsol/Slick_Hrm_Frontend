@@ -154,41 +154,96 @@ const Customer: React.FC<CustomerProps> = ({
     }
   }, [notify, api]);
 
-  const handleExportPdf = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text("Customers List", 14, 15);
-    const headers = [["Customer Name", "Email", "Phone", "TIN No"]];
-    const data = dataSource.map((item) => [
-      item.customerName,
-      item.email || "",
-      item.mobileNo || "",
-      item.tinNo,
-    ]);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-        3: { cellWidth: "auto" },
-      },
-    });
-    doc.save("customers-list.pdf");
-  };
+const handleExportPdf = () => {
+  // Create PDF with landscape orientation for better fit
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm"
+  });
+
+  // Set document metadata
+  doc.setProperties({
+    title: "Customers List",
+    subject: "Customer data export",
+    author: "Your Company Name",
+    keywords: "customers, export, list",
+    creator: "Your Application Name"
+  });
+
+  // Add title with styling
+  doc.setFontSize(20);
+  doc.setTextColor(40, 53, 147); // Dark blue color
+  doc.setFont("helvetica", "bold");
+  doc.text("CUSTOMERS LIST", 14, 20);
+
+
+  // Prepare table data with proper fallbacks
+  const headers = [["Customer Name", "Email", "Phone", "TIN No", "Address", "Office Phone", "Website"]];
+  
+  const data = dataSource.map((item) => [
+    item.customerName || 'N/A',
+    item.email || 'N/A',
+    item.mobileNo || 'N/A',
+    item.tinNo || 'N/A',
+    item.customerAddress || 'N/A',
+    item.officePhone || 'N/A',
+    item.website || 'N/A'
+  ]);
+
+  // Generate table
+  autoTable(doc, {
+    head: headers,
+    body: data,
+    startY: 30,
+    margin: { top: 30, right: 10, left: 10, bottom: 20 },
+    tableWidth: 'auto',
+    showHead: 'everyPage',
+    theme: 'grid',
+    headStyles: {
+      fillColor: [51, 122, 183], // Nice blue header
+      textColor: 255,
+      fontStyle: 'bold',
+      fontSize: 10,
+      cellPadding: 4,
+      halign: 'center'
+    },
+    bodyStyles: {
+      textColor: [50, 50, 50],
+      fontSize: 9,
+      cellPadding: 3,
+      lineWidth: 0.1
+    },
+    alternateRowStyles: {
+      fillColor: [245, 245, 245] // Light gray alternate rows
+    },
+    columnStyles: {
+      0: { cellWidth: 30, fontStyle: 'bold' }, // Customer Name
+      1: { cellWidth: 40 }, // Email
+      2: { cellWidth: 25 }, // Phone
+      3: { cellWidth: 25 }, // TIN No
+      4: { cellWidth: 50 }, // Address
+      5: { cellWidth: 25 }, // Office Phone
+      6: { cellWidth: 30 }  // Website
+    },
+    styles: {
+      overflow: 'linebreak',
+      lineColor: [200, 200, 200], // Light gray borders
+      lineWidth: 0.1
+    },
+    didDrawPage: (data) => {
+      // Footer with page number
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      doc.text(
+        `Page ${data.pageNumber}`,
+        doc.internal.pageSize.width - 15,
+        doc.internal.pageSize.height - 10
+      );
+    }
+  });
+
+  doc.save(`customers-list.pdf`);
+};
 
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
@@ -213,6 +268,9 @@ const Customer: React.FC<CustomerProps> = ({
       item.email || "",
       item.mobileNo || "",
       item.tinNo,
+      item.customerAddress,
+      item.officePhone,
+      item.website,
     ]);
     const printContent = `
     <html>
@@ -229,6 +287,9 @@ const Customer: React.FC<CustomerProps> = ({
               <th>Email</th>
               <th>Phone</th>
               <th>TIN No</th>
+              <th>CustomerAddress</th>
+              <th>OfficePhone</th>
+              <th>Website</th>
             </tr>
           </thead>
           <tbody>
@@ -240,6 +301,9 @@ const Customer: React.FC<CustomerProps> = ({
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
                 <td>${row[3]}</td>
+                <td>${row[4]}</td>
+                <td>${row[5]}</td>
+                <td>${row[6]}</td>
               </tr>
             `
               )
