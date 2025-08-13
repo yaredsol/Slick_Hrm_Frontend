@@ -70,7 +70,7 @@ interface CreateEmployeeProps {
   ) => Promise<void>;
 
   companies: { id: string; companyName: string }[];
-  roles: { id: string; roleName: string }[];
+  roles: { id: string; name: string }[];
 }
 
 const initialFieldValues: EmployeeFormValues = {
@@ -125,7 +125,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   }, [companies]);
 
   useEffect(() => {
-    setRoleOptions(roles.map((r) => ({ value: r.id, label: r.roleName })));
+    setRoleOptions(roles.map((r) => ({ value: r.id, label: r.name })));
   }, [roles]);
 
   // Fetch companies and roles once on mount
