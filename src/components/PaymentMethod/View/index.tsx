@@ -117,7 +117,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     .filter((paymentMethod) => {
       if (!searchQuery) return true;
       return (
-        paymentMethod.PaymentMethodDescription.toLowerCase().includes(searchQuery.toLowerCase())
+        paymentMethod.paymentMethodDescription.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -156,8 +156,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     doc.text("Payment Methods List", 14, 15);
     const headers = [["Payment Method Description", "Days Until Hard Delete"]];
     const data = dataSource.map((item) => [
-      item.PaymentMethodDescription,
-      item.daysUntilHardDelete.toString(),
+      item.paymentMethodDescription,
     ]);
     autoTable(doc, {
       head: headers,
@@ -201,8 +200,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.PaymentMethodDescription,
-      item.daysUntilHardDelete.toString(),
+      item.paymentMethodDescription,
     ]);
     const printContent = `
     <html>
@@ -258,13 +256,11 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    paymentMethodDescription: item.PaymentMethodDescription,
-    daysUntilHardDelete: item.daysUntilHardDelete,
+    paymentMethodDescription: item.paymentMethodDescription,
   }));
 
   const csvHeaders = [
     { label: "Payment Method Description", key: "paymentMethodDescription" },
-    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
@@ -345,14 +341,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
       dataIndex: "PaymentMethodDescription",
       key: "PaymentMethodDescription",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        a.PaymentMethodDescription.localeCompare(b.PaymentMethodDescription),
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        a.daysUntilHardDelete - b.daysUntilHardDelete,
+        a.paymentMethodDescription.localeCompare(b.paymentMethodDescription),
     },
     {
       title: "Actions",

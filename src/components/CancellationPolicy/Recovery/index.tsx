@@ -7,7 +7,7 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface CANCELLATIONPOLICY {
   id: string;
-  CancellationPolicyDescription: string;
+  cancilationPolicyDescription: string;
   daysUntilHardDelete: number;
   [key: string]: any;
 }
@@ -236,10 +236,10 @@ const handleBulkDelete = () => {
 const columns = [
   {
     title: "Cancellation Policy Description",
-    dataIndex: "CancellationPolicyDescription",
-    key: "CancellationPolicyDescription",
+    dataIndex: "cancilationPolicyDescription",
+    key: "cancilationPolicyDescription",
     sorter: (a: CANCELLATIONPOLICY, b: CANCELLATIONPOLICY) =>
-      (a.CancellationPolicyDescription || "").localeCompare(b.CancellationPolicyDescription || ""),
+      (a.cancilationPolicyDescription || "").localeCompare(b.cancilationPolicyDescription || ""),
   },
   {
     title: "Remaining Time",

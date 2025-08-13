@@ -5,16 +5,15 @@ import { BRANCH } from "../../../state/actions/actionBranch";
 
 interface DetailBranchProps {
   selectedBranch: BRANCH;
-  companyName: string;
-  companyOptions: { value: string; label: string }[];
 }
 
 const DetailBranch: React.FC<DetailBranchProps> = ({
   selectedBranch,
-  companyName,
-  companyOptions,
+  
 }) => {
   return (
+     
+
     <div className="insidefrontcontainer">
       <Card title="Branch Details">
         <Row gutter={16}>
@@ -36,8 +35,7 @@ const DetailBranch: React.FC<DetailBranchProps> = ({
                 Company
               </label>
               <AutoComplete
-                options={companyOptions}
-                value={companyName}
+                value={selectedBranch.companyName}
                 disabled
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
@@ -62,21 +60,6 @@ const DetailBranch: React.FC<DetailBranchProps> = ({
 
 const mapStateToProps = (state: any, ownProps: any) => {
   const selectedBranch: BRANCH = ownProps.selectedBranch;
-
-  const companyEntities = state.company?.entities || {};
-  const company = companyEntities[selectedBranch.companyId];
-  const companyName = company ? company.name : "Unknown Company";
-
-  const companyOptions = Object.values(companyEntities).map((comp: any) => ({
-    value: comp.id,
-    label: comp.name,
-  }));
-
-  return {
-    selectedBranch,
-    companyName,
-    companyOptions,
-  };
 };
 
 export default connect(mapStateToProps)(DetailBranch);
