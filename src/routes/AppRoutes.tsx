@@ -28,6 +28,7 @@ import COMPANYACCOUNT from "../components/CompanyAccount/View";
 import TRANSPORTPERFORMA from "../components/TransportPerfornma/View";
 import SPECIALINSTRACTION from "../components/Special_Instraction/View";
 import CANCELLATIONPOLICY from "../components/CancellationPolicy/View";
+
 import TERMANDCONDTION from "../components/Term&Condition/View";
 import FUELTYPE from "../components/FuelType/View";
 import CARPERFORMA from "../components/CarPerforma/View";
@@ -86,7 +87,7 @@ const AppRoutes = () => {
            <Route path="/carperforma" element={<PrivateRoute component={CARPERFORMA} />} />
            <Route path="/paymentmethod" element={<PrivateRoute component={PAYMENTMETHOD} />} />
            <Route path="/specialinstraction" element={<PrivateRoute component={SPECIALINSTRACTION} />} />
-           <Route path="/cancellationpolicy" element={<PrivateRoute component={CANCELLATIONPOLICY} />} />
+          <Route path="/cancellationpolicy" element={<PrivateRoute component={CANCELLATIONPOLICY} />} />
            <Route path="/termandcondtion" element={<PrivateRoute component={TERMANDCONDTION} />} /> 
            <Route path="/employee" element={<PrivateRoute component={EMPLOYEE} />} />
         </Route>

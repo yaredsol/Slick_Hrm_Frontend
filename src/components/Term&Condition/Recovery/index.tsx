@@ -5,9 +5,9 @@ import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface TermAndCondition {
+interface TERM_AND_CONDITION {
   id: string;
-  description: string;
+  termandConditionDescription: string;
   daysUntilHardDelete: number;
   [key: string]: any;
 }
@@ -41,19 +41,17 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchTermAndConditionTrashCount: (
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
-  ) => void;
+  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
+  viewMode?: string;
 }
 
 interface StateProps {
-  termAndConditionTrashState: TermAndCondition[];
+  termAndConditionTrashState: TERM_AND_CONDITION[];
   loading: boolean;
   total: number;
 }
@@ -67,7 +65,7 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const TermAndConditionRecovery: React.FC<Props> = ({
+const TermAndConditionTrash: React.FC<Props> = ({
   termAndConditionTrashState = [],
   loading = false,
   total = 0,
@@ -76,9 +74,10 @@ const TermAndConditionRecovery: React.FC<Props> = ({
   multiRecoverTermAndConditions,
   multiHardDeleteTermAndConditions,
   singleHardDeleteTermAndCondition,
-  fetchTermAndConditionTrashCount,
+  fetchCount,
   closeedit,
   onSuccess,
+  viewMode,
 }) => {
   const [pageSize, setPageSize] = useState<number>(10);
   const [pageNumber, setPageNumber] = useState<number>(1);
@@ -118,7 +117,7 @@ const TermAndConditionRecovery: React.FC<Props> = ({
       },
       request
     );
-    fetchTermAndConditionTrashCount(
+    fetchCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -237,11 +236,10 @@ const TermAndConditionRecovery: React.FC<Props> = ({
   const columns = [
     {
       title: "Description",
-      dataIndex: "description",
-      key: "description",
-      render: (text: string) => text || "-",
-      sorter: (a: TermAndCondition, b: TermAndCondition) =>
-        (a.description || "").localeCompare(b.description || ""),
+      dataIndex: "termandConditionDescription",
+      key: "termandConditionDescription",
+      sorter: (a: TERM_AND_CONDITION, b: TERM_AND_CONDITION) =>
+        (a.termandConditionDescription || "").localeCompare(b.termandConditionDescription || ""),
     },
     {
       title: "Remaining Time",
@@ -250,7 +248,7 @@ const TermAndConditionRecovery: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: TermAndCondition, b: TermAndCondition) =>
+      sorter: (a: TERM_AND_CONDITION, b: TERM_AND_CONDITION) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -258,7 +256,7 @@ const TermAndConditionRecovery: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: TermAndCondition) => (
+      render: (_: any, record: TERM_AND_CONDITION) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -284,7 +282,7 @@ const TermAndConditionRecovery: React.FC<Props> = ({
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys as string[]);
     },
-    getCheckboxProps: (record: TermAndCondition) => ({
+    getCheckboxProps: (record: TERM_AND_CONDITION) => ({
       disabled: !record.id,
       id: record.id,
     }),
@@ -394,10 +392,10 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverTermAndConditions: actionCreators.multiRecoverTermAndConditions,
   multiHardDeleteTermAndConditions: actionCreators.multiHardDeleteTermAndConditions,
   singleHardDeleteTermAndCondition: actionCreators.singleHardDeleteTermAndCondition,
-  fetchTermAndConditionTrashCount: actionCreators.fetchTermAndConditionCount,
+  fetchCount: actionCreators.fetchTermAndConditionCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(TermAndConditionRecovery);
+)(TermAndConditionTrash);

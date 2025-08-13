@@ -1,5 +1,15 @@
-import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col, Select } from "antd";
+import React, { useEffect, useState, useRef } from "react";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  Spin,
+  InputNumber,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/paymentmethodAction";
@@ -7,12 +17,8 @@ import { PAYMENTMETHOD } from "../../../state/actions/actionPaymentmethod";
 
 interface PaymentMethodFormValues {
   id?: string;
-  methodName: string;
-  description: string;
-  paymentType: string;
-  processingFee: number;
-  isActive: boolean;
-  daysUntilHardDelete?: number;
+  PaymentMethodDescription: string;
+  daysUntilHardDelete: number;
 }
 
 interface CreatePaymentMethodProps {
@@ -34,21 +40,9 @@ interface CreatePaymentMethodProps {
 }
 
 const initialFieldValues: PaymentMethodFormValues = {
-  methodName: "",
-  description: "",
-  paymentType: "",
-  processingFee: 0,
-  isActive: true,
-  daysUntilHardDelete: 0,
+  PaymentMethodDescription: "",
+  daysUntilHardDelete: 45,
 };
-
-// const paymentTypes = [
-//   { value: "credit_card", label: "Credit Card" },
-//   { value: "debit_card", label: "Debit Card" },
-//   { value: "bank_transfer", label: "Bank Transfer" },
-//   { value: "digital_wallet", label: "Digital Wallet" },
-//   { value: "other", label: "Other" },
-// ];
 
 const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
   viewMode = "new",
@@ -61,17 +55,32 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<PaymentMethodFormValues>(initialFieldValues);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedPaymentMethod) {
-      initialValues.current = { ...selectedPaymentMethod };
-      form.setFieldsValue(selectedPaymentMethod);
+      const transformedPaymentMethod: PaymentMethodFormValues = {
+        id: selectedPaymentMethod.id,
+        PaymentMethodDescription: selectedPaymentMethod.PaymentMethodDescription ?? "",
+        daysUntilHardDelete: selectedPaymentMethod.daysUntilHardDelete ?? 45,
+      };
+      initialValues.current = transformedPaymentMethod;
+      form.setFieldsValue(transformedPaymentMethod);
     } else {
-      initialValues.current = { ...initialFieldValues };
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
+      initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedPaymentMethod]);
+
+  // Helper function to generate temporary ID for new records
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
@@ -86,10 +95,8 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
     try {
       const paymentMethodData: PAYMENTMETHOD = {
         id: viewMode === "edit" && selectedPaymentMethod?.id ? selectedPaymentMethod.id : "",
-        methodName: values.methodName,
-        description: values.description || "",
-        daysUntilHardDelete: values.daysUntilHardDelete ?? 0,
-
+        PaymentMethodDescription: values.PaymentMethodDescription,
+        daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
       if (viewMode === "new") {
@@ -119,7 +126,17 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
   };
 
   const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
+    if (viewMode === "edit" && selectedPaymentMethod) {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: selectedPaymentMethod.id,
+      });
+    } else {
+      form.setFieldsValue({
+        ...initialFieldValues,
+        id: generateTempId(),
+      });
+    }
   };
 
   return (
@@ -147,61 +164,24 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="methodName"
-                label="Method Name"
+                name="PaymentMethodDescription"
+                label="Payment Method Description"
                 rules={[
-                  { required: true, message: "Please input payment method name!" },
+                  { required: true, message: "Please input payment method description!" },
                   {
-                    pattern: /^[a-zA-Z0-9\s-]*$/,
-                    message: "Please use only letters, numbers, spaces, and hyphens!",
+                    pattern: /^[a-zA-Z\s]*$/,
+                    message: "Please use only letters and spaces!",
                   },
                 ]}
               >
-                <Input placeholder="Enter payment method name" />
-              </Form.Item>
-
-              <Form.Item
-                name="paymentType"
-                label="Payment Type"
-                rules={[
-                  { required: true, message: "Please select payment type!" },
-                ]}
-              >
-                <Input placeholder="Enter payment type" />
-              </Form.Item>
-              <Form.Item
-                name="processingFee"
-                label="Processing Fee"
-                rules={[
-                  { required: true, message: "Please input processing fee!" },
-                  {
-                    min: 0,
-                    max: 100,
-                    message: "Must be between 0 and 100!"
-                  }
-                ]}
-              >
-                <Input type="number" placeholder="Enter processing fee percentage" />
+                <Input placeholder="Enter payment method description" />
               </Form.Item>
             </Col>
-
             <Col span={12}>
-              <Form.Item name="description" label="Description">
-                <Input.TextArea rows={4} placeholder="Enter description" />
-              </Form.Item>
-
-              <Form.Item
-                name="isActive"
-                label="Status"
-                rules={[{ required: true, message: "Please select status!" }]}
-              >
-                <Select placeholder="Select status">
-                  <Select.Option value={true}>Active</Select.Option>
-                  <Select.Option value={false}>Inactive</Select.Option>
-                  <Select.Option value={false}>Pending</Select.Option>
-                </Select>
-              </Form.Item>
-
+            </Col>
+          </Row>
+          <Row justify="end">
+            <Col>
               <Form.Item>
                 <Button
                   type="primary"

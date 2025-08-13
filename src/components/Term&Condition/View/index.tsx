@@ -35,7 +35,7 @@ import { CSVLink } from "react-csv";
 
 interface TermAndCondition {
   id: string;
-  description: string;
+  termandConditionDescription: string;
   daysUntilHardDelete: number;
 }
 
@@ -121,7 +121,7 @@ const TermAndConditionList: React.FC<TermAndConditionProps> = ({
     .map((id) => ({ ...entities[id], id }))
     .filter((term) => {
       if (!searchQuery) return true;
-      return term.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      return term.termandConditionDescription?.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
@@ -158,7 +158,7 @@ const TermAndConditionList: React.FC<TermAndConditionProps> = ({
     doc.setFontSize(18);
     doc.text("Terms & Conditions List", 14, 15);
     const headers = [["Description"]];
-    const data = dataSource.map((item) => [item.description]);
+    const data = dataSource.map((item) => [item.termandConditionDescription]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -196,7 +196,7 @@ const TermAndConditionList: React.FC<TermAndConditionProps> = ({
       .no-print { display: none; }
     </style>
   `;
-    const currentData = dataSource.map((item) => [item.description]);
+    const currentData = dataSource.map((item) => [item.termandConditionDescription]);
     const printContent = `
     <html>
       <head>
@@ -249,11 +249,11 @@ const TermAndConditionList: React.FC<TermAndConditionProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    description: item.description,
+    termandConditionDescription: item.termandConditionDescription,
   }));
 
   const csvHeaders = [
-    { label: "Description", key: "description" },
+    { label: "Description", key: "termandConditionDescription" },
   ];
 
   const onSearch = (query: string) => {
@@ -335,11 +335,11 @@ const TermAndConditionList: React.FC<TermAndConditionProps> = ({
   const columns = [
     {
       title: "Description",
-      dataIndex: "description",
-      key: "description",
+      dataIndex: "termandConditionDescription",
+      key: "termandConditionDescription",
       render: (text: string) => text || "-",
       sorter: (a: TermAndCondition, b: TermAndCondition) =>
-        (a.description || "").localeCompare(b.description || ""),
+        (a.termandConditionDescription || "").localeCompare(b.termandConditionDescription || ""),
     },
     {
       title: "Actions",

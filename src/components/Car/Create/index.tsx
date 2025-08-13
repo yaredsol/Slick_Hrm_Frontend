@@ -25,23 +25,23 @@ import * as actionFuelTypeCreators from "../../../state/actionCreators/fuelTypeA
 const { TextArea } = Input;
 
 interface CarFormValues {
-  id?: string;
- carName: string;
+  id: string;
+  carName: string;
   carShortName: string;
   CarBodyTypeId: string;
   CarBrandId: string;
   CarColorId: string;
   CarDriveTypeId: string;
   FuelTypeId: string;
-  EngineDescription?: string;
-  BatteryCapacity?: string;
-  BatteryFuelRange?: string;
-  TopSpeed?: string;
-  Year?: string;
-  Transmission?: string;
-  NoOfSeat?: string;
-  OtherSpec?: string;
-  daysUntilHardDelete: number;
+  engineDescription?: string;
+  batteryCapacity?: string;
+  batteryFuelRange?: string;
+  topSpeed?: string;
+  year?: string;
+  transmission?: string;
+  noOfSeat?: string;
+  otherSpec?: string;
+  daysUntilHardDelete:number;
 }
 
 type SuccessCallback = (data?: any) => void;
@@ -91,6 +91,7 @@ interface CreateCarProps {
 }
 
 const initialFieldValues: CarFormValues = {
+  id:"",
   carName: "",
   carShortName: "",
   CarBodyTypeId: "",
@@ -234,14 +235,14 @@ const CreateCar: React.FC<CreateCarProps> = ({
         CarColorId: selectedCar.CarColorId,
         CarDriveTypeId: selectedCar.CarDriveTypeId,
         FuelTypeId: selectedCar.FuelTypeId,
-        EngineDescription: selectedCar.EngineDescription,
-        BatteryCapacity: selectedCar.BatteryCapacity,
-        BatteryFuelRange: selectedCar.BatteryFuelRange,
-        TopSpeed: selectedCar.TopSpeed,
-        Year: selectedCar.Year,
-        Transmission: selectedCar.Transmission,
-        NoOfSeat: selectedCar.NoOfSeat,
-        OtherSpec: selectedCar.OtherSpec,
+        engineDescription: selectedCar.engineDescription,
+        batteryCapacity: selectedCar.batteryCapacity,
+        batteryFuelRange: selectedCar.batteryFuelRange,
+        topSpeed: selectedCar.topSpeed,
+        year: selectedCar.year,
+        transmission: selectedCar.transmission,
+        noOfSeat: selectedCar.noOfSeat,
+        otherSpec: selectedCar.otherSpec,
         daysUntilHardDelete: selectedCar.daysUntilHardDelete ?? 45,
       };
 
@@ -295,14 +296,14 @@ const CreateCar: React.FC<CreateCarProps> = ({
         CarColorId: values.CarColorId,
         CarDriveTypeId: values.CarDriveTypeId,
         FuelTypeId: values.FuelTypeId,
-        EngineDescription: values.EngineDescription,
-        BatteryCapacity: values.BatteryCapacity,
-        BatteryFuelRange: values.BatteryFuelRange,
-        TopSpeed: values.TopSpeed,
-        Year: values.Year,
-        Transmission: values.Transmission,
-        NoOfSeat: values.NoOfSeat?.toString(),
-        OtherSpec: values.OtherSpec,
+        engineDescription: values.engineDescription,
+        batteryCapacity: values.batteryCapacity,
+        batteryFuelRange: values.batteryFuelRange,
+        topSpeed: values.topSpeed,
+        year: values.year,
+        transmission: values.transmission,
+        noOfSeat: values.noOfSeat?.toString(),
+        otherSpec: values.otherSpec,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -600,31 +601,94 @@ const CreateCar: React.FC<CreateCarProps> = ({
                 </Spin>
               </Form.Item>
 
-              <Form.Item name="EngineDescription" label="Engine Description">
-                <TextArea rows={2} placeholder="Enter engine description" />
+               <Form.Item
+                name="engineDescription"
+                label="Engine Description"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter engine description" />
+                ]}
+              >
+                <Input placeholder="Enter engine description" />
+              </Form.Item>
+              
+              
+              <Form.Item
+                name="batteryCapacity"
+                label="Battery Capacity"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter battery capacity" />
+                ]}
+              >
+                <Input placeholder="Enter car name" />
               </Form.Item>
 
-              <Form.Item name="BatteryCapacity" label="Battery Capacity">
-                <Input placeholder="Enter battery capacity" />
-              </Form.Item>
-
-              <Form.Item name="BatteryFuelRange" label="Battery Fuel Range">
+              <Form.Item
+                name="batteryFuelRange"
+                label="Battery Fuel Range"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter Battery Fuel Range" />
+                ]}
+              >
                 <Input placeholder="Enter fuel range" />
               </Form.Item>
 
-              <Form.Item name="TopSpeed" label="Top Speed">
+                <Form.Item
+                name="topSpeed"
+                label="Top Speed"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter Top Speed" />
+                ]}
+              >
                 <Input placeholder="Enter top speed" />
               </Form.Item>
 
-              <Form.Item name="Year" label="Year">
+            
+                <Form.Item
+                name="year"
+                label="Year"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter Year" />
+                ]}
+              >
                 <Input placeholder="Enter Year" />
               </Form.Item>
 
-              <Form.Item name="Transmission" label="Transmission">
-                <Input placeholder="Enter Transmission type" />
+              
+                <Form.Item
+                name="transmission"
+                label="Transmission"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter Transmission" />
+                ]}
+              >
+                <Input placeholder="Enter Transmission" />
               </Form.Item>
 
-              <Form.Item name="NoOfSeat" label="Number of Seats">
+            
+              <Form.Item
+                name="noOfSeat"
+                label="NoOfSeat"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter NoOfSeat" />
+                ]}
+              >
+                <Input placeholder="Enter NoOfSeat" />
+              </Form.Item>
+
+            <Form.Item
+                name="otherSpec"
+                label="Other Specifications"
+                rules={[
+                   <TextArea rows={2} placeholder="Enter Other Specifications" />
+                ]}
+              >
+                <Input placeholder="Enter Other Specifications" />
+              </Form.Item>
+
+
+      
+
+              {/* <Form.Item name="NoOfSeat" label="Number of Seats">
   <Input 
     placeholder="Enter number of seats" 
     onChange={(e) => {
@@ -633,11 +697,11 @@ const CreateCar: React.FC<CreateCarProps> = ({
       form.setFieldsValue({ NoOfSeat: value });
     }}
   />
-</Form.Item>
+</Form.Item> */}
 
-              <Form.Item name="OtherSpec" label="Other Specifications">
+              {/* <Form.Item name="OtherSpec" label="">
                 <TextArea rows={2} placeholder="Enter other specifications" />
-              </Form.Item>
+              </Form.Item> */}
 
               {/* <Form.Item
                 name="daysUntilHardDelete"

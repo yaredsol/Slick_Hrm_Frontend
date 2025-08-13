@@ -23,7 +23,7 @@ import { PERMISSION } from "../actions/actionPermisson";
 import { CONTROLLERACTION } from "../actions/actionControllerAction";
 import { TRANSPORT_PERFORMA } from "../actions/actionTransportPerforma";
 import { TERM_AND_CONDITION } from "../actions/actionTerm&Condition";
-import { CANCELLATIONPOLICY } from "../actions/actionCancellationPolicy";
+import { CANCELLATION_POLICY } from "../actions/actionCancellationPolicy";
 import { CARPERFORMA } from "../actions/actionCarPerforma";
 import { PAYMENTMETHOD } from "../actions/actionPaymentmethod";
 import { SPECIALINSTRUCTION } from "../actions/actionSpecialinstraction";
@@ -490,7 +490,7 @@ export const termAndConditionApi = (
     axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-terms", {
+    axiosInstance.get(url + "/get-trash-Campuses", {
       params: collectionQueryBuilder(request),
     }),
 
@@ -527,7 +527,7 @@ export const termAndConditionApi = (
 
 
 
-export const cancellationPolicyApi = (url: string = appUrl + "CancellationPolicy") => ({
+export const CancilationPolicyApi = (url: string = appUrl + "CancilationPolicy") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),
@@ -536,16 +536,16 @@ export const cancellationPolicyApi = (url: string = appUrl + "CancellationPolicy
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-cancellationpolicies", {
+    axiosInstance.get(url + "/get-trash-campuses", {
       params: collectionQueryBuilder(request),
     }),
 
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
 
-  create: (data: CANCELLATIONPOLICY) =>
+  create: (data: CANCELLATION_POLICY) =>
     axiosInstance.post(url + "/add", data),
 
-  update: (id: string, data: Partial<CANCELLATIONPOLICY>) =>
+  update: (id: string, data: Partial<CANCELLATION_POLICY>) =>
     axiosInstance.put(`${url}/update`, data),
 
   delete: (id: string) =>

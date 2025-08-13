@@ -1,26 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/cancellationpolicyAction";
-import {
-  Card,
-  Table,
-  Button,
-  Input,
-  Space,
-  notification,
-  Modal,
-  Tag,
-} from "antd";
-import {
-  CloseCircleOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
+import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
+import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-interface CancellationPolicy {
+interface CANCELLATIONPOLICY {
   id: string;
-  TransportPerforma: string;
-  CancilationPolcy: string;
+  CancellationPolicyDescription: string;
   daysUntilHardDelete: number;
   [key: string]: any;
 }
@@ -29,27 +16,27 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashPolicies: (
+  fetchTrashCancellationPolicies: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
   ) => void;
-  singleRecoverPolicy: (
+  singleRecoverCancellationPolicy: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiRecoverPolicies: (
+  multiRecoverCancellationPolicies: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiHardDeletePolicies: (
+  multiHardDeleteCancellationPolicies: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  singleHardDeletePolicy: (
+  singleHardDeleteCancellationPolicy: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
@@ -60,11 +47,11 @@ interface DispatchProps {
 interface OwnProps {
   closeedit: () => void;
   onSuccess: () => void;
-  viewMode: string;
+  viewMode?: string;
 }
 
 interface StateProps {
-  policyTrashState: CancellationPolicy[];
+  cancellationPolicyTrashState: CANCELLATIONPOLICY[];
   loading: boolean;
   total: number;
 }
@@ -78,18 +65,19 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const RecoveryCancellationPolicy: React.FC<Props> = ({
-  policyTrashState = [],
+const CancellationPolicyTrash: React.FC<Props> = ({
+  cancellationPolicyTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashPolicies,
-  singleRecoverPolicy,
-  multiRecoverPolicies,
-  multiHardDeletePolicies,
-  singleHardDeletePolicy,
+  fetchTrashCancellationPolicies,
+  singleRecoverCancellationPolicy,
+  multiRecoverCancellationPolicies,
+  multiHardDeleteCancellationPolicies,
+  singleHardDeleteCancellationPolicy,
   fetchCount,
   closeedit,
   onSuccess,
+  viewMode,
 }) => {
   const [pageSize, setPageSize] = useState<number>(10);
   const [pageNumber, setPageNumber] = useState<number>(1);
@@ -108,22 +96,7 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
     subTitle: "",
   });
 
-  const transportPerformaColors: Record<string, string> = {
-    Standard: "blue",
-    Express: "orange",
-    Premium: "gold",
-  };
-
-  const cancellationPolicyColors: Record<string, string> = {
-    Flexible: "green",
-    Moderate: "orange",
-    Strict: "red",
-  };
-
-  const showNotification = (
-    type: "success" | "error",
-    message: string
-  ) => {
+  const showNotification = (type: "success" | "error", message: string) => {
     api[type]({
       message: type === "success" ? "Success" : "Error",
       description: message,
@@ -131,16 +104,12 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
   };
 
   const onSearch = (query: string) => {
-    setRequest((prev) => ({
-      ...prev,
-      search: query,
-      pageNumber: 1,
-    }));
+    setRequest((prev) => ({ ...prev, search: query, pageNumber: 1 }));
     setPageNumber(1);
   };
 
   const refreshData = () => {
-    fetchTrashPolicies(
+    fetchTrashCancellationPolicies(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -150,33 +119,32 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
     );
     fetchCount(
       () => {},
-      (error) =>
-        showNotification("error", error || "Failed to fetch count")
+      (error) => showNotification("error", error || "Failed to fetch count")
     );
   };
 
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashPolicies]);
+  }, [request, fetchTrashCancellationPolicies]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
-      showNotification("error", "Invalid policy ID");
+      showNotification("error", "Invalid cancellation policy ID");
       return;
     }
     setRecoveryLoading(id);
-    singleRecoverPolicy(
+    singleRecoverCancellationPolicy(
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Policy recovered successfully!");
+        showNotification("success", "Cancellation policy recovered successfully!");
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover policy");
+        showNotification("error", error || "Failed to recover cancellation policy");
       }
     );
   };
@@ -185,36 +153,22 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this policy?",
+      subTitle: "Are you sure you want to permanently delete this cancellation policy?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
-        singleHardDeletePolicy(
+        singleHardDeleteCancellationPolicy(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification(
-              "success",
-              "Policy permanently deleted!"
-            );
+            showNotification("success", "Cancellation policy permanently deleted!");
             refreshData();
             onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification(
-              "error",
-              error || "Failed to delete policy"
-            );
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
+            showNotification("error", error || "Failed to delete cancellation policy");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
       },
@@ -223,274 +177,225 @@ const RecoveryCancellationPolicy: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No policies selected");
+      showNotification("error", "No cancellation policies selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} policies?`,
+      subTitle: `Recover ${selectedRowKeys.length} cancellation policies?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiRecoverPolicies(
+        multiRecoverCancellationPolicies(
           selectedRowKeys,
           () => {
-            setIsLoading(false);
-            showNotification(
-              "success",
-              "Policies recovered successfully!"
-            );
-            setSelectedRowKeys([]);
-            refreshData();
-            onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
-          },
-          (error) => {
-            setIsLoading(false);
-            showNotification(
-              "error",
-              error || "Failed to recover policies"
-            );
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
-          }
-        );
+        setIsLoading(false);
+        showNotification("success", "Cancellation policies recovered successfully!");
+        setSelectedRowKeys([]);
+        refreshData();
+        onSuccess();
+        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
       },
-    });
-  };
+      (error) => {
+        setIsLoading(false);
+        showNotification("error", error || "Failed to recover cancellation policies");
+        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+      }
+    );
+  },
+});
+};
 
-  const handleBulkDelete = () => {
-    setConfirmDialog({
-      isOpen: true,
-      title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} policies?`,
-      onConfirm: () => {
-        setIsLoading(true);
-        multiHardDeletePolicies(
-          selectedRowKeys,
-          () => {
-            setIsLoading(false);
-            showNotification(
-              "success",
-              "Policies deleted successfully!"
-            );
-            setSelectedRowKeys([]);
-            refreshData();
-            onSuccess();
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
-          },
-          (error) => {
-            setIsLoading(false);
-            showNotification(
-              "error",
-              error || "Failed to delete policies"
-            );
-            setConfirmDialog({
-              isOpen: false,
-              title: "",
-              subTitle: "",
-            });
-          }
-        );
-      },
-    });
-  };
+const handleBulkDelete = () => {
+  setConfirmDialog({
+    isOpen: true,
+    title: "Confirm Hard Delete",
+    subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} cancellation policies?`,
+    onConfirm: () => {
+      setIsLoading(true);
+      multiHardDeleteCancellationPolicies(
+        selectedRowKeys,
+        () => {
+          setIsLoading(false);
+          showNotification("success", "Cancellation policies deleted successfully!");
+          setSelectedRowKeys([]);
+          refreshData();
+          onSuccess();
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+        },
+        (error) => {
+          setIsLoading(false);
+          showNotification("error", error || "Failed to delete cancellation policies");
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+        }
+      );
+    },
+  });
+};
 
-  const columns = [
-    {
-      title: "Transport Performa",
-      dataIndex: "TransportPerforma",
-      key: "TransportPerforma",
-      render: (value: string) => (
-        <Tag color={transportPerformaColors[value] || 'default'}>
-          {value}
-        </Tag>
-      ),
-      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.TransportPerforma || "").localeCompare(b.TransportPerforma || ""),
-    },
-    {
-      title: "Cancellation Policy",
-      dataIndex: "CancilationPolcy",
-      key: "CancilationPolcy",
-      render: (value: string) => (
-        <Tag color={cancellationPolicyColors[value] || 'default'}>
-          {value}
-        </Tag>
-      ),
-      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.CancilationPolcy || "").localeCompare(b.CancilationPolcy || ""),
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (value: number) => `${value} days`,
-      sorter: (a: CancellationPolicy, b: CancellationPolicy) =>
-        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
-    },
-    {
-      title: "Action",
-      key: "action",
-      fixed: "right" as const,
-      width: 220,
-      render: (_: any, record: CancellationPolicy) => (
-        <Space size="middle">
+const columns = [
+  {
+    title: "Cancellation Policy Description",
+    dataIndex: "CancellationPolicyDescription",
+    key: "CancellationPolicyDescription",
+    sorter: (a: CANCELLATIONPOLICY, b: CANCELLATIONPOLICY) =>
+      (a.CancellationPolicyDescription || "").localeCompare(b.CancellationPolicyDescription || ""),
+  },
+  {
+    title: "Remaining Time",
+    dataIndex: "daysUntilHardDelete",
+    key: "daysUntilHardDelete",
+    render: (days: number) => (
+      <span style={{ color: "red" }}>{days} Days Remaining</span>
+    ),
+    sorter: (a: CANCELLATIONPOLICY, b: CANCELLATIONPOLICY) =>
+      (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
+  },
+  {
+    title: "Action",
+    key: "action",
+    fixed: "right" as const,
+    width: 220,
+    render: (_: any, record: CANCELLATIONPOLICY) => (
+      <Space size="middle">
+        <Button
+          type="primary"
+          onClick={() => handleSingleRecovery(record.id)}
+          loading={recoveryLoading === record.id}
+        >
+          Recover
+        </Button>
+        <Button
+          danger
+          onClick={() => handleSingleHardDelete(record.id)}
+          loading={recoveryLoading === record.id + "-delete"}
+        >
+          Delete
+        </Button>
+      </Space>
+    ),
+  },
+];
+
+const rowSelection = {
+  selectedRowKeys,
+  onChange: (newSelectedRowKeys: React.Key[]) => {
+    setSelectedRowKeys(newSelectedRowKeys as string[]);
+  },
+  getCheckboxProps: (record: CANCELLATIONPOLICY) => ({
+    disabled: !record.id,
+    id: record.id,
+  }),
+};
+
+return (
+  <div className="appcontainer">
+    {contextHolder}
+
+    <Modal
+      title={confirmDialog.title}
+      open={confirmDialog.isOpen}
+      onOk={confirmDialog.onConfirm}
+      onCancel={() =>
+        setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+      }
+      okText="Confirm"
+      okType="danger"
+      cancelText="Cancel"
+    >
+      <p>{confirmDialog.subTitle}</p>
+    </Modal>
+
+    <Card
+      title="Cancellation Policy Trash"
+      extra={
+        <a onClick={closeedit}>
+          <CloseCircleOutlined />
+        </a>
+      }
+      style={{ minHeight: "80vh" }}
+    >
+      {selectedRowKeys.length > 0 && (
+        <Space style={{ marginBottom: 16 }}>
           <Button
             type="primary"
-            onClick={() => handleSingleRecovery(record.id)}
-            loading={recoveryLoading === record.id}
+            danger
+            onClick={handleBulkDelete}
+            loading={isLoading}
           >
-            Recover
+            Hard Delete ({selectedRowKeys.length})
           </Button>
           <Button
-            danger
-            onClick={() => handleSingleHardDelete(record.id)}
-            loading={recoveryLoading === record.id + "-delete"}
+            type="primary"
+            onClick={handleMultiRecovery}
+            loading={isLoading}
           >
-            Delete
+            Recover Selected ({selectedRowKeys.length})
           </Button>
         </Space>
-      ),
-    },
-  ];
+      )}
 
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (newSelectedRowKeys: React.Key[]) => {
-      setSelectedRowKeys(newSelectedRowKeys as string[]);
-    },
-    getCheckboxProps: (record: CancellationPolicy) => ({
-      disabled: !record.id,
-      id: record.id,
-    }),
-  };
-
-  return (
-    <div className="appcontainer">
-      {contextHolder}
-
-      <Modal
-        title={confirmDialog.title}
-        open={confirmDialog.isOpen}
-        onOk={confirmDialog.onConfirm}
-        onCancel={() =>
-          setConfirmDialog({
-            isOpen: false,
-            title: "",
-            subTitle: "",
-          })
-        }
-        okText="Confirm"
-        okType="danger"
-        cancelText="Cancel"
-      >
-        <p>{confirmDialog.subTitle}</p>
-      </Modal>
-
-      <Card
-        title="Cancellation Policies Trash"
-        extra={
-          <a onClick={closeedit}>
-            <CloseCircleOutlined />
-          </a>
-        }
-        style={{ minHeight: "80vh" }}
-      >
-        {selectedRowKeys.length > 0 && (
-          <Space style={{ marginBottom: 16 }}>
-            <Button
-              type="primary"
-              danger
-              onClick={handleBulkDelete}
-              loading={isLoading}
-            >
-              Hard Delete ({selectedRowKeys.length})
-            </Button>
-            <Button
-              type="primary"
-              onClick={handleMultiRecovery}
-              loading={isLoading}
-            >
-              Recover Selected ({selectedRowKeys.length})
-            </Button>
-          </Space>
-        )}
-
-        <div style={{ marginBottom: 16 }}>
-          <Input
-            placeholder="Search policies"
-            suffix={<SearchOutlined />}
-            onChange={(e) => onSearch(e.target.value)}
-            style={{ width: 200 }}
-            allowClear
-          />
-        </div>
-
-        <Table
-          rowKey="id"
-          loading={isLoading}
-          columns={columns}
-          dataSource={policyTrashState}
-          rowSelection={rowSelection}
-          scroll={{ x: true }}
-          pagination={{
-            current: pageNumber,
-            pageSize: pageSize,
-            total: total,
-            showSizeChanger: true,
-            pageSizeOptions: ["10", "20", "50"],
-            showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} trashed policies`,
-            onChange: (page, pageSize) => {
-              setPageNumber(page);
-              setPageSize(pageSize);
-              setRequest((prev) => ({
-                ...prev,
-                pageNumber: page,
-                pageSize,
-              }));
-            },
-          }}
-          locale={{ emptyText: "No policies in Trash found" }}
+      <div style={{ marginBottom: 16 }}>
+        <Input
+          placeholder="Search cancellation policies"
+          suffix={<SearchOutlined />}
+          onChange={(e) => onSearch(e.target.value)}
+          style={{ width: 200 }}
+          allowClear
         />
-      </Card>
-    </div>
-  );
+      </div>
+
+      <Table
+        rowKey="id"
+        loading={isLoading}
+        columns={columns}
+        dataSource={cancellationPolicyTrashState}
+        rowSelection={rowSelection}
+        scroll={{ x: true }}
+        pagination={{
+          current: pageNumber,
+          pageSize: pageSize,
+          total: total,
+          showSizeChanger: true,
+          pageSizeOptions: ["10", "20", "50"],
+          showTotal: (total, range) =>
+            `${range[0]}-${range[1]} of ${total} Trashed cancellation policies`,
+          onChange: (page, pageSize) => {
+            setPageNumber(page);
+            setPageSize(pageSize);
+            setRequest((prev) => ({
+              ...prev,
+              pageNumber: page,
+              pageSize,
+            }));
+          },
+        }}
+        locale={{ emptyText: "No cancellation policies in Trash found" }}
+      />
+    </Card>
+  </div>
+);
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  policyTrashState: state.CANCELLATION_POLICY_REDUCER.trashIds.map(
-    (id: string) => ({
-      ...state.CANCELLATION_POLICY_REDUCER.trash[id],
-      key: id,
-    })
-  ),
-  loading: state.CANCELLATION_POLICY_REDUCER.loading,
-  total: state.CANCELLATION_POLICY_REDUCER.trashCount || 0,
+  cancellationPolicyTrashState: state.CANCELLATIONPOLICY_REDUCER.trashIds.map((id: string) => ({
+    ...state.CANCELLATIONPOLICY_REDUCER.trash[id],
+    key: id,
+  })),
+  loading: state.CANCELLATIONPOLICY_REDUCER.loading,
+  total: state.CANCELLATIONPOLICY_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashPolicies: actionCreators.fetchTrashCancellationPolicies,
-  singleRecoverPolicy: actionCreators.singleRecoverCancellationPolicy,
-  multiRecoverPolicies: actionCreators.multiRecoverCancellationPolicies,
-  multiHardDeletePolicies: actionCreators.multiHardDeleteCancellationPolicies,
-  singleHardDeletePolicy: actionCreators.singleHardDeleteCancellationPolicy,
+  fetchTrashCancellationPolicies: actionCreators.fetchTrashCancellationPolicies,
+  singleRecoverCancellationPolicy: actionCreators.singleRecoverCancellationPolicy,
+  multiRecoverCancellationPolicies: actionCreators.multiRecoverCancellationPolicies,
+  multiHardDeleteCancellationPolicies: actionCreators.multiHardDeleteCancellationPolicies,
+  singleHardDeleteCancellationPolicy: actionCreators.singleHardDeleteCancellationPolicy,
   fetchCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(RecoveryCancellationPolicy);
+)(CancellationPolicyTrash);

@@ -1,14 +1,14 @@
-import { CANCELLATIONPOLICY_ACTION_TYPES } from "../actiontypes";
+import { CANCELLATION_POLICY_ACTION_TYPES } from "../actiontypes";
 
-export interface CANCELLATIONPOLICY {
+export interface CANCELLATION_POLICY {
   id: string;
-  TransportPerforma: string;
-  CancilationPolcy: string;
+  cancilationPolicyDescription: string;
   daysUntilHardDelete: number;
 }
-export interface CANCELLATIONPOLICY_STATE {
-  entities: Record<string, CANCELLATIONPOLICY>;
-  trash: Record<string, CANCELLATIONPOLICY>;
+
+export interface CANCELLATION_POLICY_STATE {
+  entities: Record<string, CANCELLATION_POLICY>;
+  trash: Record<string, CANCELLATION_POLICY>;
   activeIds: string[];
   trashIds: string[];
   loading: boolean;
@@ -20,84 +20,84 @@ export interface CANCELLATIONPOLICY_STATE {
 
 // Action interfaces
 interface FetchAllAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.FETCH_ALL_CANCELLATIONPOLICY;
-  payload: CANCELLATIONPOLICY[];
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.FETCH_ALL_CANCELLATION_POLICIES;
+  payload: CANCELLATION_POLICY[];
 }
 
 interface FetchCancellationPolicyTrashCountAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATIONPOLICY_COUNT;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATION_POLICY_COUNT;
   payload: number;
 }
 
 interface FetchTrashAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATIONPOLICY;
-  payload: CANCELLATIONPOLICY[];
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.FETCH_TRASH_CANCELLATION_POLICIES;
+  payload: CANCELLATION_POLICY[];
 }
 
 interface FetchCancellationPolicyAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.FETCH_CANCELLATIONPOLICY;
-  payload: CANCELLATIONPOLICY[];
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.FETCH_CANCELLATION_POLICY;
+  payload: CANCELLATION_POLICY[];
 }
 
 interface FetchByIdAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.FETCH_BY_ID_CANCELLATIONPOLICY;
-  payload: CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.FETCH_BY_ID_CANCELLATION_POLICY;
+  payload: CANCELLATION_POLICY;
 }
 
 interface CreateAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.CREATE_CANCELLATIONPOLICY;
-  payload: CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.CREATE_CANCELLATION_POLICY;
+  payload: CANCELLATION_POLICY;
 }
 
 interface UpdateAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.UPDATE_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.UPDATE_CANCELLATION_POLICY;
   payload: {
     id: string;
-    updatedData: Partial<CANCELLATIONPOLICY>;
+    updatedData: Partial<CANCELLATION_POLICY>;
   };
 }
 
 interface DeleteAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.DELETE_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.DELETE_CANCELLATION_POLICY;
   payload: string;
 }
 
 interface MultiHardDeleteAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.MULTIHARD_DELETE_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.MULTIHARD_DELETE_CANCELLATION_POLICIES;
   payload: string[];
 }
 
 interface MultiSoftDeleteAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.MULTISOFT_DELETE_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.MULTISOFT_DELETE_CANCELLATION_POLICIES;
   payload: string[];
 }
 
 interface MultiRecoverAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.MULTI_RECOVER_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.MULTI_RECOVER_CANCELLATION_POLICIES;
   payload: string[];
 }
 
 interface SingleRecoverAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.SINGLE_RECOVER_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.SINGLE_RECOVER_CANCELLATION_POLICY;
   payload: string;
 }
 
 interface SingleHardDeleteAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.SINGLE_HARD_DELETE_CANCELLATIONPOLICY;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.SINGLE_HARD_DELETE_CANCELLATION_POLICY;
   payload: string;
 }
 
 interface SetLoadingAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.SET_LOADING;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.SET_LOADING;
   payload: boolean;
 }
 
 interface SetErrorAction {
-  type: typeof CANCELLATIONPOLICY_ACTION_TYPES.SET_ERROR;
+  type: typeof CANCELLATION_POLICY_ACTION_TYPES.SET_ERROR;
   payload: string | null;
 }
 
-export type ACTION_CANCELLATIONPOLICY =
+export type ACTION_CANCELLATION_POLICY =
   | FetchAllAction
   | FetchCancellationPolicyTrashCountAction
   | FetchTrashAction

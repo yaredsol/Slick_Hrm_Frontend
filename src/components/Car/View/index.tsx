@@ -120,7 +120,7 @@ const CarView: React.FC<CarProps> = ({
       return (
         car.carName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         car.carShortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (car.Year && car.Year.toString().includes(searchQuery)) ||
+        (car.year && car.year.toString().includes(searchQuery)) ||
         (car.CarBrandId && car.CarBrandId.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
@@ -159,7 +159,7 @@ const CarView: React.FC<CarProps> = ({
     doc.setFontSize(18);
     doc.text("Cars List", 14, 15);
     const headers = [["Car Name", "Short Name", "Year"]];
-    const data = dataSource.map((item) => [item.carName, item.carShortName, item.Year || 'N/A']);
+    const data = dataSource.map((item) => [item.carName, item.carShortName, item.year || 'N/A']);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -205,7 +205,7 @@ const CarView: React.FC<CarProps> = ({
     const currentData = dataSource.map((item) => [
       item.carName,
       item.carShortName,
-      item.Year || 'N/A',
+      item.year || 'N/A',
     ]);
     const printContent = `
     <html>
@@ -263,9 +263,9 @@ const CarView: React.FC<CarProps> = ({
   const csvData = dataSource.map((item) => ({
     carName: item.carName,
     carShortName: item.carShortName,
-    Year: item.Year || 'N/A',
-    Transmission: item.Transmission || 'N/A',
-    NoOfSeat: item.NoOfSeat || 'N/A',
+    Year: item.year || 'N/A',
+    Transmission: item.transmission || 'N/A',
+    NoOfSeat: item.noOfSeat || 'N/A',
   }));
 
   const csvHeaders = [
@@ -369,17 +369,17 @@ const CarView: React.FC<CarProps> = ({
     },
     {
       title: "Year",
-      dataIndex: "Year",
-      key: "Year",
+      dataIndex: "year",
+      key: "year",
       sorter: (a: Car, b: Car) =>
-        (a.Year || "").localeCompare(b.Year || ""),
+        (a.year || "").localeCompare(b.year || ""),
     },
     {
       title: "Transmission",
-      dataIndex: "Transmission",
-      key: "Transmission",
+      dataIndex: "transmission",
+      key: "transmission",
       sorter: (a: Car, b: Car) =>
-        (a.Transmission || "").localeCompare(b.Transmission || ""),
+        (a.transmission || "").localeCompare(b.transmission || ""),
     },
     {
       title: "Actions",
