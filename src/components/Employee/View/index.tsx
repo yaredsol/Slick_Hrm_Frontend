@@ -99,7 +99,9 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
+    null
+  );
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -132,9 +134,9 @@ const EmployeeList: React.FC<EmployeeProps> = ({
         employee.firstName?.toLowerCase().includes(searchTerm) ||
         employee.lastName?.toLowerCase().includes(searchTerm) ||
         employee.email?.toLowerCase().includes(searchTerm) ||
-        employee.username?.toLowerCase().includes(searchTerm) ||
+        employee.userName?.toLowerCase().includes(searchTerm) ||
         employee.position?.toLowerCase().includes(searchTerm) ||
-        employee.employmentIdNumber?.toLowerCase().includes(searchTerm) ||
+        employee.employementIdNumber?.toLowerCase().includes(searchTerm) ||
         employee.tinNumber?.toLowerCase().includes(searchTerm)
       );
     });
@@ -172,13 +174,15 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Employees List", 14, 15);
-    const headers = [["Name", "Email", "Position", "Employment ID", "Date of Birth"]];
+    const headers = [
+      ["Name", "Email", "Position", "Employment ID", "Date of Birth"],
+    ];
     const data = dataSource.map((item) => [
       `${item.firstName} ${item.lastName}`,
       item.email,
       item.position,
-      item.employmentIdNumber,
-      formatDate(item.dateOfBirth),
+      item.employementIdNumber,
+      formatDate(item.dateofBirth),
     ]);
     autoTable(doc, {
       head: headers,
@@ -221,8 +225,8 @@ const EmployeeList: React.FC<EmployeeProps> = ({
       `${item.firstName} ${item.lastName}`,
       item.email,
       item.position,
-      item.employmentIdNumber,
-      formatDate(item.dateOfBirth),
+      item.employementIdNumber,
+      formatDate(item.dateofBirth),
     ]);
     const printContent = `
       <html>
@@ -286,10 +290,10 @@ const EmployeeList: React.FC<EmployeeProps> = ({
   const csvData = dataSource.map((item) => ({
     name: `${item.firstName} ${item.lastName}`,
     email: item.email,
-    username: item.username,
+    userName: item.userName,
     position: item.position,
-    dateOfBirth: formatDate(item.dateOfBirth),
-    employmentId: item.employmentIdNumber,
+    dateofBirth: formatDate(item.dateofBirth),
+    employementIdNumber: item.employementIdNumber,
     tinNumber: item.tinNumber,
     phoneNumber: item.phoneNumber,
   }));
@@ -386,34 +390,40 @@ const EmployeeList: React.FC<EmployeeProps> = ({
         <Text>{`${record.firstName} ${record.lastName}`}</Text>
       ),
       sorter: (a: Employee, b: Employee) =>
-        `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
+        `${a.firstName} ${a.lastName}`.localeCompare(
+          `${b.firstName} ${b.lastName}`
+        ),
     },
     {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      sorter: (a: Employee, b: Employee) => (a.email || "").localeCompare(b.email || ""),
+      sorter: (a: Employee, b: Employee) =>
+        (a.email || "").localeCompare(b.email || ""),
     },
     {
       title: "Position",
       dataIndex: "position",
       key: "position",
-      sorter: (a: Employee, b: Employee) => (a.position || "").localeCompare(b.position || ""),
+      sorter: (a: Employee, b: Employee) =>
+        (a.position || "").localeCompare(b.position || ""),
     },
     {
       title: "Employment ID",
-      dataIndex: "employmentIdNumber",
-      key: "employmentIdNumber",
-      sorter: (a: Employee, b: Employee) => 
-        (a.employmentIdNumber || "").localeCompare(b.employmentIdNumber || ""),
+      dataIndex: "employementIdNumber",
+      key: "employementIdNumber",
+      sorter: (a: Employee, b: Employee) =>
+        (a.employementIdNumber || "").localeCompare(
+          b.employementIdNumber || ""
+        ),
     },
     {
       title: "Date of Birth",
-      dataIndex: "dateOfBirth",
-      key: "dateOfBirth",
+      dataIndex: "dateofBirth",
+      key: "dateofBirth",
       render: (date: string) => formatDate(date),
       sorter: (a: Employee, b: Employee) =>
-        dayjs(a.dateOfBirth).unix() - dayjs(b.dateOfBirth).unix(),
+        dayjs(a.dateofBirth).unix() - dayjs(b.dateofBirth).unix(),
     },
     {
       title: "Actions",

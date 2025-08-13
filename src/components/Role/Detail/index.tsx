@@ -128,7 +128,7 @@ const DetailRole: React.FC<DetailRoleProps> = ({
                 Role Name
               </label>
               <Input
-                value={selectedRole.roleName}
+                value={selectedRole.name}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -141,7 +141,7 @@ const DetailRole: React.FC<DetailRoleProps> = ({
             </label>
             <Input.TextArea
               rows={4}
-              value={selectedRole.roleDescription}
+              value={selectedRole.description}
               readOnly
               style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
             />

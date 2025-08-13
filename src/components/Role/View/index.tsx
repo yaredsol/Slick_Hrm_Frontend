@@ -118,11 +118,9 @@ const Role: React.FC<RoleProps> = ({
     .filter((role) => {
       if (!searchQuery) return true;
       return (
-        role.roleName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (role.roleDescription &&
-          role.roleDescription
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()))
+        role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (role.description &&
+          role.description.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -161,8 +159,8 @@ const Role: React.FC<RoleProps> = ({
     doc.text("Roles List", 14, 15);
     const headers = [["Role Name", "Description", "Days Until Hard Delete"]];
     const data = dataSource.map((item) => [
-      item.roleName,
-      item.roleDescription || "",
+      item.name,
+      item.description || "",
       item.daysUntilHardDelete,
     ]);
     autoTable(doc, {
@@ -208,8 +206,8 @@ const Role: React.FC<RoleProps> = ({
       </style>
     `;
     const currentData = dataSource.map((item) => [
-      item.roleName,
-      item.roleDescription || "",
+      item.name,
+      item.description || "",
       item.daysUntilHardDelete,
     ]);
     const printContent = `
@@ -264,14 +262,14 @@ const Role: React.FC<RoleProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    roleName: item.roleName,
-    roleDescription: item.roleDescription || "",
+    name: item.name,
+    description: item.description || "",
     daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
-    { label: "Role Name", key: "roleName" },
-    { label: "Description", key: "roleDescription" },
+    { label: "Role Name", key: "name" },
+    { label: "Description", key: "description" },
   ];
 
   const onSearch = (query: string) => {
@@ -354,16 +352,16 @@ const Role: React.FC<RoleProps> = ({
   const columns = [
     {
       title: "Role Name",
-      dataIndex: "roleName",
-      key: "roleName",
-      sorter: (a: Role, b: Role) => a.roleName.localeCompare(b.roleName),
+      dataIndex: "name",
+      key: "name",
+      sorter: (a: Role, b: Role) => a.name.localeCompare(b.name),
     },
     {
       title: "Description",
-      dataIndex: "roleDescription",
-      key: "roleDescription",
+      dataIndex: "description",
+      key: "description",
       sorter: (a: Role, b: Role) =>
-        (a.roleDescription || "").localeCompare(b.roleDescription || ""),
+        (a.description || "").localeCompare(b.description || ""),
     },
     {
       title: "Actions",

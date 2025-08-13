@@ -15,8 +15,8 @@ const initialState: ROLE_STATE = {
 
 const normalizeRole = (data: any): ROLE => ({
   id: data.id,
-  roleName: data.roleName,
-  roleDescription: data.roleDescription,
+  name: data.name,
+  description: data.description,
   permissionIds: data.permissionIds,
    permissions: data.permissions,
   daysUntilHardDelete: data.daysUntilHardDelete, 

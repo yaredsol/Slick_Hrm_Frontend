@@ -2,8 +2,8 @@ import { ROLE_ACTION_TYPES } from "../actiontypes";
 
 export interface ROLE {
   id: string;
-  roleName: string;
-  roleDescription?: string;
+  name: string;
+  description?: string;
   permissionIds:string[];
   permissions?: {
     id: string;

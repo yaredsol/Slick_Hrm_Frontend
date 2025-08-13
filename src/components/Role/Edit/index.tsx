@@ -8,8 +8,8 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import { ROLE } from "../../../state/actions/actionRole";
 
 interface ROLE_FORM {
-  roleName: string;
-  roleDescription: string;
+  name: string;
+  description: string;
 }
 
 type SuccessCallback = () => void;
@@ -47,8 +47,8 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<ROLE_FORM>({
-    roleName: selectedRole.roleName || "",
-    roleDescription: selectedRole.roleDescription || "",
+    name: selectedRole.name || "",
+    description: selectedRole.description || "",
   });
 
   const [request, setRequest] = useState<CollectionQuery>({
@@ -68,8 +68,8 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
   useEffect(() => {
     form.setFieldsValue({
       id: selectedRole.id,
-      roleName: selectedRole.roleName || "",
-      roleDescription: selectedRole.roleDescription || "",
+      name: selectedRole.name || "",
+      description: selectedRole.description || "",
     });
     setSelectedRowKeys(selectedRole.permissionIds || []);
   }, [form, selectedRole]);
@@ -91,8 +91,8 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
 
     const roleData: Partial<ROLE> = {
       id: selectedRole.id,
-      roleName: values.roleName,
-      roleDescription: values.roleDescription,
+      name: values.name,
+      description: values.description,
     };
 
     await updateRole(
@@ -111,8 +111,8 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
   const handleReset = () => {
     form.setFieldsValue({
       id: selectedRole.id,
-      roleName: selectedRole.roleName || "",
-      roleDescription: selectedRole.roleDescription || "",
+      name: selectedRole.name || "",
+      description: selectedRole.description || "",
     });
     setSelectedRowKeys(selectedRole.permissionIds || []);
   };
@@ -158,7 +158,7 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="roleName"
+                name="name"
                 label="Role Name"
                 rules={[
                   { required: true, message: "Please input role name!" },
@@ -172,7 +172,7 @@ const UpdateRole: React.FC<UpdateRoleProps> = ({
                 <Input placeholder="Enter role name" />
               </Form.Item>
 
-              <Form.Item name="roleDescription" label="Description">
+              <Form.Item name="description" label="Description">
                 <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
 

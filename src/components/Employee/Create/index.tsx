@@ -32,12 +32,12 @@ interface EmployeeFormValues {
   phoneNumber: string;
   password: string;
   confirmPassword: string;
-  username: string;
-  dateOfBirth: string;
+  userName: string;
+  dateofBirth: string;
   position: string;
   companyid: string;
   roleid: string;
-  employmentIdNumber: string;
+  employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
 }
@@ -81,12 +81,12 @@ const initialFieldValues: EmployeeFormValues = {
   phoneNumber: "",
   password: "",
   confirmPassword: "",
-  username: "",
-  dateOfBirth: "",
+  userName: "",
+  dateofBirth: "",
   position: "",
   companyid: "",
   roleid: "",
-  employmentIdNumber: "",
+  employementIdNumber: "",
   tinNumber: "",
   daysUntilHardDelete: 45,
 };
@@ -110,12 +110,18 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
   const [selectedRoleLabel, setSelectedRoleLabel] = useState("");
-  const [companyOptions, setCompanyOptions] = useState<{ value: string; label: string }[]>([]);
-  const [roleOptions, setRoleOptions] = useState<{ value: string; label: string }[]>([]);
+  const [companyOptions, setCompanyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [roleOptions, setRoleOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
 
   // Map companies and roles from Redux store to AutoComplete options
   useEffect(() => {
-    setCompanyOptions(companies.map((c) => ({ value: c.id, label: c.companyName })));
+    setCompanyOptions(
+      companies.map((c) => ({ value: c.id, label: c.companyName }))
+    );
   }, [companies]);
 
   useEffect(() => {
@@ -165,16 +171,20 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       initialValues.current = transformedEmployee;
       form.setFieldsValue({
         ...transformedEmployee,
-        dateOfBirth: transformedEmployee.dateOfBirth
-          ? dayjs(transformedEmployee.dateOfBirth)
+        dateofBirth: transformedEmployee.dateofBirth
+          ? dayjs(transformedEmployee.dateofBirth)
           : null,
       });
 
       // Set labels for dropdowns
-      const comp = companyOptions.find((opt) => opt.value === selectedEmployee.companyid);
+      const comp = companyOptions.find(
+        (opt) => opt.value === selectedEmployee.companyid
+      );
       setSelectedCompanyLabel(comp?.label || "");
 
-      const rol = roleOptions.find((opt) => opt.value === selectedEmployee.roleid);
+      const rol = roleOptions.find(
+        (opt) => opt.value === selectedEmployee.roleid
+      );
       setSelectedRoleLabel(rol?.label || "");
     } else {
       const newValues = {
@@ -205,8 +215,11 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     try {
       const employeeData: EMPLOYEE = {
         ...values,
-        id: viewMode === "edit" && selectedEmployee?.id ? selectedEmployee.id : values.id,
-        dateOfBirth: values.dateOfBirth,
+        id:
+          viewMode === "edit" && selectedEmployee?.id
+            ? selectedEmployee.id
+            : values.id,
+        dateofBirth: values.dateofBirth,
       };
 
       if (viewMode === "new" && createEmployee) {
@@ -219,7 +232,11 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           },
           handleError
         );
-      } else if (viewMode === "edit" && updateEmployee && selectedEmployee?.id) {
+      } else if (
+        viewMode === "edit" &&
+        updateEmployee &&
+        selectedEmployee?.id
+      ) {
         await updateEmployee(
           selectedEmployee.id,
           employeeData,
@@ -239,13 +256,17 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     if (viewMode === "edit" && selectedEmployee) {
       form.setFieldsValue({
         ...initialValues.current,
-        dateOfBirth: selectedEmployee.dateOfBirth
-          ? dayjs(selectedEmployee.dateOfBirth)
+        dateofBirth: selectedEmployee.dateofBirth
+          ? dayjs(selectedEmployee.dateofBirth)
           : null,
       });
-      const comp = companyOptions.find((opt) => opt.value === selectedEmployee.companyid);
+      const comp = companyOptions.find(
+        (opt) => opt.value === selectedEmployee.companyid
+      );
       setSelectedCompanyLabel(comp?.label || "");
-      const rol = roleOptions.find((opt) => opt.value === selectedEmployee.roleid);
+      const rol = roleOptions.find(
+        (opt) => opt.value === selectedEmployee.roleid
+      );
       setSelectedRoleLabel(rol?.label || "");
     } else {
       form.setFieldsValue(initialFieldValues);
@@ -281,8 +302,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     { required: true, message: "Please input password!" },
     { min: 8, message: "Minimum 8 characters" },
     {
-      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      message: "Must contain uppercase, lowercase, number, and special character",
+      pattern:
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+      message:
+        "Must contain uppercase, lowercase, number, and special character",
     },
   ];
 
@@ -416,39 +439,44 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                   </Form.Item>
                 </>
               )}
-            </Col>
-
-            <Col span={12}>
               <Form.Item
-                name="username"
-                label="Username"
+                name="userName"
+                label="User Name"
                 rules={[
-                  { required: true, message: "Please input username!" },
+                  { required: true, message: "Please input User Name!" },
                   {
                     pattern: /^[a-zA-Z0-9_]+$/,
                     message: "Alphanumeric and underscore only",
                   },
                 ]}
               >
-                <Input placeholder="Enter username" {...inputProps} />
+                <Input placeholder="Enter User Name" {...inputProps} />
               </Form.Item>
+            </Col>
 
+            <Col span={12}>
               <Form.Item
-                name="dateOfBirth"
+                name="dateofBirth"
                 label="Date of Birth"
-                rules={[{ required: true, message: "Please select date of birth!" }]}
+                rules={[
+                  { required: true, message: "Please select date of birth!" },
+                ]}
               >
                 {isViewMode ? (
                   <Text>
-                    {form.getFieldValue("dateOfBirth")
-                      ? dayjs(form.getFieldValue("dateOfBirth")).format("YYYY-MM-DD")
+                    {form.getFieldValue("dateofBirth")
+                      ? dayjs(form.getFieldValue("dateofBirth")).format(
+                          "YYYY-MM-DD"
+                        )
                       : "N/A"}
                   </Text>
                 ) : (
                   <DatePicker
                     style={{ width: "100%" }}
                     placeholder="Select date of birth"
-                    disabledDate={(current) => current && current > dayjs().endOf("day")}
+                    disabledDate={(current) =>
+                      current && current > dayjs().endOf("day")
+                    }
                   />
                 )}
               </Form.Item>
@@ -464,7 +492,9 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               <Form.Item
                 name="companyid"
                 label="Company"
-                rules={[{ required: true, message: "Please select a company!" }]}
+                rules={[
+                  { required: true, message: "Please select a company!" },
+                ]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
@@ -493,7 +523,9 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                         : false
                     }
                     disabled={isLoading || isViewMode}
-                    notFoundContent={isLoading ? "Loading..." : "No companies found"}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No companies found"
+                    }
                   />
                 </Spin>
               </Form.Item>
@@ -530,7 +562,9 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                         : false
                     }
                     disabled={isLoading || isViewMode}
-                    notFoundContent={isLoading ? "Loading..." : "No roles found"}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No roles found"
+                    }
                   />
                 </Spin>
               </Form.Item>
@@ -538,7 +572,9 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               <Form.Item
                 name="employmentIdNumber"
                 label="Employment ID"
-                rules={[{ required: true, message: "Please input employment ID!" }]}
+                rules={[
+                  { required: true, message: "Please input employment ID!" },
+                ]}
               >
                 <Input placeholder="Enter employment ID" {...inputProps} />
               </Form.Item>
@@ -559,7 +595,11 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
 
               {!isViewMode && (
                 <Form.Item>
-                  <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    style={{ marginRight: 8 }}
+                  >
                     {viewMode === "new" ? "Submit" : "Update"}
                   </Button>
                   <Button htmlType="button" onClick={handleReset}>

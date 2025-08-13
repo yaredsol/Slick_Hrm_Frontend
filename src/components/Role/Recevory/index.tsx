@@ -7,8 +7,8 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface Role {
   id: string;
-  roleName: string;
-  [key: string]: any;
+  name: string;
+  description: string;
 }
 
 type SuccessCallback = () => void;
@@ -242,10 +242,16 @@ const RoleRecovery: React.FC<Props> = ({
   const columns = [
     {
       title: "Role Name",
-      dataIndex: "roleName",
-      key: "roleName",
+      dataIndex: "name",
+      key: "name",
+      sorter: (a: Role, b: Role) => (a.name || "").localeCompare(b.name || ""),
+    },
+    {
+      title: "Description",
+      dataIndex: "description",
+      key: "description",
       sorter: (a: Role, b: Role) =>
-        (a.roleName || "").localeCompare(b.roleName || ""),
+        (a.description || "").localeCompare(b.description || ""),
     },
     {
       title: "Action",

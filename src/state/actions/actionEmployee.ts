@@ -8,12 +8,12 @@ export interface EMPLOYEE {
   phoneNumber: string;
   password: string;
   confirmPassword: string; 
-  username: string;
-  dateOfBirth: string;
+  userName: string;
+  dateofBirth: string;
   position: string;
   companyid: string;
   roleid:string;
-  employmentIdNumber: string;
+  employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
 }

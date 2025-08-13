@@ -785,7 +785,7 @@ export const companyAccountApi = (url: string = appUrl + "CompanyAccount") => ({
 });
 
 
-export const employeeApi = (url: string = appUrl + "Employee") => ({
+export const employeeApi = (url: string = appUrl + "Authentication") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),
