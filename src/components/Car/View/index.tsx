@@ -10,6 +10,8 @@ import {
   notification,
   Dropdown,
   Modal,
+  Menu,
+  Checkbox,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -23,6 +25,8 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  EyeOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCar from "../Create";
@@ -75,6 +79,9 @@ interface CarProps {
   ) => void;
 }
 
+// Local storage key for column visibility
+const COLUMN_VISIBILITY_KEY = "carTableColumnVisibility";
+
 const CarView: React.FC<CarProps> = ({
   entities,
   activeIds,
@@ -112,6 +119,37 @@ const CarView: React.FC<CarProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const [columnVisibility, setColumnVisibility] = useState<
+    Record<string, boolean>
+  >({});
+
+  // Initialize column visibility from localStorage or default to all hidden except actions
+  useEffect(() => {
+    const savedVisibility = localStorage.getItem(COLUMN_VISIBILITY_KEY);
+    if (savedVisibility) {
+      setColumnVisibility(JSON.parse(savedVisibility));
+    } else {
+      // Default all columns to hidden except actions
+      const defaultVisibility = allColumns.reduce((acc, col) => {
+        acc[col.key] = col.key === "actions";
+        acc[col.key] = col.key === "carName";
+        acc[col.key] = col.key === "carShortName";
+        acc[col.key] = col.key === "year";
+        return acc;
+      }, {} as Record<string, boolean>);
+      setColumnVisibility(defaultVisibility);
+    }
+  }, []);
+
+  // Save column visibility to localStorage when it changes
+  useEffect(() => {
+    if (Object.keys(columnVisibility).length > 0) {
+      localStorage.setItem(
+        COLUMN_VISIBILITY_KEY,
+        JSON.stringify(columnVisibility)
+      );
+    }
+  }, [columnVisibility]);
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -121,7 +159,8 @@ const CarView: React.FC<CarProps> = ({
         car.carName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         car.carShortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (car.year && car.year.toString().includes(searchQuery)) ||
-        (car.CarBrandId && car.CarBrandId.toLowerCase().includes(searchQuery.toLowerCase()))
+        (car.CarBrandId &&
+          car.CarBrandId.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -154,70 +193,80 @@ const CarView: React.FC<CarProps> = ({
     }
   }, [notify, api]);
 
-const handleExportPdf = () => {
-  const doc = new jsPDF({ orientation: "landscape" });
-  doc.setFontSize(18);
-  doc.text("Cars List", 14, 15);
+  const handleExportPdf = () => {
+    const doc = new jsPDF({ orientation: "landscape" });
+    doc.setFontSize(18);
+    doc.text("Cars List", 14, 15);
 
-  const headers = [[
-    "Car Name", "Short Name", "Year", "Brand", "Color", 
-    "Drive Type", "Fuel Type", "Engine Description", 
-    "Battery Capacity", "Battery Fuel Range", "Top Speed", 
-    "Transmission", "No Of Seat", "Other Spec"
-  ]];
+    const headers = [
+      [
+        "Car Name",
+        "Short Name",
+        "Year",
+        "Brand",
+        "Color",
+        "Drive Type",
+        "Fuel Type",
+        "Engine Description",
+        "Battery Capacity",
+        "Battery Fuel Range",
+        "Top Speed",
+        "Transmission",
+        "No Of Seat",
+        "Other Spec",
+      ],
+    ];
 
-  const data = dataSource.map((item) => [
-    item.carName || 'N/A',
-    item.carShortName || 'N/A',
-    item.year?.toString() || 'N/A',
-    item.carBodyTypeName || 'N/A',
-    item.brandName || 'N/A',
-    item.colorName || 'N/A',
-    item.driveTypeName || 'N/A',
-    item.name || 'N/A',
-    item.engineDescription || 'N/A',
-    item.batteryCapacity?.toString() || 'N/A',
-    item.batteryFuelRange?.toString() || 'N/A',
-    item.topSpeed?.toString() || 'N/A',
-    item.transmission || 'N/A',
-    item.noOfSeat?.toString() || 'N/A',
-    item.otherSpec || 'N/A',
-  ]);
+    const data = dataSource.map((item) => [
+      item.carName || "N/A",
+      item.carShortName || "N/A",
+      item.year?.toString() || "N/A",
+      item.carBodyTypeName || "N/A",
+      item.brandName || "N/A",
+      item.colorName || "N/A",
+      item.driveTypeName || "N/A",
+      item.name || "N/A",
+      item.engineDescription || "N/A",
+      item.batteryCapacity?.toString() || "N/A",
+      item.batteryFuelRange?.toString() || "N/A",
+      item.topSpeed?.toString() || "N/A",
+      item.transmission || "N/A",
+      item.noOfSeat?.toString() || "N/A",
+      item.otherSpec || "N/A",
+    ]);
 
-  autoTable(doc, {
-    head: headers,
-    body: data,
-    startY: 25,
-    theme: "grid",
-    headStyles: {
-      fillColor: [22, 160, 133],
-      textColor: 255,
-      fontStyle: "bold",
-    },
-    styles: {
-      fontSize: 9,
-      cellPadding: 3,
-      overflow: "linebreak",
-    },
-    columnStyles: headers[0].reduce((acc, _, idx) => {
-      acc[idx] = { cellWidth: 'auto' }; // Let each column auto-adjust
-      return acc;
-    }, {} as Record<number, any>),
-  });
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY: 25,
+      theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 9,
+        cellPadding: 3,
+        overflow: "linebreak",
+      },
+      columnStyles: headers[0].reduce((acc, _, idx) => {
+        acc[idx] = { cellWidth: "auto" };
+        return acc;
+      }, {} as Record<number, any>),
+    });
 
-  doc.save("cars-list.pdf");
-};
+    doc.save("cars-list.pdf");
+  };
 
-// Export CSV
-const handleExportCsv = () => {
-  if (csvLinkRef.current) {
-    csvLinkRef.current.link.click();
-  }
-};
+  const handleExportCsv = () => {
+    if (csvLinkRef.current) {
+      csvLinkRef.current.link.click();
+    }
+  };
 
-// Print
-const handlePrint = () => {
-  const printStyles = `
+  const handlePrint = () => {
+    const printStyles = `
     <style>
       @page { size: landscape; margin: 5mm; }
       body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
@@ -228,31 +277,43 @@ const handlePrint = () => {
     </style>
   `;
 
-  const headers = [
-    "Car Name", "Short Name", "Year", "Brand", "Color",
-    "Drive Type", "Fuel Type", "Engine Description", 
-    "Battery Capacity", "Battery Fuel Range", "Top Speed", 
-    "Transmission", "No Of Seat", "Other Spec"
-  ];
+    const headers = [
+      "Car Name",
+      "Short Name",
+      "Year",
+      "Brand",
+      "Color",
+      "Drive Type",
+      "Fuel Type",
+      "Engine Description",
+      "Battery Capacity",
+      "Battery Fuel Range",
+      "Top Speed",
+      "Transmission",
+      "No Of Seat",
+      "Other Spec",
+    ];
 
-  const currentData = dataSource.map((item) => [
-    item.carName || 'N/A',
-    item.carShortName || 'N/A',
-    item.year?.toString() || 'N/A',
-    item.carBodyTypeName || 'N/A',
-    item.colorName || 'N/A',
-    item.driveTypeName || 'N/A',
-    item.name || 'N/A',
-    item.engineDescription || 'N/A',
-    item.batteryCapacity?.toString() || 'N/A',
-    item.batteryFuelRange?.toString() || 'N/A',
-    item.topSpeed?.toString() || 'N/A',
-    item.transmission || 'N/A',
-    item.noOfSeat?.toString() || 'N/A',
-    item.otherSpec || 'N/A',
-  ].slice(0, headers.length)); // Ensures no extra columns
+    const currentData = dataSource.map((item) =>
+      [
+        item.carName || "N/A",
+        item.carShortName || "N/A",
+        item.year?.toString() || "N/A",
+        item.carBodyTypeName || "N/A",
+        item.colorName || "N/A",
+        item.driveTypeName || "N/A",
+        item.name || "N/A",
+        item.engineDescription || "N/A",
+        item.batteryCapacity?.toString() || "N/A",
+        item.batteryFuelRange?.toString() || "N/A",
+        item.topSpeed?.toString() || "N/A",
+        item.transmission || "N/A",
+        item.noOfSeat?.toString() || "N/A",
+        item.otherSpec || "N/A",
+      ].slice(0, headers.length)
+    );
 
-  const printContent = `
+    const printContent = `
     <html>
       <head>
         <title>Cars List</title>
@@ -263,75 +324,75 @@ const handlePrint = () => {
         <table>
           <thead>
             <tr>
-              ${headers.map((h) => `<th>${h}</th>`).join('')}
+              ${headers.map((h) => `<th>${h}</th>`).join("")}
             </tr>
           </thead>
           <tbody>
             ${currentData
               .map(
-                (row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`
+                (row) =>
+                  `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`
               )
-              .join('')}
+              .join("")}
           </tbody>
         </table>
       </body>
     </html>
   `;
 
-  const iframe = document.createElement("iframe");
-  iframe.style.position = "fixed";
-  iframe.style.right = "0";
-  iframe.style.bottom = "0";
-  iframe.style.width = "0";
-  iframe.style.height = "0";
-  iframe.style.border = "0";
-  iframe.onload = () => {
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      document.body.removeChild(iframe);
-    }, 300);
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        document.body.removeChild(iframe);
+      }, 300);
+    };
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
   };
-  document.body.appendChild(iframe);
-  iframe.contentDocument?.open();
-  iframe.contentDocument?.write(printContent);
-  iframe.contentDocument?.close();
-};
 
-// CSV data and headers
-const csvData = dataSource.map((item) => ({
-  carName: item.carName || 'N/A',
-  carShortName: item.carShortName || 'N/A',
-  Year: item.year?.toString() || 'N/A',
-  Brand: item.carBodyTypeName || 'N/A',
-  Color: item.colorName || 'N/A',
-  DriveType: item.driveTypeName || 'N/A',
-  FuelType: item.name || 'N/A',
-  EngineDescription: item.engineDescription || 'N/A',
-  BatteryCapacity: item.batteryCapacity?.toString() || 'N/A',
-  BatteryFuelRange: item.batteryFuelRange?.toString() || 'N/A',
-  TopSpeed: item.topSpeed?.toString() || 'N/A',
-  Transmission: item.transmission || 'N/A',
-  NoOfSeat: item.noOfSeat?.toString() || 'N/A',
-  OtherSpec: item.otherSpec || 'N/A',
-}));
+  const csvData = dataSource.map((item) => ({
+    carName: item.carName || "N/A",
+    carShortName: item.carShortName || "N/A",
+    Year: item.year?.toString() || "N/A",
+    Brand: item.carBodyTypeName || "N/A",
+    Color: item.colorName || "N/A",
+    DriveType: item.driveTypeName || "N/A",
+    FuelType: item.name || "N/A",
+    EngineDescription: item.engineDescription || "N/A",
+    BatteryCapacity: item.batteryCapacity?.toString() || "N/A",
+    BatteryFuelRange: item.batteryFuelRange?.toString() || "N/A",
+    TopSpeed: item.topSpeed?.toString() || "N/A",
+    Transmission: item.transmission || "N/A",
+    NoOfSeat: item.noOfSeat?.toString() || "N/A",
+    OtherSpec: item.otherSpec || "N/A",
+  }));
 
-const csvHeaders = [
-  { label: "Car Name", key: "carName" },
-  { label: "Short Name", key: "carShortName" },
-  { label: "Year", key: "Year" },
-  { label: "Brand", key: "Brand" },
-  { label: "Color", key: "Color" },
-  { label: "Drive Type", key: "DriveType" },
-  { label: "Fuel Type", key: "FuelType" },
-  { label: "Engine Description", key: "EngineDescription" },
-  { label: "Battery Capacity", key: "BatteryCapacity" },
-  { label: "Battery Fuel Range", key: "BatteryFuelRange" },
-  { label: "Top Speed", key: "TopSpeed" },
-  { label: "Transmission", key: "Transmission" },
-  { label: "No Of Seat", key: "NoOfSeat" },
-  { label: "Other Spec", key: "OtherSpec" },
-];
+  const csvHeaders = [
+    { label: "Car Name", key: "carName" },
+    { label: "Short Name", key: "carShortName" },
+    { label: "Year", key: "Year" },
+    { label: "Brand", key: "Brand" },
+    { label: "Color", key: "Color" },
+    { label: "Drive Type", key: "DriveType" },
+    { label: "Fuel Type", key: "FuelType" },
+    { label: "Engine Description", key: "EngineDescription" },
+    { label: "Battery Capacity", key: "BatteryCapacity" },
+    { label: "Battery Fuel Range", key: "BatteryFuelRange" },
+    { label: "Top Speed", key: "TopSpeed" },
+    { label: "Transmission", key: "Transmission" },
+    { label: "No Of Seat", key: "NoOfSeat" },
+    { label: "Other Spec", key: "OtherSpec" },
+  ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
@@ -409,27 +470,25 @@ const csvHeaders = [
     });
   };
 
-  const columns = [
+  // Define all possible columns
+  const allColumns = [
     {
       title: "Car Name",
       dataIndex: "carName",
       key: "carName",
-      sorter: (a: Car, b: Car) =>
-        a.carName.localeCompare(b.carName),
+      sorter: (a: Car, b: Car) => a.carName.localeCompare(b.carName),
     },
     {
       title: "Short Name",
       dataIndex: "carShortName",
       key: "carShortName",
-      sorter: (a: Car, b: Car) =>
-        a.carShortName.localeCompare(b.carShortName),
+      sorter: (a: Car, b: Car) => a.carShortName.localeCompare(b.carShortName),
     },
     {
       title: "Year",
       dataIndex: "year",
       key: "year",
-      sorter: (a: Car, b: Car) =>
-        (a.year || "").localeCompare(b.year || ""),
+      sorter: (a: Car, b: Car) => (a.year || "").localeCompare(b.year || ""),
     },
     {
       title: "Transmission",
@@ -439,8 +498,72 @@ const csvHeaders = [
         (a.transmission || "").localeCompare(b.transmission || ""),
     },
     {
+      title: "Car Body Type",
+      dataIndex: "carBodyTypeName",
+      key: "carBodyTypeName",
+      sorter: (a: Car, b: Car) =>
+        (a.carBodyTypeName || "").localeCompare(b.carBodyTypeName || ""),
+    },
+    {
+      title: "Brand Name",
+      dataIndex: "brandName",
+      key: "brandName",
+      sorter: (a: Car, b: Car) =>
+        (a.brandName || "").localeCompare(b.brandName || ""),
+    },
+    {
+      title: "color Name",
+      dataIndex: "colorName",
+      key: "colorName",
+      sorter: (a: Car, b: Car) =>
+        (a.colorName || "").localeCompare(b.colorName || ""),
+    },
+    {
+      title: "Drive Type",
+      dataIndex: "driveTypeName",
+      key: "driveTypeName",
+      sorter: (a: Car, b: Car) =>
+        (a.driveTypeName || "").localeCompare(b.driveTypeName || ""),
+    },
+    {
+      title: "Battery Capacity",
+      dataIndex: "batteryCapacity",
+      key: "batteryCapacity",
+      sorter: (a: Car, b: Car) =>
+        (a.batteryCapacity || "").localeCompare(b.batteryCapacity || ""),
+    },
+    {
+      title: "Battery Fuel Range",
+      dataIndex: "batteryFuelRange",
+      key: "batteryFuelRange",
+      sorter: (a: Car, b: Car) =>
+        (a.batteryFuelRange || "").localeCompare(b.batteryFuelRange || ""),
+    },
+    {
+      title: "Top Speed",
+      dataIndex: "topSpeed",
+      key: "topSpeed",
+      sorter: (a: Car, b: Car) =>
+        (a.topSpeed || "").localeCompare(b.topSpeed || ""),
+    },
+    {
+      title: "No of Seat",
+      dataIndex: "noOfSeat",
+      key: "noOfSeat",
+      sorter: (a: Car, b: Car) =>
+        (a.noOfSeat || "").localeCompare(b.noOfSeat || ""),
+    },
+    {
+      title: "Other Spec",
+      dataIndex: "otherSpec",
+      key: "otherSpec",
+      sorter: (a: Car, b: Car) =>
+        (a.otherSpec || "").localeCompare(b.otherSpec || ""),
+    },
+    {
       title: "Actions",
       key: "actions",
+      fixed: "right" as const,
       render: (_: any, record: Car) => (
         <Space size="middle">
           <Button
@@ -475,6 +598,19 @@ const csvHeaders = [
     },
   ];
 
+  // Filter columns based on visibility preferences
+  const getVisibleColumns = () => {
+    return allColumns.filter((col) => {
+      // Always show actions column
+      if (col.key === "actions") return true;
+      if (col.key === "carName") return true;
+      if (col.key === "carShortName") return true;
+      if (col.key === "year") return true;
+      // Show column if it's marked as visible
+      return columnVisibility[col.key] === true;
+    });
+  };
+
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
@@ -504,6 +640,33 @@ const csvHeaders = [
       onClick: handlePrint,
     },
   ];
+
+  // Column visibility menu
+  const columnVisibilityMenu = (
+    <Menu>
+      {allColumns.map((column) => {
+        if (column.key === "actions") return null; // Skip actions column
+        if (column.key === "carName") return null; // Skip actions column
+        if (column.key === "carShortName") return null; // Skip actions column
+        if (column.key === "year") return null; // Skip actions column
+        return (
+          <Menu.Item key={column.key}>
+            <Checkbox
+              checked={columnVisibility[column.key] === true}
+              onChange={(e) => {
+                setColumnVisibility((prev) => ({
+                  ...prev,
+                  [column.key]: e.target.checked,
+                }));
+              }}
+            >
+              {column.title}
+            </Checkbox>
+          </Menu.Item>
+        );
+      })}
+    </Menu>
+  );
 
   return (
     <div className="appcontainer">
@@ -549,6 +712,11 @@ const csvHeaders = [
                   Export <DownOutlined />
                 </Button>
               </Dropdown>
+              <Dropdown overlay={columnVisibilityMenu} trigger={["click"]}>
+                <Button icon={<SettingOutlined />}>
+                  Columns <DownOutlined />
+                </Button>
+              </Dropdown>
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -592,7 +760,7 @@ const csvHeaders = [
                 rowKey="id"
                 size="small"
                 dataSource={dataSource}
-                columns={columns}
+                columns={getVisibleColumns()}
                 pagination={{
                   current: pageNumber,
                   pageSize: pageSize,
@@ -613,6 +781,7 @@ const csvHeaders = [
                 }}
                 rowSelection={rowSelection}
                 locale={{ emptyText: "No cars found" }}
+                scroll={{ x: true }}
               />
             </div>
           </>
