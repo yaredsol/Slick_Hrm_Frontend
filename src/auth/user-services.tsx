@@ -6,12 +6,23 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
+interface Permission {
+  permissionTitle: string;
+}
+
+interface Role {
+  name: string;
+  permissions: Permission[];
+}
+
 interface User {
   id: string;
   username: string;
   email: string;
+  firstName?: string;
+  lastName?: string;
   fullName?: string;
-  roles: string[];
+  permissions: Role[]; // Updated to match your API response
 }
 
 interface LoginResponse {
@@ -25,6 +36,25 @@ interface ForgotPasswordResponse {
   message?: string;
 }
 
+// Helper functions for localStorage
+const storeUserData = (user: User) => {
+  localStorage.setItem("user", JSON.stringify(user));
+
+  if (user.permissions && user.permissions.length > 0) {
+    const role = user.permissions[0];
+    localStorage.setItem("userRole", role.name);
+
+    const permissions = role.permissions.map((p) => p.permissionTitle);
+    localStorage.setItem("userPermissions", JSON.stringify(permissions));
+  }
+};
+
+const clearUserData = () => {
+  localStorage.removeItem("user");
+  localStorage.removeItem("userRole");
+  localStorage.removeItem("userPermissions");
+};
+
 export const userService = {
   login: async (email: string, password: string): Promise<LoginResponse> => {
     console.log("userService.login: Attempting login with email:", email);
@@ -33,7 +63,9 @@ export const userService = {
         "/Authentication/login",
         { email, password }
       );
-      console.log("userService.login: Response:", response.data);
+      if (response.data.success && response.data.user) {
+        storeUserData(response.data.user); // Store user data in localStorage
+      }
       return response.data;
     } catch (error: any) {
       throw new Error(error.response?.data?.message || "Login failed");
@@ -60,16 +92,8 @@ export const userService = {
       const response = await axiosInstance.get<LoginResponse>(
         "/Authentication/validate-token"
       );
-
-      if (
-        response.status === 200 &&
-        response.data.success &&
-        response.data.user
-      ) {
-        console.log(
-          "userService.validateToken: Valid user:",
-          response.data.user
-        );
+      if (response.data.success && response.data.user) {
+        storeUserData(response.data.user); // Store user data if token is valid
         return response.data.user;
       }
       return null;
@@ -80,11 +104,30 @@ export const userService = {
 
   logout: async (): Promise<void> => {
     try {
-      const response = await axiosInstance.post("/Authentication/logout");
-      localStorage.clear();
-      sessionStorage.clear();
+      await axiosInstance.post("/Authentication/logout");
+      clearUserData(); // Clear localStorage on logout
     } catch (error: any) {
       throw error;
     }
+  },
+
+  // Helper methods to get stored user data
+  getCurrentUser: (): User | null => {
+    const user = localStorage.getItem("user");
+    return user ? JSON.parse(user) : null;
+  },
+
+  getUserRole: (): string | null => {
+    return localStorage.getItem("userRole");
+  },
+
+  getUserPermissions: (): string[] => {
+    const permissions = localStorage.getItem("userPermissions");
+    return permissions ? JSON.parse(permissions) : [];
+  },
+
+  hasPermission: (permissionTitle: string): boolean => {
+    const permissions = userService.getUserPermissions();
+    return permissions.includes(permissionTitle);
   },
 };

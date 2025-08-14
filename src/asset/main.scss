@@ -1,32 +1,27 @@
-// GLOBAL THEME VARIABLES
+//global variables
+$primary-color: #1890ff;
+$success-color: #52c41a;
+$warning-color: #fa8c16;
+$error-color: #f5222d;
+$border-radius-base: 8px;
+$backgroundcolor: #f5222d;
+$dashbaordbackgroundcolor: #fff;
+//body
 html, body, #root {
   height: 100%;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
   font-family: var(--app-font-family);
   font-size: var(--app-font-size);
   color: var(--app-text-color);
-  // background-color: var(--app-bg-color, #d0e8f9);
-   background-color: var(--app-bg-color, #d0e8f9);
+  background-color: #f5f5f5!important;
 }
-.ant-typography {
-  font-family: var(--app-font-family) !important;
-  font-size: var(--app-font-size) !important;
-  color: var(--app-text-color) !important;
-}
-.ant-form-item-label > label {
-  color: var(--app-text-color) !important;
-  font-family: var(--app-font-family) !important;
-  font-size: calc(var(--app-font-size) * 1) !important; 
-  font-weight: 600 !important;
-  line-height: 1.2;
-}
-.ant-btn {
-  font-family: var(--app-font-family);
-  font-size: var(--app-font-size);
+.ant-layout{
+  background-color: #f5f5f5!important;
 }
 
-// FULLSCREEN BACKGROUND
+//login page 
 .fullscreen-background {
   background: url("./images/ae2.jpg");
   background-size: cover;
@@ -38,103 +33,6 @@ html, body, #root {
   align-items: center;
   overflow: hidden;
 }
-
-// APP CONTAINER
-.appcontainer {
-  width: 100%;
-}
-
-.insidefrontcontainer {
-  width: 100%;
-}
-
-.insidefrontcontainer .ant-form-item {
-  width: 70% !important;
-}
-
-.insidefrontcontainer button.ant-btn {
-  float: right;
-  margin: 10px;
-}
-// HEADER HOLDER
-.headerholder {
-  display: flex;
-  width: 90%;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(2.7px);
-  -webkit-backdrop-filter: blur(2.7px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  z-index: 1000;
-  margin: 0 auto;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.ant-layout-header {
-  background: none;
-}
-
-.ant-layout-content {
-  background: none !important;
-}
-
-.ant-layout {
-  background: var(--app-bg-color, #d0e8f9);
-  height: 100% !important;
-  display: block;
-}
-
-.ant-popover .ant-popover-inner {
-  background: none;
-  z-index: 111;
-}
-
-.ant-popover {
-  width: 22%;
-}
-
-ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropdown-menu-light {
-  background: none;
-}
-
-.contentholder {
-  width: 90% !important;
-  margin: 0 auto;
-  margin-top: 30px;
-  min-height: 500px;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(2.7px);
-  -webkit-backdrop-filter: blur(2.7px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  display: flex;
-}
-.ant-card {
-  font-family: var(--app-font-family);
-  font-size: var(--app-font-size);
-}
-.ant-card-bordered {
-  border: none !important;
-  background: none;
-}
-.subtopholder {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-}
-
-.dashboard-container .action-button {
-  width: 51px !important;
-  height: 51px !important;
-  font-size: 19px !important;
-  transition: all 0.2s ease;
-}
-
-// GLASS PANELS
-
 .glass-panel {
   background: rgba(255, 255, 255, 0.15);
   padding: 30px;
@@ -153,8 +51,6 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
   border-radius: 50%;
   display: inline-block;
 }
-
-// FORGOT PASSWORD
 .forgot-password-wrapper {
   text-align: right;
   margin-top: -10px;
@@ -172,7 +68,45 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
     }
   }
 }
-// GLOBAL LOADING OVERLAY
+//notification width configuration
+.ant-popover {
+  width: 22%;
+}
+
+
+//header holder
+.ant-layout-header {
+  background: none !important;
+}
+.headerholder {
+  display: flex;
+  width: 90%;
+  background-color: $backgroundcolor !important;
+  border-radius: 16px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(2.7px);
+  -webkit-backdrop-filter: blur(2.7px);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  z-index: 1000;
+  margin: 0 auto;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.subtopholder {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.ant-card {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-size);
+}
+.ant-card-bordered {
+  border: none !important;
+  background: none;
+}
+
+//loading global for all
 .global-loading-overlay {
   position: fixed;
   top: 0;
@@ -186,25 +120,26 @@ ul.ant-dropdown-menu.ant-dropdown-menu-root.ant-dropdown-menu-vertical.ant-dropd
   justify-content: center;
   z-index: 9999;
 }
-// DASHBOARD VARIABLES
-$primary-color: #1890ff;
-$success-color: #52c41a;
-$warning-color: #fa8c16;
-$error-color: #f5222d;
-$border-radius-base: 8px;
-// DASHBOARD CONTAINER
+//dashabord
+.dashboard-container .Browse .actions-title svg {
+    color: $backgroundcolor!important;
+    font-weight: 800;
+    font-size: 22px;
+}
 .dashboard-container {
-  padding: 12px;
-  max-width: 1400px;
+  padding: 0px;
+  width: 90%;
   margin: 0 auto;
+  margin-top: 20px;
   height: 100%;
   font-family: var(--app-font-family, Arial);
   font-size: var(--app-font-size, 14px);
   color: var(--app-text-color, #000);
-  background-color: var(--app-bg-color, #d0e8f9);
-
+  background-color:$dashbaordbackgroundcolor!important;
+  margin-bottom: 50px;
+  display: flex;
   .dashboard-header {
-    background: linear-gradient(135deg, #f5f7fa 0%, #f50404 100%);
+    background: linear-gradient(135deg, #f5f7fa 0%, $backgroundcolor 100%);
     border-radius: $border-radius-base * 1.5;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
@@ -217,13 +152,13 @@ $border-radius-base: 8px;
 
     .notification-btn {
       border: none;
-      background: rgba(255, 255, 255, 0.4);
+      // background: rgba(255, 255, 255, 0.4);
     }
   }
 
   .stats-container {
     border-radius: $border-radius-base * 1.5;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.05);
     padding: 2px 5px !important;
   }
 
@@ -353,6 +288,7 @@ $border-radius-base: 8px;
     text-overflow: ellipsis;
   }
 }
+//main mainu css
 
 .actions-title {
   display: flex;
@@ -428,7 +364,24 @@ $border-radius-base: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dashboard-container {
-  padding: 24px;
-}
 
+//ant desing for components
+.appcontainer {
+    width: 90%;
+    background-color: #ffff !important;
+    margin: 0 auto;
+    margin-top: 22px;
+    border-radius: 23px;
+    padding: 5px;
+    min-height: 500px;
+}
+.insidefrontcontainer {
+  width: 100%;
+}
+.insidefrontcontainer .ant-form-item {
+  width: 80% !important;
+}
+.insidefrontcontainer button.ant-btn {
+  float: right;
+  margin: 10px;
+}
