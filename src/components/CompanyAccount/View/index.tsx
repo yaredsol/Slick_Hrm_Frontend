@@ -97,7 +97,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
+    // filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -159,13 +159,13 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Company Accounts List", 14, 15);
-    const headers = [["Account Name", "Bank Name", "Account Number", "Company "]];
-    const data = dataSource.map((item) => [
-      item.accountName,
-      item.bankName,
-      item.bankAccountNumber,
-      item.companyId,
-    ]);
+    const headers = [["Account Name", "Bank Name", "Account Number", "Company Name "]];
+     const data: string[][] = dataSource.map((item) => [
+    item.accountName,
+    item.bankName,
+    item.bankAccountNumber,
+    item.companyName || "",
+  ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -213,7 +213,7 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
       item.accountName,
       item.bankName,
       item.bankAccountNumber,
-      item.companyName,
+      item.companyName || " ",
     ]);
     const printContent = `
     <html>
@@ -288,10 +288,10 @@ const CompanyAccount: React.FC<CompanyAccountProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   pageNumber: 1,
+    // }));
   };
 
   const DeleteSuccess = () => {

@@ -17,8 +17,8 @@ import * as actionPermission from "../../../state/actionCreators/permissionActio
 import { ROLE } from "../../../state/actions/actionRole";
 
 interface ROLE_FORM {
-  roleName: string;
-  roleDescription: string;
+  name: string;
+  description: string;
   permissionIds: string[];
   daysUntilHardDelete: number;
 }
@@ -42,8 +42,8 @@ interface CreateRoleProps {
 }
 
 const initialFieldValues: ROLE_FORM = {
-  roleName: "",
-  roleDescription: "",
+  name: "",
+  description: "",
   permissionIds: [],
   daysUntilHardDelete: 45,
 };
@@ -111,8 +111,8 @@ const CreateRole: React.FC<CreateRoleProps> = ({
 
     const roleData: ROLE = {
       id: "",
-      roleName: values.roleName,
-      roleDescription: values.roleDescription,
+      name: values.name,
+      description: values.description,
       permissionIds: selectedRowKeys,
       daysUntilHardDelete: values.daysUntilHardDelete,
     };
@@ -176,7 +176,7 @@ const CreateRole: React.FC<CreateRoleProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="roleName"
+                name="name"
                 label="Role Name"
                 rules={[
                   { required: true, message: "Please input role name!" },
@@ -190,7 +190,7 @@ const CreateRole: React.FC<CreateRoleProps> = ({
                 <Input placeholder="Enter role name" />
               </Form.Item>
 
-              <Form.Item name="roleDescription" label="Description">
+              <Form.Item name="description" label="Description">
                 <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
 

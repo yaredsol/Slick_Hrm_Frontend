@@ -154,7 +154,7 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Payment Methods List", 14, 15);
-    const headers = [["Payment Method Description", "Days Until Hard Delete"]];
+    const headers = [["Payment Method Description"]];
     const data = dataSource.map((item) => [
       item.paymentMethodDescription,
     ]);
@@ -214,7 +214,6 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
           <thead>
             <tr>
               <th>Payment Method Description</th>
-              <th>Days Until Hard Delete</th>
             </tr>
           </thead>
           <tbody>
@@ -223,7 +222,6 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1]}</td>
               </tr>
             `
               )
@@ -338,8 +336,8 @@ const PaymentMethod: React.FC<PaymentMethodProps> = ({
   const columns = [
     {
       title: "Payment Method Description",
-      dataIndex: "PaymentMethodDescription",
-      key: "PaymentMethodDescription",
+      dataIndex: "paymentMethodDescription",
+      key: "paymentMethodDescription",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
         a.paymentMethodDescription.localeCompare(b.paymentMethodDescription),
     },

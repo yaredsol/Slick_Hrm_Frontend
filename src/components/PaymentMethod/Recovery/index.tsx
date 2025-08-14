@@ -7,7 +7,7 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface PaymentMethod {
   id: string;
-  PaymentMethodDescription: string;
+  paymentMethodDescription: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -236,10 +236,10 @@ const PaymentMethodRecovery: React.FC<Props> = ({
   const columns = [
     {
       title: "Payment Method",
-      dataIndex: "PaymentMethodDescription",
-      key: "PaymentMethodDescription",
+      dataIndex: "paymentMethodDescription",
+      key: "paymentMethodDescription",
       sorter: (a: PaymentMethod, b: PaymentMethod) =>
-        (a.PaymentMethodDescription || "").localeCompare(b.PaymentMethodDescription || ""),
+        (a.paymentMethodDescription || "").localeCompare(b.paymentMethodDescription || ""),
     },
     {
       title: "Remaining Time",

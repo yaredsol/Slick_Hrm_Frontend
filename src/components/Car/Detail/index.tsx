@@ -45,7 +45,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Body Type
               </label>
               <AutoComplete
-                 value={selectedCar.CarBodyTypeId}
+                 value={selectedCar.carBodyTypeName}
                   disabled
                   style={{ width: "100%", background: "#f5f5f5" }}
                 />
@@ -55,7 +55,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Brand
               </label>
              <AutoComplete
-                 value={selectedCar.CarBrandId}
+                 value={selectedCar.brandName}
                   disabled
                   style={{ width: "100%", background: "#f5f5f5" }}
                 />
@@ -65,7 +65,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Color
               </label>
               <AutoComplete
-                 value={selectedCar.CarColorId}
+                 value={selectedCar.colorName}
                   disabled
                   style={{ width: "100%", background: "#f5f5f5" }}
                 />
@@ -90,7 +90,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Drive Type
               </label>
              <AutoComplete
-                 value={selectedCar.CarDriveTypeId}
+                 value={selectedCar.driveTypeName}
                   disabled
                   style={{ width: "100%", background: "#f5f5f5" }}
                 />
@@ -101,7 +101,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Fuel Type
               </label>
               <AutoComplete
-                 value={selectedCar.FuelTypeId}
+                 value={selectedCar.name}
                   disabled
                   style={{ width: "100%", background: "#f5f5f5" }}
                 />

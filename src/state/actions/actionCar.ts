@@ -9,6 +9,12 @@ export interface CAR {
   CarColorId: string;
   CarDriveTypeId: string;
   FuelTypeId: string;
+  carBodyTypeName?:string;
+  brandName?:string;
+  colorName?:string;
+  driveTypeName?:string;
+  name?:string;
+  
   engineDescription?: string;
   batteryCapacity?: string;
   batteryFuelRange?: string;

@@ -12,12 +12,12 @@ export interface EMPLOYEE {
   dateofBirth: string;
   position: string;
   companyid: string;
+  companyName?: string;
   roleid:string;
   employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
 }
-
 export interface EMPLOYEE_STATE {
   entities: Record<string, EMPLOYEE>;
   trash: Record<string, EMPLOYEE>;

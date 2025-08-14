@@ -154,60 +154,105 @@ const CarView: React.FC<CarProps> = ({
     }
   }, [notify, api]);
 
-  const handleExportPdf = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text("Cars List", 14, 15);
-    const headers = [["Car Name", "Short Name", "Year"]];
-    const data = dataSource.map((item) => [item.carName, item.carShortName, item.year || 'N/A']);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-      },
-    });
-    doc.save("cars-list.pdf");
-  };
+const handleExportPdf = () => {
+  const doc = new jsPDF({ orientation: "landscape" });
+  doc.setFontSize(18);
+  doc.text("Cars List", 14, 15);
 
-  const handleExportCsv = () => {
-    if (csvLinkRef.current) {
-      csvLinkRef.current.link.click();
-    }
-  };
+  const headers = [[
+    "Car Name", "Short Name", "Year", "Brand", "Color", 
+    "Drive Type", "Fuel Type", "Engine Description", 
+    "Battery Capacity", "Battery Fuel Range", "Top Speed", 
+    "Transmission", "No Of Seat", "Other Spec"
+  ]];
 
-  const handlePrint = () => {
-    const printStyles = `
+  const data = dataSource.map((item) => [
+    item.carName || 'N/A',
+    item.carShortName || 'N/A',
+    item.year?.toString() || 'N/A',
+    item.carBodyTypeName || 'N/A',
+    item.brandName || 'N/A',
+    item.colorName || 'N/A',
+    item.driveTypeName || 'N/A',
+    item.name || 'N/A',
+    item.engineDescription || 'N/A',
+    item.batteryCapacity?.toString() || 'N/A',
+    item.batteryFuelRange?.toString() || 'N/A',
+    item.topSpeed?.toString() || 'N/A',
+    item.transmission || 'N/A',
+    item.noOfSeat?.toString() || 'N/A',
+    item.otherSpec || 'N/A',
+  ]);
+
+  autoTable(doc, {
+    head: headers,
+    body: data,
+    startY: 25,
+    theme: "grid",
+    headStyles: {
+      fillColor: [22, 160, 133],
+      textColor: 255,
+      fontStyle: "bold",
+    },
+    styles: {
+      fontSize: 9,
+      cellPadding: 3,
+      overflow: "linebreak",
+    },
+    columnStyles: headers[0].reduce((acc, _, idx) => {
+      acc[idx] = { cellWidth: 'auto' }; // Let each column auto-adjust
+      return acc;
+    }, {} as Record<number, any>),
+  });
+
+  doc.save("cars-list.pdf");
+};
+
+// Export CSV
+const handleExportCsv = () => {
+  if (csvLinkRef.current) {
+    csvLinkRef.current.link.click();
+  }
+};
+
+// Print
+const handlePrint = () => {
+  const printStyles = `
     <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
+      @page { size: landscape; margin: 5mm; }
+      body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
       h1 { text-align: center; margin-bottom: 20px; }
       table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+      th, td { border: 1px solid #ddd; padding: 6px; text-align: left; font-size: 10px; }
       th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
     </style>
   `;
-    const currentData = dataSource.map((item) => [
-      item.carName,
-      item.carShortName,
-      item.year || 'N/A',
-    ]);
-    const printContent = `
+
+  const headers = [
+    "Car Name", "Short Name", "Year", "Brand", "Color",
+    "Drive Type", "Fuel Type", "Engine Description", 
+    "Battery Capacity", "Battery Fuel Range", "Top Speed", 
+    "Transmission", "No Of Seat", "Other Spec"
+  ];
+
+  const currentData = dataSource.map((item) => [
+    item.carName || 'N/A',
+    item.carShortName || 'N/A',
+    item.year?.toString() || 'N/A',
+    item.carBodyTypeName || 'N/A',
+    item.colorName || 'N/A',
+    item.driveTypeName || 'N/A',
+    item.name || 'N/A',
+    item.engineDescription || 'N/A',
+    item.batteryCapacity?.toString() || 'N/A',
+    item.batteryFuelRange?.toString() || 'N/A',
+    item.topSpeed?.toString() || 'N/A',
+    item.transmission || 'N/A',
+    item.noOfSeat?.toString() || 'N/A',
+    item.otherSpec || 'N/A',
+  ].slice(0, headers.length)); // Ensures no extra columns
+
+  const printContent = `
     <html>
       <head>
         <title>Cars List</title>
@@ -218,63 +263,75 @@ const CarView: React.FC<CarProps> = ({
         <table>
           <thead>
             <tr>
-              <th>Car Name</th>
-              <th>Short Name</th>
-              <th>Year</th>
+              ${headers.map((h) => `<th>${h}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
             ${currentData
               .map(
-                (row) => `
-              <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
-              </tr>
-            `
+                (row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`
               )
-              .join("")}
+              .join('')}
           </tbody>
         </table>
       </body>
     </html>
   `;
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
-    };
-    document.body.appendChild(iframe);
-    iframe.contentDocument?.open();
-    iframe.contentDocument?.write(printContent);
-    iframe.contentDocument?.close();
+
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  iframe.onload = () => {
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      document.body.removeChild(iframe);
+    }, 300);
   };
+  document.body.appendChild(iframe);
+  iframe.contentDocument?.open();
+  iframe.contentDocument?.write(printContent);
+  iframe.contentDocument?.close();
+};
 
-  const csvData = dataSource.map((item) => ({
-    carName: item.carName,
-    carShortName: item.carShortName,
-    Year: item.year || 'N/A',
-    Transmission: item.transmission || 'N/A',
-    NoOfSeat: item.noOfSeat || 'N/A',
-  }));
+// CSV data and headers
+const csvData = dataSource.map((item) => ({
+  carName: item.carName || 'N/A',
+  carShortName: item.carShortName || 'N/A',
+  Year: item.year?.toString() || 'N/A',
+  Brand: item.carBodyTypeName || 'N/A',
+  Color: item.colorName || 'N/A',
+  DriveType: item.driveTypeName || 'N/A',
+  FuelType: item.name || 'N/A',
+  EngineDescription: item.engineDescription || 'N/A',
+  BatteryCapacity: item.batteryCapacity?.toString() || 'N/A',
+  BatteryFuelRange: item.batteryFuelRange?.toString() || 'N/A',
+  TopSpeed: item.topSpeed?.toString() || 'N/A',
+  Transmission: item.transmission || 'N/A',
+  NoOfSeat: item.noOfSeat?.toString() || 'N/A',
+  OtherSpec: item.otherSpec || 'N/A',
+}));
 
-  const csvHeaders = [
-    { label: "Car Name", key: "carName" },
-    { label: "Short Name", key: "carShortName" },
-    { label: "Year", key: "Year" },
-    { label: "Transmission", key: "Transmission" },
-    { label: "Number of Seats", key: "NoOfSeat" },
-  ];
+const csvHeaders = [
+  { label: "Car Name", key: "carName" },
+  { label: "Short Name", key: "carShortName" },
+  { label: "Year", key: "Year" },
+  { label: "Brand", key: "Brand" },
+  { label: "Color", key: "Color" },
+  { label: "Drive Type", key: "DriveType" },
+  { label: "Fuel Type", key: "FuelType" },
+  { label: "Engine Description", key: "EngineDescription" },
+  { label: "Battery Capacity", key: "BatteryCapacity" },
+  { label: "Battery Fuel Range", key: "BatteryFuelRange" },
+  { label: "Top Speed", key: "TopSpeed" },
+  { label: "Transmission", key: "Transmission" },
+  { label: "No Of Seat", key: "NoOfSeat" },
+  { label: "Other Spec", key: "OtherSpec" },
+];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
