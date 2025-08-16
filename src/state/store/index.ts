@@ -58,6 +58,16 @@ import { TERM_AND_CONDITION_STATE } from "../actions/actionTerm&Condition";
 import * as EMPLOYEE_REDUCER from "../../state/reducers/employeeReducer";
 import { EMPLOYEE_STATE } from "../actions/actionEmployee";
 
+import * as PAYMENT_REQUEST_SETTLEMENT_REDUCER from "../../state/reducers/payment_request_settlementReducer";
+import { PAYMENT_REQUEST_SETTLEMENT_STATE } from "../actions/actionPaymentRequestSettlement";
+
+
+import * as PAYMENT_REQUEST_REDUCER from "../../state/reducers/paymentrequestReducer";
+import { PAYMENT_REQUEST_STATE } from "../actions/actionPaymentRequest";
+
+import * as GRN_REDUCER from "../../state/reducers/grnReducer";
+import { GRN_STATE } from "../actions/actionGRN";
+
 
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
@@ -91,6 +101,9 @@ SPECIALINSTRUCTION_REDUCER:SPECIALINSTRUCTION_REDUCER.specialinstructionReducer,
 CANCELLATIONPOLICY_REDUCER:CANCELLATIONPOLICY_REDUCER.cancellationPolicyReducer,
 TERM_AND_CONDITION_REDUCER:TERM_AND_CONDITION_REDUCER.termAndConditionReducer,
 EMPLOYEE_REDUCER:EMPLOYEE_REDUCER.employeeReducer,
+PAYMENT_REQUEST_SETTLEMENT_REDUCER:PAYMENT_REQUEST_SETTLEMENT_REDUCER.paymentRequestSettlementReducer,
+PAYMENT_REQUEST_REDUCER:PAYMENT_REQUEST_REDUCER.paymentRequestReducer,
+GRN_REDUCER:GRN_REDUCER.grnReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -123,6 +136,9 @@ export interface ApplicationState {
   CANCELLATION_POLICY_STATE:CANCELLATION_POLICY_STATE;
   TERM_AND_CONDITION_STATE:TERM_AND_CONDITION_STATE;
   EMPLOYEE_STATE:EMPLOYEE_STATE;
+  PAYMENT_REQUEST_SETTLEMENT_STATE:PAYMENT_REQUEST_SETTLEMENT_STATE,
+  PAYMENT_REQUEST_STATE:PAYMENT_REQUEST_STATE,
+  GRN_STATE:GRN_STATE,
   ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }

@@ -11,8 +11,9 @@ export interface EMPLOYEE {
   userName: string;
   dateofBirth: string;
   position: string;
-  companyid: string;
+  companyId: string;
   companyName?: string;
+  roleName?:string;
   roleid:string;
   employementIdNumber: string;
   tinNumber: string;

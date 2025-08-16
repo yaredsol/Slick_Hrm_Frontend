@@ -24,6 +24,7 @@ import { CONTROLLERACTION } from "../actions/actionControllerAction";
 import { TRANSPORT_PERFORMA } from "../actions/actionTransportPerforma";
 import { TERM_AND_CONDITION } from "../actions/actionTerm&Condition";
 import { CANCELLATION_POLICY } from "../actions/actionCancellationPolicy";
+import {PAYMENT_REQUEST_SETTLEMENT} from "../actions/actionPaymentRequestSettlement";
 import { CARPERFORMA } from "../actions/actionCarPerforma";
 import { PAYMENTMETHOD } from "../actions/actionPaymentmethod";
 import { SPECIALINSTRUCTION } from "../actions/actionSpecialinstraction";
@@ -32,6 +33,8 @@ import {ROLE_PERMISSION} from "../actions/actionRolePermission"
 import { SUPPLIERTYPE } from "../actions/actionSupplierType";
 import { COMPANY_ACCOUNT } from "../actions/actioncompanyaccount";
 import { EMPLOYEE } from "../actions/actionEmployee";
+import { PAYMENT_REQUEST } from "../actions/actionPaymentRequest";
+import { GRN } from "../actions/actionGRN";
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
   withCredentials: true, // this ensures cookies (HttpOnly) are sent
@@ -120,6 +123,7 @@ export const carBrandApi = (url: string = appUrl + "CarBrand") => ({
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
 });
+
 export const branchApi = (url: string = appUrl + "Branch") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
@@ -805,4 +809,76 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+
+
+export const paymentRequestSettlementApi = (url: string = appUrl + "PaymentRequestSettlement") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrash: (request: any) =>
+    axiosInstance.get(url + "/get-trash-settlements", {
+      params: collectionQueryBuilder(request),
+    }),
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  create: (data: PAYMENT_REQUEST_SETTLEMENT) => axiosInstance.post(url + "/add", data),
+  update: (id: string, data: Partial<PAYMENT_REQUEST_SETTLEMENT>) => 
+    axiosInstance.put(`${url}/update`, data),
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  fetchPaymentRequestSettlement: () => axiosInstance.get(`${url}/get-summary`),
+  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
+  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } })
+  });
+
+  
+export const paymentRequestApi = (url: string = appUrl + "PaymentRequest") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrash: (request: any) =>
+    axiosInstance.get(url + "/get-trash-payments", {
+      params: collectionQueryBuilder(request),
+    }),
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  create: (data: PAYMENT_REQUEST) => axiosInstance.post(url + "/add", data),
+  update: (id: string, data: Partial<PAYMENT_REQUEST>) => axiosInstance.put(`${url}/update`, data),
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  fetchPaymentRequest: () => axiosInstance.get(`${url}/get-names`),
+  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
+  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+
+export const grnApi = (url: string = appUrl + "GRN") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrash: (request: any) =>
+    axiosInstance.get(url + "/get-trash-grns", {
+      params: collectionQueryBuilder(request),
+    }),
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  create: (data: GRN) => axiosInstance.post(url + "/add", data),
+  update: (id: string, data: Partial<GRN>) => axiosInstance.put(`${url}/update`, data),
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  fetchGrnList: () => axiosInstance.get(`${url}/get-grn-numbers`),
+  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
+  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+
 });
