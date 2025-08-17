@@ -16,12 +16,23 @@ const initialState: CARPERFORMA_STATE = {
 const normalizeCarPerforma = (data: any): CARPERFORMA => ({
   id: data.id,
   customerId: data.customerId,
+  onBehalfcompanyId: data.onBehalfcompanyId,
+  toCompanyId: data.toCompanyId,
   invoiceNumber: data.invoiceNumber,
   status: data.status,
+  authorizedStatus: data.authorizedStatus || false,
+  approvedStatus: data.approvedStatus || false,
+  checkedStatus: data.checkedStatus || false,
   authorizedBy: data.authorizedBy,
   approvedBy: data.approvedBy,
   checkedBy: data.checkedBy,
-  daysUntilHardDelete: data.daysUntilHardDelete,
+  daysUntilHardDelete: data.daysUntilHardDelete || 45,
+  cancellationPolicyIds: data.cancellationPolicyIds || [],
+  companyAccountIds: data.companyAccountIds || [],
+  paymentMethodIds: data.paymentMethodIds || [],
+  specialInstructionIds: data.specialInstructionIds || [],
+  termAndConditionIds: data.termAndConditionIds || [],
+  carItems: data.carItems || [],
 });
 
 export const carPerformaReducer = (

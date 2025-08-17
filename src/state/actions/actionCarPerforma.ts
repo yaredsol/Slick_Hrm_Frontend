@@ -1,14 +1,32 @@
 import { CARPERFORMA_ACTION_TYPES } from "../actiontypes";
 
+export interface CarItem {
+  carId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
+
 export interface CARPERFORMA {
   id: string;
-  customerId: string;
-  invoiceNumber: string;
-  status: string;
-  authorizedBy: string;
-  approvedBy: string;
-  checkedBy: string;
+  customerId?: string;
+  onBehalfcompanyId: string;
+  toCompanyId?: string;
+  invoiceNumber?: string;
+  status?: string;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
+  checkedStatus?: boolean;
+  authorizedBy?: string;
+  approvedBy?: string;
+  checkedBy?: string;
   daysUntilHardDelete: number;
+  cancellationPolicyIds?: string[];
+  companyAccountIds?: string[];
+  paymentMethodIds?: string[];
+  specialInstructionIds?: string[];
+  termAndConditionIds?: string[];
+  carItems: CarItem[];
 }
 
 export interface CARPERFORMA_STATE {

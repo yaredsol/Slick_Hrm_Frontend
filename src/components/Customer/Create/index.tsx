@@ -110,16 +110,25 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
       };
 
       if (viewMode === "new") {
-        await createCustomer(customerData, () => {
-          onSuccess?.();
-          closeedit();
-          form.resetFields();
-        }, handleError);
+        await createCustomer(
+          customerData,
+          () => {
+            onSuccess?.();
+            closeedit();
+            form.resetFields();
+          },
+          handleError
+        );
       } else {
-        await updateCustomer(values.id, customerData, () => {
-          onSuccess?.();
-          closeedit();
-        }, handleError);
+        await updateCustomer(
+          values.id,
+          customerData,
+          () => {
+            onSuccess?.();
+            closeedit();
+          },
+          handleError
+        );
       }
     } catch (error) {
       handleError(error);
@@ -175,7 +184,7 @@ const CreateCustomer: React.FC<CreateCustomerProps> = ({
                 rules={[
                   { required: true, message: "Please input customer name!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
+                    pattern: /^[a-zA-Z\s&]*$/,
                     message: "Please use only letters and spaces!",
                   },
                 ]}

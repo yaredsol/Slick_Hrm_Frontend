@@ -1,5 +1,14 @@
 import React, { useEffect, useRef } from "react";
-import { Button, Card, Form, Input, notification, Row, Col, InputNumber } from "antd";
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  notification,
+  Row,
+  Col,
+  InputNumber,
+} from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/cancellationpolicyAction";
@@ -45,7 +54,8 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<CancellationPolicyFormValues>(initialFieldValues);
+  const initialValues =
+    useRef<CancellationPolicyFormValues>(initialFieldValues);
 
   // Initialize form values
   useEffect(() => {
@@ -70,7 +80,10 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
   const onFinish = async (values: CancellationPolicyFormValues) => {
     try {
       const cancellationPolicyData: CANCELLATION_POLICY = {
-        id: viewMode === "edit" && selectedCancellationPolicy?.id ? selectedCancellationPolicy.id : "",
+        id:
+          viewMode === "edit" && selectedCancellationPolicy?.id
+            ? selectedCancellationPolicy.id
+            : "",
         cancilationPolicyDescription: values.cancilationPolicyDescription,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
@@ -109,7 +122,11 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Cancellation Policy" : "Update Cancellation Policy"}
+        title={
+          viewMode === "new"
+            ? "Create Cancellation Policy"
+            : "Update Cancellation Policy"
+        }
         extra={
           <Button
             type="text"
@@ -133,19 +150,21 @@ const CreateCancellationPolicy: React.FC<CreateCancellationPolicyProps> = ({
                 name="cancilationPolicyDescription"
                 label="Cancellation Policy Description"
                 rules={[
-                  { required: true, message: "Please input cancellation policy description!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
+                    required: true,
+                    message: "Please input cancellation policy description!",
+                  },
+                  {
+                    pattern: /^[a-zA-Z\s,\.]*$/,
                     message: "Please use only letters and spaces!",
                   },
                 ]}
               >
-                <Input placeholder="Enter cancellation policy description" />
+                <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
             </Col>
-            <Col span={12}>
-            </Col>
-            <Col span={24} style={{ textAlign: 'right', marginTop: 16 }}>
+            <Col span={12}></Col>
+            <Col span={24} style={{ textAlign: "right", marginTop: 16 }}>
               <Form.Item>
                 <Button
                   type="primary"
@@ -173,4 +192,7 @@ const mapActionsToProps = {
   updateCancellationPolicy: actionCreators.updateCancellationPolicy,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCancellationPolicy);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(CreateCancellationPolicy);

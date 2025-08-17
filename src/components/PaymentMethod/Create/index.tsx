@@ -62,7 +62,8 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
     if (viewMode === "edit" && selectedPaymentMethod) {
       const transformedPaymentMethod: PaymentMethodFormValues = {
         id: selectedPaymentMethod.id,
-        paymentMethodDescription: selectedPaymentMethod.paymentMethodDescription ?? "",
+        paymentMethodDescription:
+          selectedPaymentMethod.paymentMethodDescription ?? "",
         daysUntilHardDelete: selectedPaymentMethod.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedPaymentMethod;
@@ -94,7 +95,10 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
   const onFinish = async (values: PaymentMethodFormValues) => {
     try {
       const paymentMethodData: PAYMENTMETHOD = {
-        id: viewMode === "edit" && selectedPaymentMethod?.id ? selectedPaymentMethod.id : "",
+        id:
+          viewMode === "edit" && selectedPaymentMethod?.id
+            ? selectedPaymentMethod.id
+            : "",
         paymentMethodDescription: values.paymentMethodDescription,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
@@ -143,7 +147,9 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Payment Method" : "Update Payment Method"}
+        title={
+          viewMode === "new" ? "Create Payment Method" : "Update Payment Method"
+        }
         extra={
           <Button
             type="text"
@@ -167,9 +173,12 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
                 name="paymentMethodDescription"
                 label="Payment Method Description"
                 rules={[
-                  { required: true, message: "Please input payment method description!" },
                   {
-                    pattern: /^[a-zA-Z\s]*$/,
+                    required: true,
+                    message: "Please input payment method description!",
+                  },
+                  {
+                    pattern: /^[a-zA-Z0-9\s%]*$/,
                     message: "Please use only letters and spaces!",
                   },
                 ]}
@@ -177,11 +186,8 @@ const CreatePaymentMethod: React.FC<CreatePaymentMethodProps> = ({
                 <Input placeholder="Enter payment method description" />
               </Form.Item>
             </Col>
-            <Col span={12}>
-            </Col>
-          </Row>
-          <Row justify="end">
-            <Col>
+            <Col span={12}></Col>
+            <Col span={24} style={{ textAlign: "right", marginTop: 16 }}>
               <Form.Item>
                 <Button
                   type="primary"

@@ -45,14 +45,16 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<SpecialInstructionFormValues>(initialFieldValues);
+  const initialValues =
+    useRef<SpecialInstructionFormValues>(initialFieldValues);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedSpecialInstruction) {
       const editValues = {
         id: selectedSpecialInstruction.id,
-        specialInstructionDescription: selectedSpecialInstruction.specialInstructionDescription,
+        specialInstructionDescription:
+          selectedSpecialInstruction.specialInstructionDescription,
         daysUntilHardDelete: selectedSpecialInstruction.daysUntilHardDelete,
       };
       initialValues.current = editValues;
@@ -166,9 +168,13 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
                 name="specialInstructionDescription"
                 label="Special Instruction Description"
                 rules={[
-                  { 
-                    required: true, 
-                    message: "Please input special instruction description!" 
+                  {
+                    required: true,
+                    message: "Please input special instruction description!",
+                  },
+                  {
+                    pattern: /^[a-zA-Z0-9\s%.,]*$/,
+                    message: "Please use only letters and spaces!",
                   },
                   {
                     max: 500,
@@ -176,9 +182,9 @@ const CreateSpecialInstruction: React.FC<CreateSpecialInstructionProps> = ({
                   },
                 ]}
               >
-                <Input.TextArea 
-                  rows={4} 
-                  placeholder="Enter special instruction description" 
+                <Input.TextArea
+                  rows={4}
+                  placeholder="Enter special instruction description"
                 />
               </Form.Item>
             </Col>
@@ -211,4 +217,7 @@ const mapActionsToProps = {
   updateSpecialInstruction: actionCreators.updateSpecialInstruction,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateSpecialInstruction);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(CreateSpecialInstruction);
