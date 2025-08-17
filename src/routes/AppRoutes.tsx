@@ -28,7 +28,9 @@ import COMPANYACCOUNT from "../components/CompanyAccount/View";
 import TRANSPORTPERFORMA from "../components/TransportPerfornma/View";
 import SPECIALINSTRACTION from "../components/Special_Instraction/View";
 import CANCELLATIONPOLICY from "../components/CancellationPolicy/View";
-
+import PAYMENT_REQUEST_SETTLEMENT from "../components/Payment_Request_Settlement/View";
+import PAYMENT_REQUEST from "../components/PaymentRequest/View";
+import GRN from "../components/GRN/View";
 import TERMANDCONDTION from "../components/Term&Condition/View";
 import FUELTYPE from "../components/FuelType/View";
 import CARPERFORMA from "../components/CarPerforma/View";
@@ -90,6 +92,12 @@ const AppRoutes = () => {
           <Route path="/cancellationpolicy" element={<PrivateRoute component={CANCELLATIONPOLICY} />} />
            <Route path="/termandcondtion" element={<PrivateRoute component={TERMANDCONDTION} />} /> 
            <Route path="/employee" element={<PrivateRoute component={EMPLOYEE} />} />
+            <Route path="/paymentrequestsettlement" element={<PrivateRoute component={PAYMENT_REQUEST_SETTLEMENT} />} />
+             <Route path="/grn" element={<PrivateRoute component={GRN} />} />
+              <Route path="/paymentrequest" element={<PrivateRoute component={PAYMENT_REQUEST} />} />
+              
+              
+           
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

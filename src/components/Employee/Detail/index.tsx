@@ -8,18 +8,10 @@ const { Text } = Typography;
 
 interface DetailEmployeeProps {
   selectedEmployee: EMPLOYEE;
-  companyName: string;
-  roleName: string;
-  companyOptions: { value: string; label: string }[];
-  roleOptions: { value: string; label: string }[];
 }
 
 const DetailEmployee: React.FC<DetailEmployeeProps> = ({
   selectedEmployee,
-  companyName,
-  roleName,
-  companyOptions,
-  roleOptions,
 }) => {
   const formatDate = (dateString: string) => {
     return dateString ? dayjs(dateString).format("YYYY-MM-DD") : "N/A";
@@ -81,7 +73,7 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
                 Username
               </label>
               <Input
-                value={selectedEmployee.username}
+                value={selectedEmployee.userName}
                 readOnly
                 bordered={false}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -95,7 +87,7 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
                 Date of Birth
               </label>
               <Input
-                value={formatDate(selectedEmployee.dateOfBirth)}
+                value={formatDate(selectedEmployee.dateofBirth)}
                 readOnly
                 bordered={false}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -119,8 +111,7 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
                 Company
               </label>
               <AutoComplete
-                options={companyOptions}
-                value={companyName}
+                value={selectedEmployee.companyName}
                 disabled
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
@@ -131,8 +122,7 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
                 Role
               </label>
               <AutoComplete
-                options={roleOptions}
-                value={roleName}
+                value={selectedEmployee.roleid}
                 disabled
                 style={{ width: "100%", background: "#f5f5f5" }}
               />
@@ -143,7 +133,7 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
                 Employment ID
               </label>
               <Input
-                value={selectedEmployee.employmentIdNumber}
+                value={selectedEmployee.employementIdNumber}
                 readOnly
                 bordered={false}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -170,35 +160,5 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
 
 const mapStateToProps = (state: any, ownProps: any) => {
   const selectedEmployee: EMPLOYEE = ownProps.selectedEmployee;
-
-  // Get company name
-  const companyEntities = state.company?.entities || {};
-  const company = companyEntities[selectedEmployee.companyid];
-  const companyName = company ? company.name : "Unknown Company";
-
-  // Get role name
-  const roleEntities = state.role?.entities || {};
-  const role = roleEntities[selectedEmployee.roleid];
-  const roleName = role ? role.name : "Unknown Role";
-
-  // Prepare options for dropdowns
-  const companyOptions = Object.values(companyEntities).map((company: any) => ({
-    value: company.id,
-    label: company.name,
-  }));
-
-  const roleOptions = Object.values(roleEntities).map((role: any) => ({
-    value: role.id,
-    label: role.name,
-  }));
-
-  return {
-    selectedEmployee,
-    companyName,
-    roleName,
-    companyOptions,
-    roleOptions,
-  };
 };
-
 export default connect(mapStateToProps)(DetailEmployee);

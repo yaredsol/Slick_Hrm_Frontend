@@ -35,7 +35,7 @@ interface EmployeeFormValues {
   userName: string;
   dateofBirth: string;
   position: string;
-  companyid: string;
+  companyId: string;
   roleid: string;
   employementIdNumber: string;
   tinNumber: string;
@@ -84,7 +84,7 @@ const initialFieldValues: EmployeeFormValues = {
   userName: "",
   dateofBirth: "",
   position: "",
-  companyid: "",
+  companyId: "",
   roleid: "",
   employementIdNumber: "",
   tinNumber: "",
@@ -178,7 +178,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
 
       // Set labels for dropdowns
       const comp = companyOptions.find(
-        (opt) => opt.value === selectedEmployee.companyid
+        (opt) => opt.value === selectedEmployee.companyId
       );
       setSelectedCompanyLabel(comp?.label || "");
 
@@ -261,7 +261,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           : null,
       });
       const comp = companyOptions.find(
-        (opt) => opt.value === selectedEmployee.companyid
+        (opt) => opt.value === selectedEmployee.companyId
       );
       setSelectedCompanyLabel(comp?.label || "");
       const rol = roleOptions.find(
