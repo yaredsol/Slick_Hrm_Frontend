@@ -11,6 +11,7 @@ export interface COMPANY {
   tinNo:string;
   businessGroupId:string;
   businessGroupName?: string; // Add this
+  logo?: string;
   daysUntilHardDelete: number;
 }
 

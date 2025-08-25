@@ -7,7 +7,6 @@ import {
   notification,
   Row,
   Col,
-  AutoComplete,
   Spin,
   Select,
 } from "antd";
@@ -34,6 +33,7 @@ interface CarPerformaFormValues {
   id: string;
   performaType: "customer" | "company";
   customerId?: string;
+  invoiceNumber?: string;
   toCompanyId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
@@ -133,7 +133,6 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
   >([]);
 
   // Selected state
-  const [selectedCustomerLabel, setSelectedCustomerLabel] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState<
     string | undefined
   >(undefined);
@@ -143,9 +142,17 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
   const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
   const [performaType, setPerformaType] = useState<"customer" | "company">(
-    selectedCarperforma.performaType
+    // Determine initial performaType based on data
+    selectedCarperforma.toCompanyId
+      ? "company"
+      : selectedCarperforma.customerId
+      ? "customer"
+      : selectedCarperforma.performaType
   );
   const [loading, setLoading] = useState(false);
+  const [carIdToNameMap, setCarIdToNameMap] = useState<Record<string, string>>(
+    {}
+  );
 
   // Fetch Data
   useEffect(() => {
@@ -155,7 +162,14 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
     if (selectedCarperforma) {
       const initialValues = {
         ...selectedCarperforma,
+
+        performaType: selectedCarperforma.toCompanyId
+          ? "company"
+          : selectedCarperforma.customerId
+          ? "customer"
+          : selectedCarperforma.performaType,
         customerId: selectedCarperforma.customerId,
+        invoiceNumber: selectedCarperforma.invoiceNumber,
         toCompanyId: selectedCarperforma.toCompanyId,
         onBehalfcompanyId: selectedCarperforma.onBehalfcompanyId,
         companyAccountIds: selectedCarperforma.companyAccountIds || [],
@@ -165,7 +179,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
         termAndConditionIds: selectedCarperforma.termAndConditionIds || [],
         carItems: selectedCarperforma.carItems.map((item) => ({
           ...item,
-          carId: item.carId,
+          // For car selection, we'll handle the display value separately
           quantity: item.quantity,
           unitPrice: item.unitPrice,
           totalPrice: item.totalPrice,
@@ -180,38 +194,31 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       setSelectedPaymentIds(selectedCarperforma.paymentMethodIds || []);
       setSelectedSpecialIds(selectedCarperforma.specialInstructionIds || []);
       setSelectedTermIds(selectedCarperforma.termAndConditionIds || []);
-
-      // Set customer label if customer type
-      if (
-        selectedCarperforma.performaType === "customer" &&
-        selectedCarperforma.customerId
-      ) {
-        fetchAllCustomer(
-          (data: Array<{ id: string; name: string }>) => {
-            const customer = data.find(
-              (c: { id: string; name: string }) =>
-                c.id === selectedCarperforma.customerId
-            );
-            if (customer) {
-              setSelectedCustomerLabel(customer.name);
-            }
-          },
-          (error: any) => console.error("Failed to fetch customer:", error)
-        );
-      }
     }
 
     // Fetch all necessary data
     Promise.all([
       fetchAllCars(
-        (data) =>
-          setCarOptions(data.map((c: any) => ({ value: c.id, label: c.name }))),
+        (data) => {
+          const options = data.map((c: any) => ({
+            value: c.id,
+            label: c.carName,
+          }));
+          setCarOptions(options);
+
+          // Create a mapping of car ID to car name for display
+          const map: Record<string, string> = {};
+          data.forEach((car: any) => {
+            map[car.id] = car.carName;
+          });
+          setCarIdToNameMap(map);
+        },
         (error) => console.error("Failed to fetch cars:", error)
       ),
       fetchAllCustomer(
         (data) =>
           setCustomerOptions(
-            data.map((c: any) => ({ value: c.id, label: c.name }))
+            data.map((c: any) => ({ value: c.id, label: c.customerName }))
           ),
         (error) => console.error("Failed to fetch customers:", error)
       ),
@@ -223,34 +230,48 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       fetchAllCompanyAccounts(
         (data) =>
           setCompanyAccounts(
-            data.map((c: any) => ({ id: c.id, name: c.name }))
+            data.map((c: any) => ({ id: c.id, name: c.accountName }))
           ),
         (error) => console.error("Failed to fetch company accounts:", error)
       ),
       fetchAllCancellationPolicies(
         (data) =>
           setCancellationPolicies(
-            data.map((c: any) => ({ id: c.id, name: c.name }))
+            data.map((c: any) => ({
+              id: c.id,
+              name: c.cancilationPolicyDescription,
+            }))
           ),
         (error) =>
           console.error("Failed to fetch cancellation policies:", error)
       ),
       fetchAllPaymentMethods(
         (data) =>
-          setPaymentMethods(data.map((c: any) => ({ id: c.id, name: c.name }))),
+          setPaymentMethods(
+            data.map((c: any) => ({
+              id: c.id,
+              name: c.paymentMethodDescription,
+            }))
+          ),
         (error) => console.error("Failed to fetch payment methods:", error)
       ),
       fetchAllSpecialInstructions(
         (data) =>
           setSpecialInstructions(
-            data.map((c: any) => ({ id: c.id, name: c.name }))
+            data.map((c: any) => ({
+              id: c.id,
+              name: c.specialInstructionDescription,
+            }))
           ),
         (error) => console.error("Failed to fetch special instructions:", error)
       ),
       fetchAllTermAndConditions(
         (data) =>
           setTermsAndConditions(
-            data.map((c: any) => ({ id: c.id, name: c.name }))
+            data.map((c: any) => ({
+              id: c.id,
+              name: c.termandConditionDescription,
+            }))
           ),
         (error) => console.error("Failed to fetch terms and conditions:", error)
       ),
@@ -274,6 +295,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       const payload: CarPerformaFormValues = {
         ...values,
         id: selectedCarperforma.id,
+        invoiceNumber: selectedCarperforma.invoiceNumber,
         customerId: performaType === "customer" ? values.customerId : undefined,
         toCompanyId:
           performaType === "company" ? values.toCompanyId : undefined,
@@ -340,21 +362,23 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
 
           {/* Conditional Customer or Company */}
           {performaType === "customer" && (
-            <Form.Item name="customerId" label="Customer">
-              <AutoComplete
-                options={customerOptions}
+            <Form.Item
+              name="customerId"
+              label="Customer"
+              rules={[{ required: true }]}
+            >
+              <Select
+                showSearch
                 placeholder="Select Customer"
-                value={selectedCustomerLabel}
-                onSelect={(value, option: any) => {
-                  form.setFieldsValue({ customerId: value });
-                  setSelectedCustomerLabel(option.label);
-                }}
+                optionFilterProp="children"
+                filterOption={(input, option) =>
+                  (option?.label ?? "")
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                }
+                options={customerOptions}
                 onChange={(value) => {
-                  const matched = customerOptions.find(
-                    (c) => c.label === value
-                  );
-                  form.setFieldsValue({ customerId: matched?.value });
-                  setSelectedCustomerLabel(value);
+                  form.setFieldsValue({ customerId: value });
                 }}
               />
             </Form.Item>
@@ -493,122 +517,164 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
           <Form.List name="carItems">
             {(fields, { add, remove }) => (
               <>
-                {fields.map(({ key, name, ...restField }, index) => (
-                  <Row
-                    key={key}
-                    gutter={16}
-                    align="middle"
-                    style={{ marginBottom: 8 }}
-                  >
-                    <Col span={8}>
-                      <Form.Item
-                        {...restField}
-                        name={[name, "carId"]}
-                        rules={[{ required: true, message: "Select a car" }]}
-                      >
-                        <AutoComplete
-                          options={carOptions}
-                          placeholder="Select Car"
+                {fields.map(({ key, name, ...restField }, index) => {
+                  // Get the current carId value
+                  const carId = form.getFieldValue(["carItems", name, "carId"]);
+                  // Get the display value (car name) for the current carId
+                  const displayValue = carId
+                    ? carIdToNameMap[carId] || carId
+                    : "";
+
+                  return (
+                    <Row
+                      key={key}
+                      gutter={16}
+                      align="middle"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "carId"]}
+                          rules={[{ required: true, message: "Select a car" }]}
+                        >
+                          <Select
+                            showSearch
+                            placeholder="Select Car"
+                            optionFilterProp="children"
+                            filterOption={(input, option) =>
+                              (option?.label ?? "")
+                                .toLowerCase()
+                                .includes(input.toLowerCase())
+                            }
+                            options={carOptions}
+                            onChange={(value) => {
+                              // Update the form value
+                              form.setFieldsValue({
+                                carItems: form
+                                  .getFieldValue("carItems")
+                                  .map((item: CarItem, i: number) =>
+                                    i === index
+                                      ? {
+                                          ...item,
+                                          carId: value,
+                                        }
+                                      : item
+                                  ),
+                              });
+                            }}
+                            value={
+                              carId
+                                ? { value: carId, label: displayValue }
+                                : undefined
+                            }
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "quantity"]}
+                          rules={[
+                            { required: true, message: "Enter quantity" },
+                          ]}
+                        >
+                          <InputNumber
+                            min={0}
+                            placeholder="Quantity"
+                            style={{ width: "100%" }}
+                            onChange={(value) => {
+                              const unitPrice =
+                                form.getFieldValue([
+                                  "carItems",
+                                  index,
+                                  "unitPrice",
+                                ]) || 0;
+                              form.setFieldsValue({
+                                carItems: form
+                                  .getFieldValue("carItems")
+                                  .map((item: CarItem, i: number) =>
+                                    i === index
+                                      ? {
+                                          ...item,
+                                          totalPrice: calculateTotalPrice(
+                                            value || 0,
+                                            unitPrice
+                                          ),
+                                        }
+                                      : item
+                                  ),
+                              });
+                            }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "unitPrice"]}
+                          rules={[
+                            { required: true, message: "Enter unit price" },
+                          ]}
+                        >
+                          <InputNumber
+                            min={0}
+                            placeholder="Unit Price"
+                            style={{ width: "100%" }}
+                            onChange={(value) => {
+                              const quantity =
+                                form.getFieldValue([
+                                  "carItems",
+                                  index,
+                                  "quantity",
+                                ]) || 0;
+                              form.setFieldsValue({
+                                carItems: form
+                                  .getFieldValue("carItems")
+                                  .map((item: CarItem, i: number) =>
+                                    i === index
+                                      ? {
+                                          ...item,
+                                          totalPrice: calculateTotalPrice(
+                                            quantity,
+                                            value || 0
+                                          ),
+                                        }
+                                      : item
+                                  ),
+                              });
+                            }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item {...restField} name={[name, "totalPrice"]}>
+                          <InputNumber
+                            disabled
+                            placeholder="Total Price"
+                            style={{ width: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        {fields.length > 1 && (
+                          <MinusCircleOutlined
+                            onClick={() => remove(name)}
+                            style={{
+                              fontSize: 20,
+                              color: "red",
+                              marginRight: 8,
+                            }}
+                          />
+                        )}
+                        <PlusOutlined
+                          onClick={() => add()}
+                          style={{ fontSize: 20, color: "green" }}
                         />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      <Form.Item
-                        {...restField}
-                        name={[name, "quantity"]}
-                        rules={[{ required: true, message: "Enter quantity" }]}
-                      >
-                        <InputNumber
-                          min={0}
-                          placeholder="Quantity"
-                          style={{ width: "100%" }}
-                          onChange={(value) => {
-                            const unitPrice =
-                              form.getFieldValue([
-                                "carItems",
-                                index,
-                                "unitPrice",
-                              ]) || 0;
-                            form.setFieldsValue({
-                              carItems: form
-                                .getFieldValue("carItems")
-                                .map((item: CarItem, i: number) =>
-                                  i === index
-                                    ? {
-                                        ...item,
-                                        totalPrice: calculateTotalPrice(
-                                          value || 0,
-                                          unitPrice
-                                        ),
-                                      }
-                                    : item
-                                ),
-                            });
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      <Form.Item
-                        {...restField}
-                        name={[name, "unitPrice"]}
-                        rules={[
-                          { required: true, message: "Enter unit price" },
-                        ]}
-                      >
-                        <InputNumber
-                          min={0}
-                          placeholder="Unit Price"
-                          style={{ width: "100%" }}
-                          onChange={(value) => {
-                            const quantity =
-                              form.getFieldValue([
-                                "carItems",
-                                index,
-                                "quantity",
-                              ]) || 0;
-                            form.setFieldsValue({
-                              carItems: form
-                                .getFieldValue("carItems")
-                                .map((item: CarItem, i: number) =>
-                                  i === index
-                                    ? {
-                                        ...item,
-                                        totalPrice: calculateTotalPrice(
-                                          quantity,
-                                          value || 0
-                                        ),
-                                      }
-                                    : item
-                                ),
-                            });
-                          }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      <Form.Item {...restField} name={[name, "totalPrice"]}>
-                        <InputNumber
-                          disabled
-                          placeholder="Total Price"
-                          style={{ width: "100%" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      {fields.length > 1 && (
-                        <MinusCircleOutlined
-                          onClick={() => remove(name)}
-                          style={{ fontSize: 20, color: "red", marginRight: 8 }}
-                        />
-                      )}
-                      <PlusOutlined
-                        onClick={() => add()}
-                        style={{ fontSize: 20, color: "green" }}
-                      />
-                    </Col>
-                  </Row>
-                ))}
+                      </Col>
+                    </Row>
+                  );
+                })}
               </>
             )}
           </Form.List>

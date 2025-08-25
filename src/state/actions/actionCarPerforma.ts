@@ -13,6 +13,8 @@ export interface CARPERFORMA {
   onBehalfcompanyId: string;
   toCompanyId?: string;
   invoiceNumber?: string;
+  customerName?: string,
+  companyName?: string,
   status?: string;
   authorizedStatus?: boolean;
   approvedStatus?: boolean;

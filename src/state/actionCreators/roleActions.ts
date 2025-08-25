@@ -67,7 +67,7 @@ export const fetchTrashRoles = (
 };
 
 export const fetchRole = (
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_ROLE>) => {
   try {
@@ -77,7 +77,7 @@ export const fetchRole = (
       type: ROLE_ACTION_TYPES.FETCH_ROLE,
       payload: response.data, // Direct response for simple endpoint
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: ROLE_ACTION_TYPES.SET_ERROR, payload: errorMessage });

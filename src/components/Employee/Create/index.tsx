@@ -11,6 +11,7 @@ import {
   DatePicker,
   Typography,
   AutoComplete,
+  Switch,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -36,10 +37,11 @@ interface EmployeeFormValues {
   dateofBirth: string;
   position: string;
   companyId: string;
-  roleid: string;
+  roleId: string;
   employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
+  isActive?: boolean;
 }
 
 interface CreateEmployeeProps {
@@ -59,18 +61,15 @@ interface CreateEmployeeProps {
     onError: ErrorCallback
   ) => Promise<void>;
   fetchCompany: (
-    onSuccess: () => void,
+    onSuccess: (data: any) => void,
     onError: ErrorCallback,
     request?: any
   ) => Promise<void>;
   fetchRole: (
-    onSuccess: () => void,
+    onSuccess: (data: any) => void,
     onError: ErrorCallback,
     request?: any
   ) => Promise<void>;
-
-  companies: { id: string; companyName: string }[];
-  roles: { id: string; name: string }[];
 }
 
 const initialFieldValues: EmployeeFormValues = {
@@ -85,10 +84,11 @@ const initialFieldValues: EmployeeFormValues = {
   dateofBirth: "",
   position: "",
   companyId: "",
-  roleid: "",
+  roleId: "",
   employementIdNumber: "",
   tinNumber: "",
   daysUntilHardDelete: 45,
+  isActive: true,
 };
 
 const CreateEmployee: React.FC<CreateEmployeeProps> = ({
@@ -100,8 +100,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   updateEmployee,
   fetchCompany,
   fetchRole,
-  companies,
-  roles,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
@@ -117,39 +115,59 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     { value: string; label: string }[]
   >([]);
 
-  // Map companies and roles from Redux store to AutoComplete options
+  // Fetch companies and roles
   useEffect(() => {
-    setCompanyOptions(
-      companies.map((c) => ({ value: c.id, label: c.companyName }))
+    setIsLoading(true);
+
+    fetchCompany(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((company: { id: string; name: string }) => ({
+              value: company.id,
+              label: company.name,
+            }))
+          : [];
+        setCompanyOptions(options);
+
+        if (viewMode === "edit" && selectedEmployee?.companyId) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedEmployee.companyId
+          );
+          if (selectedOption) {
+            setSelectedCompanyLabel(selectedOption.label);
+          }
+        }
+      },
+      (error) => handleFetchError(error, "companies")
     );
-  }, [companies]);
 
-  useEffect(() => {
-    setRoleOptions(roles.map((r) => ({ value: r.id, label: r.name })));
-  }, [roles]);
+    fetchRole(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((role: { id: string; name: string }) => ({
+              value: role.id,
+              label: role.name,
+            }))
+          : [];
+        setRoleOptions(options);
 
-  // Fetch companies and roles once on mount
-  useEffect(() => {
-    const fetchDropdownData = async () => {
-      setIsLoading(true);
-      try {
-        await fetchCompany(
-          () => {},
-          (error) => handleFetchError(error, "companies")
-        );
-        await fetchRole(
-          () => {},
-          (error) => handleFetchError(error, "roles")
-        );
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
+        if (viewMode === "edit" && selectedEmployee?.roleId) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedEmployee.roleId
+          );
+          if (selectedOption) {
+            setSelectedRoleLabel(selectedOption.label);
+          }
+        }
+
+        setIsLoading(false);
+      },
+      (error) => {
+        handleFetchError(error, "roles");
         setIsLoading(false);
       }
-    };
-
-    fetchDropdownData();
-  }, [fetchCompany, fetchRole]);
+    );
+  }, [fetchCompany, fetchRole, viewMode, selectedEmployee]);
 
   const handleFetchError = (error: any, resource: string) => {
     api.error({
@@ -167,6 +185,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
         ...selectedEmployee,
         password: "",
         confirmPassword: "",
+        isActive:
+          selectedEmployee.isActive !== undefined
+            ? selectedEmployee.isActive
+            : true,
       };
       initialValues.current = transformedEmployee;
       form.setFieldsValue({
@@ -175,17 +197,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           ? dayjs(transformedEmployee.dateofBirth)
           : null,
       });
-
-      // Set labels for dropdowns
-      const comp = companyOptions.find(
-        (opt) => opt.value === selectedEmployee.companyId
-      );
-      setSelectedCompanyLabel(comp?.label || "");
-
-      const rol = roleOptions.find(
-        (opt) => opt.value === selectedEmployee.roleid
-      );
-      setSelectedRoleLabel(rol?.label || "");
     } else {
       const newValues = {
         ...initialFieldValues,
@@ -196,7 +207,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       setSelectedCompanyLabel("");
       setSelectedRoleLabel("");
     }
-  }, [form, viewMode, selectedEmployee, companyOptions, roleOptions]);
+  }, [form, viewMode, selectedEmployee]);
 
   const generateTempId = (): string => {
     return `temp-${Math.random().toString(36).substr(2, 9)}`;
@@ -213,13 +224,18 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
 
   const onFinish = async (values: EmployeeFormValues) => {
     try {
+      const formattedDate = values.dateofBirth
+        ? dayjs(values.dateofBirth).format("YYYY-MM-DD")
+        : "";
+
       const employeeData: EMPLOYEE = {
         ...values,
         id:
           viewMode === "edit" && selectedEmployee?.id
             ? selectedEmployee.id
             : values.id,
-        dateofBirth: values.dateofBirth,
+        dateofBirth: formattedDate,
+        isActive: values.isActive !== undefined ? values.isActive : true,
       };
 
       if (viewMode === "new" && createEmployee) {
@@ -229,6 +245,8 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
             onSuccess?.();
             closeedit();
             form.resetFields();
+            setSelectedCompanyLabel("");
+            setSelectedRoleLabel("");
           },
           handleError
         );
@@ -256,18 +274,24 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     if (viewMode === "edit" && selectedEmployee) {
       form.setFieldsValue({
         ...initialValues.current,
+        isActive:
+          selectedEmployee.isActive !== undefined
+            ? selectedEmployee.isActive
+            : true,
         dateofBirth: selectedEmployee.dateofBirth
           ? dayjs(selectedEmployee.dateofBirth)
           : null,
       });
-      const comp = companyOptions.find(
-        (opt) => opt.value === selectedEmployee.companyId
+
+      const selectedCompanyOption = companyOptions.find(
+        (option) => option.value === selectedEmployee.companyId
       );
-      setSelectedCompanyLabel(comp?.label || "");
-      const rol = roleOptions.find(
-        (opt) => opt.value === selectedEmployee.roleid
+      setSelectedCompanyLabel(selectedCompanyOption?.label || "");
+
+      const selectedRoleOption = roleOptions.find(
+        (option) => option.value === selectedEmployee.roleId
       );
-      setSelectedRoleLabel(rol?.label || "");
+      setSelectedRoleLabel(selectedRoleOption?.label || "");
     } else {
       form.setFieldsValue(initialFieldValues);
       setSelectedCompanyLabel("");
@@ -275,17 +299,43 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     }
   };
 
-  const handleDropdownChange = (field: string, value: string, option: any) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ [field]: value });
+  const handleCompanySelect = (
+    value: string,
+    option: { value: string; label: string }
+  ) => {
+    form.setFieldsValue({ companyId: value });
+    setSelectedCompanyLabel(option.label);
+  };
 
-    switch (field) {
-      case "companyid":
-        setSelectedCompanyLabel(selectedOption?.label || "");
-        break;
-      case "roleid":
-        setSelectedRoleLabel(selectedOption?.label || "");
-        break;
+  const handleCompanyChange = (value: string, option: any) => {
+    if (!value) {
+      form.setFieldsValue({ companyId: "" });
+      setSelectedCompanyLabel("");
+    } else if (option && !Array.isArray(option)) {
+      form.setFieldsValue({ companyId: option.value });
+      setSelectedCompanyLabel(option.label);
+    } else {
+      setSelectedCompanyLabel(value);
+    }
+  };
+
+  const handleRoleSelect = (
+    value: string,
+    option: { value: string; label: string }
+  ) => {
+    form.setFieldsValue({ roleId: value });
+    setSelectedRoleLabel(option.label);
+  };
+
+  const handleRoleChange = (value: string, option: any) => {
+    if (!value) {
+      form.setFieldsValue({ roleId: "" });
+      setSelectedRoleLabel("");
+    } else if (option && !Array.isArray(option)) {
+      form.setFieldsValue({ roleId: option.value });
+      setSelectedRoleLabel(option.label);
+    } else {
+      setSelectedRoleLabel(value);
     }
   };
 
@@ -452,6 +502,16 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               >
                 <Input placeholder="Enter User Name" {...inputProps} />
               </Form.Item>
+              {/* Show Active switch only in Edit mode */}
+              {viewMode === "edit" && (
+                <Form.Item
+                  name="isActive"
+                  label="Active"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
+              )}
             </Col>
 
             <Col span={12}>
@@ -490,7 +550,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="companyid"
+                name="companyId"
                 label="Company"
                 rules={[
                   { required: true, message: "Please select a company!" },
@@ -499,20 +559,8 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                 <Spin spinning={isLoading}>
                   <AutoComplete
                     options={companyOptions}
-                    onSelect={(value, option) =>
-                      handleDropdownChange("companyid", value, option)
-                    }
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ companyid: "" });
-                        setSelectedCompanyLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyid: option.value });
-                        setSelectedCompanyLabel(option.label);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
+                    onSelect={handleCompanySelect}
+                    onChange={handleCompanyChange}
                     value={selectedCompanyLabel}
                     placeholder="Select company"
                     filterOption={(inputValue, option) =>
@@ -531,27 +579,15 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="roleid"
+                name="roleId"
                 label="Role"
                 rules={[{ required: true, message: "Please select a role!" }]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
                     options={roleOptions}
-                    onSelect={(value, option) =>
-                      handleDropdownChange("roleid", value, option)
-                    }
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ roleid: "" });
-                        setSelectedRoleLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ roleid: option.value });
-                        setSelectedRoleLabel(option.label);
-                      } else {
-                        setSelectedRoleLabel(value);
-                      }
-                    }}
+                    onSelect={handleRoleSelect}
+                    onChange={handleRoleChange}
                     value={selectedRoleLabel}
                     placeholder="Select role"
                     filterOption={(inputValue, option) =>
@@ -615,10 +651,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({
-  companies: state.companyReducer?.companies || [],
-  roles: state.roleReducer?.roles || [],
-});
+const mapStateToProps = (state: any) => ({});
 
 const mapActionsToProps = {
   createEmployee: actionCreators.createEmployee,

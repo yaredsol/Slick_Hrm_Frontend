@@ -20,6 +20,7 @@ const normalizeCompanyAccount = (data: any): COMPANY_ACCOUNT => ({
   accountName: data.accountName,
   bankName: data.bankName,
   bankAccountNumber: data.bankAccountNumber,
+  logo: data.logo,
   daysUntilHardDelete: data.daysUntilHardDelete, 
 });
 

@@ -27,17 +27,38 @@ import {
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarPerforma from "../Create";
 import Recovery from "../Recovery";
-import DetailCarPerforma from "../Detail";
+import Update from "../Edit";
+import DetailRole from "../Detail";
 import type { MenuProps } from "antd";
-import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
+import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CarPerforma extends CARPERFORMA {
-  id: string;
+interface CarItem {
+  carId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
 }
 
+interface CarPerforma {
+  id: string;
+  performaType: "customer" | "company";
+  invoiceNumber: string;
+  customerName?: string;
+  companyName?: string;
+  customerId?: string;
+  toCompanyId?: string;
+  onBehalfcompanyId: string;
+  companyAccountIds?: string[];
+  cancellationPolicyIds?: string[];
+  paymentMethodIds?: string[];
+  specialInstructionIds?: string[];
+  termAndConditionIds?: string[];
+  carItems: CarItem[];
+  daysUntilHardDelete: number;
+}
 interface NotifyState {
   isOpen: boolean;
   message: string;
@@ -52,7 +73,7 @@ interface ConfirmDialog {
 }
 
 interface CarPerformaProps {
-  entities: Record<string, CARPERFORMA>;
+  entities: Record<string, CarPerforma>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -92,12 +113,12 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedCarPerforma, setSelectedCarPerforma] = useState<CarPerforma | null>(null);
+  const [selectedCarPerforma, setSelectedCarPerforma] =
+    useState<CarPerforma | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -115,12 +136,17 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((carPerforma) => {
+    .filter((performa) => {
       if (!searchQuery) return true;
       return (
-        carPerforma.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carPerforma.customerId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carPerforma.status.toLowerCase().includes(searchQuery.toLowerCase())
+        (performa.customerName &&
+          performa.customerName
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())) ||
+        (performa.invoiceNumber &&
+          performa.invoiceNumber
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -157,8 +183,11 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Performa List", 14, 15);
-    const headers = [["Invoice Number", "Customer ID", "Status"]];
-    const data = dataSource.map((item) => [item.invoiceNumber, item.customerId, item.status]);
+    const headers = [["Invoice Number", "Customer Name"]];
+    const data = dataSource.map((item) => [
+      item.invoiceNumber,
+      item.customerName || "",
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -177,10 +206,9 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
       },
     });
-    doc.save("car-performa-list.pdf");
+    doc.save("carPerforma-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -191,54 +219,51 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .no-print { display: none; }
+      </style>
+    `;
     const currentData = dataSource.map((item) => [
       item.invoiceNumber,
-      item.customerId,
-      item.status,
+      item.customerName || "",
     ]);
     const printContent = `
-    <html>
-      <head>
-        <title>Car Performa List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Car Performa List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Invoice Number</th>
-              <th>Customer ID</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head>
+          <title>Car performa List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Car Perfroma List</h1>
+          <table>
+            <thead>
               <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
+                <th>Invoice Number</th>
+                <th>Customer Name</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -261,31 +286,24 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
 
   const csvData = dataSource.map((item) => ({
     invoiceNumber: item.invoiceNumber,
-    customerId: item.customerId,
-    status: item.status,
-    authorizedBy: item.authorizedBy,
-    approvedBy: item.approvedBy,
-    checkedBy: item.checkedBy,
+    customerName: item.customerName || "",
   }));
 
   const csvHeaders = [
     { label: "Invoice Number", key: "invoiceNumber" },
-    { label: "Customer ID", key: "customerId" },
-    { label: "Status", key: "status" },
-    { label: "Authorized By", key: "authorizedBy" },
-    { label: "Approved By", key: "approvedBy" },
-    { label: "Checked By", key: "checkedBy" },
+    { label: "Customer Name", key: "customerName" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search: query,
+    //   pageNumber: 1,
+    // }));
   };
 
-  const deleteSuccess = () => {
+  const DeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
@@ -295,10 +313,10 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     });
   };
 
-  const deleteError = (action: any) => {
+  const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete car performa",
+      message: action?.message || "Failed to delete Car Performa",
       type: "error",
     });
   };
@@ -309,7 +327,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
       title: "",
       subTitle: "",
     });
-    deleteCarPerforma(id, deleteSuccess, deleteError);
+    deleteCarPerforma(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -319,13 +337,13 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCarPerformas(selectedRowKeys, deleteSuccess, deleteError);
+    multiSoftDeleteCarPerformas(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this car performa?",
+      title: "Are you sure you want to delete this Car Performa?",
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
@@ -336,7 +354,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected car performas?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected car Performas?`,
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
@@ -348,7 +366,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch car performas",
+      message: error?.message || "Failed to fetch Car performa",
       type: "error",
     });
   };
@@ -362,46 +380,11 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         a.invoiceNumber.localeCompare(b.invoiceNumber),
     },
     {
-      title: "Customer ID",
-      dataIndex: "customerId",
-      key: "customerId",
+      title: "Customer Name",
+      dataIndex: "customerName",
+      key: "customerName",
       sorter: (a: CarPerforma, b: CarPerforma) =>
-        a.customerId.localeCompare(b.customerId),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => {
-        const statusText = status.charAt(0).toUpperCase() + status.slice(1);
-        let color;
-        switch (status) {
-          case 'pending':
-            color = 'orange';
-            break;
-          case 'approved':
-            color = 'green';
-            break;
-          case 'rejected':
-            color = 'red';
-            break;
-          case 'completed':
-            color = 'blue';
-            break;
-          default:
-            color = 'gray';
-        }
-        return <span style={{ color }}>{statusText}</span>;
-      },
-      sorter: (a: CarPerforma, b: CarPerforma) =>
-        a.status.localeCompare(b.status),
-    },
-    {
-      title: "Authorized By",
-      dataIndex: "authorizedBy",
-      key: "authorizedBy",
-      sorter: (a: CarPerforma, b: CarPerforma) =>
-        (a.authorizedBy || "").localeCompare(b.authorizedBy || ""),
+        (a.customerName || "").localeCompare(b.customerName || ""),
     },
     {
       title: "Actions",
@@ -448,7 +431,6 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     selectedRowKeys,
     onChange: onSelectChange,
   };
-
   const exportMenuItems: MenuProps["items"] = [
     {
       key: "pdf",
@@ -478,7 +460,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="car-performa-list.csv"
+        filename="carPerforma-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
@@ -506,6 +488,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               type="text"
               icon={<CloseCircleOutlined />}
               onClick={() => setViewMode("list")}
+              className="text-red-500 hover:text-red-700"
             />
           ) : (
             <Space>
@@ -536,7 +519,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Trash({trashCount ?? 0})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -545,7 +528,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by invoice number, customer ID or status"
+              placeholder="Search by Car Performa name or description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -563,7 +546,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} car performas`,
+                    `${range[0]}-${range[1]} of ${total} roles`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -577,15 +560,15 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No car performas found" }}
+                locale={{ emptyText: "No roles found" }}
+                className="w-full"
               />
             </div>
           </>
         )}
         {viewMode === "new" && (
           <CreateCarPerforma
-            closeEdit={() => setViewMode("list")}
-            viewMode={viewMode}
+            closeForm={() => setViewMode("list")}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -597,24 +580,23 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           />
         )}
         {viewMode === "edit" && selectedCarPerforma && (
-          <CreateCarPerforma
-            closeEdit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCarPerforma={selectedCarPerforma}
+          <Update
+            closeedit={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Car Performa updated successfully!",
+                message: "Car Perfroma updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
         {viewMode === "detail" && selectedCarPerforma && (
-          <DetailCarPerforma
-            closeEdit={() => setViewMode("list")}
-            selectedCarPerforma={selectedCarPerforma}
+          <DetailRole
+            closeDetail={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
           />
         )}
         {viewMode === "recover" && (

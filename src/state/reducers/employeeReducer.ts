@@ -27,7 +27,7 @@ const normalizeEmployee = (data: any): EMPLOYEE => ({
    companyId: data.companyId,
    roleName:data.roleName,
   companyName: data.companyName,
-  roleid: data.roleid,                 
+  roleId: data.roleId,                 
   employementIdNumber: data.employementIdNumber,
   tinNumber: data.tinNumber,
   daysUntilHardDelete: data.daysUntilHardDelete ?? 30,

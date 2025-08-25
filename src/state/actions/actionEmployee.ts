@@ -14,10 +14,11 @@ export interface EMPLOYEE {
   companyId: string;
   companyName?: string;
   roleName?:string;
-  roleid:string;
+  roleId:string;
   employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
+  isActive:boolean;
 }
 export interface EMPLOYEE_STATE {
   entities: Record<string, EMPLOYEE>;

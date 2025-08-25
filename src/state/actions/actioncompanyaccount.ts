@@ -7,6 +7,7 @@ export interface COMPANY_ACCOUNT {
   accountName: string;
   bankName: string;
   bankAccountNumber: string;
+  logo:string;
   daysUntilHardDelete: number;
 }
 

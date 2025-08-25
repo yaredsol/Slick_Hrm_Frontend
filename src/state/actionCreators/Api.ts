@@ -800,7 +800,7 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: EMPLOYEE) => axiosInstance.post(url + "/add", data),
+  create: (data: EMPLOYEE) => axiosInstance.post(url + "/create", data),
   update: (id: string, data: Partial<EMPLOYEE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchBranch: () => axiosInstance.get(`${url}/get-name`),
