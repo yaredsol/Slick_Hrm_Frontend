@@ -118,11 +118,9 @@ const DetailEmployee: React.FC<DetailEmployeeProps> = ({
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Role
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Role</label>
               <AutoComplete
-                value={selectedEmployee.roleid}
+                value={selectedEmployee.roleId}
                 disabled
                 style={{ width: "100%", background: "#f5f5f5" }}
               />

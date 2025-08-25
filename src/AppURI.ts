@@ -9,3 +9,4 @@ import React from "react";
 
 //export const appUrlOutSide = "https://localhost:57688/api/";
 export const appUrl = "https://localhost:7069/api/";
+export const  fileUrl = "https://localhost:7069/Files/"; // your backend URL

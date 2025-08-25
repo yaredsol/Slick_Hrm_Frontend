@@ -109,15 +109,17 @@ export const fetchCount = (
     dispatch({ type: COMPANY_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-
 export const createCompany = (
-  data: COMPANY,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_COMPANY>) => {
   try {
     dispatch({ type: COMPANY_ACTION_TYPES.SET_LOADING, payload: true });
+
+    // Call the API (headers already set in companyApi)
     const response = await companyApi().create(data);
+
     dispatch({
       type: COMPANY_ACTION_TYPES.CREATE_COMPANY,
       payload: response.data,
@@ -134,13 +136,15 @@ export const createCompany = (
 
 export const updateCompany = (
   id: string,
-  data: Partial<COMPANY>,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_COMPANY>) => {
   try {
     dispatch({ type: COMPANY_ACTION_TYPES.SET_LOADING, payload: true });
+
     const response = await companyApi().update(id, data);
+
     dispatch({
       type: COMPANY_ACTION_TYPES.UPDATE_COMPANY,
       payload: { id, updatedData: response.data },
@@ -154,6 +158,7 @@ export const updateCompany = (
     dispatch({ type: COMPANY_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
+
 
 export const deleteCompany = (
   id: string,

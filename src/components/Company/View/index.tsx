@@ -160,81 +160,92 @@ const Company: React.FC<CompanyProps> = ({
     }
   }, [notify, api]);
 
- const handleExportPdf = () => {
-  const doc = new jsPDF({
-    orientation: "landscape", // Consider landscape for more columns
-    unit: "mm" // Explicit unit (default is mm anyway)
-  });
+  const handleExportPdf = () => {
+    const doc = new jsPDF({
+      orientation: "landscape", // Consider landscape for more columns
+      unit: "mm", // Explicit unit (default is mm anyway)
+    });
 
-  // Title with larger font and better positioning
-  doc.setFontSize(20);
-  doc.setTextColor(40);
-  doc.setFont("helvetica", "bold");
-  doc.text("Companies List", 14, 20);
+    // Title with larger font and better positioning
+    doc.setFontSize(20);
+    doc.setTextColor(40);
+    doc.setFont("helvetica", "bold");
+    doc.text("Companies List", 14, 20);
 
-  const headers = [["Company Name", "Email", "Website", "Address", "Mobile", "Office No", "TIN", "Business Group"]];
-  
-  const data = dataSource.map((item) => [
-    item.name ?? '-',
-    item.email ?? '-',
-    item.website ?? '-',
-    item.address ?? '-',
-    item.mobileNo ?? '-',
-    item.officePhone ?? '-',
-    item.tinNo ?? '-',
-    item.businessGroupName ?? '-',
-  ]);
+    const headers = [
+      [
+        "Company Name",
+        "Email",
+        "Website",
+        "Address",
+        "Mobile",
+        "Office No",
+        "TIN",
+        "Business Group",
+      ],
+    ];
 
-  autoTable(doc, {
-    head: headers,
-    body: data,
-    startY: 25,
-    margin: { top: 20, right: 10, left: 10, bottom: 20 },
-    tableWidth: 'auto',
-    showHead: 'everyPage',
-    theme: 'grid', // or 'striped' or 'plain'
-    headStyles: {
-      fillColor: [51, 122, 183], // Nice blue header
-      textColor: 255,
-      fontStyle: 'bold',
-      fontSize: 10,
-      cellPadding: 4,
-    },
-    bodyStyles: {
-      textColor: [40, 40, 40], // Dark gray text
-      fontSize: 9,
-      cellPadding: 3,
-    },
-    alternateRowStyles: {
-      fillColor: [245, 245, 245] // Light gray for alternate rows
-    },
-    columnStyles: {
-      0: { cellWidth: 'auto', fontStyle: 'bold' }, // Company name bold
-      1: { cellWidth: 'auto' },
-      2: { cellWidth: 'auto' },
-      3: { cellWidth: 40 }, // Fixed width for address
-      4: { cellWidth: 'auto' },
-      5: { cellWidth: 'auto' },
-      6: { cellWidth: 'auto' },
-      7: { cellWidth: 'auto' }
-    },
-    styles: {
-      overflow: 'linebreak',
-      lineWidth: 0.1,
-      lineColor: [200, 200, 200] // Light gray borders
-    },
-    didDrawPage: (data) => {
-      // Footer
-      doc.setFontSize(8);
-      doc.setTextColor(150);
-      doc.text(
-        `Page ${data.pageNumber}`,
-        doc.internal.pageSize.width - 20,
-        doc.internal.pageSize.height - 10
-      );
-    }
-  });
-};
+    const data = dataSource.map((item) => [
+      item.name ?? "-",
+      item.email ?? "-",
+      item.website ?? "-",
+      item.address ?? "-",
+      item.mobileNo ?? "-",
+      item.officePhone ?? "-",
+      item.tinNo ?? "-",
+      item.businessGroupName ?? "-",
+    ]);
+
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY: 25,
+      margin: { top: 20, right: 10, left: 10, bottom: 20 },
+      tableWidth: "auto",
+      showHead: "everyPage",
+      theme: "grid", // or 'striped' or 'plain'
+      headStyles: {
+        fillColor: [51, 122, 183], // Nice blue header
+        textColor: 255,
+        fontStyle: "bold",
+        fontSize: 10,
+        cellPadding: 4,
+      },
+      bodyStyles: {
+        textColor: [40, 40, 40], // Dark gray text
+        fontSize: 9,
+        cellPadding: 3,
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245], // Light gray for alternate rows
+      },
+      columnStyles: {
+        0: { cellWidth: "auto", fontStyle: "bold" }, // Company name bold
+        1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+        3: { cellWidth: 40 }, // Fixed width for address
+        4: { cellWidth: "auto" },
+        5: { cellWidth: "auto" },
+        6: { cellWidth: "auto" },
+        7: { cellWidth: "auto" },
+      },
+      styles: {
+        overflow: "linebreak",
+        lineWidth: 0.1,
+        lineColor: [200, 200, 200], // Light gray borders
+      },
+      didDrawPage: (data) => {
+        // Footer
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text(
+          `Page ${data.pageNumber}`,
+          doc.internal.pageSize.width - 20,
+          doc.internal.pageSize.height - 10
+        );
+      },
+    });
+  };
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
       csvLinkRef.current.link.click();
@@ -318,9 +329,9 @@ const Company: React.FC<CompanyProps> = ({
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
         if (document.body.contains(iframe)) {
-      document.body.removeChild(iframe);
-    }
-  }, 300);
+          document.body.removeChild(iframe);
+        }
+      }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -333,7 +344,7 @@ const Company: React.FC<CompanyProps> = ({
     email: item.email,
     website: item.website,
     address: item.address,
-     mobileNo: item.mobileNo,
+    mobileNo: item.mobileNo,
     officePhone: item.officePhone,
     tinNo: item.tinNo,
     businessGroupName: item.businessGroupName,

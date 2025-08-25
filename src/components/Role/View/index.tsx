@@ -27,7 +27,6 @@ import {
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateRole from "../Create";
 import Recovery from "../Recevory";
-import Update from "../Edit";
 import DetailRole from "../Detail";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
@@ -274,11 +273,6 @@ const Role: React.FC<RoleProps> = ({
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    // setRequest((prev) => ({
-    //   ...prev,
-    //   search: query,
-    //   pageNumber: 1,
-    // }));
   };
 
   const DeleteSuccess = () => {
@@ -545,6 +539,7 @@ const Role: React.FC<RoleProps> = ({
         )}
         {viewMode === "new" && (
           <CreateRole
+            viewMode="new"
             closeedit={() => setViewMode("list")}
             onSuccess={() => {
               refreshData();
@@ -556,10 +551,12 @@ const Role: React.FC<RoleProps> = ({
             }}
           />
         )}
+
         {viewMode === "edit" && selectedRole && (
-          <Update
-            closeedit={() => setViewMode("list")}
+          <CreateRole
+            viewMode="edit"
             selectedRole={selectedRole}
+            closeedit={() => setViewMode("list")}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -570,6 +567,7 @@ const Role: React.FC<RoleProps> = ({
             }}
           />
         )}
+
         {viewMode === "detail" && selectedRole && (
           <DetailRole
             closeedit={() => setViewMode("list")}

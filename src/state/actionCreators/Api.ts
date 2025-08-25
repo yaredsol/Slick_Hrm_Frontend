@@ -220,8 +220,17 @@ export const companyApi = (url: string = appUrl + "Company") => ({
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: COMPANY) => axiosInstance.post(url + "/add", data),
-  update: (id: string, data: Partial<COMPANY>) => axiosInstance.put(`${url}/update`, data),
+    // ✅ create using FormData
+  create: (data: FormData) =>
+    axiosInstance.post(url + "/add", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+
+  // ✅ update using FormData
+  update: (id: string, data: FormData) =>
+    axiosInstance.put(`${url}/update/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCompany: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),

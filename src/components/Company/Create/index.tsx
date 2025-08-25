@@ -10,20 +10,13 @@ import {
   AutoComplete,
   Spin,
   Upload,
-  Image,
-  Progress,
 } from "antd";
-import {
-  CloseCircleOutlined,
-  UploadOutlined,
-  DeleteOutlined,
-} from "@ant-design/icons";
+import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/companyActions";
 import { COMPANY } from "../../../state/actions/actionCompany";
 import * as actionBusinessGroupCreators from "../../../state/actionCreators/businessGroupActions";
-import type { RcFile, UploadFile, UploadProps } from "antd/es/upload/interface";
-import axios from "axios";
+import { fileUrl } from "../../../AppURI";
 
 interface CompanyFormValues {
   id?: string;
@@ -36,7 +29,7 @@ interface CompanyFormValues {
   tinNo: string;
   businessGroupId: string;
   daysUntilHardDelete: number;
-  logo?: string;
+  logo?: File | string;
 }
 
 interface CreateCompanyProps {
@@ -45,13 +38,13 @@ interface CreateCompanyProps {
   closeedit: () => void;
   onSuccess?: () => void;
   createCompany: (
-    data: COMPANY,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
   updateCompany: (
     id: string,
-    data: Partial<COMPANY>,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
@@ -71,7 +64,7 @@ const initialFieldValues: CompanyFormValues = {
   tinNo: "",
   businessGroupId: "",
   daysUntilHardDelete: 45,
-  logo: "",
+  logo: undefined,
 };
 
 const CreateCompany: React.FC<CreateCompanyProps> = ({
@@ -92,16 +85,8 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedBusinessGroupLabel, setSelectedBusinessGroupLabel] =
     useState<string>("");
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [logoPreview, setLogoPreview] = useState<string>("");
-  const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [fileList, setFileList] = useState<any[]>([]);
 
-  // File upload constraints
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-  const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/gif"];
-
-  // Fetch business groups
   useEffect(() => {
     setIsLoading(true);
     fetchBusinessGroup(
@@ -120,7 +105,9 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
             (option) => option.value === selectedCompany.businessGroupId
           );
           if (selectedOption) {
-            form.setFieldsValue({ businessGroupId: selectedOption.value });
+            form.setFieldsValue({
+              businessGroupId: selectedOption.value,
+            });
             setSelectedBusinessGroupLabel(selectedOption.label);
           }
         }
@@ -130,7 +117,6 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
           message: "Error",
           description: error?.message || "Failed to fetch Business Group",
           placement: "topRight",
-          duration: 4.5,
         });
         setBusinessGroupOptions([]);
         setIsLoading(false);
@@ -138,210 +124,89 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
     );
   }, [fetchBusinessGroup, viewMode, selectedCompany, form, api]);
 
-  // Initialize form values and logo
   useEffect(() => {
     if (viewMode === "edit" && selectedCompany) {
+      console.log("Full logo URL:", selectedCompany);
       const transformedCompany: CompanyFormValues = {
-        id: selectedCompany.id,
-        name: selectedCompany.name ?? "",
-        address: selectedCompany.address ?? "",
-        website: selectedCompany.website ?? "",
-        email: selectedCompany.email ?? "",
-        mobileNo: selectedCompany.mobileNo ?? "",
-        officePhone: selectedCompany.officePhone ?? "",
-        tinNo: selectedCompany.tinNo ?? "",
-        businessGroupId: selectedCompany.businessGroupId ?? "",
-        daysUntilHardDelete: selectedCompany.daysUntilHardDelete ?? 45,
-        logo: selectedCompany.logo ?? "",
+        ...selectedCompany,
       };
       initialValues.current = transformedCompany;
       form.setFieldsValue(transformedCompany);
 
-      if (selectedCompany.logo) {
-        setLogoPreview(selectedCompany.logo);
+      // If editing and logo exists, show it
+      if ((selectedCompany as any).logoUrl) {
         setFileList([
           {
             uid: "-1",
-            name: "company-logo",
+            name: "logo.png",
             status: "done",
-            url: selectedCompany.logo,
+            url: (selectedCompany as any).logoUrl,
           },
         ]);
       }
     } else {
-      const newValues = { ...initialFieldValues, id: generateTempId() };
+      const newValues = {
+        ...initialFieldValues,
+        id: generateTempId(),
+      };
       initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
-      setLogoPreview("");
-      setFileList([]);
     }
   }, [form, viewMode, selectedCompany]);
 
-  const generateTempId = (): string =>
-    `temp-${Math.random().toString(36).substr(2, 9)}`;
+  const generateTempId = (): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  };
 
   const handleError = (error: any) => {
     api.error({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
-      duration: 4.5,
     });
-    setIsUploading(false);
-    setUploadProgress(0);
   };
 
-  // Validate file before upload
-  const beforeUpload = (file: RcFile): boolean => {
-    const isValidType = ALLOWED_FILE_TYPES.includes(file.type);
-    if (!isValidType) {
-      api.error({
-        message: "Invalid File Type",
-        description: "You can only upload JPG, PNG, or GIF files!",
-        placement: "topRight",
-      });
-      return false;
-    }
-
-    const isValidSize = file.size <= MAX_FILE_SIZE;
-    if (!isValidSize) {
-      api.error({
-        message: "File Too Large",
-        description: "Image must be smaller than 5MB!",
-        placement: "topRight",
-      });
-      return false;
-    }
-
-    return true;
-  };
-
-  // Handle file upload with progress tracking
-  const handleUpload: UploadProps["onChange"] = async (info) => {
-    let newFileList = [...info.fileList];
-    newFileList = newFileList.slice(-1); // Keep only the latest file
-
-    if (newFileList.length > 0 && newFileList[0].originFileObj) {
-      const file = newFileList[0].originFileObj as RcFile;
-
-      // Preview
-      const reader = new FileReader();
-      reader.onload = (e) => setLogoPreview(e.target?.result as string);
-      reader.readAsDataURL(file);
-
-      // Update file list with status
-      newFileList[0] = {
-        ...newFileList[0],
-        status: "uploading",
-        percent: 0,
-      };
-      setFileList(newFileList);
-
-      // Simulate upload progress (replace with actual upload if needed)
-      setIsUploading(true);
-      const formData = new FormData();
-      formData.append("LogoFile", file);
-
-      try {
-        // Example axios upload with progress tracking
-        await axios.post("/api/upload-logo", formData, {
-          onUploadProgress: (progressEvent) => {
-            if (progressEvent.total) {
-              const percent = Math.round(
-                (progressEvent.loaded * 100) / progressEvent.total
-              );
-              setUploadProgress(percent);
-              setFileList([
-                {
-                  ...newFileList[0],
-                  percent,
-                  status: percent === 100 ? "done" : "uploading",
-                },
-              ]);
-            }
-          },
-        });
-
-        setIsUploading(false);
-        setFileList([
-          {
-            ...newFileList[0],
-            status: "done",
-            percent: 100,
-          },
-        ]);
-      } catch (error) {
-        setFileList([
-          {
-            ...newFileList[0],
-            status: "error",
-          },
-        ]);
-        handleError(error);
-      }
-    } else {
-      setFileList(newFileList);
-    }
-  };
-
-  const handleRemoveLogo = () => {
-    setFileList([]);
-    setLogoPreview("");
-    setUploadProgress(0);
-    setIsUploading(false);
-    form.setFieldsValue({ logo: "" });
-  };
-
-  // Updated onFinish: send FormData with proper handling
   const onFinish = async (values: CompanyFormValues) => {
     try {
-      setIsUploading(true);
       const formData = new FormData();
-      Object.entries(values).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && key !== "logo")
-          formData.append(key, value as string);
-      });
+      formData.append("name", values.name);
+      formData.append("address", values.address);
+      formData.append("website", values.website || "");
+      formData.append("email", values.email || "");
+      formData.append("mobileNo", values.mobileNo || "");
+      formData.append("officePhone", values.officePhone || "");
+      formData.append("tinNo", values.tinNo);
+      formData.append("businessGroupId", values.businessGroupId);
+      formData.append(
+        "daysUntilHardDelete",
+        String(values.daysUntilHardDelete)
+      );
 
       if (fileList.length > 0 && fileList[0].originFileObj) {
-        formData.append("LogoFile", fileList[0].originFileObj as RcFile);
+        formData.append("logo", fileList[0].originFileObj as File);
       }
-
-      const config = {
-        onUploadProgress: (progressEvent: ProgressEvent) => {
-          if (progressEvent.total) {
-            const percent = Math.round(
-              (progressEvent.loaded * 100) / progressEvent.total
-            );
-            setUploadProgress(percent);
-          }
-        },
-      };
 
       if (viewMode === "new") {
         await createCompany(
-          formData as any,
+          formData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
             setSelectedBusinessGroupLabel("");
             setFileList([]);
-            setLogoPreview("");
-            setUploadProgress(0);
-            setIsUploading(false);
           },
           handleError
         );
       } else if (selectedCompany?.id) {
         await updateCompany(
           selectedCompany.id,
-          formData as any,
+          formData,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
             setSelectedBusinessGroupLabel("");
-            setUploadProgress(0);
-            setIsUploading(false);
+            setFileList([]);
           },
           handleError
         );
@@ -352,59 +217,20 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
   };
 
   const handleReset = () => {
-    if (viewMode === "edit" && selectedCompany) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedCompany.id,
-        logo: selectedCompany.logo,
-      });
-      setSelectedBusinessGroupLabel("");
-      setLogoPreview(selectedCompany.logo || "");
-      setFileList(
-        selectedCompany.logo
-          ? [
-              {
-                uid: "-1",
-                name: "company-logo",
-                status: "done",
-                url: selectedCompany.logo,
-              },
-            ]
-          : []
-      );
-    } else {
-      form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
-      setSelectedBusinessGroupLabel("");
-      setLogoPreview("");
-      setFileList([]);
-    }
-    setUploadProgress(0);
-    setIsUploading(false);
+    form.resetFields();
+    setSelectedBusinessGroupLabel("");
+    setFileList([]);
   };
 
   const handleBusinessGroupChange = (
     value: string,
-    option: { value: string; label: string }
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
   ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
     form.setFieldsValue({ businessGroupId: value });
-    setSelectedBusinessGroupLabel(option.label);
-  };
-
-  const uploadProps: UploadProps = {
-    onRemove: handleRemoveLogo,
-    beforeUpload,
-    fileList,
-    onChange: handleUpload,
-    accept: ALLOWED_FILE_TYPES.join(","),
-    maxCount: 1,
-    progress: {
-      strokeColor: {
-        "0%": "#108ee9",
-        "100%": "#87d068",
-      },
-      size: 3,
-      format: (percent) => `${percent}%`,
-    },
+    setSelectedBusinessGroupLabel(selectedOption.label);
   };
 
   return (
@@ -423,12 +249,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -440,6 +261,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
               >
                 <Input placeholder="Enter company name" />
               </Form.Item>
+
               <Form.Item
                 name="address"
                 label="Address"
@@ -449,80 +271,57 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter company address" />
               </Form.Item>
+
               <Form.Item
                 name="website"
                 label="Website"
-                rules={[{ type: "url", message: "Please enter a valid URL" }]}
+                rules={[{ type: "url" }]}
               >
                 <Input placeholder="Enter company website" />
               </Form.Item>
-              <Form.Item
-                name="email"
-                label="Email"
-                rules={[
-                  { type: "email", message: "Please enter a valid email!" },
-                ]}
-              >
+
+              <Form.Item name="email" label="Email" rules={[{ type: "email" }]}>
                 <Input placeholder="Enter company email" />
               </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="Company Logo">
-                {logoPreview ? (
-                  <div style={{ marginBottom: 16 }}>
-                    <Image
-                      src={logoPreview}
-                      alt="Company Logo"
-                      style={{ maxWidth: 100, maxHeight: 100, marginBottom: 8 }}
-                    />
-                    <Button
-                      icon={<DeleteOutlined />}
-                      onClick={handleRemoveLogo}
-                      size="small"
-                      style={{ marginLeft: 8 }}
-                      disabled={isUploading}
-                    >
-                      Remove Logo
-                    </Button>
-                  </div>
-                ) : null}
-                <Upload {...uploadProps} disabled={isUploading}>
-                  <Button icon={<UploadOutlined />} disabled={isUploading}>
-                    {isUploading ? "Uploading..." : "Upload Logo"}
-                  </Button>
+
+              {/* ✅ Logo Upload */}
+              <Form.Item name="logo" label="Company Logo">
+                <Upload
+                  beforeUpload={() => false} // prevent auto upload
+                  fileList={fileList}
+                  onChange={({ fileList }) => setFileList(fileList)}
+                  maxCount={1}
+                  accept="image/*"
+                  listType="picture"
+                >
+                  <Button icon={<UploadOutlined />}>Click to Upload</Button>
                 </Upload>
-                {isUploading && (
-                  <Progress
-                    percent={uploadProgress}
-                    style={{ marginTop: 8 }}
-                    status={uploadProgress === 100 ? "success" : "active"}
-                  />
+
+                {viewMode === "edit" && selectedCompany?.logo && (
+                  <div style={{ marginBottom: 16 }}>
+                    <img
+                      src={`${fileUrl}${selectedCompany.logo}`}
+                      alt="Company Logo"
+                      style={{
+                        maxWidth: 200,
+                        maxHeight: 200,
+                        objectFit: "contain",
+                      }}
+                    />
+                  </div>
                 )}
               </Form.Item>
-              <Form.Item
-                name="mobileNo"
-                label="Mobile Number"
-                rules={[
-                  {
-                    pattern: /^[0-9+]+$/,
-                    message: "Please enter a valid phone number!",
-                  },
-                ]}
-              >
+            </Col>
+
+            <Col span={12}>
+              <Form.Item name="mobileNo" label="Mobile Number">
                 <Input placeholder="Enter mobile number" />
               </Form.Item>
-              <Form.Item
-                name="officePhone"
-                label="Office Phone"
-                rules={[
-                  {
-                    pattern: /^[0-9+]+$/,
-                    message: "Please enter a valid phone number!",
-                  },
-                ]}
-              >
+
+              <Form.Item name="officePhone" label="Office Phone">
                 <Input placeholder="Enter office phone" />
               </Form.Item>
+
               <Form.Item
                 name="tinNo"
                 label="TIN Number"
@@ -532,6 +331,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
               >
                 <Input placeholder="Enter TIN number" />
               </Form.Item>
+
               <Form.Item
                 name="businessGroupId"
                 label="Business Group"
@@ -559,34 +359,19 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
                     }}
                     value={selectedBusinessGroupLabel}
                     placeholder="Select Business Group"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
-                    }
-                    disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No business groups found"
-                    }
                   />
                 </Spin>
               </Form.Item>
+
               <Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
-                  disabled={isUploading}
                 >
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
-                <Button
-                  htmlType="button"
-                  onClick={handleReset}
-                  disabled={isUploading}
-                >
+                <Button htmlType="button" onClick={handleReset}>
                   Reset
                 </Button>
               </Form.Item>
@@ -599,6 +384,7 @@ const CreateCompany: React.FC<CreateCompanyProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({});
+
 const mapActionsToProps = {
   createCompany: actionCreators.createCompany,
   updateCompany: actionCreators.updateCompany,

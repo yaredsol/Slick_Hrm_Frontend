@@ -18,12 +18,13 @@ const normalizeCompany = (data: any): COMPANY => ({
   name: data.name,
   address: data.address,
   website: data.website,
-  email:data.email,
-  mobileNo:data.mobileNo,
-  officePhone:data.officePhone,
-  tinNo:data.tinNo,
-  businessGroupId:data.businessGroupId,
-  businessGroupName:data.businessGroupName,
+  email: data.email,
+  mobileNo: data.mobileNo,
+  officePhone: data.officePhone,
+  tinNo: data.tinNo,
+  businessGroupId: data.businessGroupId,
+  businessGroupName: data.businessGroupName,
+  logo: data.logo, // always URL string from API
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
@@ -32,7 +33,7 @@ export const companyReducer = (
   action: ACTION_COMPANY
 ): COMPANY_STATE => {
   switch (action.type) {
-    case COMPANY_ACTION_TYPES.FETCH_ALL_COMPANY:
+    case COMPANY_ACTION_TYPES.FETCH_ALL_COMPANY: {
       const all = action.payload.map(normalizeCompany);
       return {
         ...state,
@@ -43,16 +44,12 @@ export const companyReducer = (
         lastUpdated: Date.now(),
         totalCount: all.length,
       };
+    }
 
     case COMPANY_ACTION_TYPES.FETCH_TRASH_COMPANY_COUNT:
-      return {
-        ...state,
-        trashCount: action.payload,
-        loading: false,
-        error: null,
-      };
+      return { ...state, trashCount: action.payload, loading: false, error: null };
 
-    case COMPANY_ACTION_TYPES.FETCH_TRASH_COMPANY:
+    case COMPANY_ACTION_TYPES.FETCH_TRASH_COMPANY: {
       const trash = action.payload.map(normalizeCompany);
       return {
         ...state,
@@ -62,8 +59,9 @@ export const companyReducer = (
         error: null,
         lastUpdated: Date.now(),
       };
+    }
 
-    case COMPANY_ACTION_TYPES.FETCH_COMPANY:
+    case COMPANY_ACTION_TYPES.FETCH_COMPANY: {
       const fetched = action.payload.map(normalizeCompany);
       return {
         ...state,
@@ -75,15 +73,13 @@ export const companyReducer = (
         error: null,
         lastUpdated: Date.now(),
       };
+    }
 
-    case COMPANY_ACTION_TYPES.FETCH_BY_ID_COMPANY:
+    case COMPANY_ACTION_TYPES.FETCH_BY_ID_COMPANY: {
       const single = normalizeCompany(action.payload);
       return {
         ...state,
-        entities: {
-          ...state.entities,
-          [single.id]: single,
-        },
+        entities: { ...state.entities, [single.id]: single },
         activeIds: state.activeIds.includes(single.id)
           ? state.activeIds
           : [...state.activeIds, single.id],
@@ -91,36 +87,35 @@ export const companyReducer = (
         error: null,
         lastUpdated: Date.now(),
       };
+    }
 
-    case COMPANY_ACTION_TYPES.CREATE_COMPANY:
+    case COMPANY_ACTION_TYPES.CREATE_COMPANY: {
       const newCompany = normalizeCompany(action.payload);
       return {
         ...state,
-        entities: {
-          ...state.entities,
-          [newCompany.id]: newCompany,
-        },
+        entities: { ...state.entities, [newCompany.id]: newCompany },
         activeIds: [...state.activeIds, newCompany.id],
         totalCount: state.totalCount + 1,
         loading: false,
         error: null,
       };
+    }
 
-    case COMPANY_ACTION_TYPES.UPDATE_COMPANY:
+    case COMPANY_ACTION_TYPES.UPDATE_COMPANY: {
       const { id, updatedData } = action.payload;
+      const updatedCompany = {
+        ...state.entities[id],
+        ...updatedData,
+        logo: updatedData.logo, // ensure logo is URL string
+      };
       return {
         ...state,
-        entities: {
-          ...state.entities,
-          [id]: {
-            ...state.entities[id],
-            ...updatedData,
-          },
-        },
+        entities: { ...state.entities, [id]: updatedCompany },
         loading: false,
         error: null,
         lastUpdated: Date.now(),
       };
+    }
 
     case COMPANY_ACTION_TYPES.DELETE_COMPANY:
     case COMPANY_ACTION_TYPES.SINGLE_HARD_DELETE_COMPANY:
@@ -135,7 +130,7 @@ export const companyReducer = (
         error: null,
       };
 
-    case COMPANY_ACTION_TYPES.MULTIHARD_DELETE_COMPANY:
+    case COMPANY_ACTION_TYPES.MULTIHARD_DELETE_COMPANY: {
       const idsToDelete = action.payload;
       return {
         ...state,
@@ -147,14 +142,12 @@ export const companyReducer = (
         loading: false,
         error: null,
       };
+    }
 
-    case COMPANY_ACTION_TYPES.MULTISOFT_DELETE_COMPANY:
+    case COMPANY_ACTION_TYPES.MULTISOFT_DELETE_COMPANY: {
       const softDeleted = action.payload;
       const newTrash = softDeleted.reduce(
-        (acc, id) => ({
-          ...acc,
-          [id]: state.entities[id],
-        }),
+        (acc, id) => ({ ...acc, [id]: state.entities[id] }),
         {}
       );
       return {
@@ -168,14 +161,12 @@ export const companyReducer = (
         loading: false,
         error: null,
       };
+    }
 
-    case COMPANY_ACTION_TYPES.MULTI_RECOVER_COMPANY:
+    case COMPANY_ACTION_TYPES.MULTI_RECOVER_COMPANY: {
       const recoveredIds = action.payload;
       const recovered = recoveredIds.reduce(
-        (acc, id) => ({
-          ...acc,
-          [id]: state.trash[id],
-        }),
+        (acc, id) => ({ ...acc, [id]: state.trash[id] }),
         {}
       );
       return {
@@ -189,16 +180,14 @@ export const companyReducer = (
         loading: false,
         error: null,
       };
+    }
 
-    case COMPANY_ACTION_TYPES.SINGLE_RECOVER_COMPANY:
+    case COMPANY_ACTION_TYPES.SINGLE_RECOVER_COMPANY: {
       const recoverId = action.payload;
       const recoverCompany = state.trash[recoverId];
       return {
         ...state,
-        entities: {
-          ...state.entities,
-          [recoverId]: recoverCompany,
-        },
+        entities: { ...state.entities, [recoverId]: recoverCompany },
         activeIds: [...state.activeIds, recoverId],
         trashIds: state.trashIds.filter((id) => id !== recoverId),
         trash: Object.fromEntries(
@@ -207,19 +196,13 @@ export const companyReducer = (
         loading: false,
         error: null,
       };
+    }
 
     case COMPANY_ACTION_TYPES.SET_LOADING:
-      return {
-        ...state,
-        loading: action.payload,
-      };
+      return { ...state, loading: action.payload };
 
     case COMPANY_ACTION_TYPES.SET_ERROR:
-      return {
-        ...state,
-        error: action.payload,
-        loading: false,
-      };
+      return { ...state, error: action.payload, loading: false };
 
     default:
       return state;
