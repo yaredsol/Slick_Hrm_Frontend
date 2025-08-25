@@ -796,7 +796,7 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-employee", {
+    axiosInstance.get(url + "/get-trash-user", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),

@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/employeeAction";
-import { Card, Table, Button, Input, Space, notification, Modal, Typography } from "antd";
+import {
+  Card,
+  Table,
+  Button,
+  Input,
+  Space,
+  notification,
+  Modal,
+  Typography,
+} from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import dayjs from "dayjs";
@@ -54,7 +63,10 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchEmployeeTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchEmployeeTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
@@ -170,7 +182,8 @@ const EmployeeRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this employee? This action cannot be undone.",
+      subTitle:
+        "Are you sure you want to permanently delete this employee? This action cannot be undone.",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteEmployee(
@@ -259,14 +272,16 @@ const EmployeeRecovery: React.FC<Props> = ({
         <Text>{`${record.firstName} ${record.lastName}`}</Text>
       ),
       sorter: (a: Employee, b: Employee) =>
-        `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`),
+        `${a.firstName} ${a.lastName}`.localeCompare(
+          `${b.firstName} ${b.lastName}`
+        ),
     },
     {
       title: "Username",
-      dataIndex: "username",
-      key: "username",
+      dataIndex: "userName",
+      key: "userName",
       sorter: (a: Employee, b: Employee) =>
-        (a.username || "").localeCompare(b.username || ""),
+        (a.userName || "").localeCompare(b.userName || ""),
     },
     {
       title: "Position",
@@ -284,11 +299,11 @@ const EmployeeRecovery: React.FC<Props> = ({
     },
     {
       title: "Date of Birth",
-      dataIndex: "dateOfBirth",
-      key: "dateOfBirth",
+      dataIndex: "dateofBirth",
+      key: "dateofBirth",
       render: (date: string) => formatDate(date),
       sorter: (a: Employee, b: Employee) =>
-        dayjs(a.dateOfBirth).unix() - dayjs(b.dateOfBirth).unix(),
+        dayjs(a.dateofBirth).unix() - dayjs(b.dateofBirth).unix(),
     },
     {
       title: "Remaining Time",

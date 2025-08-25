@@ -606,7 +606,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="employmentIdNumber"
+                name="employementIdNumber"
                 label="Employment ID"
                 rules={[
                   { required: true, message: "Please input employment ID!" },
