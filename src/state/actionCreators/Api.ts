@@ -601,9 +601,12 @@ export const carperformaApi = (url: string = appUrl + "CarPerforma") => ({
   
   create: (data: CARPERFORMA) => axiosInstance.post(url + "/add", data),
   
-  update: (id: string, data: Partial<CARPERFORMA>) => 
-    axiosInstance.put(`${url}/update`, data),
-  
+  // update: (id: string, data: Partial<CARPERFORMA>) => 
+  //   axiosInstance.put(`${url}/update`, data),
+   update: (id: string, data: Partial<CARPERFORMA>) =>
+    axiosInstance.put(`${url}/update`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   
   fetchCarPerforma: () => axiosInstance.get(`${url}/get-name`),

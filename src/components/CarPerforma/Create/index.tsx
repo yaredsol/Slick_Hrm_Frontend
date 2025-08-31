@@ -33,7 +33,7 @@ interface CarPerformaFormValues {
   id: string;
   performaType: "customer" | "company";
   customerId?: string;
-  toCompanyId?: string;
+  toCompanyIdId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -265,8 +265,8 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
         ...values,
         id: "",
         customerId: performaType === "customer" ? values.customerId : undefined,
-        toCompanyId:
-          performaType === "company" ? values.toCompanyId : undefined,
+        toCompanyIdId:
+          performaType === "company" ? values.toCompanyIdId : undefined,
         companyAccountIds: values.companyAccountIds?.length
           ? values.companyAccountIds
           : undefined,
@@ -352,11 +352,11 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
           )}
 
           {performaType === "company" && (
-            <Form.Item name="toCompanyId" label="Company">
+            <Form.Item name="toCompanyIdId" label="Company">
               <Select
                 value={selectedCompanyId}
                 onChange={(value) => {
-                  form.setFieldsValue({ toCompanyId: value });
+                  form.setFieldsValue({ toCompanyIdId: value });
                   setSelectedCompanyId(value);
                 }}
               >

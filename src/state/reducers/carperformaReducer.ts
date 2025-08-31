@@ -18,7 +18,7 @@ const normalizeCarPerforma = (data: any): CARPERFORMA => ({
   customerId: data.customerId,
   invoiceNumber: data.invoiceNumber,
   onBehalfcompanyId: data.onBehalfcompanyId,
-  toCompanyId: data.toCompanyId,
+  toCompanyIdId: data.toCompanyIdId,
   customerName: data.customerName,
   companyName: data.companyName,
   status: data.status,
@@ -35,6 +35,8 @@ const normalizeCarPerforma = (data: any): CARPERFORMA => ({
   specialInstructionIds: data.specialInstructionIds || [],
   termAndConditionIds: data.termAndConditionIds || [],
   carItems: data.carItems || [],
+  rejectionReason: data.rejectionReason,
+  approvalDocument: data.approvalDocument,
 });
 
 export const carPerformaReducer = (

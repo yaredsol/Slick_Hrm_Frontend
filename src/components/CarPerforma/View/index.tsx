@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -23,12 +24,16 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  CheckCircleOutlined,
+  BookOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarPerforma from "../Create";
 import Recovery from "../Recovery";
 import Update from "../Edit";
-import DetailRole from "../Detail";
+import ClientApprovalCarPerforma from "../approval";
+import DetailCarPerforma from "../Detail";
+import CarPerformaSpecUpdate from "../attach";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
@@ -49,7 +54,7 @@ interface CarPerforma {
   customerName?: string;
   companyName?: string;
   customerId?: string;
-  toCompanyId?: string;
+  toCompanyIdId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -57,7 +62,11 @@ interface CarPerforma {
   specialInstructionIds?: string[];
   termAndConditionIds?: string[];
   carItems: CarItem[];
+  status?: string;
   daysUntilHardDelete: number;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
+  checkedStatus?: boolean;
 }
 interface NotifyState {
   isOpen: boolean;
@@ -110,7 +119,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover"
+    "list" | "new" | "edit" | "detail" | "recover" | "clientapproval" | "attach"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedCarPerforma, setSelectedCarPerforma] =
@@ -409,6 +418,51 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               setViewMode("detail");
             }}
           />
+          {record.status === "true" ? (
+            <Tag
+              color="#87d068"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            >
+              Client Accepted
+            </Tag>
+          ) : record.status === "false" ? (
+            <Tag
+              color="#f50"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            >
+              Client Rejected
+            </Tag>
+          ) : (
+            <Button
+              type="text"
+              icon={<CheckCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            />
+          )}
+
+          <Button
+            type="text"
+            icon={<BookOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCarPerforma(record);
+              setViewMode("attach");
+            }}
+          />
           <Button
             type="text"
             danger
@@ -594,11 +648,24 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           />
         )}
         {viewMode === "detail" && selectedCarPerforma && (
-          <DetailRole
+          <DetailCarPerforma
             closeDetail={() => setViewMode("list")}
             selectedCarperforma={selectedCarPerforma}
           />
         )}
+        {viewMode === "attach" && selectedCarPerforma && (
+          <CarPerformaSpecUpdate
+            closeAttach={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
+          />
+        )}
+        {viewMode === "clientapproval" && selectedCarPerforma && (
+          <ClientApprovalCarPerforma
+            closeApproval={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
+          />
+        )}
+
         {viewMode === "recover" && (
           <Recovery
             closeedit={() => setViewMode("list")}

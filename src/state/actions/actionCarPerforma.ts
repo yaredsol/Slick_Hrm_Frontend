@@ -11,7 +11,7 @@ export interface CARPERFORMA {
   id: string;
   customerId?: string;
   onBehalfcompanyId: string;
-  toCompanyId?: string;
+  toCompanyIdId?: string;
   invoiceNumber?: string;
   customerName?: string,
   companyName?: string,
@@ -29,6 +29,8 @@ export interface CARPERFORMA {
   specialInstructionIds?: string[];
   termAndConditionIds?: string[];
   carItems: CarItem[];
+  rejectionReason?: string;
+  approvalDocument?: File | string;
 }
 
 export interface CARPERFORMA_STATE {
