@@ -34,7 +34,7 @@ interface CarPerformaFormValues {
   performaType: "customer" | "company";
   customerId?: string;
   invoiceNumber?: string;
-  toCompanyId?: string;
+  toCompanyIdId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -143,7 +143,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
   const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
   const [performaType, setPerformaType] = useState<"customer" | "company">(
     // Determine initial performaType based on data
-    selectedCarperforma.toCompanyId
+    selectedCarperforma.toCompanyIdId
       ? "company"
       : selectedCarperforma.customerId
       ? "customer"
@@ -163,14 +163,14 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       const initialValues = {
         ...selectedCarperforma,
 
-        performaType: selectedCarperforma.toCompanyId
+        performaType: selectedCarperforma.toCompanyIdId
           ? "company"
           : selectedCarperforma.customerId
           ? "customer"
           : selectedCarperforma.performaType,
         customerId: selectedCarperforma.customerId,
         invoiceNumber: selectedCarperforma.invoiceNumber,
-        toCompanyId: selectedCarperforma.toCompanyId,
+        toCompanyIdId: selectedCarperforma.toCompanyIdId,
         onBehalfcompanyId: selectedCarperforma.onBehalfcompanyId,
         companyAccountIds: selectedCarperforma.companyAccountIds || [],
         cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds || [],
@@ -297,8 +297,8 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
         id: selectedCarperforma.id,
         invoiceNumber: selectedCarperforma.invoiceNumber,
         customerId: performaType === "customer" ? values.customerId : undefined,
-        toCompanyId:
-          performaType === "company" ? values.toCompanyId : undefined,
+        toCompanyIdId:
+          performaType === "company" ? values.toCompanyIdId : undefined,
         companyAccountIds: values.companyAccountIds?.length
           ? values.companyAccountIds
           : undefined,
@@ -384,11 +384,11 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
             </Form.Item>
           )}
           {performaType === "company" && (
-            <Form.Item name="toCompanyId" label="Company">
+            <Form.Item name="toCompanyIdId" label="Company">
               <Select
                 value={selectedCompanyId}
                 onChange={(value) => {
-                  form.setFieldsValue({ toCompanyId: value });
+                  form.setFieldsValue({ toCompanyIdId: value });
                   setSelectedCompanyId(value);
                 }}
               >
