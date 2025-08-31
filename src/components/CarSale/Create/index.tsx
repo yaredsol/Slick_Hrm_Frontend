@@ -24,6 +24,7 @@ interface CarsaleFormValues {
   carId: string;
   carName:string;
   unitPrice: number;
+  motorNumber: string; 
   modelNumber: string;
   chancyNumber: string;
 }
@@ -54,6 +55,7 @@ const initialFieldValues: CarsaleFormValues = {
   carId: "",
   carName:"",
   unitPrice: 0,
+  motorNumber: "",
   modelNumber: "",
   chancyNumber: "",
 };
@@ -129,6 +131,7 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
         carId: selectedCarsale.carId ?? "",
         carName:selectedCarsale.carName ?? "",
         unitPrice: selectedCarsale.unitPrice ?? 0,
+        motorNumber: selectedCarsale.motorNumber ?? "",
         modelNumber: selectedCarsale.modelNumber ?? "",
         chancyNumber: selectedCarsale.chancyNumber ?? "",
       };
@@ -165,6 +168,7 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
         carId: values.carId,
         carName:values.carName,
         unitPrice: values.unitPrice,
+        motorNumber: values.motorNumber,
         modelNumber: values.modelNumber,
         chancyNumber: values.chancyNumber,
       };
@@ -311,6 +315,16 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
                   parser={value => parseFloat(value?.replace(/\$\s?|(,*)/g, '') || '0') as unknown as 0}
                    />
                 </Form.Item>
+                <Form.Item
+                  name="motorNumber"
+                  label="Motor Number"
+                  rules={[
+                    { required: true, message: "Please input motor number!" },
+                  ]}
+                >
+                  <Input placeholder="Enter motor number" />
+                </Form.Item>
+
             </Col>
 
             <Col span={12}>

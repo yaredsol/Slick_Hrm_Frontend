@@ -10,9 +10,11 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 interface CarSale {
   id: string;
   carId: string;
+  carName: string;
   unitPrice: number;
   modelNumber: string;
   chancyNumber: string;
+  motorNumber: string;
   [key: string]: any;
 }
 
@@ -161,244 +163,258 @@ const Recovery: React.FC<Props> = ({
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteCarsale(
-      id,
-      () => {
-        setRecoveryLoading(null);
-        showNotification("success", "Car sale permanently deleted!");
-        refreshData();
-        onSuccess();
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          id,
+          () => {
+            setRecoveryLoading(null);
+            showNotification("success", "Car sale permanently deleted!");
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setRecoveryLoading(null);
+            showNotification("error", error || "Failed to delete car sale");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
       },
-      (error) => {
-        setRecoveryLoading(null);
-        showNotification("error", error || "Failed to delete car sale");
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-      }
-    );
-  },
-});
-};
+    });
+  };
 
-const handleMultiRecovery = () => {
-  if (selectedRowKeys.length === 0) {
-    showNotification("error", "No car sales selected");
-    return;
-  }
-  setConfirmDialog({
-    isOpen: true,
-    title: "Confirm Recovery",
-    subTitle: `Recover ${selectedRowKeys.length} car sales?`,
-    onConfirm: () => {
-      setIsLoading(true);
-      multiRecoverCarsales(
-        selectedRowKeys,
-        () => {
-          setIsLoading(false);
-          showNotification("success", "Car sales recovered successfully!");
-          setSelectedRowKeys([]);
-          refreshData();
-          onSuccess();
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        },
-        (error) => {
-          setIsLoading(false);
-          showNotification("error", error || "Failed to recover car sales");
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        }
-      );
+  const handleMultiRecovery = () => {
+    if (selectedRowKeys.length === 0) {
+      showNotification("error", "No car sales selected");
+      return;
+    }
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Recovery",
+      subTitle: `Recover ${selectedRowKeys.length} car sales?`,
+      onConfirm: () => {
+        setIsLoading(true);
+        multiRecoverCarsales(
+          selectedRowKeys,
+          () => {
+            setIsLoading(false);
+            showNotification("success", "Car sales recovered successfully!");
+            setSelectedRowKeys([]);
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setIsLoading(false);
+            showNotification("error", error || "Failed to recover car sales");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Hard Delete",
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} car sales?`,
+      onConfirm: () => {
+        setIsLoading(true);
+        multiHardDeleteCarsales(
+          selectedRowKeys,
+          () => {
+            setIsLoading(false);
+            showNotification("success", "Car sales deleted successfully!");
+            setSelectedRowKeys([]);
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setIsLoading(false);
+            showNotification("error", error || "Failed to delete car sales");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
+      },
+    });
+  };
+
+  // Format price with dollar sign and commas
+  const formatPrice = (price: number) => {
+    return `$ ${price.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+  };
+
+  const columns = [
+    {
+      title: "Car ID",
+      dataIndex: "carId",
+      key: "carId",
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.carId || "").localeCompare(b.carId || ""),
     },
-  });
-};
-
-const handleBulkDelete = () => {
-  setConfirmDialog({
-    isOpen: true,
-    title: "Confirm Hard Delete",
-    subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} car sales?`,
-    onConfirm: () => {
-      setIsLoading(true);
-      multiHardDeleteCarsales(
-        selectedRowKeys,
-        () => {
-          setIsLoading(false);
-          showNotification("success", "Car sales deleted successfully!");
-          setSelectedRowKeys([]);
-          refreshData();
-          onSuccess();
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        },
-        (error) => {
-          setIsLoading(false);
-          showNotification("error", error || "Failed to delete car sales");
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        }
-      );
+    {
+      title: "Car Name",
+      dataIndex: "carName",
+      key: "carName",
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.carName || "").localeCompare(b.carName || ""),
     },
-  });
-};
-
-// Format price with dollar sign and commas
-const formatPrice = (price: number) => {
-  return `$ ${price.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}`;
-};
-
-const columns = [
-  {
-    title: "Car ID",
-    dataIndex: "carId",
-    key: "carId",
-    sorter: (a: CarSale, b: CarSale) =>
-      (a.carId || "").localeCompare(b.carId || ""),
-  },
-  {
-    title: "Model Number",
-    dataIndex: "modelNumber",
-    key: "modelNumber",
-    sorter: (a: CarSale, b: CarSale) =>
-      (a.modelNumber || "").localeCompare(b.modelNumber || ""),
-  },
-  {
-    title: "Unit Price",
-    dataIndex: "unitPrice",
-    key: "unitPrice",
-    render: (price: number) => formatPrice(price),
-    sorter: (a: CarSale, b: CarSale) =>
-      (a.unitPrice || 0) - (b.unitPrice || 0),
-  },
-  {
-    title: "Chancy Number",
-    dataIndex: "chancyNumber",
-    key: "chancyNumber",
-    sorter: (a: CarSale, b: CarSale) =>
-      (a.chancyNumber || "").localeCompare(b.chancyNumber || ""),
-  },
-  {
-    title: "Action",
-    key: "action",
-    fixed: "right" as const,
-    width: 220,
-    render: (_: any, record: CarSale) => (
-      <Space size="middle">
-        <Button
-          type="primary"
-          onClick={() => handleSingleRecovery(record.id)}
-          loading={recoveryLoading === record.id}
-        >
-          Recover
-        </Button>
-        <Button
-          danger
-          onClick={() => handleSingleHardDelete(record.id)}
-          loading={recoveryLoading === record.id + "-delete"}
-        >
-          Delete
-        </Button>
-      </Space>
-    ),
-  },
-];
-
-const rowSelection = {
-  selectedRowKeys,
-  onChange: (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys as string[]);
-  },
-  getCheckboxProps: (record: CarSale) => ({
-    disabled: !record.id,
-    id: record.id,
-  }),
-};
-
-return (
-  <div className="appcontainer">
-    {contextHolder}
-
-    <Modal
-      title={confirmDialog.title}
-      open={confirmDialog.isOpen}
-      onOk={confirmDialog.onConfirm}
-      onCancel={() =>
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
-      }
-      okText="Confirm"
-      okType="danger"
-      cancelText="Cancel"
-    >
-      <p>{confirmDialog.subTitle}</p>
-    </Modal>
-
-    <Card
-      title="Car Sale Trash"
-      extra={
-        <a onClick={closeedit}>
-          <CloseCircleOutlined />
-        </a>
-      }
-      style={{ minHeight: "80vh" }}
-    >
-      {selectedRowKeys.length > 0 && (
-        <Space style={{ marginBottom: 16 }}>
+    {
+      title: "Model Number",
+      dataIndex: "modelNumber",
+      key: "modelNumber",
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.modelNumber || "").localeCompare(b.modelNumber || ""),
+    },
+    {
+      title: "Motor Number",
+      dataIndex: "motorNumber",
+      key: "motorNumber",
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.motorNumber || "").localeCompare(b.motorNumber || ""),
+    },
+    {
+      title: "Unit Price",
+      dataIndex: "unitPrice",
+      key: "unitPrice",
+      render: (price: number) => formatPrice(price),
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.unitPrice || 0) - (b.unitPrice || 0),
+    },
+    {
+      title: "Chancy Number",
+      dataIndex: "chancyNumber",
+      key: "chancyNumber",
+      sorter: (a: CarSale, b: CarSale) =>
+        (a.chancyNumber || "").localeCompare(b.chancyNumber || ""),
+    },
+    {
+      title: "Action",
+      key: "action",
+      fixed: "right" as const,
+      width: 220,
+      render: (_: any, record: CarSale) => (
+        <Space size="middle">
           <Button
             type="primary"
-            danger
-            onClick={handleBulkDelete}
-            loading={isLoading}
+            onClick={() => handleSingleRecovery(record.id)}
+            loading={recoveryLoading === record.id}
           >
-            Hard Delete ({selectedRowKeys.length})
+            Recover
           </Button>
           <Button
-            type="primary"
-            onClick={handleMultiRecovery}
-            loading={isLoading}
+            danger
+            onClick={() => handleSingleHardDelete(record.id)}
+            loading={recoveryLoading === record.id + "-delete"}
           >
-            Recover Selected ({selectedRowKeys.length})
+            Delete
           </Button>
         </Space>
-      )}
+      ),
+    },
+  ];
 
-      <div style={{ marginBottom: 16 }}>
-        <Input
-          placeholder="Search car sales"
-          suffix={<SearchOutlined />}
-          onChange={(e) => onSearch(e.target.value)}
-          style={{ width: 200 }}
-          allowClear
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys as string[]);
+    },
+    getCheckboxProps: (record: CarSale) => ({
+      disabled: !record.id,
+      id: record.id,
+    }),
+  };
+
+  return (
+    <div className="appcontainer">
+      {contextHolder}
+
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Confirm"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
+      <Card
+        title="Car Sale Trash"
+        extra={
+          <a onClick={closeedit}>
+            <CloseCircleOutlined />
+          </a>
+        }
+        style={{ minHeight: "80vh" }}
+      >
+        {selectedRowKeys.length > 0 && (
+          <Space style={{ marginBottom: 16 }}>
+            <Button
+              type="primary"
+              danger
+              onClick={handleBulkDelete}
+              loading={isLoading}
+            >
+              Hard Delete ({selectedRowKeys.length})
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleMultiRecovery}
+              loading={isLoading}
+            >
+              Recover Selected ({selectedRowKeys.length})
+            </Button>
+          </Space>
+        )}
+
+        <div style={{ marginBottom: 16 }}>
+          <Input
+            placeholder="Search car sales"
+            suffix={<SearchOutlined />}
+            onChange={(e) => onSearch(e.target.value)}
+            style={{ width: 200 }}
+            allowClear
+          />
+        </div>
+
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={carsaletrashstate}
+          rowSelection={rowSelection}
+          scroll={{ x: true }}
+          pagination={{
+            current: pageNumber,
+            pageSize: pageSize,
+            total: total,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50"],
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} Trashed car sales`,
+            onChange: (page, pageSize) => {
+              setPageNumber(page);
+              setPageSize(pageSize);
+              setRequest((prev) => ({
+                ...prev,
+                pageNumber: page,
+                pageSize,
+              }));
+            },
+          }}
+          locale={{ emptyText: "No car sales on Trash found" }}
         />
-      </div>
-
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={carsaletrashstate}
-        rowSelection={rowSelection}
-        scroll={{ x: true }}
-        pagination={{
-          current: pageNumber,
-          pageSize: pageSize,
-          total: total,
-          showSizeChanger: true,
-          pageSizeOptions: ["10", "20", "50"],
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} Trashed car sales`,
-          onChange: (page, pageSize) => {
-            setPageNumber(page);
-            setPageSize(pageSize);
-            setRequest((prev) => ({
-              ...prev,
-              pageNumber: page,
-              pageSize,
-            }));
-          },
-        }}
-        locale={{ emptyText: "No car sales on Trash found" }}
-      />
-    </Card>
-  </div>
-);
+      </Card>
+    </div>
+  );
 };
 
 const mapStateToProps = (state: any): StateProps => ({

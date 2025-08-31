@@ -119,8 +119,10 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     .filter((carsale) => {
       if (!searchQuery) return true;
       return (
-        carsale.carId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        // carsale.carId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        carsale.carName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         carsale.modelNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        carsale.motorNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
         carsale.chancyNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
         carsale.unitPrice.toString().includes(searchQuery)
       );
@@ -167,10 +169,12 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Sales List", 14, 15);
-    const headers = [["Car ID", "Model Number", "Unit Price", "Chancy Number"]];
+    const headers = [["Car ID", "Car Name", "Model Number", "Motor Number", "Unit Price", "Chancy Number"]];
     const data = dataSource.map((item) => [
-      item.carId,
+      // item.carId,
+      item.carName || "N/A",
       item.modelNumber,
+      item.motorNumber,
       formatPrice(item.unitPrice),
       item.chancyNumber
     ]);
@@ -194,6 +198,8 @@ const CarSaleView: React.FC<CarSaleProps> = ({
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
         3: { cellWidth: "auto" },
+        4: { cellWidth: "auto" },
+        5: { cellWidth: "auto" },
       },
     });
     doc.save("car-sales-list.pdf");
@@ -218,8 +224,10 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.carId,
+      // item.carId,
+      item.carName || "N/A",
       item.modelNumber,
+      item.motorNumber,
       formatPrice(item.unitPrice),
       item.chancyNumber
     ]);
@@ -235,7 +243,9 @@ const CarSaleView: React.FC<CarSaleProps> = ({
           <thead>
             <tr>
               <th>Car ID</th>
+              <th>Car Name</th>
               <th>Model Number</th>
+              <th>Motor Number</th>
               <th>Unit Price</th>
               <th>Chancy Number</th>
             </tr>
@@ -249,6 +259,8 @@ const CarSaleView: React.FC<CarSaleProps> = ({
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
                 <td>${row[3]}</td>
+                <td>${row[4]}</td>
+                <td>${row[5]}</td>
               </tr>
             `
               )
@@ -281,15 +293,19 @@ const CarSaleView: React.FC<CarSaleProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    carId: item.carId,
+    // carId: item.carId,
+    carName: item.carName || "N/A",
     modelNumber: item.modelNumber,
+    motorNumber: item.motorNumber,
     unitPrice: formatPrice(item.unitPrice),
     chancyNumber: item.chancyNumber,
   }));
 
   const csvHeaders = [
-    { label: "Car ID", key: "carId" },
+    // { label: "Car ID", key: "carId" },
+    { label: "Car Name", key: "carName" },
     { label: "Model Number", key: "modelNumber" },
+    { label: "Motor Number", key: "motorNumber" },
     { label: "Unit Price", key: "unitPrice" },
     { label: "Chancy Number", key: "chancyNumber" },
   ];
@@ -365,12 +381,19 @@ const CarSaleView: React.FC<CarSaleProps> = ({
   };
 
   const columns = [
+    // {
+    //   title: "Car ID",
+    //   dataIndex: "carId",
+    //   key: "carId",
+    //   sorter: (a: CarSale, b: CarSale) =>
+    //     a.carId.localeCompare(b.carId),
+    // },
     {
-      title: "Car ID",
-      dataIndex: "carId",
-      key: "carId",
+      title: "Car Name",
+      dataIndex: "carName",
+      key: "carName",
       sorter: (a: CarSale, b: CarSale) =>
-        a.carId.localeCompare(b.carId),
+        (a.carName || "").localeCompare(b.carName || ""),
     },
     {
       title: "Model Number",
@@ -378,6 +401,13 @@ const CarSaleView: React.FC<CarSaleProps> = ({
       key: "modelNumber",
       sorter: (a: CarSale, b: CarSale) =>
         a.modelNumber.localeCompare(b.modelNumber),
+    },
+    {
+      title: "Motor Number",
+      dataIndex: "motorNumber",
+      key: "motorNumber",
+      sorter: (a: CarSale, b: CarSale) =>
+        a.motorNumber.localeCompare(b.motorNumber),
     },
     {
       title: "Unit Price",
@@ -536,10 +566,10 @@ const CarSaleView: React.FC<CarSaleProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by car ID, model number, or chancy number"
+              placeholder="Search by  car name, model number, motor number, or chancy number"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 300 }}
+              style={{ marginBottom: 16, width: 400 }}
               allowClear
             />
             <div ref={tableRef}>

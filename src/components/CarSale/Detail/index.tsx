@@ -48,9 +48,7 @@ const DetailCarsale: React.FC<DetailCarsaleProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
-          </Col>
 
-          <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Model Number
@@ -62,13 +60,39 @@ const DetailCarsale: React.FC<DetailCarsaleProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
+          </Col>
 
+          <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Chancy Number
               </label>
               <Input
                 value={selectedCarsale.chancyNumber}
+                readOnly
+                bordered
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Motor Number
+              </label>
+              <Input
+                value={selectedCarsale.motorNumber}
+                readOnly
+                bordered
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Car Name
+              </label>
+              <Input
+                value={selectedCarsale.carName || "N/A"}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}

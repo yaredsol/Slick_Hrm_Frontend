@@ -20,6 +20,7 @@ const normalizeCarsale = (data: any): CAR_SALE => ({
   carId: data.carId,
   carName:data.carName,
   unitPrice: data.unitPrice,
+  motorNumber:data.motorNumber,
   modelNumber: data.modelNumber,
   chancyNumber: data.chancyNumber,
 });
