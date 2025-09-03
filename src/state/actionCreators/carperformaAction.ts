@@ -122,6 +122,27 @@ export const createCarPerforma = (
     dispatch({ type: CARPERFORMA_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
+export const createCarPerformaItemDetail = (
+  data: CARPERFORMA,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_CARPERFORMA>) => {
+  try {
+    dispatch({ type: CARPERFORMA_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await carperformaApi().create(data);
+    dispatch({
+      type: CARPERFORMA_ACTION_TYPES.CREATE_CARPERFORMA,
+      payload: response.data,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: CARPERFORMA_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: CARPERFORMA_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
 export const updateCarPerforma = (
   id: string,

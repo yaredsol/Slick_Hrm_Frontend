@@ -26,6 +26,7 @@ import {
   RestOutlined,
   CheckCircleOutlined,
   BookOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarPerforma from "../Create";
@@ -34,6 +35,7 @@ import Update from "../Edit";
 import ClientApprovalCarPerforma from "../approval";
 import DetailCarPerforma from "../Detail";
 import CarPerformaSpecUpdate from "../attach";
+import DetailCarPerformaAttachment from "../attachement";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
@@ -45,8 +47,14 @@ interface CarItem {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+  details: CarDetail[];
 }
-
+interface CarDetail {
+  performaItemId: string;
+  motorNo: string;
+  modelNo: string;
+  chassisNo: string;
+}
 interface CarPerforma {
   id: string;
   performaType: "customer" | "company";
@@ -119,7 +127,14 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover" | "clientapproval" | "attach"
+    | "list"
+    | "new"
+    | "edit"
+    | "detail"
+    | "recover"
+    | "clientapproval"
+    | "attach"
+    | "print"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedCarPerforma, setSelectedCarPerforma] =
@@ -465,6 +480,15 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           />
           <Button
             type="text"
+            icon={<DownloadOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedCarPerforma(record);
+              setViewMode("print");
+            }}
+          />
+          <Button
+            type="text"
             danger
             icon={<DeleteOutlined />}
             onClick={(e) => {
@@ -655,7 +679,13 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         )}
         {viewMode === "attach" && selectedCarPerforma && (
           <CarPerformaSpecUpdate
-            closeAttach={() => setViewMode("list")}
+            closeDetailattch={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
+          />
+        )}
+        {viewMode === "print" && selectedCarPerforma && (
+          <DetailCarPerformaAttachment
+            closeDetailattch={() => setViewMode("list")}
             selectedCarperforma={selectedCarPerforma}
           />
         )}

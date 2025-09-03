@@ -1,12 +1,26 @@
 import React, { useEffect, useState } from "react";
-import { Card, Form, Button, Input, Col, Row, Upload, Select } from "antd";
-import { UploadOutlined, DownloadOutlined } from "@ant-design/icons";
+import {
+  Card,
+  Divider,
+  Form,
+  Button,
+  Spin,
+  Input,
+  Col,
+  Row,
+  Table,
+} from "antd";
 import { connect } from "react-redux";
+import * as actionCarCreators from "../../../state/actionCreators/carActions";
 import * as actionCarPerformaCreators from "../../../state/actionCreators/carperformaAction";
 import { useNavigate } from "react-router-dom";
-import { fileUrl } from "../../../AppURI"; // Import your fileUrl constant
 
-const { Option } = Select;
+// Interfaces
+interface CarItemDetailDto {
+  motorNo?: string;
+  modelNo: string;
+  chassisNo: string;
+}
 
 interface CarItem {
   carId: string;
@@ -14,228 +28,249 @@ interface CarItem {
   unitPrice: number;
   totalPrice: number;
   carName?: string;
+  details?: CarItemDetailDto[];
 }
 
-interface CARPERFORMA {
+interface CarPerformaDetail {
   id: string;
+  invoiceNumber: string;
+  carItems: CarItem[];
   customerId?: string;
-  onBehalfcompanyId: string;
   toCompanyIdId?: string;
-  invoiceNumber?: string;
-  customerName?: string;
-  companyName?: string;
-  status?: string;
-  authorizedStatus?: boolean;
-  approvedStatus?: boolean;
-  checkedStatus?: boolean;
-  authorizedBy?: string;
-  approvedBy?: string;
-  checkedBy?: string;
-  cancellationPolicyIds?: string[];
+  onBehalfcompanyId: string;
   companyAccountIds?: string[];
+  cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
   specialInstructionIds?: string[];
   termAndConditionIds?: string[];
-  carItems: CarItem[];
+  checkedStatus?: boolean;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
   rejectionReason?: string;
-  approvalDocument?: File | string; // Changed from File to string for file path
 }
 
-interface CarSepcUpdateProps {
-  selectedCarperforma: CARPERFORMA;
-  closeAttach: () => void;
+interface DetailCarPerformaProps {
+  selectedCarperforma: CarPerformaDetail;
+  closeDetailattch: () => void;
+  fetchAllCars: (
+    onSuccess: (data: any) => void,
+    onError: (err: any) => void
+  ) => void;
   updateCarPerforma: (
     id: string,
-    data: Partial<CARPERFORMA>,
+    data: Partial<CarPerformaDetail>,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
 }
 
-const CarPerformaSpecUpdate: React.FC<CarSepcUpdateProps> = ({
+const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
   selectedCarperforma,
+  closeDetailattch,
+  fetchAllCars,
   updateCarPerforma,
-  closeAttach,
 }) => {
   const [form] = Form.useForm();
-  const [showRejectionReason, setShowRejectionReason] = useState(false);
-  const [showAttachment, setShowAttachment] = useState(false);
-  const [fileList, setFileList] = useState<any[]>([]);
+  const [carIdMap, setCarIdMap] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  const isAlreadyApproved = selectedCarperforma.status === "true";
-  const isStatusNull = selectedCarperforma.status === null;
-
+  // fetch cars for carName mapping
   useEffect(() => {
-    form.resetFields();
-    setShowRejectionReason(false);
-    setShowAttachment(false);
-    setFileList([]);
-  }, [form]);
+    fetchAllCars((data) => {
+      const map: Record<string, string> = {};
+      data.forEach((c: any) => (map[c.id] = c.carName));
+      setCarIdMap(map);
+      setLoading(false);
+    }, console.error);
+  }, [fetchAllCars]);
 
-  const handleSelectChange = (value: string) => {
-    setShowRejectionReason(value === "false");
-    setShowAttachment(value === "true");
+  const handleAddDetail = (carIndex: number) => {
+    const items = [...form.getFieldValue("carItems")];
+    const car = items[carIndex];
+    if (!car.details) car.details = [];
+    if (car.details.length < car.quantity) {
+      car.details.push({ motorNo: "", modelNo: "", chassisNo: "" });
+    }
+    form.setFieldsValue({ carItems: items });
+  };
+
+  const handleRemoveDetail = (carIndex: number, detailIndex: number) => {
+    const items = [...form.getFieldValue("carItems")];
+    items[carIndex].details?.splice(detailIndex, 1);
+    form.setFieldsValue({ carItems: items });
   };
 
   const onFinish = async (values: any) => {
-    const id = selectedCarperforma.id;
-    if (!id) return;
-
     try {
-      const updateData: Partial<CARPERFORMA> = {
-        id: id,
-        checkedStatus: selectedCarperforma.checkedStatus,
-        authorizedStatus: selectedCarperforma.authorizedStatus,
-        approvedStatus: selectedCarperforma.approvedStatus,
-        rejectionReason:
-          values.rejectionReason || selectedCarperforma.rejectionReason,
-        status: values.status,
-        customerId: selectedCarperforma.customerId,
-        invoiceNumber: selectedCarperforma.invoiceNumber,
-        toCompanyIdId: selectedCarperforma.toCompanyIdId,
-        onBehalfcompanyId: selectedCarperforma.onBehalfcompanyId,
-        companyAccountIds: selectedCarperforma.companyAccountIds,
-        cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds,
-        paymentMethodIds: selectedCarperforma.paymentMethodIds,
-        specialInstructionIds: selectedCarperforma.specialInstructionIds,
-        termAndConditionIds: selectedCarperforma.termAndConditionIds,
-        carItems: selectedCarperforma.carItems,
-      };
-
-      // Include PDF if uploaded (only for status null case)
-      if (fileList.length > 0 && fileList[0].originFileObj) {
-        updateData.approvalDocument = fileList[0].originFileObj as File;
-      }
-
       await updateCarPerforma(
-        id,
-        updateData,
+        selectedCarperforma.id,
+        {
+          ...selectedCarperforma,
+          carItems: values.carItems,
+        },
         () => {
-          form.resetFields();
-          setShowRejectionReason(false);
-          setShowAttachment(false);
-          setFileList([]);
-          closeAttach();
           navigate("/carPerforma");
           window.location.reload();
         },
-        (error: any) => {
-          console.error("Approval update error:", error);
-        }
+        console.error
       );
-    } catch (error) {
-      console.error("Unexpected error:", error);
+    } catch (err) {
+      console.error("Update error:", err);
     }
   };
 
+  if (loading) return <Spin />;
+
   return (
     <div className="insidefrontcontainer">
-      <Card
-        title={
-          isAlreadyApproved
-            ? "Car Performa Client Approval Status and Attachment"
-            : "Edit Car Performa Client Approval Status"
-        }
-      >
-        <Form form={form} layout="vertical" onFinish={onFinish}>
-          {/* Show form only if status is null */}
-          {isStatusNull && (
-            <>
-              <Row gutter={16}>
-                <Col span={8}>
-                  <Form.Item name="status" label="Status">
-                    <Select
-                      placeholder="Select status"
-                      onChange={handleSelectChange}
-                    >
-                      <Option value="true">Approved</Option>
-                      <Option value="false">Rejected</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              {showRejectionReason && (
-                <Form.Item
-                  name="rejectionReason"
-                  label="Rejection Reason"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please provide a reason for rejection!",
-                    },
-                  ]}
+      <Card>
+        <h2>Car Performa Details with Items</h2>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          initialValues={{
+            carItems: selectedCarperforma.carItems.map((ci) => ({
+              ...ci,
+              carName: carIdMap[ci.carId] || ci.carId,
+              details:
+                ci.details && ci.details.length > 0
+                  ? ci.details
+                  : Array.from({ length: ci.quantity }).map(() => ({
+                      motorNo: "",
+                      modelNo: "",
+                      chassisNo: "",
+                    })),
+            })),
+          }}
+        >
+          <Form.List name="carItems">
+            {(fields) =>
+              fields.map((field, carIndex) => (
+                <Card
+                  key={field.key}
+                  style={{ marginBottom: 16, border: "1px solid #ddd" }}
+                  title={`Car: ${
+                    carIdMap[
+                      form.getFieldValue(["carItems", carIndex, "carId"])
+                    ] ||
+                    form.getFieldValue(["carItems", carIndex, "carName"]) ||
+                    "Unknown Car"
+                  }`}
                 >
-                  <Input.TextArea
-                    rows={3}
-                    placeholder="Enter rejection reason"
-                  />
-                </Form.Item>
-              )}
+                  <Row gutter={16}>
+                    <Col span={6}>
+                      <Form.Item
+                        label="Quantity"
+                        name={[field.name, "quantity"]}
+                      >
+                        <Input disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={6}>
+                      <Form.Item
+                        label="Unit Price"
+                        name={[field.name, "unitPrice"]}
+                      >
+                        <Input disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={6}>
+                      <Form.Item
+                        label="Total Price"
+                        name={[field.name, "totalPrice"]}
+                      >
+                        <Input disabled />
+                      </Form.Item>
+                    </Col>
+                  </Row>
 
-              {showAttachment && (
-                <Form.Item
-                  name="approvalDocument"
-                  label="Approval Document (PDF)"
-                >
-                  <Upload
-                    beforeUpload={(file) => {
-                      if (file.type !== "application/pdf") {
-                        alert("You can only upload PDF files!");
-                        return Upload.LIST_IGNORE;
-                      }
-                      if (file.size / 1024 / 1024 > 3) {
-                        alert("File size must be smaller than 3MB!");
-                        return Upload.LIST_IGNORE;
-                      }
-                      return false;
-                    }}
-                    fileList={fileList}
-                    onChange={({ fileList }) => setFileList(fileList)}
-                    maxCount={1}
-                    accept="application/pdf"
-                  >
-                    <Button icon={<UploadOutlined />}>Upload PDF</Button>
-                  </Upload>
-                </Form.Item>
-              )}
-            </>
-          )}
+                  <Divider>Car Item Details</Divider>
+                  <Form.List name={[field.name, "details"]}>
+                    {(detailFields) => (
+                      <>
+                        <Table
+                          dataSource={detailFields.map((df, idx) => ({
+                            ...df,
+                            key: `${carIndex}-${idx}`, // always last, so it overrides
+                          }))}
+                          pagination={false}
+                          columns={[
+                            {
+                              title: "Motor No",
+                              render: (_, df) => (
+                                <Form.Item
+                                  name={[df.name, "motorNo"]}
+                                  style={{ margin: 0 }}
+                                >
+                                  <Input placeholder="Motor No" />
+                                </Form.Item>
+                              ),
+                            },
+                            {
+                              title: "Model No",
+                              render: (_, df) => (
+                                <Form.Item
+                                  name={[df.name, "modelNo"]}
+                                  rules={[{ required: true }]}
+                                  style={{ margin: 0 }}
+                                >
+                                  <Input placeholder="Model No" />
+                                </Form.Item>
+                              ),
+                            },
+                            {
+                              title: "Chassis No",
+                              render: (_, df) => (
+                                <Form.Item
+                                  name={[df.name, "chassisNo"]}
+                                  rules={[{ required: true }]}
+                                  style={{ margin: 0 }}
+                                >
+                                  <Input placeholder="Chassis No" />
+                                </Form.Item>
+                              ),
+                            },
+                            {
+                              title: "Action",
+                              render: (_, df) => (
+                                <Button
+                                  danger
+                                  size="small"
+                                  onClick={() =>
+                                    handleRemoveDetail(carIndex, df.name)
+                                  }
+                                >
+                                  Remove
+                                </Button>
+                              ),
+                            },
+                          ]}
+                        />
+                        <Button
+                          type="dashed"
+                          onClick={() => handleAddDetail(carIndex)}
+                          style={{ marginTop: 10 }}
+                        >
+                          + Add Detail
+                        </Button>
+                      </>
+                    )}
+                  </Form.List>
+                </Card>
+              ))
+            }
+          </Form.List>
 
-          {/* Show download only if status is true and document exists */}
-          {isAlreadyApproved && selectedCarperforma.approvalDocument && (
-            <Form.Item label="Approval Document">
-              <Button
-                icon={<DownloadOutlined />}
-                type="primary"
-                href={`${fileUrl}${selectedCarperforma.approvalDocument}`}
-                target="_blank"
-                download
-              >
-                Download Approval Document
-              </Button>
-            </Form.Item>
-          )}
-
-          {/* Show submit button only for status null */}
-          {isStatusNull && (
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-              <Button style={{ marginLeft: 10 }} onClick={closeAttach}>
-                Cancel
-              </Button>
-            </Form.Item>
-          )}
-
-          {/* Show close button only for status true */}
-          {isAlreadyApproved && (
-            <Form.Item>
-              <Button onClick={closeAttach}>Close</Button>
-            </Form.Item>
-          )}
+          <Form.Item>
+            <Button type="primary" htmlType="submit">
+              Save Changes
+            </Button>
+            <Button onClick={closeDetailattch} style={{ marginLeft: 8 }}>
+              Back
+            </Button>
+          </Form.Item>
         </Form>
       </Card>
     </div>
@@ -245,5 +280,6 @@ const CarPerformaSpecUpdate: React.FC<CarSepcUpdateProps> = ({
 const mapStateToProps = (state: any) => ({});
 
 export default connect(mapStateToProps, {
+  fetchAllCars: actionCarCreators.fetchCar,
   updateCarPerforma: actionCarPerformaCreators.updateCarPerforma,
-})(CarPerformaSpecUpdate);
+})(DetailCarPerforma);
