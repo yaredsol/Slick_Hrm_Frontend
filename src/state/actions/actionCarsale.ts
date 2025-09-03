@@ -7,6 +7,7 @@ export interface CAR_SALE {
   carId: string;
   carName:string;
   unitPrice: number;
+  motorNumber:string;
   modelNumber: string;
   chancyNumber: string;
 }
