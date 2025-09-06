@@ -1,6 +1,5 @@
 // components/Carsale/CreateCarsale.tsx
-
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
   Button,
   Card,
@@ -22,8 +21,8 @@ import * as actionCarCreators from "../../../state/actionCreators/carActions";
 interface CarsaleFormValues {
   id?: string;
   carId: string;
-  carName:string;
-  unitPrice: number;
+  carName: string;
+  unitPrice: number | null;
   motorNumber: string; 
   modelNumber: string;
   chancyNumber: string;
@@ -53,8 +52,8 @@ interface CreateCarsaleProps {
 
 const initialFieldValues: CarsaleFormValues = {
   carId: "",
-  carName:"",
-  unitPrice: 0,
+  carName: "",
+  unitPrice: null,
   motorNumber: "",
   modelNumber: "",
   chancyNumber: "",
@@ -75,15 +74,19 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
   const [fetchCarOptions, setCarOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [fullCarList, setFullCarList] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCarLabel, setSelectedCarLabel] = useState<string>("");
+
+  const generateTempId = useCallback((): string => {
+    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  }, []);
 
   // Fetch cars
   useEffect(() => {
     setIsLoading(true);
     fetchCar(
       (data) => {
-        // Ensure data is an array before mapping
         const options = Array.isArray(data)
           ? data.map((car: { id: string; carName: string }) => ({
               value: car.id,
@@ -91,6 +94,7 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
             }))
           : [];
         setCarOptions(options);
+        setFullCarList(Array.isArray(data) ? data : []);
         setIsLoading(false);
 
         if (viewMode === "edit" && selectedCarsale?.carId) {
@@ -100,12 +104,10 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
           if (selectedOption) {
             form.setFieldsValue({
               carId: selectedOption.value,
+              carName: selectedOption.label,
+              chancyNumber: selectedCarsale.chancyNumber,
             });
             setSelectedCarLabel(selectedOption.label);
-          } else {
-            console.warn(
-              `Car ID ${selectedCarsale.carId} not found in options`
-            );
           }
         }
       },
@@ -123,78 +125,63 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
     );
   }, [fetchCar, viewMode, selectedCarsale, form, api]);
 
-  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedCarsale) {
       const transformedCarsale: CarsaleFormValues = {
         id: selectedCarsale.id,
         carId: selectedCarsale.carId ?? "",
-        carName:selectedCarsale.carName ?? "",
-        unitPrice: selectedCarsale.unitPrice ?? 0,
+        carName: selectedCarsale.carName ?? "",
+        unitPrice: selectedCarsale.unitPrice ?? null,
         motorNumber: selectedCarsale.motorNumber ?? "",
         modelNumber: selectedCarsale.modelNumber ?? "",
         chancyNumber: selectedCarsale.chancyNumber ?? "",
       };
       initialValues.current = transformedCarsale;
       form.setFieldsValue(transformedCarsale);
+      setSelectedCarLabel(transformedCarsale.carName);
     } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
+      const newValues = { ...initialFieldValues, id: generateTempId() };
       initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
+      setSelectedCarLabel("");
     }
-  }, [form, viewMode, selectedCarsale]);
+  }, [form, viewMode, selectedCarsale, generateTempId]);
 
-  // Helper function to generate temporary ID for new records
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  };
-
-  const handleError = (error: any) => {
+  const handleError = useCallback((error: any) => {
     api.error({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
       duration: 4.5,
     });
-  };
+  }, [api]);
 
   const onFinish = async (values: CarsaleFormValues) => {
     try {
+      const unitPriceValue = values.unitPrice ?? 0;
       const carsaleData: CAR_SALE = {
-        id: viewMode === "edit" && selectedCarsale?.id ? selectedCarsale.id : "",
+        id: viewMode === "edit" && selectedCarsale?.id ? selectedCarsale.id : generateTempId(),
         carId: values.carId,
-        carName:values.carName,
-        unitPrice: values.unitPrice,
+        carName: values.carName,
+        unitPrice: unitPriceValue,
         motorNumber: values.motorNumber,
         modelNumber: values.modelNumber,
         chancyNumber: values.chancyNumber,
       };
 
       if (viewMode === "new") {
-        await createCarsale(
-          carsaleData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-            setSelectedCarLabel("");
-          },
-          handleError
-        );
+        await createCarsale(carsaleData, () => {
+          if (onSuccess) onSuccess();
+          closeedit();
+          form.resetFields();
+          setSelectedCarLabel("");
+        }, handleError);
       } else if (selectedCarsale?.id) {
-        await updateCarsale(
-          selectedCarsale.id,
-          carsaleData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            setSelectedCarLabel("");
-          },
-          handleError
-        );
+        await updateCarsale(selectedCarsale.id, carsaleData, () => {
+          if (onSuccess) onSuccess();
+          closeedit();
+          setSelectedCarLabel("");
+        }, handleError);
       }
     } catch (error) {
       handleError(error);
@@ -203,29 +190,33 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
 
   const handleReset = () => {
     if (viewMode === "edit" && selectedCarsale) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedCarsale.id,
-      });
-      setSelectedCarLabel("");
+      form.setFieldsValue({ ...initialValues.current });
+      setSelectedCarLabel(initialValues.current.carName);
     } else {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: generateTempId(),
-      });
+      form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
       setSelectedCarLabel("");
     }
   };
 
-  const handleCarChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ carId: value });
-    setSelectedCarLabel(selectedOption.label);
+  // Updated handleCarChange to populate only Chassis Number
+  const handleCarChange = (value: string) => {
+    const selectedCar = fullCarList.find(car => car.id === value);
+    if (selectedCar) {
+      form.setFieldsValue({
+        carId: selectedCar.id,
+        carName: selectedCar.carName,
+        chancyNumber: selectedCar.chancyNumber, // auto-fill chassis number only
+      });
+      setSelectedCarLabel(selectedCar.carName);
+    } else {
+      form.setFieldsValue({ chancyNumber: "" });
+      setSelectedCarLabel("");
+    }
+  };
+
+  const handleClose = () => {
+    closeedit();
+    handleReset();
   };
 
   return (
@@ -233,50 +224,20 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
       {contextHolder}
       <Card
         title={viewMode === "new" ? "Create Car Sale" : "Update Car Sale"}
-        extra={
-          <Button
-            type="text"
-            icon={<CloseCircleOutlined />}
-            onClick={() => {
-              closeedit();
-              handleReset();
-            }}
-          />
-        }
+        extra={<Button type="text" icon={<CloseCircleOutlined />} onClick={handleClose} />}
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" className="formcss" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="carName"
+                name="carId"
                 label="Car"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select a Car!",
-                  },
-                ]}
+                rules={[{ required: true, message: "Please select a Car!" }]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
                     options={fetchCarOptions}
                     onSelect={handleCarChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ carName: "" });
-                        setSelectedCarLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ carName: option.value });
-                        setSelectedCarLabel(option.label);
-                      } else {
-                        setSelectedCarLabel(value);
-                      }
-                    }}
                     value={selectedCarLabel}
                     placeholder="Select Car"
                     filterOption={(inputValue, option) =>
@@ -287,78 +248,41 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
                         : false
                     }
                     disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No Car found"
-                    }
+                    notFoundContent={isLoading ? "Loading..." : "No Car found"}
                   />
                 </Spin>
               </Form.Item>
 
               <Form.Item
-                  name="unitPrice"
-                  label="Unit Price"
-                  rules={[
-                    { required: true, message: "Please input unit price!" },
-                    {
-                      type: 'number',
-                      min: 0,
-                      message: "Price must be a positive number!",
-                    },
-                  ]}
-                >
-                <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Enter unit price"
-                  min={0}
-                  step={0.01}
-                  formatter={value => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  parser={value => parseFloat(value?.replace(/\$\s?|(,*)/g, '') || '0') as unknown as 0}
-                   />
-                </Form.Item>
-                <Form.Item
-                  name="motorNumber"
-                  label="Motor Number"
-                  rules={[
-                    { required: true, message: "Please input motor number!" },
-                  ]}
-                >
-                  <Input placeholder="Enter motor number" />
-                </Form.Item>
+                name="unitPrice"
+                label="Unit Price"
+                rules={[
+                  { required: true, message: "Please input unit price!" },
+                  { type: 'number', min: 0, message: "Price must be a positive number!" },
+                ]}
+              >
+                <InputNumber style={{ width: '100%' }} placeholder="Enter unit price" min={0} step={0.01} />
+              </Form.Item>
 
+              <Form.Item name="motorNumber" label="Motor Number" rules={[{ required: true, message: "Please input motor number!" }]}>
+                <Input placeholder="Enter motor number" />
+              </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="modelNumber"
-                label="Model Number"
-                rules={[
-                  { required: true, message: "Please input model number!" },
-                ]}
-              >
+              <Form.Item name="modelNumber" label="Model Number" rules={[{ required: true, message: "Please input model number!" }]}>
                 <Input placeholder="Enter model number" />
               </Form.Item>
 
-              <Form.Item
-                name="chancyNumber"
-                label="Chancy Number"
-                rules={[
-                  { required: true, message: "Please input chancy number!" },
-                ]}
-              >
+              <Form.Item name="chancyNumber" label="Chassis Number" rules={[{ required: true, message: "Please input chancy number!" }]}>
                 <Input placeholder="Enter chancy number" />
               </Form.Item>
 
               <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
-                >
+                <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
-                <Button htmlType="button" onClick={handleReset}>
-                  Reset
-                </Button>
+                <Button htmlType="button" onClick={handleReset}>Reset</Button>
               </Form.Item>
             </Col>
           </Row>
