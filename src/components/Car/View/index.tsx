@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/carActions";
+import { Tooltip } from "antd";
 import {
   Card,
   Table,
@@ -561,42 +562,48 @@ const CarView: React.FC<CarProps> = ({
         (a.otherSpec || "").localeCompare(b.otherSpec || ""),
     },
     {
-      title: "Actions",
-      key: "actions",
-      fixed: "right" as const,
-      render: (_: any, record: Car) => (
-        <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCar(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCar(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
-        </Space>
-      ),
-    },
-  ];
+  title: "Actions",
+  key: "actions",
+  fixed: "right" as const,
+  render: (_: any, record: Car) => (
+    <Space size="middle">
+      <Tooltip title="Edit">
+        <Button
+          type="text"
+          icon={<EditOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedCar(record);
+            setViewMode("edit");
+          }}
+        />
+      </Tooltip>
+      <Tooltip title="Detail">
+        <Button
+          type="text"
+          icon={<InfoCircleOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedCar(record);
+            setViewMode("detail");
+          }}
+        />
+      </Tooltip>
+      <Tooltip title="Delete">
+        <Button
+          type="text"
+          danger
+          icon={<DeleteOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            showDeleteConfirm(record.id);
+          }}
+        />
+      </Tooltip>
+    </Space>
+  ),
+}
+];
 
   // Filter columns based on visibility preferences
   const getVisibleColumns = () => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/cancellationpolicyAction";
+import { Tooltip } from "antd";
 import {
   Card,
   Table,
@@ -345,38 +346,43 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
       key: "actions",
       render: (_: any, record: CancellationPolicy) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCancellationPolicy(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCancellationPolicy(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
-        </Space>
-      ),
-    },
-  ];
-
+      <Tooltip title="Edit">
+        <Button
+          type="text"
+          icon={<EditOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedCancellationPolicy(record);
+            setViewMode("edit");
+          }}
+        />
+      </Tooltip>
+      <Tooltip title="Detail">
+        <Button
+          type="text"
+          icon={<InfoCircleOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedCancellationPolicy(record);
+            setViewMode("detail");
+          }}
+        />
+      </Tooltip>
+      <Tooltip title="Delete">
+        <Button
+          type="text"
+          danger
+          icon={<DeleteOutlined />}
+          onClick={(e) => {
+            e.stopPropagation();
+            showDeleteConfirm(record.id);
+          }}
+        />
+      </Tooltip>
+    </Space>
+  ),
+}
+];
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
