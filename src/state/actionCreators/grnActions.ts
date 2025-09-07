@@ -72,7 +72,7 @@ export const fetchGRN = (
 ) => async (dispatch: Dispatch<ACTION_GRN>) => {
   try {
     dispatch({ type: GRN_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await grnApi().fetchGRN();
+    const response = await grnApi().fetchGrnList();
     dispatch({
       type: GRN_ACTION_TYPES.FETCH_GRN,
       payload: response.data,

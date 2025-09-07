@@ -99,6 +99,10 @@ interface SetErrorAction {
   type: typeof BRANCH_ACTION_TYPES.SET_ERROR;
   payload: string | null;
 }
+interface FetchByCompanyIdAction {
+  type: typeof BRANCH_ACTION_TYPES.FETCH_BRANCH_BY_COMPANY_ID;
+  payload: BRANCH[];
+}
 
 export type ACTION_BRANCH =
   | FetchAllAction
@@ -106,6 +110,7 @@ export type ACTION_BRANCH =
   | FetchTrashAction
   | FetchBranchAction
   | FetchByIdAction
+  | FetchByCompanyIdAction 
   | CreateAction
   | UpdateAction
   | DeleteAction

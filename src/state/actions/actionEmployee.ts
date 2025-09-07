@@ -12,13 +12,15 @@ export interface EMPLOYEE {
   dateofBirth: string;
   position: string;
   companyId: string;
+  branchId?:string;
   companyName?: string;
+  branchName?: string;
   roleName?:string;
   roleId:string;
   employementIdNumber: string;
   tinNumber: string;
   daysUntilHardDelete: number;
-  isActive:boolean;
+  isActive?:boolean;
 }
 export interface EMPLOYEE_STATE {
   entities: Record<string, EMPLOYEE>;

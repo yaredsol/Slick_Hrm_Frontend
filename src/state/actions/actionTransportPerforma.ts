@@ -1,19 +1,38 @@
 import { TRANSPORT_PERFORMA_ACTION_TYPES } from "../actiontypes";
-
+interface TransportCarItem {
+  carId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
 export interface TRANSPORT_PERFORMA {
   id: string;
-  customerId: string;
+  customerId?: string;
+  toCompanyIdId?: string;
+  onBehalfcompanyId: string;
+  customerName:string;
+  companyName:string;
   pickupAddress: string;
   deliveryAddress: string;
   requestedPickupDate: string;
   deliveryDeadline: string;
+  invoiceNo?:string;
   paymentDue: string;
-  invoiceNumber: string;
-  status: string;
-  authorizedBy: string;
-  approvedBy: string;
-  checkedBy: string;
-  daysUntilHardDelete: number;
+  companyAccountIds?: string[];
+  cancellationPolicyIds?: string[];
+  customerStatus?:string;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
+  checkedStatus?: boolean;
+  authorizedBy?: string;
+  approvedBy?: string;
+  checkedBy?: string;
+  paymentMethodIds?: string[];
+  specialInstructionIds?: string[];
+  termAndConditionIds?: string[];
+  transportCarItems: TransportCarItem[];
+  daysUntilHardDelete?: number;
+  rejectionReason?: string;
 }
 
 export interface TRANSPORT_PERFORMA_STATE {

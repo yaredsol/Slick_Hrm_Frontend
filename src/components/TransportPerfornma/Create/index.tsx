@@ -1,309 +1,407 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Card,
   Form,
   Input,
-  notification,
+  InputNumber,
   Row,
   Col,
-  AutoComplete,
-  Spin,
-  DatePicker,
   Select,
+  notification,
+  AutoComplete,
+  DatePicker,
 } from "antd";
-import { CloseCircleOutlined } from "@ant-design/icons";
+import { MinusCircleOutlined, PlusOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
+import * as actionCarCreators from "../../../state/actionCreators/carActions";
 import * as actionCreators from "../../../state/actionCreators/transportperformaAction";
-import { TRANSPORT_PERFORMA } from "../../../state/actions/actionTransportPerforma";
 import * as actionCustomerCreators from "../../../state/actionCreators/customerAction";
+import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
+import * as actionCancilationPolucyCreators from "../../../state/actionCreators/cancellationpolicyAction";
+import * as actionPaymentMethodCreators from "../../../state/actionCreators/paymentmethodAction";
+import * as actionSpecialInstructionsCreators from "../../../state/actionCreators/specialinstractionAction";
+import * as actionTermandConditionsCreators from "../../../state/actionCreators/term&conditionAction";
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 import dayjs from "dayjs";
-
+interface TransportCarItem {
+  carId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
 interface TransportPerformaFormValues {
-  id?: string;
-  customerId: string;
+  id: string;
+  waybillType: "customer" | "company";
+  customerId?: string;
+  toCompanyIdId?: string;
+  onBehalfcompanyId: string;
   pickupAddress: string;
   deliveryAddress: string;
   requestedPickupDate: string;
   deliveryDeadline: string;
   paymentDue: string;
-  invoiceNumber: string;
-  status: string;
-  authorizedBy: string;
-  approvedBy: string;
-  checkedBy: string;
+  companyAccountIds?: string[];
+  cancellationPolicyIds?: string[];
+  paymentMethodIds?: string[];
+  specialInstructionIds?: string[];
+  termAndConditionIds?: string[];
+  transportCarItems: TransportCarItem[];
   daysUntilHardDelete: number;
 }
-
-type SuccessCallback = (data?: any) => void;
-type ErrorCallback = (error: any) => void;
-
 interface CreateTransportPerformaProps {
-  viewMode: "new" | "edit";
-  selectedTransportPerforma?: TRANSPORT_PERFORMA;
-  closeedit: () => void;
+  closeForm: () => void;
   onSuccess?: () => void;
   createTransportPerforma: (
-    data: TRANSPORT_PERFORMA,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    data: TransportPerformaFormValues,
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
-  updateTransportPerforma: (
-    id: string,
-    data: Partial<TRANSPORT_PERFORMA>,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+  fetchAllCars: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
   ) => Promise<void>;
-  fetchCustomers: (
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+  fetchAllCustomer: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCompanies: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCompanyAccounts: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCancellationPolicies: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllPaymentMethods: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllSpecialInstructions: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllTermAndConditions: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
   ) => Promise<void>;
 }
 
-const initialFieldValues: TransportPerformaFormValues = {
-  customerId: "",
-  pickupAddress: "",
-  deliveryAddress: "",
-  requestedPickupDate: "",
-  deliveryDeadline: "",
-  paymentDue: "",
-  invoiceNumber: "",
-  status: "pending",
-  authorizedBy: "",
-  approvedBy: "",
-  checkedBy: "",
-  daysUntilHardDelete: 45,
-};
-
-const statusOptions = [
-  { value: "pending", label: "Pending" },
-  { value: "in-progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
-
 const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
-  viewMode = "new",
-  selectedTransportPerforma,
-  closeedit,
+  closeForm,
   onSuccess,
   createTransportPerforma,
-  updateTransportPerforma,
-  fetchCustomers,
+  fetchAllCars,
+  fetchAllCustomer,
+  fetchAllCompanies,
+  fetchAllCompanyAccounts,
+  fetchAllCancellationPolicies,
+  fetchAllPaymentMethods,
+  fetchAllSpecialInstructions,
+  fetchAllTermAndConditions,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<TransportPerformaFormValues>(initialFieldValues);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedCustomerLabel, setSelectedCustomerLabel] = useState<string>("");
+
+  // Options
+  const [carOptions, setCarOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [customerOptions, setCustomerOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [companyOptions, setCompanyOptions] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [companyAccounts, setCompanyAccounts] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [cancellationPolicies, setCancellationPolicies] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [paymentMethods, setPaymentMethods] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [specialInstructions, setSpecialInstructions] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [termsAndConditions, setTermsAndConditions] = useState<
+    { id: string; name: string }[]
+  >([]);
 
-  // Fetch customers on component mount
+  // Selected state
+  const [selectedCompanyId, setSelectedCompanyId] = useState<
+    string | undefined
+  >(undefined);
+  const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
+  const [selectedPolicyIds, setSelectedPolicyIds] = useState<string[]>([]);
+  const [selectedPaymentIds, setSelectedPaymentIds] = useState<string[]>([]);
+  const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
+  const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
+  const [performaType, setPerformaType] = useState<"customer" | "company">(
+    "customer"
+  );
+
   useEffect(() => {
-    setIsLoading(true);
-    fetchCustomers(
-      (data) => {
-        const options = Array.isArray(data)
-          ? data.map((customer: { id: string; name: string }) => ({
-              value: customer.id,
-              label: customer.name,
-            }))
-          : [];
-        setCustomerOptions(options);
-        setIsLoading(false);
-
-        if (viewMode === "edit" && selectedTransportPerforma?.customerId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedTransportPerforma.customerId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              customerId: selectedOption.value,
-            });
-            setSelectedCustomerLabel(selectedOption.label);
-          }
-        }
-      },
-      (error) => {
+    fetchAllCars(
+      (data) =>
+        setCarOptions(
+          data.map((c: any) => ({ value: c.id, label: c.carName }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch cars",
+        })
+    );
+    fetchAllCustomer(
+      (data) =>
+        setCustomerOptions(
+          data.map((c: any) => ({ value: c.id, label: c.customerName }))
+        ),
+      (error) =>
         api.error({
           message: "Error",
           description: error?.message || "Failed to fetch customers",
-          placement: "topRight",
-          duration: 4.5,
-        });
-        setCustomerOptions([]);
-        setIsLoading(false);
-      }
+        })
     );
-  }, [fetchCustomers, viewMode, selectedTransportPerforma, form, api]);
 
-  // Initialize form values
-  useEffect(() => {
-    if (viewMode === "edit" && selectedTransportPerforma) {
-      const transformedData: TransportPerformaFormValues = {
-        id: selectedTransportPerforma.id,
-        customerId: selectedTransportPerforma.customerId,
-        pickupAddress: selectedTransportPerforma.pickupAddress,
-        deliveryAddress: selectedTransportPerforma.deliveryAddress,
-        requestedPickupDate: selectedTransportPerforma.requestedPickupDate,
-        deliveryDeadline: selectedTransportPerforma.deliveryDeadline,
-        paymentDue: selectedTransportPerforma.paymentDue,
-        invoiceNumber: selectedTransportPerforma.invoiceNumber,
-        status: selectedTransportPerforma.status,
-        authorizedBy: selectedTransportPerforma.authorizedBy,
-        approvedBy: selectedTransportPerforma.approvedBy,
-        checkedBy: selectedTransportPerforma.checkedBy,
-        daysUntilHardDelete: selectedTransportPerforma.daysUntilHardDelete,
-      };
-      initialValues.current = transformedData;
-      form.setFieldsValue({
-        ...transformedData,
-        requestedPickupDate: dayjs(transformedData.requestedPickupDate),
-        deliveryDeadline: dayjs(transformedData.deliveryDeadline),
-        paymentDue: dayjs(transformedData.paymentDue),
-      });
-    } else {
-      initialValues.current = { ...initialFieldValues };
-      form.setFieldsValue(initialFieldValues);
-    }
-  }, [form, viewMode, selectedTransportPerforma]);
+    fetchAllCompanies(
+      (data) => setCompanyOptions(data),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch companies",
+        })
+    );
+
+    fetchAllCompanyAccounts(
+      (data) =>
+        setCompanyAccounts(
+          data.map((c: any) => ({ id: c.id, name: c.accountName }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch company accounts",
+        })
+    );
+
+    fetchAllCancellationPolicies(
+      (data) =>
+        setCancellationPolicies(
+          data.map((c: any) => ({
+            id: c.id,
+            name: c.cancilationPolicyDescription,
+          }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch cancellation policies",
+        })
+    );
+
+    fetchAllPaymentMethods(
+      (data) =>
+        setPaymentMethods(
+          data.map((c: any) => ({ id: c.id, name: c.paymentMethodDescription }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch payment methods",
+        })
+    );
+
+    fetchAllSpecialInstructions(
+      (data) =>
+        setSpecialInstructions(
+          data.map((c: any) => ({
+            id: c.id,
+            name: c.specialInstructionDescription,
+          }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch special instructions",
+        })
+    );
+
+    fetchAllTermAndConditions(
+      (data) =>
+        setTermsAndConditions(
+          data.map((c: any) => ({
+            id: c.id,
+            name: c.termandConditionDescription,
+          }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: "Failed to fetch terms and conditions",
+        })
+    );
+  }, []);
 
   const handleError = (error: any) => {
     api.error({
       message: "Error",
       description: error?.message || "An error occurred",
-      placement: "topRight",
-      duration: 4.5,
     });
   };
 
+  const calculateTotalPrice = (quantity: number, unitPrice: number) =>
+    quantity * unitPrice;
+
   const onFinish = async (values: any) => {
     try {
-      const transportPerformaData: TRANSPORT_PERFORMA = {
-        id: viewMode === "edit" && selectedTransportPerforma?.id 
-          ? selectedTransportPerforma.id 
+      const payload: TransportPerformaFormValues = {
+        ...values,
+        id: "",
+        customerId: performaType === "customer" ? values.customerId : undefined,
+        toCompanyId:
+          performaType === "company" ? values.toCompanyId : undefined,
+        companyAccountIds: values.companyAccountIds?.length
+          ? values.companyAccountIds
+          : undefined,
+        cancellationPolicyIds: values.cancellationPolicyIds?.length
+          ? values.cancellationPolicyIds
+          : undefined,
+        paymentMethodIds: values.paymentMethodIds?.length
+          ? values.paymentMethodIds
+          : undefined,
+        specialInstructionIds: values.specialInstructionIds?.length
+          ? values.specialInstructionIds
+          : undefined,
+        termAndConditionIds: values.termAndConditionIds?.length
+          ? values.termAndConditionIds
+          : undefined,
+        requestedPickupDate: values.requestedPickupDate
+          ? dayjs(values.requestedPickupDate).format("YYYY-MM-DD")
           : "",
-        customerId: values.customerId,
+        deliveryDeadline: values.deliveryDeadline
+          ? dayjs(values.deliveryDeadline).format("YYYY-MM-DD")
+          : "",
+        paymentDue: values.paymentDue
+          ? dayjs(values.paymentDue).format("YYYY-MM-DD")
+          : "",
         pickupAddress: values.pickupAddress,
         deliveryAddress: values.deliveryAddress,
-        requestedPickupDate: values.requestedPickupDate.format("YYYY-MM-DD"),
-        deliveryDeadline: values.deliveryDeadline.format("YYYY-MM-DD"),
-        paymentDue: values.paymentDue.format("YYYY-MM-DD"),
-        invoiceNumber: values.invoiceNumber,
-        status: values.status,
-        authorizedBy: values.authorizedBy,
-        approvedBy: values.approvedBy,
-        checkedBy: values.checkedBy,
-        daysUntilHardDelete: values.daysUntilHardDelete,
+        daysUntilHardDelete: 45,
       };
-
-      if (viewMode === "new") {
-        await createTransportPerforma(
-          transportPerformaData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-            form.resetFields();
-          },
-          handleError
-        );
-      } else if (selectedTransportPerforma?.id) {
-        await updateTransportPerforma(
-          selectedTransportPerforma.id,
-          transportPerformaData,
-          () => {
-            if (onSuccess) onSuccess();
-            closeedit();
-          },
-          handleError
-        );
-      }
+      await createTransportPerforma(
+        payload,
+        () => {
+          if (onSuccess) onSuccess();
+          closeForm();
+          form.resetFields();
+          setSelectedCompanyId(undefined);
+          setSelectedAccountIds([]);
+          setSelectedPolicyIds([]);
+          setSelectedPaymentIds([]);
+          setSelectedSpecialIds([]);
+          setSelectedTermIds([]);
+        },
+        handleError
+      );
     } catch (error) {
       handleError(error);
     }
   };
 
-  const handleReset = () => {
-    form.setFieldsValue(initialFieldValues);
-    setSelectedCustomerLabel("");
-  };
-
-  const handleCustomerChange = (
-    value: string,
-    option: { value: string; label: string } | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ customerId: value });
-    setSelectedCustomerLabel(selectedOption.label);
-  };
-
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
-      <Card
-        title={viewMode === "new" ? "Create Transport Performa" : "Update Transport Performa"}
-        extra={
-          <Button
-            type="text"
-            icon={<CloseCircleOutlined />}
-            onClick={() => {
-              closeedit();
-              handleReset();
-            }}
-          />
-        }
-      >
+      <Card title="Create WayBill">
         <Form
           form={form}
           layout="vertical"
-          className="formcss"
           onFinish={onFinish}
+          initialValues={{ transportCarItems: [{}], performaType: "customer" }}
         >
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="customerId"
-                label="Customer"
-                rules={[{ required: true, message: "Please select a customer!" }]}
+                name="waybillType"
+                label="For Waybill Type"
+                rules={[{ required: true }]}
               >
-                <Spin spinning={isLoading}>
-                  <AutoComplete
-                    options={customerOptions}
-                    onSelect={handleCustomerChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ customerId: "" });
-                        setSelectedCustomerLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ customerId: option.value });
-                        setSelectedCustomerLabel(option.label);
-                      } else {
-                        setSelectedCustomerLabel(value);
-                      }
-                    }}
-                    value={selectedCustomerLabel}
-                    placeholder="Select Customer"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
-                    }
-                    disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No customers found"
-                    }
-                  />
-                </Spin>
+                <Select
+                  value={performaType}
+                  onChange={(value) => setPerformaType(value)}
+                >
+                  <Select.Option value="customer">Customer</Select.Option>
+                  <Select.Option value="company">Company</Select.Option>
+                </Select>
               </Form.Item>
 
+              {performaType === "customer" && (
+                <Form.Item name="customerId" label="Customer">
+                  <Select
+                    showSearch
+                    placeholder="Select Customer"
+                    optionFilterProp="children"
+                    filterOption={(input, option) =>
+                      String(option?.children ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
+                    }
+                  >
+                    {customerOptions.map((c) => (
+                      <Select.Option key={c.value} value={c.value}>
+                        {c.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+
+              {performaType === "company" && (
+                <Form.Item name="toCompanyId" label="Company">
+                  <Select
+                    value={selectedCompanyId}
+                    onChange={(value) => {
+                      form.setFieldsValue({ toCompanyId: value });
+                      setSelectedCompanyId(value);
+                    }}
+                  >
+                    {companyOptions.map((c) => (
+                      <Select.Option key={c.id} value={c.id}>
+                        {c.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+              <Form.Item
+                name="onBehalfcompanyId"
+                label="On Behalf Company"
+                rules={[{ required: true }]}
+              >
+                <Select
+                  value={selectedCompanyId}
+                  onChange={(value) => {
+                    form.setFieldsValue({ onBehalfcompanyId: value });
+                    setSelectedCompanyId(value);
+                  }}
+                >
+                  {companyOptions.map((c) => (
+                    <Select.Option key={c.id} value={c.id}>
+                      {c.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
               <Form.Item
                 name="pickupAddress"
                 label="Pickup Address"
-                rules={[{ required: true, message: "Please input pickup address!" }]}
+                rules={[{ required: true }]}
               >
                 <Input.TextArea rows={2} placeholder="Enter pickup address" />
               </Form.Item>
@@ -311,7 +409,7 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
               <Form.Item
                 name="deliveryAddress"
                 label="Delivery Address"
-                rules={[{ required: true, message: "Please input delivery address!" }]}
+                rules={[{ required: true }]}
               >
                 <Input.TextArea rows={2} placeholder="Enter delivery address" />
               </Form.Item>
@@ -319,9 +417,9 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
               <Form.Item
                 name="requestedPickupDate"
                 label="Requested Pickup Date"
-                rules={[{ required: true, message: "Please select pickup date!" }]}
+                rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: "100%" }} />
               </Form.Item>
             </Col>
 
@@ -329,61 +427,262 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
               <Form.Item
                 name="deliveryDeadline"
                 label="Delivery Deadline"
-                rules={[{ required: true, message: "Please select delivery deadline!" }]}
+                rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: "100%" }} />
               </Form.Item>
 
               <Form.Item
                 name="paymentDue"
                 label="Payment Due Date"
-                rules={[{ required: true, message: "Please select payment due date!" }]}
+                rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: "100%" }} />
               </Form.Item>
-
-              <Form.Item
-                name="invoiceNumber"
-                label="Invoice Number"
-                rules={[{ required: true, message: "Please input invoice number!" }]}
-              >
-                <Input placeholder="Enter invoice number" />
-              </Form.Item>
-
-              <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true, message: "Please select status!" }]}
-              >
-                <Select options={statusOptions} />
-              </Form.Item>
-
-              <Form.Item name="authorizedBy" label="Authorized By" rules={[{ required: true, message: "Please select Authorized By!" }]}>
-                <Input placeholder="Enter authorized by" />
-              </Form.Item>
-
-              <Form.Item name="approvedBy" label="Approved By" rules={[{ required: true, message: "Please select Approved By!" }]}>
-                <Input placeholder="Enter approved by" />
-              </Form.Item>
-
-              <Form.Item name="checkedBy" label="Checked By" rules={[{ required: true, message: "Please select Checked By!" }]}>
-                <Input placeholder="Enter checked by" />
-              </Form.Item>
-
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
+              <Form.Item name="companyAccountIds" label="Company Accounts">
+                <Select
+                  mode="multiple"
+                  placeholder="Select accounts"
+                  value={selectedAccountIds}
+                  onChange={(values) => {
+                    setSelectedAccountIds(values);
+                    form.setFieldsValue({ companyAccountIds: values });
+                  }}
                 >
-                  {viewMode === "new" ? "Submit" : "Update"}
-                </Button>
-                <Button htmlType="button" onClick={handleReset}>
-                  Reset
-                </Button>
+                  {companyAccounts.map((acc) => (
+                    <Select.Option key={acc.id} value={acc.id}>
+                      {acc.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="cancellationPolicyIds"
+                label="Cancellation Policies"
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select policies"
+                  value={selectedPolicyIds}
+                  onChange={(values) => {
+                    setSelectedPolicyIds(values);
+                    form.setFieldsValue({ cancellationPolicyIds: values });
+                  }}
+                >
+                  {cancellationPolicies.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item name="paymentMethodIds" label="Payment Methods">
+                <Select
+                  mode="multiple"
+                  placeholder="Select payment methods"
+                  value={selectedPaymentIds}
+                  onChange={(values) => {
+                    setSelectedPaymentIds(values);
+                    form.setFieldsValue({ paymentMethodIds: values });
+                  }}
+                >
+                  {paymentMethods.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="specialInstructionIds"
+                label="Special Instructions"
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select special instructions"
+                  value={selectedSpecialIds}
+                  onChange={(values) => {
+                    setSelectedSpecialIds(values);
+                    form.setFieldsValue({ specialInstructionIds: values });
+                  }}
+                >
+                  {specialInstructions.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item name="termAndConditionIds" label="Terms & Conditions">
+                <Select
+                  mode="multiple"
+                  placeholder="Select terms and conditions"
+                  value={selectedTermIds}
+                  onChange={(values) => {
+                    setSelectedTermIds(values);
+                    form.setFieldsValue({ termAndConditionIds: values });
+                  }}
+                >
+                  {termsAndConditions.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
               </Form.Item>
             </Col>
           </Row>
+
+          {/* Car Items Section */}
+          <Form.List name="transportCarItems">
+            {(fields, { add, remove }) => (
+              <>
+                {fields.map(({ key, name, ...restField }, index) => (
+                  <Row
+                    key={key}
+                    gutter={16}
+                    align="middle"
+                    style={{ marginBottom: 8 }}
+                  >
+                    <Col span={8}>
+                      <Form.Item
+                        {...restField}
+                        name={[name, "carId"]}
+                        rules={[{ required: true, message: "Select a car" }]}
+                      >
+                        <Select
+                          showSearch
+                          placeholder="Select Car"
+                          optionFilterProp="children"
+                          filterOption={(input, option) =>
+                            String(option?.children ?? "")
+                              .toLowerCase()
+                              .includes(input.toLowerCase())
+                          }
+                        >
+                          {carOptions.map((car) => (
+                            <Select.Option key={car.value} value={car.value}>
+                              {car.label}
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        {...restField}
+                        name={[name, "quantity"]}
+                        rules={[{ required: true, message: "Enter quantity" }]}
+                      >
+                        <InputNumber
+                          min={0}
+                          placeholder="Quantity"
+                          style={{ width: "100%" }}
+                          onChange={(value) => {
+                            const unitPrice =
+                              form.getFieldValue([
+                                "transportCarItems",
+                                index,
+                                "unitPrice",
+                              ]) || 0;
+                            form.setFieldsValue({
+                              transportCarItems: form
+                                .getFieldValue("transportCarItems")
+                                .map((item: TransportCarItem, i: number) =>
+                                  i === index
+                                    ? {
+                                        ...item,
+                                        totalPrice: calculateTotalPrice(
+                                          value || 0,
+                                          unitPrice
+                                        ),
+                                      }
+                                    : item
+                                ),
+                            });
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item
+                        {...restField}
+                        name={[name, "unitPrice"]}
+                        rules={[
+                          { required: true, message: "Enter unit price" },
+                        ]}
+                      >
+                        <InputNumber
+                          min={0}
+                          placeholder="Unit Price"
+                          style={{ width: "100%" }}
+                          onChange={(value) => {
+                            const quantity =
+                              form.getFieldValue([
+                                "transportCarItems",
+                                index,
+                                "quantity",
+                              ]) || 0;
+                            form.setFieldsValue({
+                              transportCarItems: form
+                                .getFieldValue("transportCarItems")
+                                .map((item: TransportCarItem, i: number) =>
+                                  i === index
+                                    ? {
+                                        ...item,
+                                        totalPrice: calculateTotalPrice(
+                                          quantity,
+                                          value || 0
+                                        ),
+                                      }
+                                    : item
+                                ),
+                            });
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <Form.Item {...restField} name={[name, "totalPrice"]}>
+                        <InputNumber
+                          disabled
+                          placeholder="Total Price"
+                          style={{ width: "100%" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                      <MinusCircleOutlined
+                        onClick={() => remove(name)}
+                        style={{ fontSize: 20, color: "red", marginRight: 8 }}
+                      />
+                      <PlusOutlined
+                        onClick={() => add()}
+                        style={{ fontSize: 20, color: "green" }}
+                      />
+                    </Col>
+                  </Row>
+                ))}
+              </>
+            )}
+          </Form.List>
+
+          <Form.Item>
+            <Button type="primary" htmlType="submit">
+              Submit
+            </Button>
+            <Button
+              htmlType="button"
+              style={{ marginLeft: 8 }}
+              onClick={() => form.resetFields()}
+            >
+              Reset
+            </Button>
+          </Form.Item>
         </Form>
       </Card>
     </div>
@@ -391,11 +690,22 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
 };
 
 const mapStateToProps = (state: any) => ({});
-
 const mapActionsToProps = {
   createTransportPerforma: actionCreators.createTransportPerforma,
-  updateTransportPerforma: actionCreators.updateTransportPerforma,
-  fetchCustomers: actionCustomerCreators.fetchCustomer,
+  fetchAllCars: actionCarCreators.fetchCar,
+  fetchAllCustomer: actionCustomerCreators.fetchCustomer,
+  fetchAllCompanies: actionCompanyCreators.fetchCompany,
+  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
+  fetchAllCancellationPolicies:
+    actionCancilationPolucyCreators.fetchCancellationPolicy,
+  fetchAllPaymentMethods: actionPaymentMethodCreators.fetchPaymentMethod,
+  fetchAllSpecialInstructions:
+    actionSpecialInstructionsCreators.fetchSpecialInstruction,
+  fetchAllTermAndConditions:
+    actionTermandConditionsCreators.fetchTermAndCondition,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateTransportPerforma);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(CreateTransportPerforma);

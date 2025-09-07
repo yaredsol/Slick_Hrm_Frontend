@@ -136,6 +136,8 @@ export const branchApi = (url: string = appUrl + "Branch") => ({
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+   fetchByCompanyId: (companyId: string) =>
+    axiosInstance.get(`${url}/by-company/${companyId}`), // <-- new method
   create: (data: BRANCH) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<BRANCH>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
@@ -464,11 +466,12 @@ export const transportPerformaApi = (url: string = appUrl + "TransportPerforma")
     }),
 
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-
-  create: (data: TRANSPORT_PERFORMA) => axiosInstance.post(url + "/add", data),
-
+ create: (data: TRANSPORT_PERFORMA) => axiosInstance.post(url + "/add", data),
+  
   update: (id: string, data: Partial<TRANSPORT_PERFORMA>) =>
-    axiosInstance.put(`${url}/update`, data),
+    axiosInstance.put(`${url}/update`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
 
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
 
@@ -887,7 +890,7 @@ export const grnApi = (url: string = appUrl + "GRN") => ({
   create: (data: GRN) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<GRN>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchGrnList: () => axiosInstance.get(`${url}/get-grn-numbers`),
+  fetchGrnList: () => axiosInstance.get(`${url}/all`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),

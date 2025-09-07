@@ -307,6 +307,31 @@ export const singleHardDeleteBranch = (
     dispatch({ type: BRANCH_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
+export const fetchBranchesByCompanyId = (
+  companyId: string,
+  onSuccess: (data: any) => void,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_BRANCH>) => {
+  try {
+    dispatch({ type: BRANCH_ACTION_TYPES.SET_LOADING, payload: true });
+
+    // Call the API for branches by company ID
+    const response = await branchApi().fetchByCompanyId(companyId);
+
+    dispatch({
+      type: BRANCH_ACTION_TYPES.FETCH_BRANCH_BY_COMPANY_ID,
+      payload: response.data,
+    });
+
+    onSuccess(response.data);
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: BRANCH_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: BRANCH_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 
 export const branchActions = {
   fetchAll: fetchAllBranches,
@@ -316,6 +341,7 @@ export const branchActions = {
   update: updateBranch,
   delete: deleteBranch,
   fetchById: fetchBranchById,
+  fetchBranchesByCompanyId:fetchBranchesByCompanyId,
   multiSoftDelete: multiSoftDeleteBranches,
   multiHardDelete: multiHardDeleteBranches,
   multiRecover: multiRecoverBranches,

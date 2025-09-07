@@ -486,6 +486,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
     (sum, item) => sum + item.totalPrice,
     0
   );
+  console.log("data new", selectedCarperforma);
   return (
     <div className="insidefrontcontainer">
       <div ref={pdfRef}>

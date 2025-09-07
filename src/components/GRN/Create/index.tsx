@@ -1,44 +1,63 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Card,
   Form,
   Input,
+  InputNumber,
   notification,
   Row,
   Col,
-  AutoComplete,
+  Select,
+  Upload,
   Spin,
 } from "antd";
-import { CloseCircleOutlined } from "@ant-design/icons";
+import {
+  MinusCircleOutlined,
+  PlusOutlined,
+  CloseCircleOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/grnActions";
-import { GRN } from "../../../state/actions/actionGRN";
 import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
+import * as actionCarCreators from "../../../state/actionCreators/carActions";
+
+interface GRNCarItem {
+  carId?: string;
+  quantity?: number;
+  motorNo?: string;
+  modelNo?: string;
+  chassisNo?: string;
+}
+
+interface GRNOtherItem {
+  itemDescription?: string;
+  quantity?: number;
+  totalPrice?: number;
+}
 
 interface GRNFormValues {
-  id?: string;
-  companyId: string;
-  carId: string;
-  motorNo: string;
-  chancyNo: string;
-  modelNo: string;
-  approvedBy: string;
+  companyId?: string;
+  signedDocument?: any;
+  itemType?: "car" | "other";
+  carItems?: GRNCarItem[];
+  otherItems?: GRNOtherItem[];
 }
 
 interface CreateGRNProps {
   viewMode: "new" | "edit";
-  selectedGRN?: GRNFormValues;
+  selectedGRN?: any;
   closeedit: () => void;
   onSuccess?: () => void;
   createGRN: (
-    data: GRN,
+    data: any,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
   updateGRN: (
     id: string,
-    data: Partial<GRN>,
+    data: any,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
@@ -46,16 +65,11 @@ interface CreateGRNProps {
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
+  fetchAllCars: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
 }
-
-const initialFieldValues: GRNFormValues = {
-  companyId: "",
-  carId: "",
-  motorNo: "",
-  chancyNo: "",
-  modelNo: "",
-  approvedBy: "",
-};
 
 const CreateGRN: React.FC<CreateGRNProps> = ({
   viewMode = "new",
@@ -65,19 +79,23 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   createGRN,
   updateGRN,
   fetchCompany,
+  fetchAllCars,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<GRNFormValues>(initialFieldValues);
-  const [fetchCompanyOptions, setCompanyOptions] = useState<
+  const [companyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [carOptions, setCarOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [isLoadingCompany, setIsLoadingCompany] = useState(false);
+  const [fileList, setFileList] = useState<any[]>([]);
+  const [itemType, setItemType] = useState<"car" | "other">("car");
 
-  // Fetch companies
+  // Fetch Companies
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoadingCompany(true);
     fetchCompany(
       (data) => {
         const options = Array.isArray(data)
@@ -87,59 +105,36 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             }))
           : [];
         setCompanyOptions(options);
-        setIsLoading(false);
+        setIsLoadingCompany(false);
 
         if (viewMode === "edit" && selectedGRN?.companyId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedGRN.companyId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              companyId: selectedOption.value,
-            });
-            setSelectedCompanyLabel(selectedOption.label);
-          }
+          form.setFieldsValue({ companyId: selectedGRN.companyId });
         }
       },
       (error) => {
         api.error({
           message: "Error",
           description: error?.message || "Failed to fetch companies",
-          placement: "topRight",
-          duration: 4.5,
         });
-        setCompanyOptions([]);
-        setIsLoading(false);
+        setIsLoadingCompany(false);
       }
     );
   }, [fetchCompany, viewMode, selectedGRN, form, api]);
 
-  // Initialize form values
+  // Fetch Cars
   useEffect(() => {
-    if (viewMode === "edit" && selectedGRN) {
-      initialValues.current = {
-        id: selectedGRN.id,
-        companyId: selectedGRN.companyId ?? "",
-        carId: selectedGRN.carId ?? "",
-        motorNo: selectedGRN.motorNo ?? "",
-        chancyNo: selectedGRN.chancyNo ?? "",
-        modelNo: selectedGRN.modelNo ?? "",
-        approvedBy: selectedGRN.approvedBy ?? "",
-      };
-      form.setFieldsValue(initialValues.current);
-    } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
-      initialValues.current = newValues;
-      form.setFieldsValue(initialFieldValues);
-    }
-  }, [form, viewMode, selectedGRN]);
-
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  };
+    fetchAllCars(
+      (data) =>
+        setCarOptions(
+          data.map((c: any) => ({ value: c.id, label: c.carName }))
+        ),
+      (error) =>
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch cars",
+        })
+    );
+  }, [fetchAllCars]);
 
   const handleError = (error: any) => {
     api.error({
@@ -152,35 +147,26 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
 
   const onFinish = async (values: GRNFormValues) => {
     try {
-      const grnData: GRN = {
-        id: viewMode === "edit" && selectedGRN?.id ? selectedGRN.id : "",
-        companyId: values.companyId,
-        carId: values.carId,
-        motorNo: values.motorNo,
-        chancyNo: values.chancyNo,
-        modelNo: values.modelNo,
-        approvedBy: values.approvedBy,
-      };
-
+      const payload = { ...values, signedDocument: fileList[0] || null };
       if (viewMode === "new") {
         await createGRN(
-          grnData,
+          payload,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
-            setSelectedCompanyLabel("");
+            setFileList([]);
           },
           handleError
         );
       } else if (selectedGRN?.id) {
         await updateGRN(
           selectedGRN.id,
-          grnData,
+          payload,
           () => {
             if (onSuccess) onSuccess();
             closeedit();
-            setSelectedCompanyLabel("");
+            setFileList([]);
           },
           handleError
         );
@@ -188,26 +174,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     } catch (error) {
       handleError(error);
     }
-  };
-
-  const handleReset = () => {
-    if (viewMode === "edit" && selectedGRN) {
-      form.setFieldsValue(initialValues.current);
-    } else {
-      form.setFieldsValue(initialFieldValues);
-    }
-    setSelectedCompanyLabel("");
-  };
-
-  const handleCompanyChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyId: value });
-    setSelectedCompanyLabel(selectedOption.label);
   };
 
   return (
@@ -221,7 +187,8 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             icon={<CloseCircleOutlined />}
             onClick={() => {
               closeedit();
-              handleReset();
+              form.resetFields();
+              setFileList([]);
             }}
           />
         }
@@ -229,104 +196,240 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
         <Form
           form={form}
           layout="vertical"
-          className="formcss"
           onFinish={onFinish}
+          initialValues={{
+            carItems: [{ quantity: 1 }],
+            otherItems: [{ quantity: 1 }],
+            itemType: "car",
+          }}
         >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="car"
-                label="Car"
-                rules={[{ required: true, message: "Please input car ID!" }]}
-              >
-                <Input placeholder="Enter car" />
-              </Form.Item>
+          {/* Company Selection */}
+          <Form.Item
+            name="companyId"
+            label="Company"
+            rules={[{ required: true, message: "Please select a company!" }]}
+          >
+            <Spin spinning={isLoadingCompany}>
+              <Select
+                placeholder="Select company"
+                options={companyOptions}
+                style={{ width: 300 }}
+              />
+            </Spin>
+          </Form.Item>
 
-              <Form.Item
-                name="motorNo"
-                label="Motor Number"
-                rules={[{ required: true, message: "Please input motor number!" }]}
-              >
-                <Input placeholder="Enter motor number" />
-              </Form.Item>
+          {/* Item Type Selection */}
+          <Form.Item
+            name="itemType"
+            label="Item Type"
+            rules={[{ required: true, message: "Please select item type!" }]}
+          >
+            <Select
+              options={[
+                { value: "car", label: "Car" },
+                { value: "other", label: "Other Item" },
+              ]}
+              style={{ width: 300 }}
+              onChange={(val) => {
+                setItemType(val);
+                if (val === "other") {
+                  form.setFieldsValue({ otherItems: [{ quantity: 1 }] });
+                } else {
+                  form.setFieldsValue({ carItems: [{ quantity: 1 }] });
+                }
+              }}
+            />
+          </Form.Item>
 
-              <Form.Item
-                name="companyId"
-                label="Company"
-                rules={[{ required: true, message: "Please select a company!" }]}
-              >
-                <Spin spinning={isLoading}>
-                  <AutoComplete
-                    options={fetchCompanyOptions}
-                    onSelect={handleCompanyChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ companyId: "" });
-                        setSelectedCompanyLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyId: option.value });
-                        setSelectedCompanyLabel(option.label);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
-                    value={selectedCompanyLabel}
-                    placeholder="Select company"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
-                    }
-                    disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No companies found"
-                    }
-                  />
-                </Spin>
-              </Form.Item>
-            </Col>
+          {/* Signed Document Upload */}
+          <Form.Item label="Signed Document">
+            <Upload
+              beforeUpload={(file) => {
+                setFileList([file]);
+                return false;
+              }}
+              onRemove={() => setFileList([])}
+              fileList={fileList}
+            >
+              <Button icon={<UploadOutlined />}>Upload Document</Button>
+            </Upload>
+          </Form.Item>
 
-            <Col span={12}>
-              <Form.Item
-                name="chancyNo"
-                label="Chancy Number"
-                rules={[{ required: true, message: "Please input chancy number!" }]}
-              >
-                <Input placeholder="Enter chancy number" />
-              </Form.Item>
+          {/* Car Items Dynamic List */}
+          {itemType === "car" && (
+            <Form.List name="carItems">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Row
+                      key={key}
+                      gutter={16}
+                      align="middle"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Col span={5}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "carId"]}
+                          rules={[{ required: true, message: "Select a car" }]}
+                        >
+                          <Select
+                            placeholder="Select Car"
+                            options={carOptions}
+                            style={{ width: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={3}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "quantity"]}
+                          initialValue={1}
+                        >
+                          <InputNumber
+                            min={1}
+                            value={1}
+                            readOnly
+                            style={{ width: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "motorNo"]}
+                          rules={[
+                            { required: true, message: "Enter motor number" },
+                          ]}
+                        >
+                          <Input placeholder="Motor No" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "modelNo"]}
+                          rules={[
+                            { required: true, message: "Enter model number" },
+                          ]}
+                        >
+                          <Input placeholder="Model No" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "chassisNo"]}
+                          rules={[
+                            { required: true, message: "Enter chassis number" },
+                          ]}
+                        >
+                          <Input placeholder="Chassis No" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <MinusCircleOutlined
+                          onClick={() => remove(name)}
+                          style={{ fontSize: 20, color: "red" }}
+                        />
+                        <PlusOutlined
+                          onClick={() => add()}
+                          style={{
+                            fontSize: 20,
+                            color: "green",
+                            marginLeft: 8,
+                          }}
+                        />
+                      </Col>
+                    </Row>
+                  ))}
+                </>
+              )}
+            </Form.List>
+          )}
 
-              <Form.Item
-                name="modelNo"
-                label="Model Number"
-                rules={[{ required: true, message: "Please input model number!" }]}
-              >
-                <Input placeholder="Enter model number" />
-              </Form.Item>
+          {/* Other Items Dynamic List */}
+          {itemType === "other" && (
+            <Form.List name="otherItems">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Row
+                      key={key}
+                      gutter={16}
+                      align="middle"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "itemDescription"]}
+                          rules={[
+                            {
+                              required: true,
+                              message: "Enter item description",
+                            },
+                          ]}
+                        >
+                          <Input placeholder="Item Description" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "quantity"]}
+                          initialValue={1}
+                          rules={[
+                            { required: true, message: "Enter quantity" },
+                          ]}
+                        >
+                          <InputNumber min={1} style={{ width: "100%" }} />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "totalPrice"]}
+                          rules={[
+                            { required: true, message: "Enter total price" },
+                          ]}
+                        >
+                          <InputNumber
+                            min={0}
+                            style={{ width: "100%" }}
+                            placeholder="Total Price"
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col span={4}>
+                        <MinusCircleOutlined
+                          onClick={() => remove(name)}
+                          style={{ fontSize: 20, color: "red" }}
+                        />
+                        <PlusOutlined
+                          onClick={() => add()}
+                          style={{
+                            fontSize: 20,
+                            color: "green",
+                            marginLeft: 8,
+                          }}
+                        />
+                      </Col>
+                    </Row>
+                  ))}
+                </>
+              )}
+            </Form.List>
+          )}
 
-              {/* <Form.Item
-                name="approvedBy"
-                label="Approved By"
-                rules={[{ required: true, message: "Please input approver name!" }]}
-              >
-                <Input placeholder="Enter approver name" />
-              </Form.Item> */}
-
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  style={{ marginRight: 8 }}
-                >
-                  {viewMode === "new" ? "Submit" : "Update"}
-                </Button>
-                <Button htmlType="button" onClick={handleReset}>
-                  Reset
-                </Button>
-              </Form.Item>
-            </Col>
-          </Row>
+          <Form.Item>
+            <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
+              {viewMode === "new" ? "Submit" : "Update"}
+            </Button>
+            <Button htmlType="button" onClick={() => form.resetFields()}>
+              Reset
+            </Button>
+          </Form.Item>
         </Form>
       </Card>
     </div>
@@ -339,6 +442,7 @@ const mapActionsToProps = {
   createGRN: actionCreators.createGRN,
   updateGRN: actionCreators.updateGRN,
   fetchCompany: actionCompanyCreators.fetchCompany,
+  fetchAllCars: actionCarCreators.fetchCar,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateGRN);

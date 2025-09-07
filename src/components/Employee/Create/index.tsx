@@ -19,6 +19,7 @@ import * as actionCreators from "../../../state/actionCreators/employeeAction";
 import { EMPLOYEE } from "../../../state/actions/actionEmployee";
 import * as actioncompanyCreators from "../../../state/actionCreators/companyActions";
 import * as actionroleCreators from "../../../state/actionCreators/roleActions";
+import * as actionBranchCreators from "../../../state/actionCreators/branchActions"; // Added branch actions
 import dayjs from "dayjs";
 
 const { Text } = Typography;
@@ -37,6 +38,7 @@ interface EmployeeFormValues {
   dateofBirth: string;
   position: string;
   companyId: string;
+  branchId?: string; // Added branch
   roleId: string;
   employementIdNumber: string;
   tinNumber: string;
@@ -70,6 +72,11 @@ interface CreateEmployeeProps {
     onError: ErrorCallback,
     request?: any
   ) => Promise<void>;
+  fetchBranchesByCompanyId: (
+    companyId: string,
+    onSuccess: (data: any) => void,
+    onError: ErrorCallback
+  ) => Promise<void>;
 }
 
 const initialFieldValues: EmployeeFormValues = {
@@ -84,6 +91,7 @@ const initialFieldValues: EmployeeFormValues = {
   dateofBirth: "",
   position: "",
   companyId: "",
+  branchId: "",
   roleId: "",
   employementIdNumber: "",
   tinNumber: "",
@@ -100,6 +108,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   updateEmployee,
   fetchCompany,
   fetchRole,
+  fetchBranchesByCompanyId,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
@@ -108,12 +117,16 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
   const [selectedRoleLabel, setSelectedRoleLabel] = useState("");
+  const [selectedBranchLabel, setSelectedBranchLabel] = useState(""); // Branch label
   const [companyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
   const [roleOptions, setRoleOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [branchOptions, setBranchOptions] = useState<
+    { value: string; label: string }[]
+  >([]); // Branch options
 
   // Fetch companies and roles
   useEffect(() => {
@@ -135,6 +148,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           );
           if (selectedOption) {
             setSelectedCompanyLabel(selectedOption.label);
+            handleFetchBranches(
+              selectedEmployee.companyId,
+              selectedEmployee.branchId
+            );
           }
         }
       },
@@ -169,6 +186,49 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     );
   }, [fetchCompany, fetchRole, viewMode, selectedEmployee]);
 
+  const handleFetchBranches = (
+    companyId: string,
+    selectedBranchId?: string
+  ) => {
+    if (!companyId) return;
+
+    // Prefer explicit selectedBranchId, fallback to employee
+    const branchIdToSelect = selectedBranchId ?? selectedEmployee?.branchId;
+    console.log("newaman", branchIdToSelect);
+
+    fetchBranchesByCompanyId(
+      companyId,
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((branch: { id: string; branchName: string }) => ({
+              value: branch.id,
+              label: branch.branchName,
+            }))
+          : [];
+
+        setBranchOptions(options);
+
+        if (branchIdToSelect) {
+          const selected = options.find((b) => b.value === branchIdToSelect);
+
+          if (selected) {
+            setSelectedBranchLabel(selected.label);
+            form.setFieldsValue({ branchId: selected.value });
+          } else {
+            // If branchId no longer valid, reset
+            setSelectedBranchLabel("");
+            form.setFieldsValue({ branchId: "" });
+          }
+        } else {
+          // No branch preselected
+          setSelectedBranchLabel("");
+          form.setFieldsValue({ branchId: "" });
+        }
+      },
+      (error) => handleFetchError(error, "branches")
+    );
+  };
+
   const handleFetchError = (error: any, resource: string) => {
     api.error({
       message: "Error",
@@ -178,7 +238,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     });
   };
 
-  // Initialize or reset form based on mode and selectedEmployee
   useEffect(() => {
     if (viewMode !== "new" && selectedEmployee) {
       const transformedEmployee: EmployeeFormValues = {
@@ -206,6 +265,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       form.setFieldsValue(initialFieldValues);
       setSelectedCompanyLabel("");
       setSelectedRoleLabel("");
+      setSelectedBranchLabel("");
     }
   }, [form, viewMode, selectedEmployee]);
 
@@ -247,6 +307,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
             form.resetFields();
             setSelectedCompanyLabel("");
             setSelectedRoleLabel("");
+            setSelectedBranchLabel("");
           },
           handleError
         );
@@ -292,10 +353,17 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
         (option) => option.value === selectedEmployee.roleId
       );
       setSelectedRoleLabel(selectedRoleOption?.label || "");
+
+      handleFetchBranches(
+        selectedEmployee.companyId,
+        selectedEmployee.branchId
+      );
     } else {
       form.setFieldsValue(initialFieldValues);
       setSelectedCompanyLabel("");
       setSelectedRoleLabel("");
+      setSelectedBranchLabel("");
+      setBranchOptions([]);
     }
   };
 
@@ -303,17 +371,23 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
     value: string,
     option: { value: string; label: string }
   ) => {
-    form.setFieldsValue({ companyId: value });
+    form.setFieldsValue({ companyId: value, branchId: "" });
     setSelectedCompanyLabel(option.label);
+    setSelectedBranchLabel("");
+    handleFetchBranches(value);
   };
 
   const handleCompanyChange = (value: string, option: any) => {
     if (!value) {
-      form.setFieldsValue({ companyId: "" });
+      form.setFieldsValue({ companyId: "", branchId: "" });
       setSelectedCompanyLabel("");
+      setSelectedBranchLabel("");
+      setBranchOptions([]);
     } else if (option && !Array.isArray(option)) {
-      form.setFieldsValue({ companyId: option.value });
+      form.setFieldsValue({ companyId: option.value, branchId: "" });
       setSelectedCompanyLabel(option.label);
+      setSelectedBranchLabel("");
+      handleFetchBranches(option.value);
     } else {
       setSelectedCompanyLabel(value);
     }
@@ -336,6 +410,26 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
       setSelectedRoleLabel(option.label);
     } else {
       setSelectedRoleLabel(value);
+    }
+  };
+
+  const handleBranchSelect = (
+    value: string,
+    option: { value: string; label: string }
+  ) => {
+    form.setFieldsValue({ branchId: value });
+    setSelectedBranchLabel(option.label);
+  };
+
+  const handleBranchChange = (value: string, option: any) => {
+    if (!value) {
+      form.setFieldsValue({ branchId: "" });
+      setSelectedBranchLabel("");
+    } else if (option && !Array.isArray(option)) {
+      form.setFieldsValue({ branchId: option.value });
+      setSelectedBranchLabel(option.label);
+    } else {
+      setSelectedBranchLabel(value);
     }
   };
 
@@ -502,7 +596,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
               >
                 <Input placeholder="Enter User Name" {...inputProps} />
               </Form.Item>
-              {/* Show Active switch only in Edit mode */}
               {viewMode === "edit" && (
                 <Form.Item
                   name="isActive"
@@ -573,6 +666,44 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                     disabled={isLoading || isViewMode}
                     notFoundContent={
                       isLoading ? "Loading..." : "No companies found"
+                    }
+                  />
+                </Spin>
+              </Form.Item>
+
+              <Form.Item
+                name="branchId"
+                label="Branch"
+                rules={[
+                  {
+                    required: branchOptions.length > 0,
+                    message: "Please select a branch!",
+                  },
+                ]}
+              >
+                <Spin spinning={isLoading}>
+                  <AutoComplete
+                    options={branchOptions}
+                    value={selectedBranchLabel}
+                    onSelect={handleBranchSelect}
+                    onChange={handleBranchChange}
+                    placeholder={
+                      branchOptions.length > 0
+                        ? "Select branch"
+                        : "No branches available"
+                    }
+                    disabled={
+                      isViewMode || branchOptions.length === 0 || isLoading
+                    }
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No branches found"
+                    }
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
                     }
                   />
                 </Spin>
@@ -658,6 +789,7 @@ const mapActionsToProps = {
   updateEmployee: actionCreators.updateEmployee,
   fetchCompany: actioncompanyCreators.fetchCompany,
   fetchRole: actionroleCreators.fetchRole,
+  fetchBranchesByCompanyId: actionBranchCreators.fetchBranchesByCompanyId, // Added
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateEmployee);

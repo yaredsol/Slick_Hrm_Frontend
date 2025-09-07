@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tag,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -23,21 +24,56 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  CheckCircleOutlined,
+  BookOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateTransportPerforma from "../Create";
-import TransportPerformaRecovery from "../Recovery";
+import Recovery from "../Recovery";
+import Update from "../Edit";
+import ClientApprovalTransportPerforma from "../approval";
 import DetailTransportPerforma from "../Detail";
+import DeliveryOrderTransport from "../deliveryOrder";
+// import DetailCarPerformaAttachment from "../attachement";
 import type { MenuProps } from "antd";
-import { TRANSPORT_PERFORMA } from "../../../state/actions/actionTransportPerforma";
+import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface TransportPerforma extends TRANSPORT_PERFORMA {
-  id: string;
+interface TransportCarItem {
+  carId: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
 }
-
+interface TransportPerforma {
+  id: string;
+  performaType: "customer" | "company";
+  invoiceNo: string;
+  customerName?: string;
+  companyName?: string;
+  customerId?: string;
+  toCompanyIdId?: string;
+  onBehalfcompanyId: string;
+  companyAccountIds?: string[];
+  cancellationPolicyIds?: string[];
+  paymentMethodIds?: string[];
+  specialInstructionIds?: string[];
+  termAndConditionIds?: string[];
+  transportCarItems: TransportCarItem[];
+  customerStatus?: string;
+  daysUntilHardDelete: number;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
+  checkedStatus?: boolean;
+  pickupAddress: string;
+  deliveryAddress: string;
+  requestedPickupDate?: string;
+  deliveryDeadline?: string;
+  paymentDue?: string;
+}
 interface NotifyState {
   isOpen: boolean;
   message: string;
@@ -52,7 +88,7 @@ interface ConfirmDialog {
 }
 
 interface TransportPerformaProps {
-  entities: Record<string, TRANSPORT_PERFORMA>;
+  entities: Record<string, TransportPerforma>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -63,7 +99,7 @@ interface TransportPerformaProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteTransportPerforma: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -83,21 +119,28 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   fetchCount,
   trashCount,
   fetchAllTransportPerformas,
-  Delete,
+  deleteTransportPerforma,
   multiSoftDeleteTransportPerformas,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover"
+    | "list"
+    | "new"
+    | "edit"
+    | "detail"
+    | "recover"
+    | "clientapproval"
+    | "attach"
+    | "print"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedTransportPerforma, setSelectedTransportPerforma] = useState<TransportPerforma | null>(null);
+  const [selectedTransportPerforma, setSelectedTransportPerforma] =
+    useState<TransportPerforma | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -115,12 +158,15 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((transportPerforma) => {
+    .filter((performa) => {
       if (!searchQuery) return true;
       return (
-        transportPerforma.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        transportPerforma.customerId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        transportPerforma.deliveryAddress?.toLowerCase().includes(searchQuery.toLowerCase())
+        (performa.customerName &&
+          performa.customerName
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())) ||
+        (performa.invoiceNo &&
+          performa.invoiceNo.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -156,12 +202,11 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Transport Performa List", 14, 15);
-    const headers = [["Invoice Number", "Customer", "Status"]];
+    doc.text("WayBill List", 14, 15);
+    const headers = [["Invoice Number", "Customer Name"]];
     const data = dataSource.map((item) => [
-      item.invoiceNumber,
-      item.deliveryAddress || item.customerId,
-      item.status,
+      item.invoiceNo,
+      item.customerName || "",
     ]);
     autoTable(doc, {
       head: headers,
@@ -181,10 +226,9 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
       },
     });
-    doc.save("transport-performa-list.pdf");
+    doc.save("carPerforma-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -195,57 +239,51 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-      .status-completed { color: green; }
-      .status-pending { color: orange; }
-      .status-cancelled { color: red; }
-    </style>
-  `;
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .no-print { display: none; }
+      </style>
+    `;
     const currentData = dataSource.map((item) => [
-      item.invoiceNumber,
-      item.deliveryAddress || item.customerId,
-      `<span class="status-${item.status}">${item.status}</span>`,
+      item.invoiceNo,
+      item.customerName || "",
     ]);
     const printContent = `
-    <html>
-      <head>
-        <title>Transport Performa List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Transport Performa List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Invoice Number</th>
-              <th>Customer</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head>
+          <title>WayBill List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>WayBill List</h1>
+          <table>
+            <thead>
               <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
+                <th>Invoice Number</th>
+                <th>Customer Name</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -267,31 +305,22 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    invoiceNumber: item.invoiceNumber,
-    customer: item.deliveryAddress || item.customerId,
-    pickupAddress: item.pickupAddress,
-    deliveryAddress: item.deliveryAddress,
-    requestedPickupDate: item.requestedPickupDate,
-    deliveryDeadline: item.deliveryDeadline,
-    status: item.status,
+    invoiceNumber: item.invoiceNo,
+    customerName: item.customerName || "",
   }));
 
   const csvHeaders = [
-    { label: "Invoice Number", key: "invoiceNumber" },
-    { label: "Customer", key: "customer" },
-    { label: "Pickup Address", key: "pickupAddress" },
-    { label: "Delivery Address", key: "deliveryAddress" },
-    { label: "Requested Pickup Date", key: "requestedPickupDate" },
-    { label: "Delivery Deadline", key: "deliveryDeadline" },
-    { label: "Status", key: "status" },
+    { label: "Invoice Number", key: "invoiceNo" },
+    { label: "Customer Name", key: "customerName" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
+    // setRequest((prev) => ({
+    //   ...prev,
+    //   search: query,
+    //   pageNumber: 1,
+    // }));
   };
 
   const DeleteSuccess = () => {
@@ -299,7 +328,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Transport Performa is successfully Deleted!",
+      message: "Success Alert: WayBill is successfully Deleted!",
       type: "success",
     });
   };
@@ -307,7 +336,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete transport performa",
+      message: action?.message || "Failed to delete WayBill",
       type: "error",
     });
   };
@@ -318,7 +347,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteTransportPerforma(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
@@ -328,13 +357,17 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteTransportPerformas(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteTransportPerformas(
+      selectedRowKeys,
+      DeleteSuccess,
+      DeleteError
+    );
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this transport performa?",
+      title: "Are you sure you want to delete this WayBill?",
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
@@ -345,7 +378,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected transport performas?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected WayBill?`,
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
@@ -357,7 +390,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch transport performas",
+      message: error?.message || "Failed to fetch WayBill",
       type: "error",
     });
   };
@@ -365,34 +398,17 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const columns = [
     {
       title: "Invoice Number",
-      dataIndex: "invoiceNumber",
-      key: "invoiceNumber",
+      dataIndex: "invoiceNo",
+      key: "invoiceNo",
       sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.invoiceNumber.localeCompare(b.invoiceNumber),
+        a.invoiceNo.localeCompare(b.invoiceNo),
     },
     {
-      title: "Customer",
+      title: "Customer Name",
       dataIndex: "customerName",
       key: "customerName",
-      render: (_: any, record: TransportPerforma) => record.deliveryAddress || record.customerId,
       sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        (a.deliveryAddress || a.customerId).localeCompare(b.deliveryAddress || b.customerId),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <span style={{ 
-          color: status === 'completed' ? 'green' : 
-                status === 'cancelled' ? 'red' : 
-                'orange'
-        }}>
-          {status}
-        </span>
-      ),
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        a.status.localeCompare(b.status),
+        (a.customerName || "").localeCompare(b.customerName || ""),
     },
     {
       title: "Actions",
@@ -417,6 +433,60 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
               setViewMode("detail");
             }}
           />
+          {record.customerStatus === "true" ? (
+            <Tag
+              color="#87d068"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTransportPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            >
+              Client Accepted
+            </Tag>
+          ) : record.customerStatus === "false" ? (
+            <Tag
+              color="#f50"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTransportPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            >
+              Client Rejected
+            </Tag>
+          ) : (
+            <Button
+              type="text"
+              icon={<CheckCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTransportPerforma(record);
+                setViewMode("clientapproval");
+              }}
+            />
+          )}
+
+          <Button
+            type="text"
+            icon={<BookOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedTransportPerforma(record);
+              setViewMode("attach");
+            }}
+          />
+          <Button
+            type="text"
+            icon={<DownloadOutlined />}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedTransportPerforma(record);
+              setViewMode("print");
+            }}
+          />
           <Button
             type="text"
             danger
@@ -439,7 +509,6 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     selectedRowKeys,
     onChange: onSelectChange,
   };
-
   const exportMenuItems: MenuProps["items"] = [
     {
       key: "pdf",
@@ -469,7 +538,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="transport-performa-list.csv"
+        filename="carPerforma-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
@@ -490,13 +559,14 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       </Modal>
 
       <Card
-        title="Transport Performas"
+        title="Truck Waybill"
         extra={
           viewMode !== "list" ? (
             <Button
               type="text"
               icon={<CloseCircleOutlined />}
               onClick={() => setViewMode("list")}
+              className="text-red-500 hover:text-red-700"
             />
           ) : (
             <Space>
@@ -513,7 +583,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
                   setViewMode("new");
                 }}
               >
-                Create Transport Performa
+                Create WayBill
               </Button>
               {selectedRowKeys.length > 0 && (
                 <Button type="primary" danger onClick={showBulkDeleteConfirm}>
@@ -527,7 +597,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Trash({trashCount ?? 0})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -536,7 +606,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by invoice number or customer"
+              placeholder="Search by Car Performa name or description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -554,7 +624,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} transport performas`,
+                    `${range[0]}-${range[1]} of ${total} roles`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -568,49 +638,61 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No transport performas found" }}
+                locale={{ emptyText: "No roles found" }}
+                className="w-full"
               />
             </div>
           </>
         )}
         {viewMode === "new" && (
           <CreateTransportPerforma
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+            closeForm={() => setViewMode("list")}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Transport performa created successfully!",
+                message: "Car Performa created successfully!",
                 type: "success",
               });
             }}
           />
         )}
         {viewMode === "edit" && selectedTransportPerforma && (
-          <CreateTransportPerforma
+          <Update
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedTransportPerforma={selectedTransportPerforma}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Transport performa updated successfully!",
+                message: "Waybill updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
+
         {viewMode === "detail" && selectedTransportPerforma && (
           <DetailTransportPerforma
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedTransportPerforma={selectedTransportPerforma}
+            closeDetail={() => setViewMode("list")}
+            selectedTransportperforma={selectedTransportPerforma}
+          />
+        )}
+
+        {viewMode === "attach" && selectedTransportPerforma && (
+          <DeliveryOrderTransport
+            closeApproval={() => setViewMode("list")}
+            selectedTransportperforma={selectedTransportPerforma}
+          />
+        )}
+        {viewMode === "clientapproval" && selectedTransportPerforma && (
+          <ClientApprovalTransportPerforma
+            closeApproval={() => setViewMode("list")}
+            selectedTransportperforma={selectedTransportPerforma}
           />
         )}
         {viewMode === "recover" && (
-          <TransportPerformaRecovery
+          <Recovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
@@ -633,9 +715,13 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllTransportPerformas: actionCreators.fetchAllTransportPerformas,
-  Delete: actionCreators.deleteTransportPerforma,
-  multiSoftDeleteTransportPerformas: actionCreators.multiSoftDeleteTransportPerformas,
+  deleteTransportPerforma: actionCreators.deleteTransportPerforma,
+  multiSoftDeleteTransportPerformas:
+    actionCreators.multiSoftDeleteTransportPerformas,
   fetchCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(TransportPerformaView);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(TransportPerformaView);
