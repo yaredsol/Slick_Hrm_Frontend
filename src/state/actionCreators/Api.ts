@@ -36,6 +36,7 @@ import { EMPLOYEE } from "../actions/actionEmployee";
 import { PAYMENT_REQUEST } from "../actions/actionPaymentRequest";
 import { GRN } from "../actions/actionGRN";
 import {CAR_SALE} from "../actions/actionCarsale";
+import { CARRIER } from '../actions/actionCarrier';
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
   withCredentials: true, // this ensures cookies (HttpOnly) are sent
@@ -914,6 +915,28 @@ export const carsaleApi = (url: string = appUrl + "Carsale") => ({
   update: (id: string, data: Partial<CAR_SALE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchCarsale: () => axiosInstance.get(`${url}/get-name`),
+  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
+  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+export const carrierApi = (url: string = appUrl + "Carrier") => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrash: (request: any) =>
+    axiosInstance.get(url + "/get-trash-carriers", {
+      params: collectionQueryBuilder(request),
+    }),
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  create: (data: CARRIER) => axiosInstance.post(url + "/add", data),
+  update: (id: string, data: Partial<CARRIER>) => axiosInstance.put(`${url}/update`, data),
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  fetchCarrier: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),

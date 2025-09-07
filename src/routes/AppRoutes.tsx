@@ -32,6 +32,7 @@ import PAYMENT_REQUEST_SETTLEMENT from "../components/Payment_Request_Settlement
 import PAYMENT_REQUEST from "../components/PaymentRequest/View";
 import GRN from "../components/GRN/View";
 import CARSALE from "../components/CarSale/View";
+import CARRIER from "../components/Carrier/View";
 import TERMANDCONDTION from "../components/Term&Condition/View";
 import FUELTYPE from "../components/FuelType/View";
 import CARPERFORMA from "../components/CarPerforma/View";
@@ -97,6 +98,8 @@ const AppRoutes = () => {
            <Route path="/grn" element={<PrivateRoute component={GRN} />} />
            <Route path="/paymentrequest" element={<PrivateRoute component={PAYMENT_REQUEST} />} />
            <Route path="/carsale" element={<PrivateRoute component={CARSALE} />} />
+           <Route path="/carrier" element={<PrivateRoute component={CARRIER} />} />
+
         </Route>
 
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

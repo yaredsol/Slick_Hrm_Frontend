@@ -8,7 +8,6 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer,
 } from "recharts";
 import { Pie, PieChart, Sector, SectorProps } from "recharts";
 
@@ -53,7 +52,7 @@ import { motion } from "framer-motion";
 import StatCard from "../../uicontrols/StatCard/StatCard";
 import ActionButton from "../../uicontrols/ActionButton/ActionButton";
 import "../../asset/main.scss";
-// import SettingsPanel from "../../components/setting/SettingsPanel";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
@@ -61,36 +60,57 @@ const featureItemIconColorMap: Record<
   string,
   { icon: React.ReactNode; color: string }
 > = {
-  User: { icon: <UserOutlined />, color: "#1890ff" },
+  // User & Permission Management
+  Role: { icon: <TeamOutlined />, color: "#1890ff" },
+  RolePermission: { icon: <SafetyCertificateOutlined />, color: "#1890ff" },
   Permission: { icon: <LockOutlined />, color: "#1890ff" },
-  "User Role": { icon: <TeamOutlined />, color: "#1890ff" },
-  PermissionCategory: { icon: <SafetyCertificateOutlined />, color: "#1890ff" },
-  Actions: { icon: <ToolOutlined />, color: "#1890ff" },
-  Controller: { icon: <ControlOutlined />, color: "#1890ff" },
+  TaskAction: { icon: <ToolOutlined />, color: "#1890ff" },
+  ControllerAction: { icon: <ControlOutlined />, color: "#1890ff" },
+  TaskController: { icon: <ControlOutlined />, color: "#1890ff" },
+  Employee: { icon: <UserOutlined />, color: "#1890ff" },
 
-  "Car Body Type": { icon: <CarOutlined />, color: "#52c41a" },
-  "Car Brand": { icon: <AppstoreOutlined />, color: "#52c41a" },
-  "Car Color": { icon: <BgColorsOutlined />, color: "#52c41a" },
-  "Car Drive Type": { icon: <SyncOutlined />, color: "#52c41a" },
-  "Fuel Type": { icon: <ThunderboltOutlined />, color: "#52c41a" },
-
-  "Business Group": { icon: <ApartmentOutlined />, color: "#722ed1" },
+  // Company & Branch Management
   Company: { icon: <ShopOutlined />, color: "#722ed1" },
+  BusinessGroup: { icon: <ApartmentOutlined />, color: "#722ed1" },
   Branch: { icon: <EnvironmentOutlined />, color: "#722ed1" },
+  Campus: { icon: <EnvironmentOutlined />, color: "#722ed1" },
+  CompanyAccount: { icon: <BankOutlined />, color: "#722ed1" },
 
-  "Transport Type": { icon: <CarOutlined />, color: "#fa8c16" },
-  Route: { icon: <ForkOutlined />, color: "#fa8c16" },
-  Schedule: { icon: <ScheduleOutlined />, color: "#fa8c16" },
+  // Car Settings & Management
+  Car: { icon: <CarOutlined />, color: "#52c41a" },
+  CarBrand: { icon: <AppstoreOutlined />, color: "#52c41a" },
+  CarColor: { icon: <BgColorsOutlined />, color: "#52c41a" },
+  CarBodyType: { icon: <CarOutlined />, color: "#52c41a" },
+  CarDriveType: { icon: <SyncOutlined />, color: "#52c41a" },
+  FuelType: { icon: <ThunderboltOutlined />, color: "#52c41a" },
+  CarPerforma: { icon: <FileDoneOutlined />, color: "#52c41a" },
+  CarSale: { icon: <DollarCircleOutlined />, color: "#52c41a" },
 
-  "Sales Orders": { icon: <FileDoneOutlined />, color: "#f5222d" },
-  Invoices: { icon: <CustomerServiceOutlined />, color: "#f5222d" },
-  Customers: { icon: <TeamOutlined />, color: "#f5222d" },
+  // Transport Services
+  TransportPerforma: { icon: <TruckOutlined />, color: "#fa8c16" },
+
+  // Customers & Suppliers
+  Customer: { icon: <TeamOutlined />, color: "#13c2c2" },
+  Supplier: { icon: <ShopOutlined />, color: "#13c2c2" },
+  SupplierType: { icon: <AppstoreOutlined />, color: "#13c2c2" },
+
+  // Payments & Finance
+  PaymentMethod: { icon: <DollarCircleOutlined />, color: "#eb2f96" },
+  PaymentRequest: { icon: <FileDoneOutlined />, color: "#eb2f96" },
+  PaymentRequestSettlement: { icon: <SafetyCertificateOutlined />, color: "#eb2f96" },
+  GRN: { icon: <FileDoneOutlined />, color: "#eb2f96" },
+
+  // Policies & Agreements
+  SpecialInstruction: { icon: <FileTextOutlined />, color: "#faad14" },
+  CancellationPolicy: { icon: <ExceptionOutlined />, color: "#faad14" },
+  TermAndCondition: { icon: <FileTextOutlined />, color: "#faad14" },
 };
 
 const Dashboard = () => {
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState<string | null>(null);
   const [showFeatureContent, setShowFeatureContent] = useState(false);
+  const navigate = useNavigate();
   const data = [
     {
       name: "Page A",
@@ -139,28 +159,38 @@ const Dashboard = () => {
   const featureButtons = [
     {
       icon: <UserOutlined />,
-      title: "User Management",
+      title: "User & Permission Management",
       color: "#1890ff",
     },
     {
-      icon: <SettingOutlined />,
-      title: "Car Setting",
-      color: "#52c41a",
-    },
-    {
       icon: <BankOutlined />,
-      title: "Set Company",
+      title: "Company & Branch Management",
       color: "#722ed1",
     },
     {
+      icon: <SettingOutlined />,
+      title: "Car Settings & Management",
+      color: "#52c41a",
+    },
+    {
       icon: <TruckOutlined />,
-      title: "Transport Service",
+      title: "Transport Services",
       color: "#fa8c16",
     },
     {
-      icon: <CarOutlined />,
-      title: "Car Sales",
-      color: "#f5222d",
+      icon: <TeamOutlined />,
+      title: "Customers & Suppliers",
+      color: "#13c2c2",
+    },
+    {
+      icon: <DollarCircleOutlined />,
+      title: "Payments & Finance",
+      color: "#eb2f96",
+    },
+    {
+      icon: <FileTextOutlined />,
+      title: "Policies & Agreements",
+      color: "#faad14",
     },
   ];
 
@@ -236,38 +266,81 @@ const Dashboard = () => {
 
   const getFeatureItems = (feature: string) => {
     switch (feature) {
-      case "User Management":
-        return [
-          "User",
-          "Permission",
-          "User Role",
-          "Actions",
-          "Controller",
-          "PermissionCategory",
-        ];
-      case "Car Setting":
-        return [
-          "Car Body Type",
-          "Car Brand",
-          "Car Color",
-          "Car Drive Type",
-          "Fuel Type",
-        ];
-      case "Set Company":
-        return ["Business Group", "Company", "Branch"];
-      case "Transport Service":
-        return ["Transport Type", "Route", "Schedule"];
-      case "Car Sales":
-        return ["Sales Orders", "Invoices", "Customers"];
+      case "User & Permission Management":
+        return ["Role", "RolePermission", "Permission", "TaskAction", "ControllerAction", "TaskController", "Employee"];
+      case "Company & Branch Management":
+        return ["Company", "BusinessGroup", "Branch", "Campus", "CompanyAccount"];
+      case "Car Settings & Management":
+        return ["Car", "CarBrand", "CarColor", "CarBodyType", "CarDriveType", "FuelType", "CarPerforma", "CarSale"];
+      case "Transport Services":
+        return ["TransportPerforma"];
+      case "Customers & Suppliers":
+        return ["Customer", "Supplier", "SupplierType"];
+      case "Payments & Finance":
+        return ["PaymentMethod", "PaymentRequest","GRN", "PaymentRequestSettlement"];
+      case "Policies & Agreements":
+        return ["SpecialInstruction", "CancellationPolicy", "TermAndCondition"];
       default:
         return [];
     }
   };
 
+  const routeMap: Record<string, string> = {
+    // User & Permission Management
+    Role: "/role",
+    RolePermission: "/rolepermission",
+    Permission: "/permission",
+    TaskAction: "/taskaction",
+    ControllerAction: "/controlleraction",
+    TaskController: "/taskcontroller",
+    Employee: "/employee",
+
+    // Company & Branch Management
+    Company: "/company",
+    BusinessGroup: "/bussinessgroup",
+    Branch: "/branch",
+    Campus: "/campus",
+    CompanyAccount: "/companyaccount",
+
+    // Car Settings & Management
+    Car: "/car",
+    CarBrand: "/carBrand",
+    CarColor: "/carcolor",
+    CarBodyType: "/carbodytype",
+    CarDriveType: "/cardrivetype",
+    FuelType: "/fueltype",
+    CarPerforma: "/carperforma",
+    CarSale: "/carsale",
+
+    // Transport Services
+    TransportPerforma: "/transportperforma",
+
+    // Customers & Suppliers
+    Customer: "/customer",
+    Supplier: "/supplier",
+    SupplierType: "/suppliertype",
+
+    // Payments & Finance
+    PaymentMethod: "/paymentmethod",
+    PaymentRequest: "/paymentrequest",
+    GRN: "/grn",
+    PaymentRequestSettlement: "/paymentrequestsettlement",
+    
+
+    // Policies & Agreements
+    SpecialInstruction: "/specialinstraction",
+    CancellationPolicy: "/cancellationpolicy",
+    TermAndCondition: "/termandcondtion",
+  };
+
   const handleItemClick = (label: string) => {
     setActiveItem(label);
-    console.log(`Navigating to ${label} under ${selectedFeature}`);
-    // Add your navigation logic here
+    const path = routeMap[label];
+    if (path) {
+      navigate(path);
+    } else {
+      console.warn(`No route found for: ${label}`);
+    }
   };
 
   const FeatureItem = ({ label }: { label: string }) => {
@@ -322,6 +395,7 @@ const Dashboard = () => {
       </motion.div>
     );
   };
+
   type Coordinate = {
     x: number;
     y: number;
@@ -421,6 +495,7 @@ const Dashboard = () => {
       </g>
     );
   };
+
   return (
     <ConfigProvider
       theme={{
@@ -531,7 +606,7 @@ const Dashboard = () => {
                       <BarChart
                         width={
                           window.innerWidth < 768 ? window.innerWidth - 40 : 500
-                        } // Responsive width
+                        }
                         height={300}
                         data={data}
                         margin={{
@@ -564,7 +639,7 @@ const Dashboard = () => {
                       <PieChart
                         width={
                           window.innerWidth < 768 ? window.innerWidth - 40 : 400
-                        } // Responsive width
+                        }
                         height={300}
                       >
                         <Pie
