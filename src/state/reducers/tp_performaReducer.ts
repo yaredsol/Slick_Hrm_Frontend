@@ -23,6 +23,8 @@ const normalizeTransportPerforma = (data: any): TRANSPORT_PERFORMA => ({
   pickupAddress: data.pickupAddress,
   customerName:data.customerName,
   toCompanyIdId:data.toCompanyIdId,
+  shipmentDocument: data.shipmentDocument,
+  deliveryOrderDocument:data.deliveryOrderDocument,
   companyName:data.companyName,
   deliveryAddress: data.deliveryAddress,
   onBehalfcompanyId: data.onBehalfcompanyId,
@@ -45,6 +47,7 @@ const normalizeTransportPerforma = (data: any): TRANSPORT_PERFORMA => ({
   specialInstructionIds: data.specialInstructionIds || [],
   termAndConditionIds: data.termAndConditionIds || [],
   rejectionReason: data.rejectionReason,
+  carriersIds: data.carriersIds || [],
 });
 
 export const transportPerformaReducer = (

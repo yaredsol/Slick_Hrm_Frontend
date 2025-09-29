@@ -68,8 +68,8 @@ import { PAYMENT_REQUEST_STATE } from "../actions/actionPaymentRequest";
 import * as GRN_REDUCER from "../../state/reducers/grnReducer";
 import { GRN_STATE } from "../actions/actionGRN";
 
-import * as CARSALE_REDUCER from "../../state/reducers/carsaleReducer";
-import { CAR_SALE_STATE } from "../actions/actionCarsale";
+import * as CARSALE_REDUCER from "../reducers/carSaleReducer";
+import { CAR_SALE_STATE } from "../actions/actionCarSale";
 
 import * as CARRIER_REDUCER from "../../state/reducers/carrierReducer";
 import { CARRIER_STATE } from "../actions/actionCarrier";
@@ -109,7 +109,7 @@ EMPLOYEE_REDUCER:EMPLOYEE_REDUCER.employeeReducer,
 PAYMENT_REQUEST_SETTLEMENT_REDUCER:PAYMENT_REQUEST_SETTLEMENT_REDUCER.paymentRequestSettlementReducer,
 PAYMENT_REQUEST_REDUCER:PAYMENT_REQUEST_REDUCER.paymentRequestReducer,
 GRN_REDUCER:GRN_REDUCER.grnReducer,
-CARSALE_REDUCER:CARSALE_REDUCER.carsaleReducer,
+CARSALE_REDUCER:CARSALE_REDUCER.carSaleReducer,
 CARRIER_REDUCER:CARRIER_REDUCER.carrierReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,

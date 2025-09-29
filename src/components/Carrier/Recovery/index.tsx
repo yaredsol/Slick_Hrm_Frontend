@@ -9,8 +9,8 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 interface Carrier {
   id: string;
   plateNumber: string;
-  driver: string;
-  companyName: string;
+  employeeId: string;
+  employeeName: string;
   capacity: number;
   description?: string;
   daysUntilHardDelete?: number;
@@ -249,16 +249,9 @@ const RecoveryCarrier: React.FC<Props> = ({
     {
       title: "Driver",
       dataIndex: "driver",
-      key: "driver",
+      key: "employeeName",
       sorter: (a: Carrier, b: Carrier) =>
-        (a.driver || "").localeCompare(b.driver || ""),
-    },
-    {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: Carrier, b: Carrier) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.employeeName || "").localeCompare(b.employeeName || ""),
     },
     {
       title: "Capacity",

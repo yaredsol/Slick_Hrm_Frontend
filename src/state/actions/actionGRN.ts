@@ -1,16 +1,29 @@
 import { GRN_ACTION_TYPES } from "../actiontypes";
 
-export interface GRN {
-  id: string;
-  companyId: string;
-  carId: string;
-  motorNo: string;
-  chancyNo: string;
-  modelNo: string;
-  approvedBy: string;
-  daysUntilHardDelete?: number;
+interface GRNCarItem {
+  carId?: string;
+  qunatity?: number;
+  motorNo?: string;
+  modelNo?: string;
+  chassisNo?: string;
+  totalCost?: number;
+  sallingPrice?: number;
+  transferedBranchId?: string;
 }
 
+export interface GRN {
+  id:string;
+  companyId?: string;
+  branchId?:string;
+  companyName?:string;
+  branchName?:string;
+  transportInvoiceNo?:string;
+  grnNumber?:string;
+  transportPerformaId?: string;
+  signedDocument?: string | File;
+  grnItems?: GRNCarItem[];
+  daysUntilHardDelete:number;
+}
 export interface GRN_STATE {
   entities: Record<string, GRN>;
   trash: Record<string, GRN>;
@@ -21,6 +34,7 @@ export interface GRN_STATE {
   lastUpdated?: number;
   totalCount: number;
   trashCount: number;
+  availableItems?: any[]; // 👈 add this
 }
 
 // Action interfaces
@@ -60,6 +74,10 @@ interface UpdateAction {
     id: string;
     updatedData: Partial<GRN>;
   };
+}
+interface FetchAvailableItemsAction {
+  type: typeof GRN_ACTION_TYPES.FETCH_AVAILABLE_GRN_ITEMS;
+  payload: any[]; // if you know the shape (e.g., GRNCarItem[]), replace `any[]`
 }
 
 interface DeleteAction {
@@ -115,6 +133,7 @@ export type ACTION_GRN =
   | MultiSoftDeleteAction
   | MultiRecoverAction
   | SingleRecoverAction
+  | FetchAvailableItemsAction
   | SingleHardDeleteAction
   | SetLoadingAction
   | SetErrorAction;

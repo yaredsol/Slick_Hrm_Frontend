@@ -301,11 +301,33 @@ export const fetchEmployeeTrashCount = (
   }
 };
 
+
+export const fetchEmployee = (
+  onSuccess: (data: any) => void,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_EMPLOYEE>) => {
+  try {
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await employeeApi().fetchemployee();
+    dispatch({
+      type: EMPLOYEE_ACTION_TYPES.FETCH_EMPLOYEE,
+      payload: response.data,
+    });
+    onSuccess(response.data);
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 // Export all actions
 export const employeeActions = {
   fetchAll: fetchAllEmployees,
   fetchTrash: fetchTrashEmployees,
   fetchById: fetchEmployeeById,
+  fetchEmployee:fetchEmployee,
   create: createEmployee,
   update: updateEmployee,
   delete: deleteEmployee,

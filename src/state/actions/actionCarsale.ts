@@ -5,11 +5,19 @@ import { CARSALE_ACTION_TYPES } from "../actiontypes";
 export interface CAR_SALE {
   id: string;
   carId: string;
-  carName:string;
-  unitPrice: number;
-  motorNumber:string;
-  modelNumber: string;
-  chancyNumber: string;
+  carName?:string;
+  unitprice: number;
+  customerId: string;
+   carSalesNumber?: string;
+  onBehalfcompanyId: string;
+  totalprice: number;
+  motorNo:string;
+  modelNo: string;
+  chassisNo: string;
+  soldStatus:boolean;
+  approvedstatus:boolean;
+  authorizedstatus:boolean;
+  daysUntilHardDelete:number;
 }
 
 export interface CAR_SALE_STATE {
@@ -30,7 +38,7 @@ interface FetchAllAction {
   payload: CAR_SALE[];
 }
 
-interface FetchCarsaleTrashCountAction {
+interface FetchCarSaleTrashCountAction {
   type: typeof CARSALE_ACTION_TYPES.FETCH_TRASH_CARSALE_COUNT;
   payload: number;
 }
@@ -40,7 +48,7 @@ interface FetchTrashAction {
   payload: CAR_SALE[];
 }
 
-interface FetchCarsaleAction {
+interface FetchCarSaleAction {
   type: typeof CARSALE_ACTION_TYPES.FETCH_CARSALE;
   payload: CAR_SALE[];
 }
@@ -105,9 +113,9 @@ interface SetErrorAction {
 
 export type ACTION_CARSALE =
   | FetchAllAction
-  | FetchCarsaleTrashCountAction
+  | FetchCarSaleTrashCountAction
   | FetchTrashAction
-  | FetchCarsaleAction
+  | FetchCarSaleAction
   | FetchByIdAction
   | CreateAction
   | UpdateAction

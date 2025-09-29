@@ -1,49 +1,44 @@
 import React, { useEffect, useState } from "react";
-import { Card, Form, Button, Row, Col, Select, DatePicker, Upload } from "antd";
+import {
+  Card,
+  Form,
+  Button,
+  Row,
+  Col,
+  Select,
+  DatePicker,
+  Upload,
+  Spin,
+  Input,
+} from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import * as actionTransportPerformaCreators from "../../../state/actionCreators/transportperformaAction";
 import * as actionCarrierCreators from "../../../state/actionCreators/carrierActions";
+import dayjs from "dayjs";
+import { fileUrl } from "../../../AppURI";
 
 const { Option } = Select;
+
 interface TransportCarItem {
   carId: string;
   quantity: number;
   unitPrice: number;
   totalPrice: number;
-  carName?: string;
 }
+
 interface TRANSPORTPERFORMA {
   id: string;
-  carrierIds?: string[];
   shipmentLoadingDate?: string;
-  shipmentDocuments?: string[];
-  // include all other fields here to avoid emptying them
-  invoiceNo: string;
-  customerId?: string;
-  toCompanyIdId?: string;
-  onBehalfcompanyId: string;
-  companyAccountIds?: string[];
-  cancellationPolicyIds?: string[];
-  paymentMethodIds?: string[];
-  specialInstructionIds?: string[];
-  termAndConditionIds?: string[];
+  shipmentDocument?: File | string;
+  carriersIds?: string[];
   transportCarItems: TransportCarItem[];
-  checkedStatus?: boolean;
-  authorizedStatus?: boolean;
-  approvedStatus?: boolean;
-  pickupAddress: string;
-  deliveryAddress: string;
-  requestedPickupDate?: string;
-  deliveryDeadline?: string;
-  paymentDue?: string;
-  customerStatus?: string;
 }
 
 interface LoadingTransportProps {
   selectedTransportperforma: TRANSPORTPERFORMA;
-  closeApproval: () => void;
+  closeLoading: () => void;
   updateTransportPerforma: (
     id: string,
     data: Partial<TRANSPORTPERFORMA>,
@@ -51,7 +46,7 @@ interface LoadingTransportProps {
     onError: (error: any) => void
   ) => Promise<void>;
   fetchCarCarriers: (
-    onSuccess: (data: { id: string; name: string }[]) => void,
+    onSuccess: (data: { id: string; plateNumber: string }[]) => void,
     onError: (err: any) => void
   ) => void;
 }
@@ -59,55 +54,96 @@ interface LoadingTransportProps {
 const LoadingTransport: React.FC<LoadingTransportProps> = ({
   selectedTransportperforma,
   updateTransportPerforma,
-  closeApproval,
+  closeLoading,
   fetchCarCarriers,
 }) => {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<any[]>([]);
-  const [carriers, setCarriers] = useState<{ id: string; name: string }[]>([]);
+  const [carriers, setCarriers] = useState<
+    { id: string; plateNumber: string }[]
+  >([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    form.resetFields();
-    setFileList([]);
+  const isReadOnly =
+    !!selectedTransportperforma.carriersIds?.length ||
+    !!selectedTransportperforma.shipmentLoadingDate ||
+    !!selectedTransportperforma.shipmentDocument;
 
-    // Fetch available carriers
+  // Fetch carriers on mount
+  useEffect(() => {
     fetchCarCarriers(
-      (data) => setCarriers(data),
-      (err) => console.error("Failed to fetch carriers", err)
+      (data) => {
+        setCarriers(data || []);
+        setLoading(false);
+      },
+      (err) => {
+        console.error(err);
+        setCarriers([]);
+        setLoading(false);
+      }
     );
-  }, [fetchCarCarriers, form]);
+  }, [fetchCarCarriers]);
+
+  // Map IDs to names after carriers are fetched
+  const getSelectedCarrierNames = () => {
+    console.log("Selected Carrier IDs:", selectedTransportperforma.carriersIds);
+    console.log("Available carriers:", carriers);
+
+    if (!selectedTransportperforma.carriersIds?.length || !carriers.length) {
+      console.log("No carriers or IDs available");
+      return "-";
+    }
+
+    const names = selectedTransportperforma.carriersIds.map((id) => {
+      const carrier = carriers.find((c) => {
+        console.log(`Checking carrier id ${c.id} against selected id ${id}`);
+        return c.id === id;
+      });
+
+      if (carrier) {
+        console.log(`Found match for id ${id}:`, carrier.plateNumber);
+        return carrier.plateNumber;
+      } else {
+        console.warn(`No match found for id ${id}`);
+        return `Unknown (${id})`;
+      }
+    });
+
+    const result = names.join(", ");
+    console.log("Final carrier names:", result);
+    return result;
+  };
 
   const onFinish = async (values: any) => {
-    const id = selectedTransportperforma.id;
-    if (!id) return;
+    if (!selectedTransportperforma.id) return;
 
-    try {
-      // Merge existing data with new fields to avoid overwriting
-      const updateData: Partial<TRANSPORTPERFORMA> = {
-        ...selectedTransportperforma, // keep all existing fields
-        carrierIds: values.carrierIds,
-        shipmentLoadingDate: values.shipmentLoadingDate?.format("YYYY-MM-DD"),
-        shipmentDocuments: fileList.map((f) => f.originFileObj?.name),
-      };
+    const updateData: Partial<TRANSPORTPERFORMA> = {
+      ...selectedTransportperforma,
+      carriersIds: values.carriersIds || selectedTransportperforma.carriersIds,
+      shipmentLoadingDate: values.shipmentLoadingDate
+        ? values.shipmentLoadingDate.format("YYYY-MM-DD")
+        : selectedTransportperforma.shipmentLoadingDate,
+    };
 
-      await updateTransportPerforma(
-        id,
-        updateData,
-        () => {
-          form.resetFields();
-          setFileList([]);
-          closeApproval();
-          navigate("/transportPerforma");
-        },
-        (error) => {
-          console.error("Error updating TransportPerforma:", error);
-        }
-      );
-    } catch (error) {
-      console.error("Unexpected error:", error);
+    if (fileList.length > 0 && fileList[0].originFileObj) {
+      updateData.shipmentDocument = fileList[0].originFileObj as File;
     }
+
+    await updateTransportPerforma(
+      selectedTransportperforma.id,
+      updateData,
+      () => {
+        form.resetFields();
+        setFileList([]);
+        closeLoading();
+        navigate("/transportPerforma");
+      },
+      (error) => console.error(error)
+    );
   };
+
+  if (loading) return <Spin size="large" />;
 
   return (
     <div className="insidefrontcontainer">
@@ -117,70 +153,94 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
           layout="vertical"
           onFinish={onFinish}
           initialValues={{
-            carrierIds: selectedTransportperforma.carrierIds,
-            shipmentLoadingDate: selectedTransportperforma.shipmentLoadingDate,
+            carriersIds: selectedTransportperforma.carriersIds,
+            shipmentLoadingDate: selectedTransportperforma.shipmentLoadingDate
+              ? dayjs(selectedTransportperforma.shipmentLoadingDate)
+              : null,
           }}
         >
           <Row gutter={16}>
+            {/* Carriers */}
             <Col span={12}>
-              <Form.Item
-                name="carrierIds"
-                label="Select Carriers"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select at least one carrier!",
-                  },
-                ]}
-              >
-                <Select
-                  mode="multiple"
-                  placeholder="Select carriers"
-                  allowClear
-                >
-                  {carriers.map((c) => (
-                    <Option key={c.id} value={c.id}>
-                      {c.name}
-                    </Option>
-                  ))}
-                </Select>
+              <Form.Item label="Carriers" name="carriersIds">
+                {isReadOnly ? (
+                  <Form.Item>
+                    <p>{getSelectedCarrierNames()}</p>
+                  </Form.Item>
+                ) : (
+                  <Select
+                    mode="multiple"
+                    placeholder="Select carriers"
+                    allowClear
+                  >
+                    {carriers.map((c) => (
+                      <Option key={c.id} value={c.id}>
+                        {c.plateNumber}
+                      </Option>
+                    ))}
+                  </Select>
+                )}
               </Form.Item>
             </Col>
+
+            {/* Shipment Loading Date */}
             <Col span={12}>
               <Form.Item
-                name="shipmentLoadingDate"
                 label="Shipment Loading Date"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select shipment loading date!",
-                  },
-                ]}
+                name="shipmentLoadingDate"
               >
-                <DatePicker style={{ width: "100%" }} />
+                {isReadOnly ? (
+                  <Input
+                    value={selectedTransportperforma.shipmentLoadingDate || "-"}
+                    readOnly
+                  />
+                ) : (
+                  <DatePicker style={{ width: "100%" }} />
+                )}
               </Form.Item>
             </Col>
           </Row>
 
-          <Form.Item name="shipmentDocuments" label="Shipment Documents">
-            <Upload
-              beforeUpload={() => false} // prevent auto upload
-              fileList={fileList}
-              onChange={({ fileList }) => setFileList(fileList)}
-              multiple
-            >
-              <Button icon={<UploadOutlined />}>Upload PDF(s)</Button>
-            </Upload>
-          </Form.Item>
+          <Row gutter={16}>
+            {/* Shipment Document */}
+            <Col span={12}>
+              <Form.Item label="Shipment Document" name="shipmentDocument">
+                {isReadOnly && selectedTransportperforma.shipmentDocument ? (
+                  <div>
+                    <a
+                      href={`${fileUrl}${selectedTransportperforma.shipmentDocument}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View Document
+                    </a>
+                  </div>
+                ) : (
+                  <Upload
+                    beforeUpload={() => false}
+                    fileList={fileList}
+                    onChange={({ fileList }) => setFileList(fileList)}
+                  >
+                    <Button icon={<UploadOutlined />}>Upload PDF(s)</Button>
+                  </Upload>
+                )}
+              </Form.Item>
+            </Col>
+          </Row>
 
-          <Form.Item>
-            <Button type="primary" htmlType="submit">
-              Submit
-            </Button>
-            <Button style={{ marginLeft: 10 }} onClick={closeApproval}>
-              Cancel
-            </Button>
-          </Form.Item>
+          {/* Buttons */}
+          {!isReadOnly && (
+            <Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                style={{ marginRight: 8 }}
+              >
+                Submit
+              </Button>
+              <Button onClick={closeLoading}>Cancel</Button>
+            </Form.Item>
+          )}
         </Form>
       </Card>
     </div>
@@ -192,5 +252,5 @@ const mapStateToProps = (state: any) => ({});
 export default connect(mapStateToProps, {
   updateTransportPerforma:
     actionTransportPerformaCreators.updateTransportPerforma,
-  fetchCarCarriers: actionCarrierCreators.fetchCarCarriers,
+  fetchCarCarriers: actionCarrierCreators.fetchCarrier,
 })(LoadingTransport);

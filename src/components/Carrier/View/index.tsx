@@ -121,9 +121,10 @@ const Carrier: React.FC<CarrierProps> = ({
       if (!searchQuery) return true;
       return (
         carrier.plateNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carrier.driver.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (carrier.companyName &&
-          carrier.companyName!.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (carrier.employeeName &&
+          carrier
+            .employeeName!.toLowerCase()
+            .includes(searchQuery.toLowerCase())) ||
         (carrier.description &&
           carrier.description.toLowerCase().includes(searchQuery.toLowerCase()))
       );
@@ -162,13 +163,14 @@ const Carrier: React.FC<CarrierProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Carriers List", 14, 15);
-    const headers = [["Plate Number", "Driver", "Company Name", "Capacity"]];
+    const headers = [["Plate Number", "Driver", "Description", "Capacity"]];
     const data = dataSource.map((item) => [
-      item.plateNumber,
-      item.driver,
-      item.companyName || "",
-      item.capacity.toString()
+      item.plateNumber ?? "",
+      item.employeeName ?? "",
+      item.description ?? "",
+      item.capacity?.toString() ?? "",
     ]);
+
     autoTable(doc, {
       head: headers,
       body: data,
@@ -214,10 +216,9 @@ const Carrier: React.FC<CarrierProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.plateNumber,
-      item.driver,
-      item.companyName || "",
+      item.employeeName,
       item.capacity.toString(),
-      item.description || ""
+      item.description || "",
     ]);
     const printContent = `
     <html>
@@ -232,7 +233,6 @@ const Carrier: React.FC<CarrierProps> = ({
             <tr>
               <th>Plate Number</th>
               <th>Driver</th>
-              <th>Company Name</th>
               <th>Capacity</th>
               <th>Description</th>
             </tr>
@@ -268,9 +268,9 @@ const Carrier: React.FC<CarrierProps> = ({
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
         if (document.body.contains(iframe)) {
-      document.body.removeChild(iframe);
-    }
-  }, 300);
+          document.body.removeChild(iframe);
+        }
+      }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -280,16 +280,14 @@ const Carrier: React.FC<CarrierProps> = ({
 
   const csvData = dataSource.map((item) => ({
     plateNumber: item.plateNumber,
-    driver: item.driver,
-    companyName: item.companyName,
+    employeeName: item.employeeName,
     capacity: item.capacity,
     description: item.description,
   }));
 
   const csvHeaders = [
     { label: "Plate Number", key: "plateNumber" },
-    { label: "Driver", key: "driver" },
-    { label: "Company Name", key: "companyName" },
+    { label: "Driver", key: "employeeName" },
     { label: "Capacity", key: "capacity" },
     { label: "Description", key: "description" },
   ];
@@ -381,67 +379,60 @@ const Carrier: React.FC<CarrierProps> = ({
     },
     {
       title: "Driver",
-      dataIndex: "driver",
-      key: "driver",
+      dataIndex: "employeeName",
+      key: "employeeName",
       sorter: (a: Carrier, b: Carrier) =>
-        a.driver.localeCompare(b.driver),
-    },
-    {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: Carrier, b: Carrier) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        a.employeeName!.localeCompare(b.employeeName!),
     },
     {
       title: "Capacity",
       dataIndex: "capacity",
       key: "capacity",
-      sorter: (a: Carrier, b: Carrier) => a.capacity - b.capacity,
-      render: (capacity: number) => `${capacity} units`,
+      sorter: (a: Carrier, b: Carrier) =>
+        a.capacity!.localeCompare(b.capacity!),
     },
     {
       title: "Actions",
       key: "actions",
       render: (_: any, record: Carrier) => (
-       <Space size="middle">
-             <Tooltip title="Edit">
-               <Button
-                 type="text"
-                 icon={<EditOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   setSelectedCarrier(record);
-                   setViewMode("edit");
-                 }}
-               />
-             </Tooltip>
-             <Tooltip title="Detail">
-               <Button
-                 type="text"
-                 icon={<InfoCircleOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   setSelectedCarrier(record);
-                   setViewMode("detail");
-                 }}
-               />
-             </Tooltip>
-             <Tooltip title="Delete">
-               <Button
-                 type="text"
-                 danger
-                 icon={<DeleteOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   showDeleteConfirm(record.id);
-                 }}
-               />
-             </Tooltip>
-           </Space>
-         ),
-       }
-       ];
+        <Space size="middle">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarrier(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarrier(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));

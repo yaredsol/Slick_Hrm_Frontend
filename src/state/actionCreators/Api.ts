@@ -35,7 +35,7 @@ import { COMPANY_ACCOUNT } from "../actions/actioncompanyaccount";
 import { EMPLOYEE } from "../actions/actionEmployee";
 import { PAYMENT_REQUEST } from "../actions/actionPaymentRequest";
 import { GRN } from "../actions/actionGRN";
-import {CAR_SALE} from "../actions/actionCarsale";
+import {CAR_SALE} from "../actions/actionCarSale";
 import { CARRIER } from '../actions/actionCarrier';
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
@@ -473,7 +473,6 @@ export const transportPerformaApi = (url: string = appUrl + "TransportPerforma")
     axiosInstance.put(`${url}/update`, data, {
       headers: { "Content-Type": "multipart/form-data" },
     }),
-
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
 
   fetchTransportPerforma: () => axiosInstance.get(`${url}/get-name`),
@@ -820,7 +819,7 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
   create: (data: EMPLOYEE) => axiosInstance.post(url + "/create", data),
   update: (id: string, data: Partial<EMPLOYEE>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchBranch: () => axiosInstance.get(`${url}/get-name`),
+  fetchemployee: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
@@ -882,14 +881,24 @@ export const grnApi = (url: string = appUrl + "GRN") => ({
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),
     }),
+ fetchAvailableItems: (carId: string) =>
+  axiosInstance.get(url + `/AvailableItems/${carId}`),
+
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
     axiosInstance.get(url + "/get-trash-grns", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: GRN) => axiosInstance.post(url + "/add", data),
-  update: (id: string, data: Partial<GRN>) => axiosInstance.put(`${url}/update`, data),
+  create: (data: FormData) =>
+    axiosInstance.post(`${url}/add`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+     
+  update: (id: string, data: FormData) =>
+    axiosInstance.put(`${url}/update`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchGrnList: () => axiosInstance.get(`${url}/all`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
@@ -900,7 +909,7 @@ export const grnApi = (url: string = appUrl + "GRN") => ({
 
 });
 
-export const carsaleApi = (url: string = appUrl + "Carsale") => ({
+export const carsaleApi = (url: string = appUrl + "carSales") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),

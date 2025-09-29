@@ -13,22 +13,19 @@ import {
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-// Import Carrier actions
 import * as actionCreators from "../../../state/actionCreators/carrierActions";
 import { CARRIER } from "../../../state/actions/actionCarrier";
-// Import Company actions (for the company dropdown)
-import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
+// 🔹 Import employee actions instead of company actions
+import * as actionEmployeeCreators from "../../../state/actionCreators/employeeAction";
 
 interface CarrierFormValues {
   id?: string;
   plateNumber: string;
-  driver: string;
-  companyId: string;
-  capacity: number;
+  employeeId: string;
+  capacity: string;
   description?: string;
   daysUntilHardDelete: number;
 }
-
 interface CreateCarrierProps {
   viewMode: "new" | "edit";
   selectedCarrier?: CarrierFormValues;
@@ -45,7 +42,7 @@ interface CreateCarrierProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  fetchCompany: (
+  fetchEmployee: (
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
@@ -53,11 +50,10 @@ interface CreateCarrierProps {
 
 const initialFieldValues: CarrierFormValues = {
   plateNumber: "",
-  driver: "",
-  companyId: "",
-  capacity: 0,
+  employeeId: "",
+  capacity: "",
   description: "",
-  daysUntilHardDelete: 45, // Default value, can be changed
+  daysUntilHardDelete: 45,
 };
 
 const CreateCarrier: React.FC<CreateCarrierProps> = ({
@@ -67,61 +63,65 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
   onSuccess,
   createCarrier,
   updateCarrier,
-  fetchCompany,
+  fetchEmployee,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<CarrierFormValues>(initialFieldValues);
-  const [fetchCompanyOptions, setCompanyOptions] = useState<
+
+  // 🔹 Employee options state
+  const [employeeOptions, setEmployeeOptions] = useState<
     { value: string; label: string }[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [selectedEmployeeLabel, setSelectedEmployeeLabel] =
+    useState<string>("");
 
-  // Fetch companies for the dropdown
+  // 🔹 Fetch employees for dropdown
   useEffect(() => {
     setIsLoading(true);
-    fetchCompany(
+    fetchEmployee(
       (data) => {
-        // Ensure data is an array before mapping
         const options = Array.isArray(data)
-          ? data.map((type: { id: string; name: string }) => ({
-              value: type.id,
-              label: type.name,
-            }))
+          ? data.map(
+              (emp: { id: string; firstName: string; lastName: string }) => ({
+                value: emp.id,
+                label: emp.firstName + "  " + emp.lastName,
+              })
+            )
           : [];
-        setCompanyOptions(options);
+        setEmployeeOptions(options);
         setIsLoading(false);
 
-        if (viewMode === "edit" && selectedCarrier?.companyId) {
+        if (viewMode === "edit" && selectedCarrier?.employeeId) {
           const selectedOption = options.find(
-            (option) => option.value === selectedCarrier.companyId
+            (option) => option.value === selectedCarrier.employeeId
           );
           if (selectedOption) {
             form.setFieldsValue({
-              companyId: selectedOption.value,
+              employeeId: selectedOption.value,
             });
-            setSelectedCompanyLabel(selectedOption.label);
+            setSelectedEmployeeLabel(selectedOption.label);
           } else {
             console.warn(
-              `Company ID ${selectedCarrier.companyId} not found in options`
+              `Employee ID ${selectedCarrier.employeeId} not found in options`
             );
           }
         }
       },
       (error) => {
-        console.error("Error details:", error);
+        console.error("Error fetching employees:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch Companies",
+          description: error?.message || "Failed to fetch employees",
           placement: "topRight",
           duration: 4.5,
         });
-        setCompanyOptions([]);
+        setEmployeeOptions([]);
         setIsLoading(false);
       }
     );
-  }, [fetchCompany, viewMode, selectedCarrier, form, api]);
+  }, [fetchEmployee, viewMode, selectedCarrier, form, api]);
 
   // Initialize form values
   useEffect(() => {
@@ -129,9 +129,8 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
       const transformedCarrier: CarrierFormValues = {
         id: selectedCarrier.id,
         plateNumber: selectedCarrier.plateNumber ?? "",
-        driver: selectedCarrier.driver ?? "",
-        companyId: selectedCarrier.companyId ?? "",
-        capacity: selectedCarrier.capacity ?? 0,
+        employeeId: selectedCarrier.employeeId ?? "",
+        capacity: selectedCarrier.capacity ?? "",
         description: selectedCarrier.description ?? "",
         daysUntilHardDelete: selectedCarrier.daysUntilHardDelete ?? 45,
       };
@@ -147,10 +146,9 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
     }
   }, [form, viewMode, selectedCarrier]);
 
-  // Helper function to generate temporary ID for new records
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  };
+  // Temp ID generator
+  const generateTempId = (): string =>
+    `temp-${Math.random().toString(36).substr(2, 9)}`;
 
   const handleError = (error: any) => {
     api.error({
@@ -164,10 +162,10 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
   const onFinish = async (values: CarrierFormValues) => {
     try {
       const carrierData: CARRIER = {
-        id: viewMode === "edit" && selectedCarrier?.id ? selectedCarrier.id : "",
+        id:
+          viewMode === "edit" && selectedCarrier?.id ? selectedCarrier.id : "",
         plateNumber: values.plateNumber,
-        driver: values.driver,
-        companyId: values.companyId,
+        employeeId: values.employeeId,
         capacity: values.capacity,
         description: values.description,
         daysUntilHardDelete: values.daysUntilHardDelete,
@@ -180,7 +178,7 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
-            setSelectedCompanyLabel("");
+            setSelectedEmployeeLabel("");
           },
           handleError
         );
@@ -191,7 +189,7 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
           () => {
             if (onSuccess) onSuccess();
             closeedit();
-            setSelectedCompanyLabel("");
+            setSelectedEmployeeLabel("");
           },
           handleError
         );
@@ -200,31 +198,32 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
       handleError(error);
     }
   };
+
   const handleReset = () => {
     if (viewMode === "edit" && selectedCarrier) {
       form.setFieldsValue({
         ...initialFieldValues,
         id: selectedCarrier.id,
       });
-      setSelectedCompanyLabel("");
+      setSelectedEmployeeLabel("");
     } else {
       form.setFieldsValue({
         ...initialFieldValues,
         id: generateTempId(),
       });
-      setSelectedCompanyLabel("");
+      setSelectedEmployeeLabel("");
     }
   };
 
-  const handleCompanyChange = (
+  const handleEmployeeChange = (
     value: string,
     option:
       | { value: string; label: string }
       | { value: string; label: string }[]
   ) => {
     const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyId: value });
-    setSelectedCompanyLabel(selectedOption.label);
+    form.setFieldsValue({ employeeId: value });
+    setSelectedEmployeeLabel(selectedOption.label);
   };
 
   return (
@@ -261,65 +260,29 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
                 <Input placeholder="Enter plate number" />
               </Form.Item>
               <Form.Item
-                name="driver"
-                label="Driver"
+                name="employeeId"
+                label="Driver (Employee)"
                 rules={[
-                  { required: true, message: "Please input driver name!" },
-                  {
-                    pattern: /^[a-zA-Z\s]*$/,
-                    message: "Please use only letters and spaces!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter driver name" />
-              </Form.Item>
-              <Form.Item
-                name="capacity"
-                label="Capacity"
-                rules={[
-                  { required: true, message: "Please input capacity!" },
-                  {
-                    type: 'number',
-                    min: 1,
-                    message: 'Capacity must be at least 1!',
-                  },
-                ]}
-              >
-                <InputNumber 
-                  placeholder="Enter capacity" 
-                  style={{ width: '100%' }}
-                  min={1}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="companyId"
-                label="Company"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select a Company!",
-                  },
+                  { required: true, message: "Please select an Employee!" },
                 ]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
-                    options={fetchCompanyOptions}
-                    onSelect={handleCompanyChange}
+                    options={employeeOptions}
+                    onSelect={handleEmployeeChange}
                     onChange={(value, option) => {
                       if (!value) {
-                        form.setFieldsValue({ companyId: "" });
-                        setSelectedCompanyLabel("");
+                        form.setFieldsValue({ employeeId: "" });
+                        setSelectedEmployeeLabel("");
                       } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyId: option.value });
-                        setSelectedCompanyLabel(option.label);
+                        form.setFieldsValue({ employeeId: option.value });
+                        setSelectedEmployeeLabel(option.label);
                       } else {
-                        setSelectedCompanyLabel(value);
+                        setSelectedEmployeeLabel(value);
                       }
                     }}
-                    value={selectedCompanyLabel}
-                    placeholder="Select Company"
+                    value={selectedEmployeeLabel}
+                    placeholder="Select Employee"
                     filterOption={(inputValue, option) =>
                       option?.label
                         ? String(option.label)
@@ -329,11 +292,24 @@ const CreateCarrier: React.FC<CreateCarrierProps> = ({
                     }
                     disabled={isLoading}
                     notFoundContent={
-                      isLoading ? "Loading..." : "No Company found"
+                      isLoading ? "Loading..." : "No Employee found"
                     }
                   />
                 </Spin>
               </Form.Item>
+              <Form.Item
+                name="capacity"
+                label="Capacity"
+                rules={[{ required: true, message: "Please input capacity!" }]}
+              >
+                <Input
+                  placeholder="Enter capacity"
+                  style={{ width: "100%" }}
+                  min={1}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
               <Form.Item name="description" label="Description">
                 <Input.TextArea rows={4} placeholder="Enter description" />
               </Form.Item>
@@ -362,7 +338,7 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createCarrier: actionCreators.createCarrier,
   updateCarrier: actionCreators.updateCarrier,
-  fetchCompany: actionCompanyCreators.fetchCompany,
+  fetchEmployee: actionEmployeeCreators.fetchEmployee, // 🔹 use employee actions
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateCarrier);

@@ -110,7 +110,7 @@ export const fetchCount = (
 };
 
 export const createGRN = (
-  data: GRN,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_GRN>) => {
@@ -133,7 +133,7 @@ export const createGRN = (
 
 export const updateGRN = (
   id: string,
-  data: Partial<GRN>,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_GRN>) => {
@@ -308,9 +308,35 @@ export const singleHardDeleteGRN = (
   }
 };
 
+export const fetchAvailableGRNItems = (
+  carId: string,
+  onSuccess: (data: any) => void,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_GRN>) => {
+  try {
+    dispatch({ type: GRN_ACTION_TYPES.SET_LOADING, payload: true });
+
+    const response = await grnApi().fetchAvailableItems(carId);
+
+    dispatch({
+      type: GRN_ACTION_TYPES.FETCH_AVAILABLE_GRN_ITEMS,
+      payload: response.data,
+    });
+
+    onSuccess(response.data);
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: GRN_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: GRN_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
 export const grnActions = {
   fetchAll: fetchAllGRNs,
   fetchTrash: fetchTrashGRNs,
+  fetchGRNItems:fetchAvailableGRNItems,
   fetch: fetchGRN,
   create: createGRN,
   update: updateGRN,
@@ -321,4 +347,5 @@ export const grnActions = {
   multiRecover: multiRecoverGRNs,
   singleRecover: singleRecoverGRN,
   singleHardDelete: singleHardDeleteGRN,
+  
 };

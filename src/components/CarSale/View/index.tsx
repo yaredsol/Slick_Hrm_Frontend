@@ -1,8 +1,6 @@
-// components/CarSale/View/index.tsx
-
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/carsaleActions";
+import * as actionCreators from "../../../state/actionCreators/carSaleActions";
 import {
   Card,
   Table,
@@ -27,17 +25,31 @@ import {
   RestOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateCarsale from "../Create";
-import Recovery from "../Recovery";
-import DetailCarsale from "../Detail";
+import CreateCarSales from "../Create";
+import EditCarSales from "../Edit";
+import RecoveryCarSales from "../Recovery";
+import DetailCarSales from "../Detail";
 import type { MenuProps } from "antd";
-import { CAR_SALE } from "../../../state/actions/actionCarsale";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface CarSale extends CAR_SALE {
+interface CarSales {
   id: string;
+  carId: string;
+  carName?: string;
+  unitprice: number;
+  customerId: string;
+  onBehalfcompanyId: string;
+  totalprice: number;
+  motorNo: string;
+  modelNo: string;
+  chassisNo: string;
+  soldStatus: boolean;
+  approvedstatus: boolean;
+  authorizedstatus: boolean;
+  daysUntilHardDelete: number;
+  carSalesNumber?: string;
 }
 
 interface NotifyState {
@@ -54,39 +66,42 @@ interface ConfirmDialog {
 }
 
 interface CarSaleProps {
-  entities: Record<string, CAR_SALE>;
+  entities: Record<string, CarSales>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchCount: (onSuccess: () => void, onError: (error: any) => void) => void;
-  fetchAllCarsales: (
+  fetchCarSalesTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
+  fetchAllCarSales: (
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  Delete: (
+  deleteCarSales: (
     id: string,
     success: () => void,
     error: (error: any) => void
   ) => void;
-  multiSoftDeleteCarsales: (
+  multiSoftDeleteCarSales: (
     ids: string[],
     success: () => void,
     error: (error: any) => void
   ) => void;
 }
 
-const CarSaleView: React.FC<CarSaleProps> = ({
+const CarSaleList: React.FC<CarSaleProps> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchCount,
+  fetchCarSalesTrashCount,
   trashCount,
-  fetchAllCarsales,
-  Delete,
-  multiSoftDeleteCarsales,
+  fetchAllCarSales,
+  deleteCarSales,
+  multiSoftDeleteCarSales,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
@@ -94,11 +109,14 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedCarsale, setSelectedCarsale] = useState<CarSale | null>(null);
+  const [selectedCarSales, setSelectedCarSales] = useState<CarSales | null>(
+    null
+  );
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
+    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -119,18 +137,14 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     .filter((carsale) => {
       if (!searchQuery) return true;
       return (
-        // carsale.carId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carsale.carName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carsale.modelNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carsale.motorNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carsale.chancyNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        carsale.unitPrice.toString().includes(searchQuery)
+        carsale.motorNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        carsale.chassisNo?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
   const refreshData = () => {
-    fetchAllCarsales(onFetchAllSuccess, onFetchAllError, request);
-    fetchCount(
+    fetchAllCarSales(onFetchAllSuccess, onFetchAllError, request);
+    fetchCarSalesTrashCount(
       () => {},
       (error) => {
         setNotify({
@@ -144,7 +158,7 @@ const CarSaleView: React.FC<CarSaleProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, fetchCarSalesTrashCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -157,26 +171,15 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     }
   }, [notify, api]);
 
-  // Format price with dollar sign and commas
-  const formatPrice = (price: number) => {
-    return `$ ${price.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
-  };
-
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Car Sales List", 14, 15);
-    const headers = [["Car ID", "Car Name", "Model Number", "Motor Number", "Unit Price", "Chancy Number"]];
+    const headers = [["montor Number", "model no", "chassis number"]];
     const data = dataSource.map((item) => [
-      // item.carId,
-      item.carName || "N/A",
-      item.modelNumber,
-      item.motorNumber,
-      formatPrice(item.unitPrice),
-      item.chancyNumber
+      item.motorNo,
+      item.modelNo,
+      item.chassisNo,
     ]);
     autoTable(doc, {
       head: headers,
@@ -196,13 +199,9 @@ const CarSaleView: React.FC<CarSaleProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-        3: { cellWidth: "auto" },
-        4: { cellWidth: "auto" },
-        5: { cellWidth: "auto" },
       },
     });
-    doc.save("car-sales-list.pdf");
+    doc.save("car-brands-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -224,12 +223,9 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      // item.carId,
-      item.carName || "N/A",
-      item.modelNumber,
-      item.motorNumber,
-      formatPrice(item.unitPrice),
-      item.chancyNumber
+      item.motorNo,
+      item.modelNo,
+      item.chassisNo,
     ]);
     const printContent = `
     <html>
@@ -242,12 +238,9 @@ const CarSaleView: React.FC<CarSaleProps> = ({
         <table>
           <thead>
             <tr>
-              <th>Car ID</th>
-              <th>Car Name</th>
-              <th>Model Number</th>
               <th>Motor Number</th>
-              <th>Unit Price</th>
-              <th>Chancy Number</th>
+               <th>Model Number</th>
+              <th>Chassis Number</th>
             </tr>
           </thead>
           <tbody>
@@ -256,11 +249,8 @@ const CarSaleView: React.FC<CarSaleProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
-                <td>${row[3]}</td>
-                <td>${row[4]}</td>
-                <td>${row[5]}</td>
+                <td>${row[1] || "-"}</td>
+                <td>${row[2] || "-"}</td>
               </tr>
             `
               )
@@ -293,41 +283,41 @@ const CarSaleView: React.FC<CarSaleProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    // carId: item.carId,
-    carName: item.carName || "N/A",
-    modelNumber: item.modelNumber,
-    motorNumber: item.motorNumber,
-    unitPrice: formatPrice(item.unitPrice),
-    chancyNumber: item.chancyNumber,
+    carName: item.carName,
+    motorNo: item.motorNo,
+    modelNo: item.modelNo,
+    chassisNo: item.chassisNo,
   }));
 
   const csvHeaders = [
-    // { label: "Car ID", key: "carId" },
     { label: "Car Name", key: "carName" },
-    { label: "Model Number", key: "modelNumber" },
-    { label: "Motor Number", key: "motorNumber" },
-    { label: "Unit Price", key: "unitPrice" },
-    { label: "Chancy Number", key: "chancyNumber" },
+    { label: "Motor  Number", key: "motorNo" },
+    { label: "Model Number", key: "modelNo" },
+    { label: "Chassis No", key: "chassisNo" },
   ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
+    setRequest((prev) => ({
+      ...prev,
+      pageNumber: 1,
+    }));
   };
 
-  const DeleteSuccess = () => {
+  const deleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Car sale is successfully Deleted!",
+      message: "Success Alert: Car Sales is successfully Deleted!",
       type: "success",
     });
   };
 
-  const DeleteError = (action: any) => {
+  const deleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete car sale",
+      message: action?.message || "Failed to delete car Sales",
       type: "error",
     });
   };
@@ -338,7 +328,7 @@ const CarSaleView: React.FC<CarSaleProps> = ({
       title: "",
       subTitle: "",
     });
-    Delete(id, DeleteSuccess, DeleteError);
+    deleteCarSales(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -348,14 +338,15 @@ const CarSaleView: React.FC<CarSaleProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteCarsales(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteCarSales(selectedRowKeys, deleteSuccess, deleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this car sale?",
-      subTitle: "The data will be moved to trash and can be recovered later",
+      title: "Are you sure you want to delete this car Sales?",
+      subTitle:
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
     });
   };
@@ -365,7 +356,8 @@ const CarSaleView: React.FC<CarSaleProps> = ({
     setConfirmDialog({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected car sales?`,
-      subTitle: "The data will be moved to trash and can be recovered later",
+      subTitle:
+        "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
     });
   };
@@ -381,60 +373,45 @@ const CarSaleView: React.FC<CarSaleProps> = ({
   };
 
   const columns = [
-    // {
-    //   title: "Car ID",
-    //   dataIndex: "carId",
-    //   key: "carId",
-    //   sorter: (a: CarSale, b: CarSale) =>
-    //     a.carId.localeCompare(b.carId),
-    // },
     {
       title: "Car Name",
       dataIndex: "carName",
       key: "carName",
-      sorter: (a: CarSale, b: CarSale) =>
-        (a.carName || "").localeCompare(b.carName || ""),
-    },
-    {
-      title: "Model Number",
-      dataIndex: "modelNumber",
-      key: "modelNumber",
-      sorter: (a: CarSale, b: CarSale) =>
-        a.modelNumber.localeCompare(b.modelNumber),
+      sorter: (a: CarSales, b: CarSales) =>
+        a.carName!.localeCompare(b.carName!),
     },
     {
       title: "Motor Number",
-      dataIndex: "motorNumber",
-      key: "motorNumber",
-      sorter: (a: CarSale, b: CarSale) =>
-        a.motorNumber.localeCompare(b.motorNumber),
+      dataIndex: "motorNo",
+      key: "motorNo",
+      sorter: (a: CarSales, b: CarSales) =>
+        a.motorNo!.localeCompare(b.motorNo!),
     },
     {
-      title: "Unit Price",
-      dataIndex: "unitPrice",
-      key: "unitPrice",
-      render: (price: number) => formatPrice(price),
-      sorter: (a: CarSale, b: CarSale) =>
-        a.unitPrice - b.unitPrice,
+      title: "Chassis No",
+      dataIndex: "chassisNo",
+      key: "chassisNo",
+      sorter: (a: CarSales, b: CarSales) =>
+        a.chassisNo!.localeCompare(b.chassisNo!),
     },
     {
-      title: "Chancy Number",
-      dataIndex: "chancyNumber",
-      key: "chancyNumber",
-      sorter: (a: CarSale, b: CarSale) =>
-        a.chancyNumber.localeCompare(b.chancyNumber),
+      title: "Model Number",
+      dataIndex: "modelNo",
+      key: "modelNo",
+      sorter: (a: CarSales, b: CarSales) =>
+        a.modelNo!.localeCompare(b.modelNo!),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: CarSale) => (
+      render: (_: any, record: CarSales) => (
         <Space size="middle">
           <Button
             type="text"
             icon={<EditOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCarsale(record);
+              setSelectedCarSales(record);
               setViewMode("edit");
             }}
           />
@@ -443,7 +420,7 @@ const CarSaleView: React.FC<CarSaleProps> = ({
             icon={<InfoCircleOutlined />}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedCarsale(record);
+              setSelectedCarSales(record);
               setViewMode("detail");
             }}
           />
@@ -499,7 +476,7 @@ const CarSaleView: React.FC<CarSaleProps> = ({
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
-        filename="car-sales-list.csv"
+        filename="car-Sales-list.csv"
         className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
@@ -539,11 +516,11 @@ const CarSaleView: React.FC<CarSaleProps> = ({
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  setSelectedCarsale(null);
+                  setSelectedCarSales(null);
                   setViewMode("new");
                 }}
               >
-                Create Car Sale
+                Create Car Sales
               </Button>
               {selectedRowKeys.length > 0 && (
                 <Button type="primary" danger onClick={showBulkDeleteConfirm}>
@@ -566,10 +543,10 @@ const CarSaleView: React.FC<CarSaleProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by  car name, model number, motor number, or chancy number"
+              placeholder="Search by sales number or description"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 400 }}
+              style={{ marginBottom: 16, width: 300 }}
               allowClear
             />
             <div ref={tableRef}>
@@ -598,50 +575,49 @@ const CarSaleView: React.FC<CarSaleProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No car sales found" }}
+                locale={{ emptyText: "No car brands found" }}
               />
             </div>
           </>
         )}
         {viewMode === "new" && (
-          <CreateCarsale
+          <CreateCarSales
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+            viewMode="new"
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Car sale created successfully!",
+                message: "Car Sales created successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "edit" && selectedCarsale && (
-          <CreateCarsale
+        {viewMode === "edit" && selectedCarSales && (
+          <EditCarSales
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCarsale={selectedCarsale}
+            viewMode="edit"
+            selectedCarSales={selectedCarSales}
             onSuccess={() => {
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Car sale updated successfully!",
+                message: "Car Sales updated successfully!",
                 type: "success",
               });
             }}
           />
         )}
-        {viewMode === "detail" && selectedCarsale && (
-          <DetailCarsale
+        {viewMode === "detail" && selectedCarSales && (
+          <DetailCarSales
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedCarsale={selectedCarsale}
+            selectedCarSales={selectedCarSales}
           />
         )}
         {viewMode === "recover" && (
-          <Recovery
-            closeedit={() => setViewMode("list")}
+          <RecoveryCarSales
+            closeRecovery={() => setViewMode("list")}
             viewMode="recover"
             onSuccess={() => {
               refreshData();
@@ -662,10 +638,10 @@ const mapStateToProps = (state: any) => ({
 });
 
 const mapActionsToProps = {
-  fetchAllCarsales: actionCreators.fetchAllCarsales,
-  Delete: actionCreators.deleteCarsale,
-  multiSoftDeleteCarsales: actionCreators.multiSoftDeleteCarsales,
-  fetchCount: actionCreators.fetchCount,
+  fetchAllCarSales: actionCreators.fetchAllCarSales,
+  deleteCarSale: actionCreators.deleteCarSale,
+  multiSoftDeleteCarSales: actionCreators.multiSoftDeleteCarSales,
+  fetchCarSalesTrashCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CarSaleView);
+export default connect(mapStateToProps, mapActionsToProps)(CarSaleList);

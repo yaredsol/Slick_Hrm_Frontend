@@ -162,8 +162,12 @@ const Branch: React.FC<BranchProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Branches List", 14, 15);
-    const headers = [["Branch Name", "Company Name","branch Address"]];
-    const data = dataSource.map((item) => [item.branchName, item.companyName || "",item.branchAddress]);
+    const headers = [["Branch Name", "Company Name", "branch Address"]];
+    const data = dataSource.map((item) => [
+      item.branchName,
+      item.companyName || "",
+      item.branchAddress,
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -256,9 +260,9 @@ const Branch: React.FC<BranchProps> = ({
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
         if (document.body.contains(iframe)) {
-      document.body.removeChild(iframe);
-    }
-  }, 300);
+          document.body.removeChild(iframe);
+        }
+      }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -381,44 +385,44 @@ const Branch: React.FC<BranchProps> = ({
       title: "Actions",
       key: "actions",
       render: (_: any, record: Branch) => (
-       <Space size="middle">
-             <Tooltip title="Edit">
-               <Button
-                 type="text"
-                 icon={<EditOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   setSelectedBranch(record);
-                   setViewMode("edit");
-                 }}
-               />
-             </Tooltip>
-             <Tooltip title="Detail">
-               <Button
-                 type="text"
-                 icon={<InfoCircleOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   setSelectedBranch(record);
-                   setViewMode("detail");
-                 }}
-               />
-             </Tooltip>
-             <Tooltip title="Delete">
-               <Button
-                 type="text"
-                 danger
-                 icon={<DeleteOutlined />}
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   showDeleteConfirm(record.id);
-                 }}
-               />
-             </Tooltip>
-           </Space>
-         ),
-       }
-       ];
+        <Space size="middle">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBranch(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBranch(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));

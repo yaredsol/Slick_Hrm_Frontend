@@ -1,7 +1,7 @@
 // reducers/carsaleReducer.ts
 
 import { CARSALE_ACTION_TYPES } from "../actiontypes";
-import { CAR_SALE_STATE, ACTION_CARSALE, CAR_SALE } from "../actions/actionCarsale";
+import { CAR_SALE_STATE, ACTION_CARSALE, CAR_SALE } from "../actions/actionCarSale";
 
 const initialState: CAR_SALE_STATE = {
   entities: {},
@@ -15,23 +15,31 @@ const initialState: CAR_SALE_STATE = {
   trashCount: 0,
 };
 
-const normalizeCarsale = (data: any): CAR_SALE => ({
+const normalizeCarSale = (data: any): CAR_SALE => ({
   id: data.id,
   carId: data.carId,
   carName:data.carName,
-  unitPrice: data.unitPrice,
-  motorNumber:data.motorNumber,
-  modelNumber: data.modelNumber,
-  chancyNumber: data.chancyNumber,
+  customerId: data.customerId,
+  onBehalfcompanyId: data.onBehalfcompanyId,
+  carSalesNumber: data.carSalesNumber,
+  unitprice: data.unitprice,
+  totalprice: data.totalprice,
+  motorNo:data.motorNo,
+  modelNo: data.modelNo,
+  chassisNo: data.chassisNo,
+  soldStatus:data.soldStatus,
+  approvedstatus:data.approvedstatus,
+  authorizedstatus:data.authorizedstatus,
+  daysUntilHardDelete:data.daysUntilHardDelete,
 });
 
-export const carsaleReducer = (
+export const carSaleReducer = (
   state: CAR_SALE_STATE = initialState,
   action: ACTION_CARSALE
 ): CAR_SALE_STATE => {
   switch (action.type) {
     case CARSALE_ACTION_TYPES.FETCH_ALL_CARSALES:
-      const all = action.payload.map(normalizeCarsale);
+      const all = action.payload.map(normalizeCarSale);
       return {
         ...state,
         entities: all.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
@@ -51,7 +59,7 @@ export const carsaleReducer = (
       };
 
     case CARSALE_ACTION_TYPES.FETCH_TRASH_CARSALES:
-      const trash = action.payload.map(normalizeCarsale);
+      const trash = action.payload.map(normalizeCarSale);
       return {
         ...state,
         trash: trash.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
@@ -62,7 +70,7 @@ export const carsaleReducer = (
       };
 
     case CARSALE_ACTION_TYPES.FETCH_CARSALE:
-      const fetched = action.payload.map(normalizeCarsale);
+      const fetched = action.payload.map(normalizeCarSale);
       return {
         ...state,
         entities: {
@@ -75,7 +83,7 @@ export const carsaleReducer = (
       };
 
     case CARSALE_ACTION_TYPES.FETCH_BY_ID_CARSALE:
-      const single = normalizeCarsale(action.payload);
+      const single = normalizeCarSale(action.payload);
       return {
         ...state,
         entities: {
@@ -91,7 +99,7 @@ export const carsaleReducer = (
       };
 
     case CARSALE_ACTION_TYPES.CREATE_CARSALE:
-      const newItem = normalizeCarsale(action.payload);
+      const newItem = normalizeCarSale(action.payload);
       return {
         ...state,
         entities: {

@@ -12,6 +12,7 @@ import {
   Modal,
   Tag,
 } from "antd";
+import { Tooltip } from "antd";
 import {
   CloseCircleOutlined,
   SearchOutlined,
@@ -27,6 +28,8 @@ import {
   CheckCircleOutlined,
   BookOutlined,
   DownloadOutlined,
+  TruckOutlined,
+  DeliveredProcedureOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateTransportPerforma from "../Create";
@@ -35,7 +38,7 @@ import Update from "../Edit";
 import ClientApprovalTransportPerforma from "../approval";
 import DetailTransportPerforma from "../Detail";
 import DeliveryOrderTransport from "../deliveryOrder";
-// import DetailCarPerformaAttachment from "../attachement";
+import LoadingTransport from "../LoadingConfirmation";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
@@ -62,6 +65,7 @@ interface TransportPerforma {
   paymentMethodIds?: string[];
   specialInstructionIds?: string[];
   termAndConditionIds?: string[];
+  carriersIds?: string[];
   transportCarItems: TransportCarItem[];
   customerStatus?: string;
   daysUntilHardDelete: number;
@@ -131,6 +135,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     | "detail"
     | "recover"
     | "clientapproval"
+    | "loading"
     | "attach"
     | "print"
   >("list");
@@ -155,7 +160,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
-
+  const [isTableLoading, setIsTableLoading] = useState(false);
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
     .filter((performa) => {
@@ -171,10 +176,14 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     });
 
   const refreshData = () => {
+    setIsTableLoading(true); // start loading
     fetchAllTransportPerformas(onFetchAllSuccess, onFetchAllError, request);
     fetchCount(
-      () => {},
+      () => {
+        setIsTableLoading(false); // stop loading on success
+      },
       (error) => {
+        setIsTableLoading(false); // stop loading on error
         setNotify({
           isOpen: true,
           message: error || "Failed to fetch trash count",
@@ -468,25 +477,28 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
               }}
             />
           )}
+          <Tooltip title="Loading Document">
+            <Button
+              type="text"
+              icon={<TruckOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTransportPerforma(record);
+                setViewMode("loading");
+              }}
+            />
+          </Tooltip>
 
           <Button
             type="text"
-            icon={<BookOutlined />}
+            icon={<DeliveredProcedureOutlined />}
             onClick={(e) => {
               e.stopPropagation();
               setSelectedTransportPerforma(record);
               setViewMode("attach");
             }}
           />
-          <Button
-            type="text"
-            icon={<DownloadOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("print");
-            }}
-          />
+
           <Button
             type="text"
             danger
@@ -614,7 +626,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
             />
             <div ref={tableRef}>
               <Table
-                loading={loading}
+                loading={isTableLoading}
                 rowKey="id"
                 size="small"
                 dataSource={dataSource}
@@ -638,7 +650,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No roles found" }}
+                locale={{ emptyText: "No Transport Performa found" }}
                 className="w-full"
               />
             </div>
@@ -678,7 +690,12 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
             selectedTransportperforma={selectedTransportPerforma}
           />
         )}
-
+        {viewMode === "loading" && selectedTransportPerforma && (
+          <LoadingTransport
+            closeLoading={() => setViewMode("list")}
+            selectedTransportperforma={selectedTransportPerforma}
+          />
+        )}
         {viewMode === "attach" && selectedTransportPerforma && (
           <DeliveryOrderTransport
             closeApproval={() => setViewMode("list")}

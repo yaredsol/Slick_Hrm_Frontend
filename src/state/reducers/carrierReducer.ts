@@ -17,9 +17,8 @@ const initialState: CARRIER_STATE = {
 const normalizeCarrier = (data: any): CARRIER => ({
   id: data.id,
   plateNumber: data.plateNumber,
-  driver: data.driver,
-  companyId: data.companyId,
-  companyName: data.companyName,
+  employeeId: data.employeeId,
+  employeeName:data.employeeName,
   capacity: data.capacity,
   description: data.description,
   daysUntilHardDelete: data.daysUntilHardDelete,

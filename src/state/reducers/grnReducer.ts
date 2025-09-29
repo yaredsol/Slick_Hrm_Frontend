@@ -14,13 +14,16 @@ const initialState: GRN_STATE = {
 };
 
 const normalizeGRN = (data: any): GRN => ({
-  id: data.id,
+  id:data.id,
   companyId: data.companyId,
-  carId: data.carId,
-  motorNo: data.motorNo,
-  chancyNo: data.chancyNo,
-  modelNo: data.modelNo,
-  approvedBy: data.approvedBy,
+  companyName:data.companyName,
+  branchName:data.branchName,
+  branchId: data.branchId,  
+  transportPerformaId: data.transportPerformaId,
+  grnNumber:data.grnNumber,
+  transportInvoiceNo:data.transportInvoiceNo,
+  signedDocument: data.signedDocument,
+  grnItems:data.grnItems,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
@@ -117,6 +120,11 @@ export const grnReducer = (
         loading: false,
         error: null,
         lastUpdated: Date.now(),
+      };
+    case GRN_ACTION_TYPES.FETCH_AVAILABLE_GRN_ITEMS:
+      return {
+        ...state,
+        availableItems: action.payload,
       };
 
     case GRN_ACTION_TYPES.DELETE_GRN:

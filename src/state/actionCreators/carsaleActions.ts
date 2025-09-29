@@ -1,6 +1,6 @@
 import { Dispatch } from "redux";
 import { CARSALE_ACTION_TYPES } from "../actiontypes";
-import { ACTION_CARSALE, CAR_SALE } from "../actions/actionCarsale";
+import { ACTION_CARSALE, CAR_SALE } from "../actions/actionCarSale";
 import { CollectionQuery } from "../../shared/models/collection-query.model";
 import { carsaleApi } from "./Api"; 
 
@@ -15,7 +15,7 @@ const getErrorMessage = (err: any): string =>
   err?.response?.data?.message || err?.response?.data || err.message || "An unknown error occurred";
 
 // Fetch all carsales
-export const fetchAllCarsales = (
+export const fetchAllCarSales = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
   request: CollectionQuery
@@ -38,7 +38,7 @@ export const fetchAllCarsales = (
 };
 
 // Fetch trash carsales
-export const fetchTrashCarsales = (
+export const fetchTrashCarSales = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
   request: CollectionQuery
@@ -61,7 +61,7 @@ export const fetchTrashCarsales = (
 };
 
 // Fetch a single carsale (if needed)
-export const fetchCarsale = (
+export const fetchCarSale = (
   onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_CARSALE>) => {
@@ -106,7 +106,7 @@ export const fetchCount = (
 };
 
 // Create a carsale
-export const createCarsale = (
+export const createCarSale = (
   data: CAR_SALE,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -129,7 +129,7 @@ export const createCarsale = (
 };
 
 // Update a carsale
-export const updateCarsale = (
+export const updateCarSale = (
   id: string,
   data: Partial<CAR_SALE>,
   onSuccess: SuccessCallback,
@@ -153,7 +153,7 @@ export const updateCarsale = (
 };
 
 // Delete a carsale (soft delete)
-export const deleteCarsale = (
+export const deleteCarSale = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -176,7 +176,7 @@ export const deleteCarsale = (
 };
 
 // Fetch carsale by ID
-export const fetchCarsaleById = (
+export const fetchCarSaleById = (
   id: string,
   onSuccess: (data: CAR_SALE) => void,
   onError: ErrorCallback
@@ -199,7 +199,7 @@ export const fetchCarsaleById = (
 };
 
 // Multi soft delete
-export const multiSoftDeleteCarsales = (
+export const multiSoftDeleteCarSales = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -222,7 +222,7 @@ export const multiSoftDeleteCarsales = (
 };
 
 // Multi hard delete
-export const multiHardDeleteCarsales = (
+export const multiHardDeleteCarSales = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -245,7 +245,7 @@ export const multiHardDeleteCarsales = (
 };
 
 // Multi recover
-export const multiRecoverCarsales = (
+export const multiRecoverCarSales = (
   ids: string[],
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -268,7 +268,7 @@ export const multiRecoverCarsales = (
 };
 
 // Single recover
-export const singleRecoverCarsale = (
+export const singleRecoverCarSale = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -291,7 +291,7 @@ export const singleRecoverCarsale = (
 };
 
 // Single hard delete
-export const singleHardDeleteCarsale = (
+export const singleHardDeleteCarSale = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -315,16 +315,16 @@ export const singleHardDeleteCarsale = (
 
 // Export all actions as an object
 export const carsaleActions = {
-  fetchAll: fetchAllCarsales,
-  fetchTrash: fetchTrashCarsales,
-  fetch: fetchCarsale,
-  create: createCarsale,
-  update: updateCarsale,
-  delete: deleteCarsale,
-  fetchById: fetchCarsaleById,
-  multiSoftDelete: multiSoftDeleteCarsales,
-  multiHardDelete: multiHardDeleteCarsales,
-  multiRecover: multiRecoverCarsales,
-  singleRecover: singleRecoverCarsale,
-  singleHardDelete: singleHardDeleteCarsale,
+  fetchAll: fetchAllCarSales,
+  fetchTrash: fetchTrashCarSales,
+  fetch: fetchCarSale,
+  create: createCarSale,
+  update: updateCarSale,
+  delete: deleteCarSale,
+  fetchById: fetchCarSaleById,
+  multiSoftDelete: multiSoftDeleteCarSales,
+  multiHardDelete: multiHardDeleteCarSales,
+  multiRecover: multiRecoverCarSales,
+  singleRecover: singleRecoverCarSale,
+  singleHardDelete: singleHardDeleteCarSale,
 };

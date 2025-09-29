@@ -6,12 +6,13 @@ interface TransportCarItem {
   totalPrice: number;
 }
 export interface TRANSPORT_PERFORMA {
+  shipmentDocument?: File | string;
   id: string;
   customerId?: string;
   toCompanyIdId?: string;
   onBehalfcompanyId: string;
-  customerName:string;
-  companyName:string;
+  customerName?:string;
+  companyName?:string;
   pickupAddress: string;
   deliveryAddress: string;
   requestedPickupDate: string;
@@ -20,6 +21,7 @@ export interface TRANSPORT_PERFORMA {
   paymentDue: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
+  carriersIds?:string[];
   customerStatus?:string;
   authorizedStatus?: boolean;
   approvedStatus?: boolean;
@@ -33,6 +35,7 @@ export interface TRANSPORT_PERFORMA {
   transportCarItems: TransportCarItem[];
   daysUntilHardDelete?: number;
   rejectionReason?: string;
+  deliveryOrderDocument?:File | string;
 }
 
 export interface TRANSPORT_PERFORMA_STATE {

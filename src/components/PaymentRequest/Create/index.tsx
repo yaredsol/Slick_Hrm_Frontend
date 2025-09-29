@@ -98,7 +98,8 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     { value: string; label: string }[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedTransportPerformaLabel, setSelectedTransportPerformaLabel] = useState<string>("");
+  const [selectedTransportPerformaLabel, setSelectedTransportPerformaLabel] =
+    useState<string>("");
 
   // Fetch transport performa
   useEffect(() => {
@@ -106,17 +107,21 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     fetchTransportPerforma(
       (data) => {
         const options = Array.isArray(data)
-          ? data.map((item: { id: string; name: string }) => ({
+          ? data.map((item: { id: string; invoiceNo: string }) => ({
               value: item.id,
-              label: item.name,
+              label: item.invoiceNo,
             }))
           : [];
         setTransportPerformaOptions(options);
         setIsLoading(false);
 
-        if (viewMode === "edit" && selectedPaymentRequest?.transportperformaid) {
+        if (
+          viewMode === "edit" &&
+          selectedPaymentRequest?.transportperformaid
+        ) {
           const selectedOption = options.find(
-            (option) => option.value === selectedPaymentRequest.transportperformaid
+            (option) =>
+              option.value === selectedPaymentRequest.transportperformaid
           );
           if (selectedOption) {
             form.setFieldsValue({
@@ -186,7 +191,10 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   const onFinish = async (values: PaymentRequestFormValues) => {
     try {
       const paymentRequestData: PAYMENT_REQUEST = {
-        id: viewMode === "edit" && selectedPaymentRequest?.id ? selectedPaymentRequest.id : "",
+        id:
+          viewMode === "edit" && selectedPaymentRequest?.id
+            ? selectedPaymentRequest.id
+            : "",
         transportperformaid: values.transportperformaid,
         requestName: values.requestName,
         amount: values.amount,
@@ -261,7 +269,11 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Payment Request" : "Update Payment Request"}
+        title={
+          viewMode === "new"
+            ? "Create Payment Request"
+            : "Update Payment Request"
+        }
         extra={
           <Button
             type="text"
@@ -295,7 +307,10 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 name="transportperformaid"
                 label="Transport Performa"
                 rules={[
-                  { required: true, message: "Please select transport performa!" },
+                  {
+                    required: true,
+                    message: "Please select transport performa!",
+                  },
                 ]}
               >
                 <Spin spinning={isLoading}>
@@ -307,7 +322,9 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                         form.setFieldsValue({ transportperformaid: "" });
                         setSelectedTransportPerformaLabel("");
                       } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ transportperformaid: option.value });
+                        form.setFieldsValue({
+                          transportperformaid: option.value,
+                        });
                         setSelectedTransportPerformaLabel(option.label);
                       } else {
                         setSelectedTransportPerformaLabel(value);
@@ -335,21 +352,23 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 label="Amount"
                 rules={[
                   { required: true, message: "Please input amount!" },
-                  { type: 'number', min: 0, message: 'Amount must be positive' }
+                  {
+                    type: "number",
+                    min: 0,
+                    message: "Amount must be positive",
+                  },
                 ]}
               >
-                <InputNumber 
-                  style={{ width: '100%' }}
-                  placeholder="Enter amount" 
+                <InputNumber
+                  style={{ width: "100%" }}
+                  placeholder="Enter amount"
                 />
               </Form.Item>
 
               <Form.Item
                 name="reason"
                 label="Reason"
-                rules={[
-                  { required: true, message: "Please input reason!" },
-                ]}
+                rules={[{ required: true, message: "Please input reason!" }]}
               >
                 <Input.TextArea rows={2} placeholder="Enter reason" />
               </Form.Item>
@@ -357,46 +376,54 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
 
             <Col span={12}>
               <Form.Item
-                  name="checkedStatus"
-                  label="Checked Status"
-                  valuePropName="checked"
-                  rules={[
-                    { 
-                      validator: (_, value) => 
-                        value ? Promise.resolve() : Promise.reject('Please acknowledge checked status!') 
-                    }
-                  ]}
-                >
-                  <Checkbox>Checked</Checkbox>
-                </Form.Item>
+                name="checkedStatus"
+                label="Checked Status"
+                valuePropName="checked"
+                rules={[
+                  {
+                    validator: (_, value) =>
+                      value
+                        ? Promise.resolve()
+                        : Promise.reject("Please acknowledge checked status!"),
+                  },
+                ]}
+              >
+                <Checkbox>Checked</Checkbox>
+              </Form.Item>
 
-                <Form.Item
-                  name="approvedStatus"
-                  label="Approved Status"
-                  valuePropName="checked"
-                  rules={[
-                    { 
-                      validator: (_, value) => 
-                        value ? Promise.resolve() : Promise.reject('Please acknowledge approved status!') 
-                    }
-                  ]}
-                >
-                  <Checkbox>Approved</Checkbox>
-                </Form.Item>
+              <Form.Item
+                name="approvedStatus"
+                label="Approved Status"
+                valuePropName="checked"
+                rules={[
+                  {
+                    validator: (_, value) =>
+                      value
+                        ? Promise.resolve()
+                        : Promise.reject("Please acknowledge approved status!"),
+                  },
+                ]}
+              >
+                <Checkbox>Approved</Checkbox>
+              </Form.Item>
 
-                <Form.Item
-                  name="authorizedStatus"
-                  label="Authorized Status"
-                  valuePropName="checked"
-                  rules={[
-                    { 
-                      validator: (_, value) => 
-                        value ? Promise.resolve() : Promise.reject('Please acknowledge authorized status!') 
-                    }
-                  ]}
-                >
-                  <Checkbox>Authorized</Checkbox>
-                </Form.Item>
+              <Form.Item
+                name="authorizedStatus"
+                label="Authorized Status"
+                valuePropName="checked"
+                rules={[
+                  {
+                    validator: (_, value) =>
+                      value
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            "Please acknowledge authorized status!"
+                          ),
+                  },
+                ]}
+              >
+                <Checkbox>Authorized</Checkbox>
+              </Form.Item>
 
               {/* <Form.Item
                 name="settlementStatus"
@@ -430,7 +457,11 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createPaymentRequest: actionCreators.createPaymentRequest,
   updatePaymentRequest: actionCreators.updatePaymentRequest,
-  fetchTransportPerforma: actionTransportPerformaCreators.fetchTransportPerforma,
+  fetchTransportPerforma:
+    actionTransportPerformaCreators.fetchTransportPerforma,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreatePaymentRequest);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(CreatePaymentRequest);

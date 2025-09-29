@@ -2,19 +2,39 @@
 
 import React, { useState, useEffect } from "react";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/carsaleActions";
-import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
-import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
+import * as actionCreators from "../../../state/actionCreators/carSaleActions";
+import {
+  Card,
+  Table,
+  Button,
+  Input,
+  Space,
+  notification,
+  Modal,
+  Tag,
+} from "antd";
+import {
+  CloseCircleOutlined,
+  SearchOutlined,
+  RedoOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
+import { CAR_SALE } from "../../../state/actions/actionCarSale";
 
 interface CarSale {
   id: string;
   carId: string;
-  carName: string;
+  carName?: string;
   unitPrice: number;
-  modelNumber: string;
-  chancyNumber: string;
+  totalPrice: number;
   motorNumber: string;
+  modelNumber: string;
+  chassisNo: string;
+  soldStatus: boolean;
+  approvedstatus: boolean;
+  authorizedstatus: boolean;
+  daysUntilHardDelete?: number;
   [key: string]: any;
 }
 
@@ -22,42 +42,45 @@ type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
 
 interface DispatchProps {
-  fetchTrashCarsales: (
+  fetchTrashCarSales: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
   ) => void;
-  singleRecoverCarsale: (
+  singleRecoverCarSale: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiRecoverCarsales: (
+  multiRecoverCarSales: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  multiHardDeleteCarsales: (
+  multiHardDeleteCarSales: (
     ids: string[],
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  singleHardDeleteCarsale: (
+  singleHardDeleteCarSale: (
     id: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCarSaleCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
-  closeedit: () => void;
+  closeRecovery: () => void;
   onSuccess: () => void;
   viewMode: string;
 }
 
 interface StateProps {
-  carsaletrashstate: CarSale[];
+  carSaleTrashState: CarSale[];
   loading: boolean;
   total: number;
 }
@@ -71,17 +94,17 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const Recovery: React.FC<Props> = ({
-  carsaletrashstate = [],
+const RecoveryCarSales: React.FC<Props> = ({
+  carSaleTrashState = [],
   loading = false,
   total = 0,
-  fetchTrashCarsales,
-  singleRecoverCarsale,
-  multiRecoverCarsales,
-  multiHardDeleteCarsales,
-  singleHardDeleteCarsale,
-  fetchCount,
-  closeedit,
+  fetchTrashCarSales,
+  singleRecoverCarSale,
+  multiRecoverCarSales,
+  multiHardDeleteCarSales,
+  singleHardDeleteCarSale,
+  fetchCarSaleCount,
+  closeRecovery,
   onSuccess,
 }) => {
   const [pageSize, setPageSize] = useState<number>(10);
@@ -105,7 +128,18 @@ const Recovery: React.FC<Props> = ({
     api[type]({
       message: type === "success" ? "Success" : "Error",
       description: message,
+      placement: "topRight",
     });
+  };
+
+  // Format price with dollar sign and commas
+  const formatPrice = (price: number) => {
+    return `$ ${
+      price?.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }) || "0.00"
+    }`;
   };
 
   const onSearch = (query: string) => {
@@ -114,15 +148,15 @@ const Recovery: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashCarsales(
+    fetchTrashCarSales(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
-        showNotification("error", error || "Failed to fetch trash");
+        showNotification("error", error || "Failed to fetch trash car sales");
       },
       request
     );
-    fetchCount(
+    fetchCarSaleCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -131,7 +165,7 @@ const Recovery: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashCarsales]);
+  }, [request, fetchTrashCarSales]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
@@ -139,7 +173,7 @@ const Recovery: React.FC<Props> = ({
       return;
     }
     setRecoveryLoading(id);
-    singleRecoverCarsale(
+    singleRecoverCarSale(
       id,
       () => {
         setRecoveryLoading(null);
@@ -155,14 +189,17 @@ const Recovery: React.FC<Props> = ({
     );
   };
 
-  const handleSingleHardDelete = (id: string) => {
+  const handleSingleHardDelete = (
+    id: string,
+    carName: string = "this car sale"
+  ) => {
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this car sale?",
+      subTitle: `Are you sure you want to permanently delete "${carName}"? This action cannot be undone.`,
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
-        singleHardDeleteCarsale(
+        singleHardDeleteCarSale(
           id,
           () => {
             setRecoveryLoading(null);
@@ -192,7 +229,7 @@ const Recovery: React.FC<Props> = ({
       subTitle: `Recover ${selectedRowKeys.length} car sales?`,
       onConfirm: () => {
         setIsLoading(true);
-        multiRecoverCarsales(
+        multiRecoverCarSales(
           selectedRowKeys,
           () => {
             setIsLoading(false);
@@ -216,10 +253,10 @@ const Recovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} car sales?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} car sales? This action cannot be undone.`,
       onConfirm: () => {
         setIsLoading(true);
-        multiHardDeleteCarsales(
+        multiHardDeleteCarSales(
           selectedRowKeys,
           () => {
             setIsLoading(false);
@@ -239,22 +276,7 @@ const Recovery: React.FC<Props> = ({
     });
   };
 
-  // Format price with dollar sign and commas
-  const formatPrice = (price: number) => {
-    return `$ ${price.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
-  };
-
   const columns = [
-    {
-      title: "Car ID",
-      dataIndex: "carId",
-      key: "carId",
-      sorter: (a: CarSale, b: CarSale) =>
-        (a.carId || "").localeCompare(b.carId || ""),
-    },
     {
       title: "Car Name",
       dataIndex: "carName",
@@ -270,13 +292,6 @@ const Recovery: React.FC<Props> = ({
         (a.modelNumber || "").localeCompare(b.modelNumber || ""),
     },
     {
-      title: "Motor Number",
-      dataIndex: "motorNumber",
-      key: "motorNumber",
-      sorter: (a: CarSale, b: CarSale) =>
-        (a.motorNumber || "").localeCompare(b.motorNumber || ""),
-    },
-    {
       title: "Unit Price",
       dataIndex: "unitPrice",
       key: "unitPrice",
@@ -285,30 +300,61 @@ const Recovery: React.FC<Props> = ({
         (a.unitPrice || 0) - (b.unitPrice || 0),
     },
     {
-      title: "Chancy Number",
-      dataIndex: "chancyNumber",
-      key: "chancyNumber",
+      title: "Status",
+      key: "status",
+      render: (_: any, record: CarSale) => (
+        <Space direction="vertical" size="small">
+          <Tag
+            color={record.soldStatus ? "green" : "blue"}
+            style={{ margin: 0 }}
+          >
+            {record.soldStatus ? "Sold" : "Available"}
+          </Tag>
+          <Tag
+            color={record.approvedstatus ? "green" : "orange"}
+            style={{ margin: 0 }}
+          >
+            {record.approvedstatus ? "Approved" : "Pending"}
+          </Tag>
+        </Space>
+      ),
+    },
+    {
+      title: "Remaining Time",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => (
+        <span
+          style={{ color: days < 10 ? "red" : "orange", fontWeight: "bold" }}
+        >
+          {days} Days Remaining
+        </span>
+      ),
       sorter: (a: CarSale, b: CarSale) =>
-        (a.chancyNumber || "").localeCompare(b.chancyNumber || ""),
+        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
       title: "Action",
       key: "action",
       fixed: "right" as const,
-      width: 220,
+      width: 200,
       render: (_: any, record: CarSale) => (
         <Space size="middle">
           <Button
             type="primary"
+            icon={<RedoOutlined />}
             onClick={() => handleSingleRecovery(record.id)}
             loading={recoveryLoading === record.id}
+            size="small"
           >
             Recover
           </Button>
           <Button
             danger
-            onClick={() => handleSingleHardDelete(record.id)}
+            icon={<DeleteOutlined />}
+            onClick={() => handleSingleHardDelete(record.id, record.carName)}
             loading={recoveryLoading === record.id + "-delete"}
+            size="small"
           >
             Delete
           </Button>
@@ -329,7 +375,7 @@ const Recovery: React.FC<Props> = ({
   };
 
   return (
-    <div className="appcontainer">
+    <div className="insidefrontcontainer">
       {contextHolder}
 
       <Modal
@@ -347,11 +393,13 @@ const Recovery: React.FC<Props> = ({
       </Modal>
 
       <Card
-        title="Car Sale Trash"
+        title="Car Sale Recovery"
         extra={
-          <a onClick={closeedit}>
-            <CloseCircleOutlined />
-          </a>
+          <Button
+            type="text"
+            icon={<CloseCircleOutlined />}
+            onClick={closeRecovery}
+          />
         }
         style={{ minHeight: "80vh" }}
       >
@@ -360,6 +408,7 @@ const Recovery: React.FC<Props> = ({
             <Button
               type="primary"
               danger
+              icon={<DeleteOutlined />}
               onClick={handleBulkDelete}
               loading={isLoading}
             >
@@ -367,6 +416,7 @@ const Recovery: React.FC<Props> = ({
             </Button>
             <Button
               type="primary"
+              icon={<RedoOutlined />}
               onClick={handleMultiRecovery}
               loading={isLoading}
             >
@@ -377,10 +427,10 @@ const Recovery: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search car sales"
+            placeholder="Search car sales..."
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
-            style={{ width: 200 }}
+            style={{ width: 250 }}
             allowClear
           />
         </div>
@@ -389,9 +439,9 @@ const Recovery: React.FC<Props> = ({
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={carsaletrashstate}
+          dataSource={carSaleTrashState}
           rowSelection={rowSelection}
-          scroll={{ x: true }}
+          scroll={{ x: 800 }}
           pagination={{
             current: pageNumber,
             pageSize: pageSize,
@@ -399,18 +449,18 @@ const Recovery: React.FC<Props> = ({
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} Trashed car sales`,
+              `${range[0]}-${range[1]} of ${total} trashed car sales`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
-              setPageSize(pageSize);
+              setPageSize(pageSize || 10);
               setRequest((prev) => ({
                 ...prev,
                 pageNumber: page,
-                pageSize,
+                pageSize: pageSize || 10,
               }));
             },
           }}
-          locale={{ emptyText: "No car sales on Trash found" }}
+          locale={{ emptyText: "No car sales in trash found" }}
         />
       </Card>
     </div>
@@ -418,24 +468,25 @@ const Recovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  carsaletrashstate: state.CARSALE_REDUCER.trashIds.map((id: string) => ({
-    ...state.CARSALE_REDUCER.trash[id],
-    key: id,
-  })),
-  loading: state.CARSALE_REDUCER.loading,
-  total: state.CARSALE_REDUCER.trashCount || 0,
+  carSaleTrashState:
+    state.CARSALE_REDUCER?.trashIds?.map((id: string) => ({
+      ...state.CARSALE_REDUCER?.trash?.[id],
+      key: id,
+    })) || [],
+  loading: state.CARSALE_REDUCER?.loading || false,
+  total: state.CARSALE_REDUCER?.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashCarsales: actionCreators.fetchTrashCarsales,
-  singleRecoverCarsale: actionCreators.singleRecoverCarsale,
-  multiRecoverCarsales: actionCreators.multiRecoverCarsales,
-  multiHardDeleteCarsales: actionCreators.multiHardDeleteCarsales,
-  singleHardDeleteCarsale: actionCreators.singleHardDeleteCarsale,
-  fetchCount: actionCreators.fetchCount,
+  fetchTrashCarSales: actionCreators.fetchTrashCarSales,
+  singleRecoverCarSale: actionCreators.singleRecoverCarSale,
+  multiRecoverCarSales: actionCreators.multiRecoverCarSales,
+  multiHardDeleteCarSales: actionCreators.multiHardDeleteCarSales,
+  singleHardDeleteCarSale: actionCreators.singleHardDeleteCarSale,
+  fetchCarSaleCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(Recovery);
+)(RecoveryCarSales);

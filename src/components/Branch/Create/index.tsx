@@ -53,7 +53,7 @@ const initialFieldValues: BranchFormValues = {
   daysUntilHardDelete: 45,
 };
 
-const CreateCompany: React.FC<CreateBranchProps> = ({
+const CreateBranch: React.FC<CreateBranchProps> = ({
   viewMode = "new",
   selectedBranch,
   closeedit,
@@ -327,4 +327,4 @@ const mapActionsToProps = {
   fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCompany);
+export default connect(mapStateToProps, mapActionsToProps)(CreateBranch);

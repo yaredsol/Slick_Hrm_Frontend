@@ -4,10 +4,9 @@ import { CARRIER_ACTION_TYPES } from "../actiontypes";
 export interface CARRIER {
   id: string;
   plateNumber: string;
-  driver: string;
-  companyId: string;
-  companyName?: string; // Optional, likely to be joined from the company table
-  capacity: number;
+  employeeId: string;
+  employeeName?:string
+  capacity: string;
   description?: string; // Optional field
   daysUntilHardDelete: number; // Keeping this if you have a soft-delete system
 }

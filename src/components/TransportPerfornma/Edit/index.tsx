@@ -151,9 +151,13 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
   const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
   const [performaType, setPerformaType] = useState<"customer" | "company">(
-    selectedTransportPerforma.toCompanyIdId
+    selectedTransportPerforma.toCompanyIdId &&
+      selectedTransportPerforma.toCompanyIdId !==
+        "00000000-0000-0000-0000-000000000000"
       ? "company"
-      : selectedTransportPerforma.customerId
+      : selectedTransportPerforma.customerId &&
+        selectedTransportPerforma.customerId !==
+          "00000000-0000-0000-0000-000000000000"
       ? "customer"
       : selectedTransportPerforma.performaType
   );

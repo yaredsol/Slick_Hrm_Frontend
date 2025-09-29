@@ -36,6 +36,10 @@ import { CSVLink } from "react-csv";
 
 interface GRNItem extends GRN {
   id: string;
+  companyName: string;
+  branchName: string;
+  transportInvoiceNo: string;
+  grnNumber: string;
 }
 
 interface NotifyState {
@@ -52,7 +56,7 @@ interface ConfirmDialog {
 }
 
 interface GRNProps {
-  entities: Record<string, GRN>;
+  entities: Record<string, GRNItem>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
@@ -117,11 +121,12 @@ const GRNView: React.FC<GRNProps> = ({
     .filter((grn) => {
       if (!searchQuery) return true;
       return (
-        grn.carId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        grn.motorNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        grn.chancyNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        grn.modelNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        grn.approvedBy.toLowerCase().includes(searchQuery.toLowerCase())
+        grn.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        grn.branchName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        grn.transportInvoiceNo
+          ?.toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        grn.grnNumber?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -158,164 +163,99 @@ const GRNView: React.FC<GRNProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("GRN List", 14, 15);
-    const headers = [["Car ID", "Motor No", "Approved By"]];
-    const data = dataSource.map((item) => [item.carId, item.motorNo, item.approvedBy]);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-      },
-    });
+    const headers = [
+      ["Company Name", "Branch Name", "Transport Invoice No", "GRN Number"],
+    ];
+    const data = dataSource.map((item) => [
+      item.companyName,
+      item.branchName,
+      item.transportInvoiceNo,
+      item.grnNumber,
+    ]);
+    autoTable(doc, { head: headers, body: data, startY: 25, theme: "grid" });
     doc.save("grn-list.pdf");
   };
 
-  const handleExportCsv = () => {
-    if (csvLinkRef.current) {
-      csvLinkRef.current.link.click();
-    }
-  };
+  const handleExportCsv = () => csvLinkRef.current?.link.click();
 
   const handlePrint = () => {
-    const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
-    const currentData = dataSource.map((item) => [
-      item.carId,
-      item.motorNo,
-      item.approvedBy,
-    ]);
     const printContent = `
-    <html>
-      <head>
-        <title>GRN List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>GRN List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Car ID</th>
-              <th>Motor No</th>
-              <th>Approved By</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head><title>GRN List</title></head>
+        <body>
+          <h1>GRN List</h1>
+          <table border="1" style="border-collapse: collapse; width: 100%;">
+            <thead>
               <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
+                <th>Company Name</th>
+                <th>Branch Name</th>
+                <th>Transport Invoice No</th>
+                <th>GRN Number</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        if (document.body.contains(iframe)) {
-          document.body.removeChild(iframe);
-        }
-      }, 300);
-    };
-    document.body.appendChild(iframe);
-    iframe.contentDocument?.open();
-    iframe.contentDocument?.write(printContent);
-    iframe.contentDocument?.close();
+            </thead>
+            <tbody>
+              ${dataSource
+                .map(
+                  (item) => `<tr>
+                <td>${item.companyName}</td>
+                <td>${item.branchName}</td>
+                <td>${item.transportInvoiceNo}</td>
+                <td>${item.grnNumber}</td>
+              </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>`;
+    const w = window.open("", "_blank");
+    w?.document.write(printContent);
+    w?.document.close();
+    w?.focus();
+    w?.print();
   };
 
   const csvData = dataSource.map((item) => ({
-    carId: item.carId,
-    motorNo: item.motorNo,
-    chancyNo: item.chancyNo,
-    modelNo: item.modelNo,
-    approvedBy: item.approvedBy,
+    companyName: item.companyName,
+    branchName: item.branchName,
+    transportInvoiceNo: item.transportInvoiceNo,
+    grnNumber: item.grnNumber,
   }));
 
   const csvHeaders = [
-    { label: "Car ID", key: "carId" },
-    { label: "Motor No", key: "motorNo" },
-    { label: "Chancy No", key: "chancyNo" },
-    { label: "Model No", key: "modelNo" },
-    { label: "Approved By", key: "approvedBy" },
+    { label: "Company Name", key: "companyName" },
+    { label: "Branch Name", key: "branchName" },
+    { label: "Transport Invoice No", key: "transportInvoiceNo" },
+    { label: "GRN Number", key: "grnNumber" },
   ];
 
-  const onSearch = (query: string) => {
-    setSearchQuery(query);
-  };
+  const onSearch = (query: string) => setSearchQuery(query);
 
   const DeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: GRN is successfully Deleted!",
+      message: "GRN deleted successfully!",
       type: "success",
     });
   };
 
-  const DeleteError = (action: any) => {
+  const DeleteError = (action: any) =>
     setNotify({
       isOpen: true,
       message: action?.message || "Failed to delete GRN",
       type: "error",
     });
-  };
 
   const onDelete = (id: string) => {
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
+    setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
     Delete(id, DeleteSuccess, DeleteError);
   };
 
   const onBulkDelete = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
+    if (!selectedRowKeys.length) return;
+    setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
     multiSoftDeleteGRNs(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
@@ -323,52 +263,58 @@ const GRNView: React.FC<GRNProps> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Are you sure you want to delete this GRN?",
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
+      subTitle: "Data will be in trash for 45 days.",
       onConfirm: () => onDelete(id),
     });
   };
 
   const showBulkDeleteConfirm = () => {
-    if (selectedRowKeys.length === 0) return;
+    if (!selectedRowKeys.length) return;
     setConfirmDialog({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected GRNs?`,
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered and can be restored",
+      subTitle: "Data will be in trash for 45 days.",
       onConfirm: () => onBulkDelete(),
     });
   };
 
   const onFetchAllSuccess = () => {};
-
-  const onFetchAllError = (error: any) => {
+  const onFetchAllError = (error: any) =>
     setNotify({
       isOpen: true,
       message: error?.message || "Failed to fetch GRNs",
       type: "error",
     });
-  };
 
   const columns = [
     {
-      title: "Car ID",
-      dataIndex: "carId",
-      key: "carId",
-      sorter: (a: GRNItem, b: GRNItem) => a.carId.localeCompare(b.carId),
+      title: "Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
+      sorter: (a: GRNItem, b: GRNItem) =>
+        a.companyName.localeCompare(b.companyName),
     },
     {
-      title: "Motor No",
-      dataIndex: "motorNo",
-      key: "motorNo",
-      sorter: (a: GRNItem, b: GRNItem) => a.motorNo.localeCompare(b.motorNo),
+      title: "Branch Name",
+      dataIndex: "branchName",
+      key: "branchName",
+      sorter: (a: GRNItem, b: GRNItem) =>
+        a.branchName.localeCompare(b.branchName),
     },
-    // {
-    //   title: "Approved By",
-    //   dataIndex: "approvedBy",
-    //   key: "approvedBy",
-    //   sorter: (a: GRNItem, b: GRNItem) => a.approvedBy.localeCompare(b.approvedBy),
-    // },
+    {
+      title: "Transport Invoice No",
+      dataIndex: "transportInvoiceNo",
+      key: "transportInvoiceNo",
+      sorter: (a: GRNItem, b: GRNItem) =>
+        a.transportInvoiceNo.localeCompare(b.transportInvoiceNo),
+    },
+    {
+      title: "GRN Number",
+      dataIndex: "grnNumber",
+      key: "grnNumber",
+      sorter: (a: GRNItem, b: GRNItem) =>
+        a.grnNumber.localeCompare(b.grnNumber),
+    },
     {
       title: "Actions",
       key: "actions",
@@ -406,13 +352,9 @@ const GRNView: React.FC<GRNProps> = ({
     },
   ];
 
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
-  };
-
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys.map(String)),
   };
 
   const exportMenuItems: MenuProps["items"] = [
@@ -445,9 +387,7 @@ const GRNView: React.FC<GRNProps> = ({
         data={csvData}
         headers={csvHeaders}
         filename="grn-list.csv"
-        className="hidden-csv-link"
         style={{ display: "none" }}
-        target="_blank"
       />
 
       <Modal
@@ -498,9 +438,7 @@ const GRNView: React.FC<GRNProps> = ({
               <Button
                 type="primary"
                 icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
+                onClick={() => setViewMode("recover")}
               >
                 Trash({trashCount ?? 0})
               </Button>
@@ -511,10 +449,10 @@ const GRNView: React.FC<GRNProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by car ID, motor no, or approved by"
+              placeholder="Search by company, branch, invoice or GRN number"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 300 }}
+              style={{ marginBottom: 16, width: 400 }}
               allowClear
             />
             <div ref={tableRef}>
@@ -548,6 +486,7 @@ const GRNView: React.FC<GRNProps> = ({
             </div>
           </>
         )}
+
         {viewMode === "new" && (
           <CreateGRN
             closeedit={() => setViewMode("list")}
@@ -588,9 +527,7 @@ const GRNView: React.FC<GRNProps> = ({
           <GRNRecovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
-            onSuccess={() => {
-              refreshData();
-            }}
+            onSuccess={() => refreshData()}
           />
         )}
       </Card>

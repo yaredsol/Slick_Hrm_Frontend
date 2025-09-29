@@ -1,96 +1,176 @@
-// components/Carsale/CreateCarsale.tsx
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Card,
   Form,
   Input,
-  InputNumber,
   notification,
   Row,
   Col,
   AutoComplete,
   Spin,
+  Switch,
+  Select,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
-import * as actionCreators from "../../../state/actionCreators/carsaleActions";
-import { CAR_SALE } from "../../../state/actions/actionCarsale";
+import * as actionCreators from "../../../state/actionCreators/carSaleActions";
 import * as actionCarCreators from "../../../state/actionCreators/carActions";
+import * as actionGRNCreators from "../../../state/actionCreators/grnActions";
+import { CAR_SALE } from "../../../state/actions/actionCarSale";
+import * as actionCustomerCreators from "../../../state/actionCreators/customerAction";
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 
-interface CarsaleFormValues {
-  id?: string;
+interface CarSalesFormValues {
+  id: string;
   carId: string;
-  carName: string;
-  unitPrice: number | null;
-  motorNumber: string; 
-  modelNumber: string;
-  chancyNumber: string;
+  customerId: string;
+  onBehalfcompanyId: string;
+  carName?: string;
+  unitprice: number;
+  totalprice: number;
+  motorNo: string;
+  modelNo: string;
+  chassisNo: string;
+  soldStatus: boolean;
+  approvedstatus: boolean;
+  authorizedstatus: boolean;
+  daysUntilHardDelete: number;
 }
 
-// interface CreateCarsaleProps {
-//   viewMode: "new" | "edit";
-//   selectedCarsale?: CarsaleFormValues;
-//   closeedit: () => void;
-//   onSuccess?: () => void;
-//   createCarsale: (
-//     data: CAR_SALE,
-//     onSuccess: () => void,
-//     onError: (error: any) => void
-//   ) => Promise<void>;
-//   updateCarsale: (
-//     id: string,
-//     data: Partial<CAR_SALE>,
-//     onSuccess: () => void,
-//     onError: (error: any) => void
-//   ) => Promise<void>;
-//   fetchCar: (
-//     onSuccess: (data: any) => void,
-//     onError: (error: any) => void
-//   ) => Promise<void>;
-//   fetchChassisByCarId: (
-//     carId: string,
-//     onSuccess: (data: any[]) => void,
-//     onError: (error: any) => void
-//   ) => Promise<void>;
-// }
+interface CreateSalesProps {
+  viewMode?: "new"; // optional, always "new"
+  closeedit: () => void;
+  onSuccess?: () => void;
+  createCarSales: (
+    data: CAR_SALE,
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchCars: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAvailableGRNItems: (
+    carId: string,
+    onSuccess: (data: any[]) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCompanies: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCustomer: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+}
 
-const initialFieldValues: CarsaleFormValues = {
+const initialFieldValues: CarSalesFormValues = {
+  id: "",
   carId: "",
   carName: "",
-  unitPrice: null,
-  motorNumber: "",
-  modelNumber: "",
-  chancyNumber: "",
+  onBehalfcompanyId: "",
+  customerId: "",
+  unitprice: 0,
+  totalprice: 0,
+  motorNo: "",
+  modelNo: "",
+  chassisNo: "",
+  soldStatus: false,
+  approvedstatus: false,
+  authorizedstatus: false,
+  daysUntilHardDelete: 45,
 };
 
-const CreateCarsale: React.FC<CreateCarsaleProps> = ({
-  viewMode = "new",
-  selectedCarsale,
+const CreateCarSales: React.FC<CreateSalesProps> = ({
+  viewMode,
   closeedit,
   onSuccess,
-  createCarsale,
-  updateCarsale,
-  fetchCar,
+  createCarSales,
+  fetchCars,
+  fetchAvailableGRNItems,
+  fetchAllCustomer,
+  fetchAllCompanies,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<CarsaleFormValues>(initialFieldValues);
   const [fetchCarOptions, setCarOptions] = useState<
     { value: string; label: string }[]
   >([]);
-  const [fullCarList, setFullCarList] = useState<any[]>([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [companyOptions, setCompanyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingCustomers, setIsLoadingCustomers] = useState(false);
+  const [isLoadingCompanies, setIsLoadingCompanies] = useState(false);
   const [selectedCarLabel, setSelectedCarLabel] = useState<string>("");
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [availableGRNItems, setAvailableGRNItems] = useState<any[]>([]);
+  const [selectedMotor, setSelectedMotor] = useState<string | undefined>(
+    undefined
+  );
 
-  const generateTempId = useCallback((): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  }, []);
+  // Fetch customers and companies
+  useEffect(() => {
+    setIsLoadingCustomers(true);
+    fetchAllCustomer(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((c: any) => ({
+              value: c.id,
+              label: c.customerName || c.name || "Unknown Customer",
+            }))
+          : [];
+        setCustomerOptions(options);
+        setIsLoadingCustomers(false);
+      },
+      (error) => {
+        console.error("Error fetching customers:", error);
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch customers",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setCustomerOptions([]);
+        setIsLoadingCustomers(false);
+      }
+    );
 
-  // Fetch cars
+    setIsLoadingCompanies(true);
+    fetchAllCompanies(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((c: any) => ({
+              value: c.id,
+              label: c.companyName || c.name || "Unknown Company",
+            }))
+          : [];
+        setCompanyOptions(options);
+        setIsLoadingCompanies(false);
+      },
+      (error) => {
+        console.error("Error fetching companies:", error);
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch companies",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setCompanyOptions([]);
+        setIsLoadingCompanies(false);
+      }
+    );
+  }, [fetchAllCustomer, fetchAllCompanies, api]);
+
+  // Fetch cars for autocomplete
   useEffect(() => {
     setIsLoading(true);
-    fetchCar(
+    fetchCars(
       (data) => {
         const options = Array.isArray(data)
           ? data.map((car: { id: string; carName: string }) => ({
@@ -99,28 +179,13 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
             }))
           : [];
         setCarOptions(options);
-        setFullCarList(Array.isArray(data) ? data : []);
         setIsLoading(false);
-
-        if (viewMode === "edit" && selectedCarsale?.carId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedCarsale.carId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              carId: selectedOption.value,
-              carName: selectedOption.label,
-              chancyNumber: selectedCarsale.chancyNumber,
-            });
-            setSelectedCarLabel(selectedOption.label);
-          }
-        }
       },
       (error) => {
         console.error("Error details:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch Cars",
+          description: error?.message || "Failed to fetch cars",
           placement: "topRight",
           duration: 4.5,
         });
@@ -128,121 +193,230 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
         setIsLoading(false);
       }
     );
-  }, [fetchCar, viewMode, selectedCarsale, form, api]);
 
-  useEffect(() => {
-    if (viewMode === "edit" && selectedCarsale) {
-      const transformedCarsale: CarsaleFormValues = {
-        id: selectedCarsale.id,
-        carId: selectedCarsale.carId ?? "",
-        carName: selectedCarsale.carName ?? "",
-        unitPrice: selectedCarsale.unitPrice ?? null,
-        motorNumber: selectedCarsale.motorNumber ?? "",
-        modelNumber: selectedCarsale.modelNumber ?? "",
-        chancyNumber: selectedCarsale.chancyNumber ?? "",
-      };
-      initialValues.current = transformedCarsale;
-      form.setFieldsValue(transformedCarsale);
-      setSelectedCarLabel(transformedCarsale.carName);
-    } else {
-      const newValues = { ...initialFieldValues, id: generateTempId() };
-      initialValues.current = newValues;
-      form.setFieldsValue(initialFieldValues);
-      setSelectedCarLabel("");
-    }
-  }, [form, viewMode, selectedCarsale, generateTempId]);
+    // set default values
+    form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
+  }, [fetchCars, form, api]);
 
-  const handleError = useCallback((error: any) => {
+  const generateTempId = (): string =>
+    `temp-${Math.random().toString(36).substr(2, 9)}`;
+
+  const handleError = (error: any) => {
     api.error({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
       duration: 4.5,
     });
-  }, [api]);
+  };
 
-  const onFinish = async (values: CarsaleFormValues) => {
+  const onFinish = async (values: CarSalesFormValues) => {
     try {
-      const unitPriceValue = values.unitPrice ?? 0;
-      const carsaleData: CAR_SALE = {
-        id: viewMode === "edit" && selectedCarsale?.id ? selectedCarsale.id : generateTempId(),
+      const carSalesData: CAR_SALE = {
+        id: "", // new item, backend will assign id
+        customerId: values.customerId,
+        onBehalfcompanyId: values.onBehalfcompanyId,
         carId: values.carId,
-        carName: values.carName,
-        unitPrice: unitPriceValue,
-        motorNumber: values.motorNumber,
-        modelNumber: values.modelNumber,
-        chancyNumber: values.chancyNumber,
+        unitprice: values.unitprice,
+        totalprice: values.totalprice,
+        motorNo: values.motorNo,
+        modelNo: values.modelNo,
+        chassisNo: values.chassisNo,
+        soldStatus: values.soldStatus,
+        approvedstatus: values.approvedstatus,
+        authorizedstatus: values.authorizedstatus,
+        daysUntilHardDelete: 45,
       };
 
-      if (viewMode === "new") {
-        await createCarsale(carsaleData, () => {
+      await createCarSales(
+        carSalesData,
+        () => {
           if (onSuccess) onSuccess();
           closeedit();
           form.resetFields();
           setSelectedCarLabel("");
-        }, handleError);
-      } else if (selectedCarsale?.id) {
-        await updateCarsale(selectedCarsale.id, carsaleData, () => {
-          if (onSuccess) onSuccess();
-          closeedit();
-          setSelectedCarLabel("");
-        }, handleError);
-      }
+          setSelectedCompanyId("");
+          setSelectedMotor(undefined);
+          setAvailableGRNItems([]);
+          // Reset form with initial values
+          form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
+        },
+        handleError
+      );
     } catch (error) {
       handleError(error);
     }
   };
 
   const handleReset = () => {
-    if (viewMode === "edit" && selectedCarsale) {
-      form.setFieldsValue({ ...initialValues.current });
-      setSelectedCarLabel(initialValues.current.carName);
-    } else {
-      form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
-      setSelectedCarLabel("");
+    form.setFieldsValue({ ...initialFieldValues, id: generateTempId() });
+    setSelectedCarLabel("");
+    setSelectedCompanyId("");
+    setSelectedMotor(undefined);
+    setAvailableGRNItems([]);
+  };
+
+  const handleCarChange = (
+    value: string,
+    option: { value: string; label: string }
+  ) => {
+    form.setFieldsValue({
+      carId: value,
+      carName: option.label,
+      motorNo: "",
+      chassisNo: "",
+      modelNo: "",
+      unitPrice: 0,
+      totalPrice: 0,
+    });
+    setSelectedCarLabel(option.label);
+    setSelectedMotor(undefined);
+    setAvailableGRNItems([]);
+
+    if (value) {
+      fetchAvailableGRNItems(
+        value,
+        (data) => setAvailableGRNItems(data || []),
+        (error) => console.error("Failed to fetch items:", error)
+      );
     }
   };
 
-  // Updated handleCarChange to populate only Chassis Number
-  const handleCarChange = (value: string) => {
-    const selectedCar = fullCarList.find(car => car.id === value);
-    if (selectedCar) {
+  const handleCompanyChange = (value: string) => {
+    form.setFieldsValue({ onBehalfcompanyId: value });
+    setSelectedCompanyId(value);
+  };
+
+  const handleMotorChange = (motor: string) => {
+    setSelectedMotor(motor);
+    const selectedItem = availableGRNItems.find(
+      (item) => item.motorNo === motor
+    );
+    if (selectedItem) {
       form.setFieldsValue({
-        carId: selectedCar.id,
-        carName: selectedCar.carName,
-        chancyNumber: selectedCar.chancyNumber, // auto-fill chassis number only
+        motorNo: selectedItem.motorNo,
+        chassisNo: selectedItem.chassisNo,
+        modelNo: selectedItem.modelNo,
+        unitPrice: selectedItem.sallingPrice,
       });
-      setSelectedCarLabel(selectedCar.carName);
-    } else {
-      form.setFieldsValue({ chancyNumber: "" });
-      setSelectedCarLabel("");
+      calculateTotalPrice();
     }
   };
 
-  const handleClose = () => {
-    closeedit();
-    handleReset();
+  const calculateTotalPrice = () => {
+    const unitPrice = form.getFieldValue("unitPrice") || 0;
+    form.setFieldsValue({ totalPrice: unitPrice });
   };
 
   return (
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Car Sale" : "Update Car Sale"}
-        extra={<Button type="text" icon={<CloseCircleOutlined />} onClick={handleClose} />}
+        title="Create Car Sale"
+        extra={
+          <Button
+            type="text"
+            icon={<CloseCircleOutlined />}
+            onClick={() => {
+              closeedit();
+              handleReset();
+            }}
+          />
+        }
       >
-        <Form form={form} layout="vertical" className="formcss" onFinish={onFinish}>
+        <Form
+          form={form}
+          layout="vertical"
+          className="formcss"
+          onFinish={onFinish}
+        >
           <Row gutter={16}>
             <Col span={12}>
+              {/* Customer Selection */}
+              <Form.Item name="customerId" label="Customer">
+                <Spin spinning={isLoadingCustomers}>
+                  <Select
+                    showSearch
+                    placeholder="Select Customer"
+                    optionFilterProp="children"
+                    filterOption={(input, option) =>
+                      String(option?.children ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
+                    }
+                    loading={isLoadingCustomers}
+                    notFoundContent={
+                      isLoadingCustomers ? "Loading..." : "No customers found"
+                    }
+                    allowClear
+                  >
+                    {customerOptions.map((customer) => (
+                      <Select.Option
+                        key={customer.value}
+                        value={customer.value}
+                      >
+                        {customer.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Spin>
+              </Form.Item>
+
+              {/* On behalf company */}
+              <Form.Item
+                name="onBehalfcompanyId"
+                label="On Behalf Company"
+                rules={[
+                  { required: true, message: "Please select a company!" },
+                ]}
+              >
+                <Spin spinning={isLoadingCompanies}>
+                  <Select
+                    showSearch
+                    placeholder="Select Company"
+                    optionFilterProp="children"
+                    value={selectedCompanyId}
+                    onChange={handleCompanyChange}
+                    filterOption={(input, option) =>
+                      String(option?.children ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
+                    }
+                    loading={isLoadingCompanies}
+                    notFoundContent={
+                      isLoadingCompanies ? "Loading..." : "No companies found"
+                    }
+                  >
+                    {companyOptions.map((company) => (
+                      <Select.Option key={company.value} value={company.value}>
+                        {company.label}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Spin>
+              </Form.Item>
+
+              {/* Car Selection */}
               <Form.Item
                 name="carId"
                 label="Car"
-                rules={[{ required: true, message: "Please select a Car!" }]}
+                rules={[{ required: true, message: "Please select a car!" }]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
                     options={fetchCarOptions}
                     onSelect={handleCarChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ carId: "" });
+                        setSelectedCarLabel("");
+                        setAvailableGRNItems([]);
+                      } else if (!Array.isArray(option) && option) {
+                        handleCarChange(value, option);
+                      } else {
+                        setSelectedCarLabel(value);
+                      }
+                    }}
                     value={selectedCarLabel}
                     placeholder="Select Car"
                     filterOption={(inputValue, option) =>
@@ -253,41 +427,94 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
                         : false
                     }
                     disabled={isLoading}
-                    notFoundContent={isLoading ? "Loading..." : "No Car found"}
+                    notFoundContent={isLoading ? "Loading..." : "No cars found"}
                   />
                 </Spin>
               </Form.Item>
 
+              {/* Motor Number */}
+              <Form.Item
+                name="motorNo"
+                label="Motor Number"
+                rules={[
+                  { required: true, message: "Please select motor number!" },
+                ]}
+              >
+                <Select
+                  placeholder="Select Motor Number"
+                  value={selectedMotor}
+                  onChange={handleMotorChange}
+                  loading={isLoading}
+                  notFoundContent="No motor numbers available"
+                >
+                  {availableGRNItems.map((item) => (
+                    <Select.Option key={item.motorNo} value={item.motorNo}>
+                      {item.motorNo}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              {/* Model Number */}
+              <Form.Item
+                name="modelNo"
+                label="Model Number"
+                rules={[
+                  { required: true, message: "Please input model number!" },
+                ]}
+              >
+                <Input placeholder="Enter model number" />
+              </Form.Item>
+
+              {/* Chassis Number */}
+              <Form.Item
+                name="chassisNo"
+                label="Chassis Number"
+                rules={[
+                  { required: true, message: "Please input chassis number!" },
+                ]}
+              >
+                <Input placeholder="Enter chassis number" />
+              </Form.Item>
+              {/* Unit Price */}
               <Form.Item
                 name="unitPrice"
                 label="Unit Price"
                 rules={[
                   { required: true, message: "Please input unit price!" },
-                  { type: 'number', min: 0, message: "Price must be a positive number!" },
+                  {
+                    pattern: /^\d+(\.\d{1,2})?$/,
+                    message: "Please enter a valid price!",
+                  },
                 ]}
+                validateTrigger={["onChange", "onBlur"]}
               >
-                <InputNumber style={{ width: '100%' }} placeholder="Enter unit price" min={0} step={0.01} />
+                <Input
+                  type="number"
+                  placeholder="Enter unit price"
+                  onChange={calculateTotalPrice}
+                />
               </Form.Item>
 
-              <Form.Item name="motorNumber" label="Motor Number" rules={[{ required: true, message: "Please input motor number!" }]}>
-                <Input placeholder="Enter motor number" />
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item name="modelNumber" label="Model Number" rules={[{ required: true, message: "Please input model number!" }]}>
-                <Input placeholder="Enter model number" />
+              {/* Total Price */}
+              <Form.Item name="totalPrice" label="Total Price">
+                <Input type="number" placeholder="Total price" disabled />
               </Form.Item>
 
-              <Form.Item name="chancyNumber" label="Chassis Number" rules={[{ required: true, message: "Please input chancy number!" }]}>
-                <Input placeholder="Enter chancy number" />
-              </Form.Item>
-
+              {/* Buttons */}
               <Form.Item>
-                <Button type="primary" htmlType="submit" style={{ marginRight: 8 }}>
-                  {viewMode === "new" ? "Submit" : "Update"}
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  style={{ marginRight: 8 }}
+                >
+                  Submit
                 </Button>
-                <Button htmlType="button" onClick={handleReset}>Reset</Button>
+                <Button htmlType="button" onClick={handleReset}>
+                  Reset
+                </Button>
               </Form.Item>
             </Col>
           </Row>
@@ -297,13 +524,14 @@ const CreateCarsale: React.FC<CreateCarsaleProps> = ({
   );
 };
 
-// const mapStateToProps = (state: any) => ({});
+const mapStateToProps = (state: any) => ({});
 
-// const mapActionsToProps = {
-//   createCarsale: actionCreators.createCarsale,
-//   updateCarsale: actionCreators.updateCarsale,
-//   fetchCar: actionCarCreators.fetchCar,
-//   fetchChassisByCarId: actionChassisCreators.fetchChassisByCarId,
-// };
+const mapActionsToProps = {
+  createCarSales: actionCreators.createCarSale,
+  fetchCars: actionCarCreators.fetchCar,
+  fetchAvailableGRNItems: actionGRNCreators.fetchAvailableGRNItems,
+  fetchAllCustomer: actionCustomerCreators.fetchCustomer,
+  fetchAllCompanies: actionCompanyCreators.fetchCompany,
+};
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateCarsale);
+export default connect(mapStateToProps, mapActionsToProps)(CreateCarSales);
