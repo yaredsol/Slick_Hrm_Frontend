@@ -71,6 +71,9 @@ import { GRN_STATE } from "../actions/actionGRN";
 import * as CARSALE_REDUCER from "../reducers/carSaleReducer";
 import { CAR_SALE_STATE } from "../actions/actionCarSale";
 
+import * as PAYMENT_COLLECTION_REDUCER from "../reducers/paymentcollectionReducer";
+import { PAYMENT_COLLECTION_STATE } from "../actions/actionPaymentCollection";
+
 import * as CARRIER_REDUCER from "../../state/reducers/carrierReducer";
 import { CARRIER_STATE } from "../actions/actionCarrier";
 
@@ -111,6 +114,7 @@ PAYMENT_REQUEST_REDUCER:PAYMENT_REQUEST_REDUCER.paymentRequestReducer,
 GRN_REDUCER:GRN_REDUCER.grnReducer,
 CARSALE_REDUCER:CARSALE_REDUCER.carSaleReducer,
 CARRIER_REDUCER:CARRIER_REDUCER.carrierReducer,
+PAYMENT_COLLECTION_REDUCER:PAYMENT_COLLECTION_REDUCER.paymentCollectionReducer,
 AUTH_REDUCER: AUTH_REDUCER,
 loading: loadingReducer,
 } 
@@ -147,6 +151,7 @@ export interface ApplicationState {
   PAYMENT_REQUEST_STATE:PAYMENT_REQUEST_STATE,
   GRN_STATE:GRN_STATE,
   CAR_SALE_STATE:CAR_SALE_STATE,
+  PAYMENT_COLLECTION_STATE:PAYMENT_COLLECTION_STATE,
   CARRIER_STATE:CARRIER_STATE,
   ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;

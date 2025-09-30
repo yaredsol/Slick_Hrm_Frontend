@@ -37,6 +37,7 @@ import { PAYMENT_REQUEST } from "../actions/actionPaymentRequest";
 import { GRN } from "../actions/actionGRN";
 import {CAR_SALE} from "../actions/actionCarSale";
 import { CARRIER } from '../actions/actionCarrier';
+import {PAYMENT_COLLECTION } from '../actions/actionPaymentCollection'
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
   withCredentials: true, // this ensures cookies (HttpOnly) are sent
@@ -951,4 +952,47 @@ export const carrierApi = (url: string = appUrl + "Carrier") => ({
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+
+export const paymentCollectionApi = (
+  url: string = appUrl + "PaymentCollection"
+) => ({
+  fetchAll: (request: any) =>
+    axiosInstance.get(url + "/get-paged", {
+      params: collectionQueryBuilder(request),
+    }),
+  getTrashCount: () =>
+    axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
+  fetchTrash: (request: any) =>
+    axiosInstance.get(url + "/get-trash-payment-collections", {
+      params: collectionQueryBuilder(request),
+    }),
+  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  fetchByCompanyId: (companyId: string) =>
+    axiosInstance.get(`${url}/by-company/${companyId}`),
+  fetchByCompanyAccountId: (accountId: string) =>
+    axiosInstance.get(`${url}/by-company-account/${accountId}`),
+  fetchByTransportPerformaId: (transportPerformaId: string) =>
+    axiosInstance.get(`${url}/by-transport-performa/${transportPerformaId}`),
+  fetchByCarSaleId: (carSaleId: string) =>
+    axiosInstance.get(`${url}/by-car-sale/${carSaleId}`),
+  fetchByCarPerformaId: (carPerformaId: string) =>
+    axiosInstance.get(`${url}/by-car-performa/${carPerformaId}`),
+  fetchPaymentCollection: () => axiosInstance.get(`${url}/get-payment-collection`),
+  create: (data: PAYMENT_COLLECTION) =>
+    axiosInstance.post(url + "/add", data),
+  update: (id: string, data: Partial<PAYMENT_COLLECTION>) =>
+    axiosInstance.put(`${url}/update`, data),
+  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+  multiSoftDelete: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-soft-delete`, ids),
+  multiHardDelete: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-hard-delete`, ids),
+  multiRecovery: (ids: string[]) =>
+    axiosInstance.post(`${url}/multi-recovery`, ids),
+  singleRecovery: (id: string) =>
+    axiosInstance.put(`${url}/recover`, null, { params: { id } }),
+  singleHardDelete: (id: string) =>
+    axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
 });
