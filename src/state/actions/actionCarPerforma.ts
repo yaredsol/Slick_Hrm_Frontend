@@ -10,7 +10,8 @@ export interface CarItem {
 export interface CARPERFORMA {
   id: string;
   customerId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
+  onBehalfCompanyName?:string;
   toCompanyIdId?: string;
   invoiceNumber?: string;
   customerName?: string,

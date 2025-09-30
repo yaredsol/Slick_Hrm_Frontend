@@ -23,19 +23,17 @@ const { Option } = Select;
 
 interface PaymentRequestFormValues {
   id?: string;
-  transportperformaid: string;
+  transportPerformaId: string;
   requestName: string;
   amount: number;
   reason: string;
-  checkedBy: string;
-  approvedBy: string;
-  authorizedBy: string;
-  checkedStatus: string;
-  approvedStatus: string;
-  authorizedStatus: string;
-  settlementStatus: string;
-  settledAmount: number;
-  remainingAmount: number;
+  checkedStatus?: string;
+  approvedStatus?: string;
+  authorizedStatus?: string;
+  settlementStatus?: string;
+  settledAmount?: number;
+  remainingAmount?: number;
+  daysUntilHardDelete?: number;
 }
 
 interface CreatePaymentRequestProps {
@@ -61,13 +59,10 @@ interface CreatePaymentRequestProps {
 }
 
 const initialFieldValues: PaymentRequestFormValues = {
-  transportperformaid: "",
+  transportPerformaId: "",
   requestName: "",
   amount: 0,
   reason: "",
-  checkedBy: "",
-  approvedBy: "",
-  authorizedBy: "",
   checkedStatus: "",
   approvedStatus: "",
   authorizedStatus: "",
@@ -117,15 +112,15 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
 
         if (
           viewMode === "edit" &&
-          selectedPaymentRequest?.transportperformaid
+          selectedPaymentRequest?.transportPerformaId
         ) {
           const selectedOption = options.find(
             (option) =>
-              option.value === selectedPaymentRequest.transportperformaid
+              option.value === selectedPaymentRequest.transportPerformaId
           );
           if (selectedOption) {
             form.setFieldsValue({
-              transportperformaid: selectedOption.value,
+              transportPerformaId: selectedOption.value,
             });
             setSelectedTransportPerformaLabel(selectedOption.label);
           }
@@ -149,13 +144,10 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     if (viewMode === "edit" && selectedPaymentRequest) {
       const transformedPaymentRequest: PaymentRequestFormValues = {
         id: selectedPaymentRequest.id,
-        transportperformaid: selectedPaymentRequest.transportperformaid,
+        transportPerformaId: selectedPaymentRequest.transportPerformaId,
         requestName: selectedPaymentRequest.requestName,
         amount: selectedPaymentRequest.amount,
         reason: selectedPaymentRequest.reason,
-        checkedBy: selectedPaymentRequest.checkedBy,
-        approvedBy: selectedPaymentRequest.approvedBy,
-        authorizedBy: selectedPaymentRequest.authorizedBy,
         checkedStatus: selectedPaymentRequest.checkedStatus,
         approvedStatus: selectedPaymentRequest.approvedStatus,
         authorizedStatus: selectedPaymentRequest.authorizedStatus,
@@ -195,13 +187,10 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           viewMode === "edit" && selectedPaymentRequest?.id
             ? selectedPaymentRequest.id
             : "",
-        transportperformaid: values.transportperformaid,
+        transportPerformaId: values.transportPerformaId,
         requestName: values.requestName,
         amount: values.amount,
         reason: values.reason,
-        checkedBy: values.checkedBy,
-        approvedBy: values.approvedBy,
-        authorizedBy: values.authorizedBy,
         checkedStatus: values.checkedStatus,
         approvedStatus: values.approvedStatus,
         authorizedStatus: values.authorizedStatus,
@@ -261,7 +250,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
       | { value: string; label: string }[]
   ) => {
     const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ transportperformaid: value });
+    form.setFieldsValue({ transportPerformaId: value });
     setSelectedTransportPerformaLabel(selectedOption.label);
   };
 
@@ -304,7 +293,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="transportperformaid"
+                name="transportPerformaId"
                 label="Transport Performa"
                 rules={[
                   {
@@ -319,11 +308,11 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                     onSelect={handleTransportPerformaChange}
                     onChange={(value, option) => {
                       if (!value) {
-                        form.setFieldsValue({ transportperformaid: "" });
+                        form.setFieldsValue({ transportPerformaId: "" });
                         setSelectedTransportPerformaLabel("");
                       } else if (!Array.isArray(option) && option) {
                         form.setFieldsValue({
-                          transportperformaid: option.value,
+                          transportPerformaId: option.value,
                         });
                         setSelectedTransportPerformaLabel(option.label);
                       } else {
@@ -346,7 +335,9 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                   />
                 </Spin>
               </Form.Item>
+            </Col>
 
+            <Col span={12}>
               <Form.Item
                 name="amount"
                 label="Amount"
@@ -372,59 +363,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter reason" />
               </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
-                name="checkedStatus"
-                label="Checked Status"
-                valuePropName="checked"
-                rules={[
-                  {
-                    validator: (_, value) =>
-                      value
-                        ? Promise.resolve()
-                        : Promise.reject("Please acknowledge checked status!"),
-                  },
-                ]}
-              >
-                <Checkbox>Checked</Checkbox>
-              </Form.Item>
-
-              <Form.Item
-                name="approvedStatus"
-                label="Approved Status"
-                valuePropName="checked"
-                rules={[
-                  {
-                    validator: (_, value) =>
-                      value
-                        ? Promise.resolve()
-                        : Promise.reject("Please acknowledge approved status!"),
-                  },
-                ]}
-              >
-                <Checkbox>Approved</Checkbox>
-              </Form.Item>
-
-              <Form.Item
-                name="authorizedStatus"
-                label="Authorized Status"
-                valuePropName="checked"
-                rules={[
-                  {
-                    validator: (_, value) =>
-                      value
-                        ? Promise.resolve()
-                        : Promise.reject(
-                            "Please acknowledge authorized status!"
-                          ),
-                  },
-                ]}
-              >
-                <Checkbox>Authorized</Checkbox>
-              </Form.Item>
-
               {/* <Form.Item
                 name="settlementStatus"
                 label="Settlement Status"

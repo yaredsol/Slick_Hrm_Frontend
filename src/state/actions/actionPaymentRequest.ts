@@ -2,19 +2,17 @@ import { PAYMENT_REQUEST_ACTION_TYPES } from "../actiontypes";
 
 export interface PAYMENT_REQUEST {
   id: string;
-  transportperformaid: string;
+  transportPerformaId: string;
+  invoiceNumber?:string;
   requestName: string;
   amount: number;
   reason: string;
-  checkedBy: string;
-  approvedBy: string;
-  authorizedBy: string;
-  checkedStatus: string;
-  approvedStatus: string;
-  authorizedStatus: string;
-  settlementStatus: string;
-  settledAmount: number;
-  remainingAmount: number;
+  checkedStatus?: string;
+  approvedStatus?: string;
+  authorizedStatus?: string;
+  settlementStatus?: string;
+  settledAmount?: number;
+  remainingAmount?: number;
   daysUntilHardDelete?: number;
 }
 

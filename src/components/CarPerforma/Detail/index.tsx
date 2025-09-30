@@ -40,7 +40,7 @@ interface CarPerformaDetail {
   invoiceNumber: string;
   customerId?: string;
   toCompanyIdId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -64,7 +64,7 @@ interface CompanyDetail {
   mobileNo?: string;
   logo?: string;
   website?: string;
-  tin?: string;
+  tinNo?: string;
 }
 
 interface CustomerDetail {
@@ -135,7 +135,7 @@ interface DetailCarPerformaProps {
       customerId?: string;
       invoiceNumber?: string;
       toCompanyIdId?: string;
-      onBehalfcompanyId: string;
+      onBehalfCompanyId: string;
       companyAccountIds?: string[];
       cancellationPolicyIds?: string[];
       paymentMethodIds?: string[];
@@ -222,7 +222,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           customerId: selectedCarperforma.customerId,
           invoiceNumber: selectedCarperforma.invoiceNumber,
           toCompanyIdId: selectedCarperforma.toCompanyIdId,
-          onBehalfcompanyId: selectedCarperforma.onBehalfcompanyId,
+          onBehalfCompanyId: selectedCarperforma.onBehalfCompanyId,
           companyAccountIds: selectedCarperforma.companyAccountIds,
           cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds,
           paymentMethodIds: selectedCarperforma.paymentMethodIds,
@@ -265,7 +265,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
         new Promise<void>((resolve, reject) => {
           fetchAllCompanies((data) => {
             const c = data.find(
-              (x: any) => x.id === selectedCarperforma.onBehalfcompanyId
+              (x: any) => x.id === selectedCarperforma.onBehalfCompanyId
             );
             if (c) setCompany(c);
             resolve();
@@ -642,7 +642,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   <strong>
                     Customer Tin:
                     {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
-                      ? customercompany?.tin
+                      ? customercompany?.tinNo
                       : customer?.tinNo}
                   </strong>
                 </td>

@@ -92,7 +92,8 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedPaymentRequest, setSelectedPaymentRequest] = useState<PaymentRequest | null>(null);
+  const [selectedPaymentRequest, setSelectedPaymentRequest] =
+    useState<PaymentRequest | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -117,13 +118,17 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     .filter((paymentRequest) => {
       if (!searchQuery) return true;
       return (
-        paymentRequest.requestName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (paymentRequest.transportperformaid &&
-          paymentRequest.transportperformaid
+        paymentRequest.requestName
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (paymentRequest.transportPerformaId &&
+          paymentRequest.transportPerformaId
             .toLowerCase()
             .includes(searchQuery.toLowerCase())) ||
         (paymentRequest.reason &&
-          paymentRequest.reason.toLowerCase().includes(searchQuery.toLowerCase()))
+          paymentRequest.reason
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()))
       );
     });
 
@@ -160,12 +165,14 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Payment Requests List", 14, 15);
-    const headers = [["Request Name", "Transport Performa ID", "Amount", "Status"]];
+    const headers = [
+      ["Request Name", "Transport Performa ID", "Amount", "Status"],
+    ];
     const data = dataSource.map((item) => [
       item.requestName,
-      item.transportperformaid,
+      item.transportPerformaId,
       `$${item.amount.toFixed(2)}`,
-      item.settlementStatus || "Pending"
+      item.settlementStatus || "Pending",
     ]);
     autoTable(doc, {
       head: headers,
@@ -212,9 +219,9 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.requestName,
-      item.transportperformaid,
+      item.transportPerformaId,
       `$${item.amount.toFixed(2)}`,
-      item.settlementStatus || "Pending"
+      item.settlementStatus || "Pending",
     ]);
     const printContent = `
     <html>
@@ -275,7 +282,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
 
   const csvData = dataSource.map((item) => ({
     requestName: item.requestName,
-    transportperformaid: item.transportperformaid,
+    transportPerformaId: item.transportPerformaId,
     amount: `$${item.amount.toFixed(2)}`,
     reason: item.reason,
     checkedStatus: item.checkedStatus,
@@ -288,7 +295,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
 
   const csvHeaders = [
     { label: "Request Name", key: "requestName" },
-    { label: "Transport Performa ID", key: "transportperformaid" },
+    { label: "Transport Performa ID", key: "transportPerformaId" },
     { label: "Amount", key: "amount" },
     { label: "Reason", key: "reason" },
     { label: "Checked Status", key: "checkedStatus" },
@@ -380,18 +387,19 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         a.requestName.localeCompare(b.requestName),
     },
     {
-      title: "Transport Performa ID",
-      dataIndex: "transportperformaid",
-      key: "transportperformaid",
+      title: "Transport Performa",
+      dataIndex: "invoiceNumber",
+      key: "invoiceNumber",
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
-        a.transportperformaid.localeCompare(b.transportperformaid),
+        a.invoiceNumber!.localeCompare(b.invoiceNumber!),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toFixed(2)}`,
-      sorter: (a: PaymentRequest, b: PaymentRequest) => a.amount - b.amount,
+      render: (amount: number | undefined) => `$${(amount ?? 0).toFixed(2)}`,
+      sorter: (a: PaymentRequest, b: PaymentRequest) =>
+        (a.amount ?? 0) - (b.amount ?? 0),
     },
     // {
     //   title: "Status",
@@ -497,7 +505,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       </Modal>
 
       <Card
-        title="Payment Requests"
+        title="Transport Service Payment Requests"
         extra={
           viewMode !== "list" ? (
             <Button

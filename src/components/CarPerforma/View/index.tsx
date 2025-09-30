@@ -36,6 +36,7 @@ import ClientApprovalCarPerforma from "../approval";
 import DetailCarPerforma from "../Detail";
 import CarPerformaSpecUpdate from "../attach";
 import DetailCarPerformaAttachment from "../attachement";
+import PaymentCollection from "../PaymentCollection";
 import type { MenuProps } from "antd";
 import { ROLE } from "../../../state/actions/actionRole";
 import { jsPDF } from "jspdf";
@@ -60,10 +61,11 @@ interface CarPerforma {
   performaType: "customer" | "company";
   invoiceNumber: string;
   customerName?: string;
+  onBehalfCompanyName?: string;
   companyName?: string;
   customerId?: string;
   toCompanyIdId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -135,6 +137,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     | "clientapproval"
     | "attach"
     | "print"
+    | "money"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedCarPerforma, setSelectedCarPerforma] =
@@ -411,19 +414,31 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         (a.customerName || "").localeCompare(b.customerName || ""),
     },
     {
+      title: "Sister Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
+      sorter: (a: CarPerforma, b: CarPerforma) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
+    },
+    {
       title: "Actions",
       key: "actions",
       render: (_: any, record: CarPerforma) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarPerforma(record);
-              setViewMode("edit");
-            }}
-          />
+          {(record.approvedStatus === false ||
+            record.checkedStatus === false ||
+            record.authorizedStatus === false) && (
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("edit");
+              }}
+            />
+          )}
+
           <Button
             type="text"
             icon={<InfoCircleOutlined />}
@@ -468,25 +483,28 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               }}
             />
           )}
-
-          <Button
-            type="text"
-            icon={<BookOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarPerforma(record);
-              setViewMode("attach");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<DownloadOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarPerforma(record);
-              setViewMode("print");
-            }}
-          />
+          {record.status === "true" && (
+            <Button
+              type="text"
+              icon={<BookOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("attach");
+              }}
+            />
+          )}
+          {record.status === "true" && (
+            <Button
+              type="text"
+              icon={<DownloadOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarPerforma(record);
+                setViewMode("print");
+              }}
+            />
+          )}
           <Button
             type="text"
             danger
@@ -685,6 +703,12 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         )}
         {viewMode === "print" && selectedCarPerforma && (
           <DetailCarPerformaAttachment
+            closeDetailattch={() => setViewMode("list")}
+            selectedCarperforma={selectedCarPerforma}
+          />
+        )}
+        {viewMode === "money" && selectedCarPerforma && (
+          <PaymentCollection
             closeDetailattch={() => setViewMode("list")}
             selectedCarperforma={selectedCarPerforma}
           />

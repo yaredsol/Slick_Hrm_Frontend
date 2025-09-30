@@ -9,10 +9,12 @@ import {
   Col,
   Row,
   Table,
+  Select,
 } from "antd";
 import { connect } from "react-redux";
 import * as actionCarCreators from "../../../state/actionCreators/carActions";
 import * as actionCarPerformaCreators from "../../../state/actionCreators/carperformaAction";
+import * as actionGRNCreators from "../../../state/actionCreators/grnActions";
 import { useNavigate } from "react-router-dom";
 
 // Interfaces
@@ -37,7 +39,7 @@ interface CarPerformaDetail {
   carItems: CarItem[];
   customerId?: string;
   toCompanyIdId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -56,6 +58,11 @@ interface DetailCarPerformaProps {
     onSuccess: (data: any) => void,
     onError: (err: any) => void
   ) => void;
+  fetchAvailableGRNItems: (
+    carId: string,
+    onSuccess: (data: any[]) => void,
+    onError: (err: any) => void
+  ) => void;
   updateCarPerforma: (
     id: string,
     data: Partial<CarPerformaDetail>,
@@ -64,26 +71,46 @@ interface DetailCarPerformaProps {
   ) => Promise<void>;
 }
 
-const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
+const CarPerformaSpecUpdate: React.FC<DetailCarPerformaProps> = ({
   selectedCarperforma,
   closeDetailattch,
   fetchAllCars,
+  fetchAvailableGRNItems,
   updateCarPerforma,
 }) => {
   const [form] = Form.useForm();
   const [carIdMap, setCarIdMap] = useState<Record<string, string>>({});
+  const [grnMap, setGrnMap] = useState<
+    Record<string, { motorNo: string; modelNo: string; chassisNo: string }[]>
+  >({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // fetch cars for carName mapping
+  // fetch cars for carName
   useEffect(() => {
     fetchAllCars((data) => {
-      const map: Record<string, string> = {};
-      data.forEach((c: any) => (map[c.id] = c.carName));
-      setCarIdMap(map);
+      const nameMap: Record<string, string> = {};
+      data.forEach((c: any) => {
+        nameMap[c.id] = c.carName;
+      });
+      setCarIdMap(nameMap);
+
+      // for each car in the performa → fetch GRN items
+      selectedCarperforma.carItems.forEach((ci) => {
+        if (ci.carId) {
+          fetchAvailableGRNItems(
+            ci.carId,
+            (items) => {
+              setGrnMap((prev) => ({ ...prev, [ci.carId]: items }));
+            },
+            console.error
+          );
+        }
+      });
+
       setLoading(false);
     }, console.error);
-  }, [fetchAllCars]);
+  }, [fetchAllCars, fetchAvailableGRNItems, selectedCarperforma.carItems]);
 
   const handleAddDetail = (carIndex: number) => {
     const items = [...form.getFieldValue("carItems")];
@@ -99,6 +126,28 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
     const items = [...form.getFieldValue("carItems")];
     items[carIndex].details?.splice(detailIndex, 1);
     form.setFieldsValue({ carItems: items });
+  };
+
+  // when user selects a motorNo
+  const handleMotorSelect = (
+    carIndex: number,
+    detailIndex: number,
+    motorNo: string
+  ) => {
+    const carId = form.getFieldValue(["carItems", carIndex, "carId"]);
+    const options = grnMap[carId] || [];
+    const found = options.find((c) => c.motorNo === motorNo);
+
+    if (found) {
+      const items = [...form.getFieldValue("carItems")];
+      items[carIndex].details[detailIndex] = {
+        ...items[carIndex].details[detailIndex],
+        motorNo: found.motorNo,
+        modelNo: found.modelNo,
+        chassisNo: found.chassisNo,
+      };
+      form.setFieldsValue({ carItems: items });
+    }
   };
 
   const onFinish = async (values: any) => {
@@ -193,20 +242,41 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                         <Table
                           dataSource={detailFields.map((df, idx) => ({
                             ...df,
-                            key: `${carIndex}-${idx}`, // always last, so it overrides
+                            key: `${carIndex}-${idx}`,
                           }))}
                           pagination={false}
                           columns={[
                             {
                               title: "Motor No",
-                              render: (_, df) => (
-                                <Form.Item
-                                  name={[df.name, "motorNo"]}
-                                  style={{ margin: 0 }}
-                                >
-                                  <Input placeholder="Motor No" />
-                                </Form.Item>
-                              ),
+                              render: (_, df) => {
+                                const carId = form.getFieldValue([
+                                  "carItems",
+                                  carIndex,
+                                  "carId",
+                                ]);
+                                const options = grnMap[carId] || [];
+                                return (
+                                  <Form.Item
+                                    name={[df.name, "motorNo"]}
+                                    style={{ margin: 0 }}
+                                  >
+                                    <Select
+                                      placeholder="Select Motor No"
+                                      onChange={(val) =>
+                                        handleMotorSelect(
+                                          carIndex,
+                                          df.name,
+                                          val
+                                        )
+                                      }
+                                      options={options.map((o) => ({
+                                        value: o.motorNo,
+                                        label: o.motorNo,
+                                      }))}
+                                    />
+                                  </Form.Item>
+                                );
+                              },
                             },
                             {
                               title: "Model No",
@@ -216,7 +286,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                                   rules={[{ required: true }]}
                                   style={{ margin: 0 }}
                                 >
-                                  <Input placeholder="Model No" />
+                                  <Input placeholder="Model No" readOnly />
                                 </Form.Item>
                               ),
                             },
@@ -228,7 +298,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                                   rules={[{ required: true }]}
                                   style={{ margin: 0 }}
                                 >
-                                  <Input placeholder="Chassis No" />
+                                  <Input placeholder="Chassis No" readOnly />
                                 </Form.Item>
                               ),
                             },
@@ -281,5 +351,6 @@ const mapStateToProps = (state: any) => ({});
 
 export default connect(mapStateToProps, {
   fetchAllCars: actionCarCreators.fetchCar,
+  fetchAvailableGRNItems: actionGRNCreators.fetchAvailableGRNItems,
   updateCarPerforma: actionCarPerformaCreators.updateCarPerforma,
-})(DetailCarPerforma);
+})(CarPerformaSpecUpdate);

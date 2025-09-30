@@ -402,6 +402,32 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         a.modelNo!.localeCompare(b.modelNo!),
     },
     {
+      title: "Unit Price",
+      dataIndex: "unitprice",
+      key: "unitprice",
+      render: (amount: number | undefined) =>
+        `$${(amount ?? 0).toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`,
+      sorter: (a: CarSales, b: CarSales) =>
+        (a.unitprice ?? 0) - (b.unitprice ?? 0),
+    },
+    {
+      title: "Total Price (incl. VAT)",
+      dataIndex: "unitprice",
+      key: "totalprice",
+      render: (amount: number | undefined) => {
+        const total = (amount ?? 0) * 1.15; // add 15% VAT
+        return `$${total.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+      },
+      sorter: (a: CarSales, b: CarSales) =>
+        (a.unitprice ?? 0) * 1.15 - (b.unitprice ?? 0) * 1.15,
+    },
+    {
       title: "Actions",
       key: "actions",
       render: (_: any, record: CarSales) => (

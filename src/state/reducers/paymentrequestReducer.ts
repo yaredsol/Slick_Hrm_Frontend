@@ -15,13 +15,11 @@ const initialState: PAYMENT_REQUEST_STATE = {
 
 const normalizePaymentRequest = (data: any): PAYMENT_REQUEST => ({
   id: data.id,
-  transportperformaid: data.transportperformaid,
+  transportPerformaId: data.transportPerformaId,
+  invoiceNumber:data.invoiceNumber,
   requestName: data.requestName,
   amount: data.amount,
   reason: data.reason,
-  checkedBy: data.checkedBy,
-  approvedBy: data.approvedBy,
-  authorizedBy: data.authorizedBy,
   checkedStatus: data.checkedStatus,
   approvedStatus: data.approvedStatus,
   authorizedStatus: data.authorizedStatus,

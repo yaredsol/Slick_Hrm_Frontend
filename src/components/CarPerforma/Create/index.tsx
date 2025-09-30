@@ -34,7 +34,7 @@ interface CarPerformaFormValues {
   performaType: "customer" | "company";
   customerId?: string;
   toCompanyIdId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -371,14 +371,14 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
 
           {/* On behalf company */}
           <Form.Item
-            name="onBehalfcompanyId"
+            name="onBehalfCompanyId"
             label="On Behalf Company"
             rules={[{ required: true }]}
           >
             <Select
               value={selectedCompanyId}
               onChange={(value) => {
-                form.setFieldsValue({ onBehalfcompanyId: value });
+                form.setFieldsValue({ onBehalfCompanyId: value });
                 setSelectedCompanyId(value);
               }}
             >

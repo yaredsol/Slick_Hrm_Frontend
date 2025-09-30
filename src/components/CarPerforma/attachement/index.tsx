@@ -95,7 +95,7 @@ interface CarPerformaDetail {
   invoiceNumber: string;
   customerId?: string;
   toCompanyIdId?: string;
-  onBehalfcompanyId: string;
+  onBehalfCompanyId: string;
   carItems?: CarItem[];
 }
 
@@ -174,7 +174,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
         new Promise<void>((resolve, reject) => {
           fetchAllCompanies((data) => {
             const c = data.find(
-              (x: any) => x.id === selectedCarperforma.onBehalfcompanyId
+              (x: any) => x.id === selectedCarperforma.onBehalfCompanyId
             );
             if (c) setCompany(c);
             resolve();
