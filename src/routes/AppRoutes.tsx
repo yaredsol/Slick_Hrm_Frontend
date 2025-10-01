@@ -38,7 +38,6 @@ import FUELTYPE from "../components/FuelType/View";
 import CARPERFORMA from "../components/CarPerforma/View";
 import PAYMENTMETHOD from "../components/PaymentMethod/View";
 import EMPLOYEE from "../components/Employee/View";
-import PAYMENTCOLLECTION from "../components/PaymentCollection/View";
 import LandingPage from "../components/LandingPage";
 import Error404 from "../auth/error404";
 import UnauthorizedPage from "../account/UnauthorizedPage";
@@ -176,10 +175,6 @@ const AppRoutes = () => {
           <Route
             path="/carsale"
             element={<PrivateRoute component={CARSALE} />}
-          />
-          <Route
-            path="/paymentcollection"
-            element={<PrivateRoute component={PAYMENTCOLLECTION} />}
           />
           <Route
             path="/carrier"

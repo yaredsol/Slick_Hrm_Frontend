@@ -38,6 +38,7 @@ import { GRN } from "../actions/actionGRN";
 import {CAR_SALE} from "../actions/actionCarSale";
 import { CARRIER } from '../actions/actionCarrier';
 import {PAYMENT_COLLECTION } from '../actions/actionPaymentCollection'
+import { fetchPaymentCollection } from "./paymentcollectionActions";
 // ✅ Create instance with credentials
 const axiosInstance = axios.create({
   withCredentials: true, // this ensures cookies (HttpOnly) are sent
@@ -958,7 +959,8 @@ export const carrierApi = (url: string = appUrl + "Carrier") => ({
 export const paymentCollectionApi = (
   url: string = appUrl + "PaymentCollection"
 ) => ({
-  fetchAll: (request: any) =>
+  fetchAll: () => axiosInstance.get(`${url}/all`),
+  fetchPaymentCollection: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),
     }),
@@ -969,21 +971,14 @@ export const paymentCollectionApi = (
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  fetchByCompanyId: (companyId: string) =>
-    axiosInstance.get(`${url}/by-company/${companyId}`),
-  fetchByCompanyAccountId: (accountId: string) =>
-    axiosInstance.get(`${url}/by-company-account/${accountId}`),
-  fetchByTransportPerformaId: (transportPerformaId: string) =>
-    axiosInstance.get(`${url}/by-transport-performa/${transportPerformaId}`),
-  fetchByCarSaleId: (carSaleId: string) =>
-    axiosInstance.get(`${url}/by-car-sale/${carSaleId}`),
-  fetchByCarPerformaId: (carPerformaId: string) =>
-    axiosInstance.get(`${url}/by-car-performa/${carPerformaId}`),
-  fetchPaymentCollection: () => axiosInstance.get(`${url}/get-payment-collection`),
-  create: (data: PAYMENT_COLLECTION) =>
-    axiosInstance.post(url + "/add", data),
-  update: (id: string, data: Partial<PAYMENT_COLLECTION>) =>
-    axiosInstance.put(`${url}/update`, data),
+  create: (data: FormData) =>
+    axiosInstance.post(url + "/add", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  update: (id: string, data: FormData) =>
+    axiosInstance.put(`${url}/update/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   multiSoftDelete: (ids: string[]) =>
     axiosInstance.post(`${url}/multi-soft-delete`, ids),

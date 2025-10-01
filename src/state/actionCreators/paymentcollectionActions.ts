@@ -26,11 +26,10 @@ const getErrorMessage = (err: any): string =>
 export const fetchAllPaymentCollections = (
   onSuccess: SuccessCallback,
   onError: ErrorCallback,
-  request: CollectionQuery
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
   try {
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await paymentCollectionApi().fetchAll(request);
+    const response = await paymentCollectionApi().fetchAll();
     dispatch({
       type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_ALL_PAYMENT_COLLECTION,
       payload: Array.isArray(response.data) ? response.data : response.data.items,
@@ -69,11 +68,13 @@ export const fetchTrashPaymentCollections = (
 
 export const fetchPaymentCollection = (
   onSuccess: (data: any) => void,
-  onError: ErrorCallback
+  onError: ErrorCallback,
+  
+  request: CollectionQuery
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
   try {
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await paymentCollectionApi().fetchPaymentCollection();
+    const response = await paymentCollectionApi().fetchPaymentCollection(request);
     dispatch({
       type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_PAYMENT_COLLECTION,
       payload: response.data,
@@ -111,7 +112,7 @@ export const fetchCount = (
 };
 
 export const createPaymentCollection = (
-  data: PAYMENT_COLLECTION,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
@@ -134,7 +135,7 @@ export const createPaymentCollection = (
 
 export const updatePaymentCollection = (
   id: string,
-  data: Partial<PAYMENT_COLLECTION>,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
@@ -177,7 +178,7 @@ export const deletePaymentCollection = (
   }
 };
 
-export const fetchPaymentCollectionById = (
+export const fetchById = (
   id: string,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
@@ -309,31 +310,6 @@ export const singleHardDeletePaymentCollection = (
   }
 };
 
-export const fetchPaymentCollectionsByCompanyId = (
-  companyId: string,
-  onSuccess: (data: any) => void,
-  onError: ErrorCallback
-) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
-  try {
-    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
-
-    // Call the API for payment collections by company ID
-    const response = await paymentCollectionApi().fetchByCompanyId(companyId);
-
-    dispatch({
-      type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_PAYMENT_COLLECTION_BY_COMPANY_ID,
-      payload: response.data,
-    });
-
-    onSuccess(response.data);
-  } catch (err) {
-    const errorMessage = getErrorMessage(err);
-    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
-    onError(errorMessage);
-  } finally {
-    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: false });
-  }
-};
 
 export const paymentCollectionActions = {
   fetchAll: fetchAllPaymentCollections,
@@ -342,8 +318,7 @@ export const paymentCollectionActions = {
   create: createPaymentCollection,
   update: updatePaymentCollection,
   delete: deletePaymentCollection,
-  fetchById: fetchPaymentCollectionById,
-  fetchPaymentCollectionsByCompanyId: fetchPaymentCollectionsByCompanyId,
+  fetchById: fetchById,
   multiSoftDelete: multiSoftDeletePaymentCollections,
   multiHardDelete: multiHardDeletePaymentCollections,
   multiRecover: multiRecoverPaymentCollections,

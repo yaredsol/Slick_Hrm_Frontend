@@ -20,11 +20,14 @@ const normalizePaymentCollection = (data: any): PAYMENT_COLLECTION => ({
   companyAccountId: data.companyAccountId,
   amount: data.amount,
   settledDate: data.settledDate,
-  carSaleId: data.carSaleId,
+  carSalesId: data.carSalesId,
   carPerformaId: data.carPerformaId,
   note: data.note,
   status: data.status,
-  slipAttachment: data.slipAttachment,
+  sleepAttachment: data.sleepAttachment,
+  invoiceNumber: data.invoiceNumber,
+  carPerformaInvoiceNumber:data.carPerformaInvoiceNumber,
+  carSaleNumber: data.carSaleNumber,
   companyName: data.companyName,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
@@ -93,19 +96,6 @@ export const paymentCollectionReducer = (
         error: null,
         lastUpdated: Date.now(),
       };
-
-    case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_PAYMENT_COLLECTION_BY_COMPANY_ID:
-      const byCompany = action.payload.map(normalizePaymentCollection);
-      return {
-        ...state,
-        entities: byCompany.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
-        activeIds: byCompany.map((item) => item.id),
-        loading: false,
-        error: null,
-        lastUpdated: Date.now(),
-        totalCount: byCompany.length,
-      };
-
     case PAYMENT_COLLECTION_ACTION_TYPES.CREATE_PAYMENT_COLLECTION:
       const newItem = normalizePaymentCollection(action.payload);
       return {

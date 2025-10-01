@@ -612,7 +612,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
                       <Col span={4}>
                         <Form.Item
                           {...restField}
-                          name={[name, "unitPrice"]}
+                          name={[name, "unitPrice with VAT"]}
                           rules={[
                             { required: true, message: "Enter unit price" },
                           ]}
@@ -651,7 +651,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
                         <Form.Item {...restField} name={[name, "totalPrice"]}>
                           <InputNumber
                             disabled
-                            placeholder="Total Price"
+                            placeholder="Total Price with VAT"
                             style={{ width: "100%" }}
                           />
                         </Form.Item>

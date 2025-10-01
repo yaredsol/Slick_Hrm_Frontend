@@ -562,7 +562,7 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
                       >
                         <InputNumber
                           min={0}
-                          placeholder="Unit Price"
+                          placeholder="Unit Price with VAT"
                           style={{ width: "100%" }}
                           onChange={(value) => {
                             const quantity =
@@ -594,7 +594,7 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
                       <Form.Item {...restField} name={[name, "totalPrice"]}>
                         <InputNumber
                           disabled
-                          placeholder="Total Price"
+                          placeholder="Total Price with VAT"
                           style={{ width: "100%" }}
                         />
                       </Form.Item>

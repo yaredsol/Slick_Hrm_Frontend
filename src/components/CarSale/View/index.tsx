@@ -406,7 +406,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       dataIndex: "unitprice",
       key: "unitprice",
       render: (amount: number | undefined) =>
-        `$${(amount ?? 0).toLocaleString(undefined, {
+        `ETB ${(amount ?? 0).toLocaleString(undefined, {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`,
@@ -419,7 +419,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       key: "totalprice",
       render: (amount: number | undefined) => {
         const total = (amount ?? 0) * 1.15; // add 15% VAT
-        return `$${total.toLocaleString(undefined, {
+        return `ETB ${total.toLocaleString(undefined, {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`;

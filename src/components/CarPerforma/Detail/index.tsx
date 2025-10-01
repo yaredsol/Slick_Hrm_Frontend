@@ -182,7 +182,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
     []
   );
   const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
-
+  console.log("dettail passed value", selectedCarperforma);
   //start of authorization approval
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
@@ -272,7 +272,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           }, reject);
         }),
         // if()
-        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID ||
+        selectedCarperforma.toCompanyIdId !== null
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
@@ -285,16 +286,45 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
               }),
             ]
           : []),
-        ...(selectedCarperforma.customerId !== EMPTY_GUID
+        ...(selectedCarperforma.customerId &&
+        selectedCarperforma.customerId !== EMPTY_GUID
           ? [
               new Promise<void>((resolve, reject) => {
-                fetchAllCustomers((data) => {
-                  const c = data.find(
-                    (x: any) => x.id === selectedCarperforma.customerId
-                  );
-                  if (c) setCustomer(c);
-                  resolve();
-                }, reject);
+                console.log(
+                  "Fetching customers for ID:",
+                  selectedCarperforma.customerId
+                );
+                fetchAllCustomers(
+                  (data) => {
+                    console.log("All customers data:", data);
+                    const c = data.find(
+                      (x: any) => x.id === selectedCarperforma.customerId
+                    );
+                    console.log("Found customer:", c);
+                    console.log(
+                      "Looking for ID:",
+                      selectedCarperforma.customerId
+                    );
+                    console.log(
+                      "Available IDs:",
+                      data.map((item: any) => item.id)
+                    );
+                    if (c) {
+                      console.log("Customer found, setting state");
+                      setCustomer(c);
+                    } else {
+                      console.log(
+                        "Customer not found with ID:",
+                        selectedCarperforma.customerId
+                      );
+                    }
+                    resolve();
+                  },
+                  (error) => {
+                    console.error("Error fetching customers:", error);
+                    reject(error);
+                  }
+                );
               }),
             ]
           : []),
@@ -594,7 +624,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                     border: "2px solid #000",
                   }}
                 >
-                  {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyIdId &&
+                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                     ? customercompany?.name
                     : customer?.customerName}
                 </td>
@@ -609,7 +640,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:
-                    {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyIdId &&
+                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
                   </strong>
@@ -622,7 +654,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong> Mobile No/office Phone:</strong>{" "}
-                  {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyIdId &&
+                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                     ? `${customercompany?.officePhone ?? ""} / ${
                         customercompany?.mobileNo ?? ""
                       }`
@@ -641,7 +674,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     Customer Tin:
-                    {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyIdId &&
+                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                       ? customercompany?.tinNo
                       : customer?.tinNo}
                   </strong>
@@ -654,7 +688,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong>Customer Email: </strong>{" "}
-                  {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyIdId &&
+                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                     ? "-"
                     : customer?.email}
                 </td>

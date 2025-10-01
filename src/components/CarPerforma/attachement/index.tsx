@@ -180,7 +180,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
             resolve();
           }, reject);
         }),
-        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID ||
+        selectedCarperforma.toCompanyIdId !== null
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
@@ -193,7 +194,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
               }),
             ]
           : []),
-        ...(selectedCarperforma.customerId !== EMPTY_GUID
+        ...(selectedCarperforma.customerId &&
+        selectedCarperforma.customerId !== EMPTY_GUID
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCustomers((data) => {
@@ -414,7 +416,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     Customer Name:{" "}
-                    {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyIdId &&
+                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                       ? customercompany?.name
                       : customer?.customerName}
                   </strong>
@@ -427,7 +430,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong>TIN NO</strong>:{" "}
-                  {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyIdId &&
+                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                     ? customercompany?.tin
                     : customer?.tinNo}
                 </td>
@@ -442,10 +446,12 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:{" "}
-                    {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyIdId &&
+                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
-                    {selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyIdId &&
+                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
                       ? "- " +
                         `${customercompany?.officePhone ?? ""} / ${
                           customercompany?.mobileNo ?? ""

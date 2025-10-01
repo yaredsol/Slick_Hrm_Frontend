@@ -11,6 +11,7 @@ import {
   Dropdown,
   Modal,
   Tag,
+  Tooltip,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -27,6 +28,7 @@ import {
   CheckCircleOutlined,
   BookOutlined,
   DownloadOutlined,
+  DollarOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarPerforma from "../Create";
@@ -428,92 +430,115 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           {(record.approvedStatus === false ||
             record.checkedStatus === false ||
             record.authorizedStatus === false) && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
+          <Tooltip title="Detail">
             <Button
               type="text"
-              icon={<EditOutlined />}
+              icon={<InfoCircleOutlined />}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedCarPerforma(record);
-                setViewMode("edit");
+                setViewMode("detail");
               }}
             />
+          </Tooltip>
+          {record.status === "true" ? (
+            <Tooltip title="Client Approval Status">
+              <Tag
+                color="#87d068"
+                style={{ cursor: "pointer" }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("clientapproval");
+                }}
+              >
+                Client Accepted
+              </Tag>
+            </Tooltip>
+          ) : record.status === "false" ? (
+            <Tooltip title="Client Approval Status">
+              <Tag color="#f50" style={{ cursor: "pointer" }}>
+                Client Rejected
+              </Tag>
+            </Tooltip>
+          ) : (
+            <Tooltip title="ClientApproval">
+              <Button
+                type="text"
+                icon={<CheckCircleOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("clientapproval");
+                }}
+              />
+            </Tooltip>
+          )}
+          {record.status === "true" && (
+            <Tooltip title="Attach Car Information">
+              <Button
+                type="text"
+                icon={<BookOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("attach");
+                }}
+              />
+            </Tooltip>
           )}
 
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarPerforma(record);
-              setViewMode("detail");
-            }}
-          />
-          {record.status === "true" ? (
-            <Tag
-              color="#87d068"
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            >
-              Client Accepted
-            </Tag>
-          ) : record.status === "false" ? (
-            <Tag
-              color="#f50"
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            >
-              Client Rejected
-            </Tag>
-          ) : (
-            <Button
-              type="text"
-              icon={<CheckCircleOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            />
+          {record.status === "true" && (
+            <Tooltip title="Attachment">
+              <Button
+                type="text"
+                icon={<DownloadOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("print");
+                }}
+              />
+            </Tooltip>
           )}
           {record.status === "true" && (
-            <Button
-              type="text"
-              icon={<BookOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarPerforma(record);
-                setViewMode("attach");
-              }}
-            />
+            <Tooltip title="Payment Collection">
+              <Button
+                type="text"
+                icon={<DollarOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarPerforma(record);
+                  setViewMode("money");
+                }}
+              />
+            </Tooltip>
           )}
-          {record.status === "true" && (
-            <Button
-              type="text"
-              icon={<DownloadOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarPerforma(record);
-                setViewMode("print");
-              }}
-            />
+          {record.status != "true" && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
           )}
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
         </Space>
       ),
     },
