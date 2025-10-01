@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/carActions";
-import { Tooltip } from "antd";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import {
   Card,
   Table,
@@ -28,6 +30,7 @@ import {
   RestOutlined,
   EyeOutlined,
   SettingOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCar from "../Create";
@@ -123,6 +126,7 @@ const CarView: React.FC<CarProps> = ({
   const [columnVisibility, setColumnVisibility] = useState<
     Record<string, boolean>
   >({});
+  const navigate = useNavigate();
 
   // Initialize column visibility from localStorage or default to all hidden except actions
   useEffect(() => {
@@ -562,48 +566,48 @@ const CarView: React.FC<CarProps> = ({
         (a.otherSpec || "").localeCompare(b.otherSpec || ""),
     },
     {
-  title: "Actions",
-  key: "actions",
-  fixed: "right" as const,
-  render: (_: any, record: Car) => (
-    <Space size="middle">
-      <Tooltip title="Edit">
-        <Button
-          type="text"
-          icon={<EditOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedCar(record);
-            setViewMode("edit");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Detail">
-        <Button
-          type="text"
-          icon={<InfoCircleOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedCar(record);
-            setViewMode("detail");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Delete">
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            showDeleteConfirm(record.id);
-          }}
-        />
-      </Tooltip>
-    </Space>
-  ),
-}
-];
+      title: "Actions",
+      key: "actions",
+      fixed: "right" as const,
+      render: (_: any, record: Car) => (
+        <Space size="middle">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCar(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCar(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
 
   // Filter columns based on visibility preferences
   const getVisibleColumns = () => {
@@ -675,9 +679,65 @@ const CarView: React.FC<CarProps> = ({
     </Menu>
   );
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Cars",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Car",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit ${selectedCar?.carName || "Car"}`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `${selectedCar?.carName || "Car"} Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}

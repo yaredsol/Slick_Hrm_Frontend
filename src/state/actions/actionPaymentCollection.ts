@@ -3,7 +3,7 @@ import { PAYMENT_COLLECTION_ACTION_TYPES } from "../actiontypes";
 export interface PAYMENT_COLLECTION {
   id: string;
   transportPerformaId?: string; // foreign key
-  companyId?: string; // foreign key
+  companyId?: string;
   companyAccountId: string; // foreign key
   amount: number;
   settledDate: string;
@@ -100,6 +100,21 @@ interface SingleHardDeleteAction {
   payload: string;
 }
 
+interface FetchByTransportPerformaAction {
+  type: typeof PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_TRANSPORT_PERFORMA;
+  payload: PAYMENT_COLLECTION[];
+}
+
+interface FetchByCarSalesAction {
+  type: typeof PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_SALES;
+  payload: PAYMENT_COLLECTION[];
+}
+
+interface FetchByCarPerformaAction {
+  type: typeof PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_PERFORMA;
+  payload: PAYMENT_COLLECTION[];
+}
+
 interface SetLoadingAction {
   type: typeof PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING;
   payload: boolean;
@@ -116,6 +131,9 @@ export type ACTION_PAYMENT_COLLECTION =
   | FetchPaymentCollectionTrashCountAction
   | FetchTrashAction
   | FetchPaymentCollectionAction
+  | FetchByTransportPerformaAction   
+  | FetchByCarSalesAction             
+  | FetchByCarPerformaAction          
   | FetchByIdAction
   | CreateAction
   | UpdateAction

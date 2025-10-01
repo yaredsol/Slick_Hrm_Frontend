@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/taskcontrollerActions";
 import {
   Card,
@@ -23,6 +26,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
@@ -98,6 +102,7 @@ const TaskController: React.FC<TaskControllerProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -304,15 +309,17 @@ const TaskController: React.FC<TaskControllerProps> = ({
       key: "actions",
       render: (_: any, record: TaskController) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTaskController(record);
-              setViewMode("detail");
-            }}
-          />
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTaskController(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -348,10 +355,45 @@ const TaskController: React.FC<TaskControllerProps> = ({
     },
   ];
 
+
+   const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Task Controller",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Task Controller Details`,
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
+
   return (
     <div className="appcontainer">
       {contextHolder}
-
+       <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}

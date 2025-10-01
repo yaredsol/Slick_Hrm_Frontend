@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 // Import Carrier actions instead of Branch actions
 import * as actionCreators from "../../../state/actionCreators/carrierActions";
-import { Tooltip } from "antd";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import {
   Card,
   Table,
@@ -25,6 +27,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarrier from "../Create";
@@ -114,6 +117,7 @@ const Carrier: React.FC<CarrierProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -464,9 +468,65 @@ const Carrier: React.FC<CarrierProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Carriers",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Carrier",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Carrier`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Carrier Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}
@@ -500,6 +560,7 @@ const Carrier: React.FC<CarrierProps> = ({
               type="text"
               icon={<CloseCircleOutlined />}
               onClick={() => setViewMode("list")}
+              className="text-red-500 hover:text-red-700"
             />
           ) : (
             <Space>
@@ -530,7 +591,7 @@ const Carrier: React.FC<CarrierProps> = ({
                   setViewMode("recover");
                 }}
               >
-                Trash({trashCount ?? 0})
+                Trash ({trashCount ?? 0})
               </Button>
             </Space>
           )
@@ -572,6 +633,7 @@ const Carrier: React.FC<CarrierProps> = ({
                 }}
                 rowSelection={rowSelection}
                 locale={{ emptyText: "No carriers found" }}
+                className="w-full"
               />
             </div>
           </>

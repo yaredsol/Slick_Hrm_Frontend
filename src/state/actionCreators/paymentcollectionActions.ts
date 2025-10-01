@@ -200,6 +200,72 @@ export const fetchById = (
   }
 };
 
+export const fetchByTransportPerforma = (
+  transportPerformaId: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
+  try {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await paymentCollectionApi().fetchByTransportPerforma(transportPerformaId);
+    dispatch({
+      type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_TRANSPORT_PERFORMA,
+      payload: Array.isArray(response.data) ? response.data : response.data.items,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+export const fetchByCarSales = (
+  carSalesId: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
+  try {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await paymentCollectionApi().fetchByCarSales(carSalesId);
+    dispatch({
+      type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_SALES,
+      payload: Array.isArray(response.data) ? response.data : response.data.items,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+export const fetchByCarPerforma = (
+  carPerformaId: string,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
+  try {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await paymentCollectionApi().fetchByCarPerforma(carPerformaId);
+    dispatch({
+      type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_PERFORMA,
+      payload: Array.isArray(response.data) ? response.data : response.data.items,
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
+
 export const multiSoftDeletePaymentCollections = (
   ids: string[],
   onSuccess: SuccessCallback,
@@ -319,6 +385,10 @@ export const paymentCollectionActions = {
   update: updatePaymentCollection,
   delete: deletePaymentCollection,
   fetchById: fetchById,
+  // Add foreign key actions
+  fetchByTransportPerforma: fetchByTransportPerforma,
+  fetchByCarSales: fetchByCarSales,
+  fetchByCarPerforma: fetchByCarPerforma,
   multiSoftDelete: multiSoftDeletePaymentCollections,
   multiHardDelete: multiHardDeletePaymentCollections,
   multiRecover: multiRecoverPaymentCollections,

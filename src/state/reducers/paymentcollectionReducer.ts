@@ -68,18 +68,20 @@ export const paymentCollectionReducer = (
         lastUpdated: Date.now(),
       };
 
-    case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_PAYMENT_COLLECTION:
-      const fetched = action.payload.map(normalizePaymentCollection);
-      return {
-        ...state,
-        entities: {
-          ...state.entities,
-          ...fetched.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
-        },
-        loading: false,
-        error: null,
-        lastUpdated: Date.now(),
-      };
+  case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_PAYMENT_COLLECTION:
+  const fetchedGeneral = action.payload.map(normalizePaymentCollection); 
+  const fetchedGeneralIds = fetchedGeneral.map(item => item.id); 
+  return {
+    ...state,
+    entities: {
+      ...state.entities,
+      ...fetchedGeneral.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+    },
+    activeIds: [...new Set([...state.activeIds, ...fetchedGeneralIds])], 
+    loading: false,
+    error: null,
+    lastUpdated: Date.now(),
+  };
 
     case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_ID_PAYMENT_COLLECTION:
       const single = normalizePaymentCollection(action.payload);
@@ -96,6 +98,27 @@ export const paymentCollectionReducer = (
         error: null,
         lastUpdated: Date.now(),
       };
+
+    case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_TRANSPORT_PERFORMA:
+    case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_SALES:
+    case PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_PERFORMA:
+      const fetchedByFk = action.payload.map(normalizePaymentCollection);
+      const fetchedFkIds = fetchedByFk.map(item => item.id); 
+      return {
+        ...state,
+        entities: {
+          ...state.entities,
+          ...fetchedByFk.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+        },
+        activeIds: [...new Set([...state.activeIds, ...fetchedFkIds])], 
+        loading: false,
+        error: null,
+        lastUpdated: Date.now(),
+      };
+  
+
+
+
     case PAYMENT_COLLECTION_ACTION_TYPES.CREATE_PAYMENT_COLLECTION:
       const newItem = normalizePaymentCollection(action.payload);
       return {

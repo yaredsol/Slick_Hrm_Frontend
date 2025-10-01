@@ -971,6 +971,17 @@ export const paymentCollectionApi = (
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  
+  fetchByTransportPerforma: (transportPerformaId: string) => 
+    axiosInstance.get(`${url}/by-transport-performa/${transportPerformaId}`),
+    
+  fetchByCarSales: (carSalesId: string) => 
+    axiosInstance.get(`${url}/by-car-sales/${carSalesId}`),
+    
+  fetchByCarPerforma: (carPerformaId: string) => 
+    axiosInstance.get(`${url}/by-car-performa/${carPerformaId}`),
+
+
   create: (data: FormData) =>
     axiosInstance.post(url + "/add", data, {
       headers: { "Content-Type": "multipart/form-data" },
