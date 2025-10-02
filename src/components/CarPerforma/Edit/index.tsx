@@ -277,7 +277,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       ),
     ]).finally(() => setLoading(false));
   }, [selectedCarperforma]);
-
+  console.log("new aman by aman ", selectedCarperforma);
   const handleError = (error: any) => {
     api.error({
       message: "Error",
@@ -612,10 +612,8 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
                       <Col span={4}>
                         <Form.Item
                           {...restField}
-                          name={[name, "unitPrice with VAT"]}
-                          rules={[
-                            { required: true, message: "Enter unit price" },
-                          ]}
+                          name={[name, "unitPrice"]}
+                          rules={[{ required: true, message: "unitrice" }]}
                         >
                           <InputNumber
                             min={0}

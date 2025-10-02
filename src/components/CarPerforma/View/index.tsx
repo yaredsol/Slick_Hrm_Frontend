@@ -494,7 +494,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
             </Tooltip>
           )}
           {record.status === "true" && (
-            <Tooltip title="Attach Car Information">
+            <Tooltip title="Car Information">
               <Button
                 type="text"
                 icon={<BookOutlined />}
@@ -508,7 +508,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           )}
 
           {record.status === "true" && (
-            <Tooltip title="Attachment">
+            <Tooltip title="Sales Attachment">
               <Button
                 type="text"
                 icon={<DownloadOutlined />}
@@ -650,14 +650,14 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         return [
           ...baseItems,
           {
-            title: "Attachments",
+            title: "Car information",
           },
         ];
       case "print":
         return [
           ...baseItems,
           {
-            title: "Download",
+            title: "Sales Attachment",
           },
         ];
       case "recover":
@@ -676,9 +676,9 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     <div className="appcontainer">
       {contextHolder}
 
-      <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
 
       <CSVLink

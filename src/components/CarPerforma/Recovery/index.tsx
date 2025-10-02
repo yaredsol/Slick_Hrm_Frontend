@@ -4,7 +4,13 @@ import * as actionCreators from "../../../state/actionCreators/carperformaAction
 import { Card, Table, Button, Input, Space, notification, Modal } from "antd";
 import { CloseCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import { CARPERFORMA } from "../../../state/actions/actionCarPerforma";
+
+interface CarPerforma {
+  id: string;
+  invoiceNumber: string;
+  daysUntilHardDelete?: number;
+  [key: string]: any;
+}
 
 type SuccessCallback = () => void;
 type ErrorCallback = (error: string) => void;
@@ -35,7 +41,7 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
 }
 
 interface OwnProps {
@@ -45,7 +51,7 @@ interface OwnProps {
 }
 
 interface StateProps {
-  carPerformaTrashState: CARPERFORMA[];
+  carperformatrashstate: CarPerforma[];
   loading: boolean;
   total: number;
 }
@@ -59,15 +65,8 @@ interface ConfirmDialog {
 
 type Props = StateProps & DispatchProps & OwnProps;
 
-const statusOptions = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
-  { value: 'completed', label: 'Completed' },
-];
-
-const RecoveryCarPerforma: React.FC<Props> = ({
-  carPerformaTrashState = [],
+const Recovery: React.FC<Props> = ({
+  carperformatrashstate = [],
   loading = false,
   total = 0,
   fetchTrashCarPerformas,
@@ -75,7 +74,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
   multiRecoverCarPerformas,
   multiHardDeleteCarPerformas,
   singleHardDeleteCarPerforma,
-  fetchTrashCount,
+  fetchCount,
   closeedit,
   onSuccess,
 }) => {
@@ -117,7 +116,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       },
       request
     );
-    fetchTrashCount(
+    fetchCount(
       () => {},
       (error) => showNotification("error", error || "Failed to fetch count")
     );
@@ -130,7 +129,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
-      showNotification("error", "Invalid Car Performa ID");
+      showNotification("error", "Invalid car performa ID");
       return;
     }
     setRecoveryLoading(id);
@@ -144,7 +143,8 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover Car Performa");
+        showNotification("error", error || "Failed to recover Car performa");
+        console.error("Recovery failed:", error);
       }
     );
   };
@@ -153,21 +153,22 @@ const RecoveryCarPerforma: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this Car Performa?",
+      subTitle:
+        "Are you sure you want to permanently delete this car performa?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteCarPerforma(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification("success", "Car Performa permanently deleted!");
+            showNotification("success", "car performa permanently deleted!");
             refreshData();
             onSuccess();
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete Car Performa");
+            showNotification("error", error || "Failed to delete car performa");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -177,20 +178,23 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No Car Performas selected");
+      showNotification("error", "No car performa selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} Car Performas?`,
+      subTitle: `Recover ${selectedRowKeys.length} car performas?`,
       onConfirm: () => {
         setIsLoading(true);
         multiRecoverCarPerformas(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Car Performas recovered successfully!");
+            showNotification(
+              "success",
+              "Car Performas recovered successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -198,7 +202,10 @@ const RecoveryCarPerforma: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover Car Performas");
+            showNotification(
+              "error",
+              error || "Failed to recover car performas"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -210,7 +217,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} Car Performas?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} car performas?`,
       onConfirm: () => {
         setIsLoading(true);
         multiHardDeleteCarPerformas(
@@ -225,7 +232,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete Car Performas");
+            showNotification("error", error || "Failed to delete carPerformas");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -235,35 +242,13 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Invoice Number",
+      title: "Invoice Number ",
       dataIndex: "invoiceNumber",
       key: "invoiceNumber",
-      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
+      sorter: (a: CarPerforma, b: CarPerforma) =>
         (a.invoiceNumber || "").localeCompare(b.invoiceNumber || ""),
     },
-    {
-      title: "Customer ID",
-      dataIndex: "customerId",
-      key: "customerId",
-      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
-        (a.customerId || "").localeCompare(b.customerId || ""),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <span style={{ 
-          color: status === 'completed' ? 'green' : 
-                status === 'rejected' ? 'red' : 
-                'orange'
-        }}>
-          {status}
-        </span>
-      ),
-      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
-        (a.status || "").localeCompare(b.status || ""),
-    },
+
     {
       title: "Remaining Time",
       dataIndex: "daysUntilHardDelete",
@@ -271,7 +256,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       render: (days: number) => (
         <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
-      sorter: (a: CARPERFORMA, b: CARPERFORMA) =>
+      sorter: (a: CarPerforma, b: CarPerforma) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
     },
     {
@@ -279,7 +264,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       key: "action",
       fixed: "right" as const,
       width: 220,
-      render: (_: any, record: CARPERFORMA) => (
+      render: (_: any, record: CarPerforma) => (
         <Space size="middle">
           <Button
             type="primary"
@@ -305,7 +290,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys as string[]);
     },
-    getCheckboxProps: (record: CARPERFORMA) => ({
+    getCheckboxProps: (record: CarPerforma) => ({
       disabled: !record.id,
       id: record.id,
     }),
@@ -330,7 +315,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
       </Modal>
 
       <Card
-        title="Car Performa Trash"
+        title="car performa Trash"
         extra={
           <a onClick={closeedit}>
             <CloseCircleOutlined />
@@ -360,7 +345,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 
         <div style={{ marginBottom: 16 }}>
           <Input
-            placeholder="Search by invoice or customer"
+            placeholder="Search car performaes"
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
             style={{ width: 200 }}
@@ -372,7 +357,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={carPerformaTrashState}
+          dataSource={carperformatrashstate}
           rowSelection={rowSelection}
           scroll={{ x: true }}
           pagination={{
@@ -382,7 +367,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} trashed car performas`,
+              `${range[0]}-${range[1]} of ${total} Trashed Car Performas`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
@@ -393,7 +378,7 @@ const RecoveryCarPerforma: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No car performas in Trash found" }}
+          locale={{ emptyText: "No Car Performas on Trash found" }}
         />
       </Card>
     </div>
@@ -401,12 +386,14 @@ const RecoveryCarPerforma: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  carPerformaTrashState: state.CAR_PERFORMA_REDUCER.trashIds.map((id: string) => ({
-    ...state.CAR_PERFORMA_REDUCER.trash[id],
-    key: id,
-  })),
-  loading: state.CAR_PERFORMA_REDUCER.loading,
-  total: state.CAR_PERFORMA_REDUCER.trashCount || 0,
+  carperformatrashstate: state.CARPERFORMA_REDUCER.trashIds.map(
+    (id: string) => ({
+      ...state.CARPERFORMA_REDUCER.trash[id],
+      key: id,
+    })
+  ),
+  loading: state.CARPERFORMA_REDUCER.loading,
+  total: state.CARPERFORMA_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
@@ -415,10 +402,10 @@ const mapDispatchToProps: DispatchProps = {
   multiRecoverCarPerformas: actionCreators.multiRecoverCarPerformas,
   multiHardDeleteCarPerformas: actionCreators.multiHardDeleteCarPerformas,
   singleHardDeleteCarPerforma: actionCreators.singleHardDeleteCarPerforma,
-  fetchTrashCount: actionCreators.fetchCount,
+  fetchCount: actionCreators.fetchCount,
 };
 
 export default connect<StateProps, DispatchProps, OwnProps>(
   mapStateToProps,
   mapDispatchToProps
-)(RecoveryCarPerforma);
+)(Recovery);

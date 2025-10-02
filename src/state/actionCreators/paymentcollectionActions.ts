@@ -202,7 +202,7 @@ export const fetchById = (
 
 export const fetchByTransportPerforma = (
   transportPerformaId: string,
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
   try {
@@ -210,9 +210,9 @@ export const fetchByTransportPerforma = (
     const response = await paymentCollectionApi().fetchByTransportPerforma(transportPerformaId);
     dispatch({
       type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_TRANSPORT_PERFORMA,
-      payload: Array.isArray(response.data) ? response.data : response.data.items,
+      payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
@@ -223,7 +223,7 @@ export const fetchByTransportPerforma = (
 };
 export const fetchByCarSales = (
   carSalesId: string,
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
   try {
@@ -231,9 +231,9 @@ export const fetchByCarSales = (
     const response = await paymentCollectionApi().fetchByCarSales(carSalesId);
     dispatch({
       type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_SALES,
-      payload: Array.isArray(response.data) ? response.data : response.data.items,
+      payload: response.data
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });
@@ -242,10 +242,9 @@ export const fetchByCarSales = (
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_LOADING, payload: false });
   }
 };
-
 export const fetchByCarPerforma = (
   carPerformaId: string,
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void, // receive data
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_PAYMENT_COLLECTION>) => {
   try {
@@ -253,9 +252,9 @@ export const fetchByCarPerforma = (
     const response = await paymentCollectionApi().fetchByCarPerforma(carPerformaId);
     dispatch({
       type: PAYMENT_COLLECTION_ACTION_TYPES.FETCH_BY_CAR_PERFORMA,
-      payload: Array.isArray(response.data) ? response.data : response.data.items,
+      payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data); // <-- pass data here
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: PAYMENT_COLLECTION_ACTION_TYPES.SET_ERROR, payload: errorMessage });

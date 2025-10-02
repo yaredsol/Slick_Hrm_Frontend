@@ -599,7 +599,7 @@ export const carperformaApi = (url: string = appUrl + "CarPerforma") => ({
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-carperformas", {
+    axiosInstance.get(url + "/get-trash-cars", {
       params: collectionQueryBuilder(request),
     }),
   

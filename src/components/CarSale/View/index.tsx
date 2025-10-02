@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import { Tooltip, Breadcrumb } from "antd";
+import { Breadcrumb } from "antd";
 import { useNavigate } from "react-router-dom";
 import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/carSaleActions";
@@ -451,7 +451,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
               }}
             />
           </Tooltip>
-          
+
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -565,9 +565,9 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     <div className="appcontainer">
       {contextHolder}
 
-      <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
 
       <CSVLink

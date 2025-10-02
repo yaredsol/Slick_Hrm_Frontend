@@ -1,29 +1,24 @@
 import React from "react";
 import { Card, Col, Row, Input, AutoComplete } from "antd";
 import { connect } from "react-redux";
-import { BRANCH } from "../../../state/actions/actionBranch";
+import { GRN } from "../../../state/actions/actionGRN";
 
-interface DetailBranchProps {
-  selectedBranch: BRANCH;
+interface DetailGRNProps {
+  selectedGRN: GRN;
 }
 
-const DetailBranch: React.FC<DetailBranchProps> = ({
-  selectedBranch,
-  
-}) => {
+const DetailGRN: React.FC<DetailGRNProps> = ({ selectedGRN }) => {
   return (
-     
-
     <div className="insidefrontcontainer">
-      <Card title="Branch Details">
+      <Card title="GRN Details">
         <Row gutter={16}>
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Branch Name
+                GRN Number
               </label>
               <Input
-                value={selectedBranch.branchName}
+                value={selectedGRN.grnNumber}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -32,25 +27,28 @@ const DetailBranch: React.FC<DetailBranchProps> = ({
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Company
+                Transport Invoice No
               </label>
-              <AutoComplete
-                value={selectedBranch.companyName}
-                disabled
-                style={{ width: "100%", background: "#f5f5f5" }}
+              <Input
+                value={selectedGRN.transportInvoiceNo}
+                readOnly
+                bordered
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
           </Col>
           <Col span={12}>
-            <label style={{ display: "block", marginBottom: 4 }}>
-              Branch Address
-            </label>
-            <Input.TextArea
-              rows={4}
-              value={selectedBranch.branchAddress}
-              readOnly
-              style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-            />
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Days Until Hard Delete
+              </label>
+              <Input
+                value={selectedGRN.daysUntilHardDelete}
+                readOnly
+                bordered
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+              />
+            </div>
           </Col>
         </Row>
       </Card>
@@ -59,7 +57,7 @@ const DetailBranch: React.FC<DetailBranchProps> = ({
 };
 
 const mapStateToProps = (state: any, ownProps: any) => {
-  const selectedBranch: BRANCH = ownProps.selectedBranch;
+  const selectedGRN: GRN = ownProps.selectedGRN;
 };
 
-export default connect(mapStateToProps)(DetailBranch);
+export default connect(mapStateToProps)(DetailGRN);
