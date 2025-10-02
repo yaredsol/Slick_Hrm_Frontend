@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/carBodyTypeActions";
 import {
   Card,
@@ -24,6 +27,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarBodyType from "../Create";
@@ -115,6 +119,7 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ 
@@ -360,33 +365,39 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
       key: "actions",
       render: (_: any, record: CarBodyType) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarBodyType(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCarBodyType(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarBodyType(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCarBodyType(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -422,9 +433,65 @@ const CarBodyType: React.FC<CarBodyTypeProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Car Body Types",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Car Body Type",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit ${selectedCarBodyType?.carBodyTypeName || "Car Body Type"}`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `${selectedCarBodyType?.carBodyTypeName || "Car Body Type"} Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}

@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as permissionActionCreators from "../../../state/actionCreators/permissionActions";
 import {
   Card,
@@ -21,6 +24,7 @@ import {
   EditOutlined,
   InfoCircleOutlined,
   PrinterOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import DetailPermission from "../Detail";
@@ -93,6 +97,7 @@ const Permission: React.FC<PermissionProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -274,15 +279,17 @@ const Permission: React.FC<PermissionProps> = ({
       key: "actions",
       render: (_: any, record: Permission) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedPermission(record);
-              setViewMode("detail");
-            }}
-          />
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedPermission(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -318,10 +325,44 @@ const Permission: React.FC<PermissionProps> = ({
     },
   ];
 
+   const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Permission",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Permission Details`,
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
+
   return (
     <div className="appcontainer">
       {contextHolder}
-
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}

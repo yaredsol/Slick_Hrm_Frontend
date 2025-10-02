@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/companyActions";
 import {
   Card,
@@ -23,6 +26,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCompany from "../Create";
@@ -113,6 +117,7 @@ const Company: React.FC<CompanyProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -245,7 +250,10 @@ const Company: React.FC<CompanyProps> = ({
         );
       },
     });
+    
+    doc.save("companies-list.pdf");
   };
+
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
       csvLinkRef.current.link.click();
@@ -474,33 +482,41 @@ const Company: React.FC<CompanyProps> = ({
       key: "actions",
       render: (_: any, record: Company) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCompany(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedCompany(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCompany(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCompany(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -536,9 +552,65 @@ const Company: React.FC<CompanyProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Companies",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Company",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Company`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Company Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}
@@ -572,6 +644,7 @@ const Company: React.FC<CompanyProps> = ({
               type="text"
               icon={<CloseCircleOutlined />}
               onClick={() => setViewMode("list")}
+              className="text-red-500 hover:text-red-700"
             />
           ) : (
             <Space>
@@ -644,6 +717,7 @@ const Company: React.FC<CompanyProps> = ({
                 }}
                 rowSelection={rowSelection}
                 locale={{ emptyText: "No companies found" }}
+                className="w-full"
               />
             </div>
           </>

@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/paymentrequestsettlementActions";
 import {
   Card,
@@ -23,6 +26,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreatePaymentRequestSettlement from "../Create";
@@ -112,6 +116,7 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -404,33 +409,41 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
       key: "actions",
       render: (_: any, record: PaymentRequestSettlement) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedSettlement(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedSettlement(record);
-              setViewMode("detail");
-            }}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedSettlement(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedSettlement(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -466,10 +479,65 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
     },
   ];
 
+
+   const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Payment Request Settlement",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Payment Request Settlement",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Payment Request Settlement`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Payment Request Settlement Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
-
+    <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}

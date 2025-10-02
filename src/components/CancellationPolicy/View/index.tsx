@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/cancellationpolicyAction";
-import { Tooltip } from "antd";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import {
   Card,
   Table,
@@ -25,6 +27,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCancellationPolicy from "../Create";
@@ -115,6 +118,7 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ 
@@ -346,43 +350,44 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
       key: "actions",
       render: (_: any, record: CancellationPolicy) => (
         <Space size="middle">
-      <Tooltip title="Edit">
-        <Button
-          type="text"
-          icon={<EditOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedCancellationPolicy(record);
-            setViewMode("edit");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Detail">
-        <Button
-          type="text"
-          icon={<InfoCircleOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedCancellationPolicy(record);
-            setViewMode("detail");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Delete">
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            showDeleteConfirm(record.id);
-          }}
-        />
-      </Tooltip>
-    </Space>
-  ),
-}
-];
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCancellationPolicy(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedCancellationPolicy(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
+
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
@@ -413,9 +418,65 @@ const CancellationPolicy: React.FC<CancellationPolicyProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Cancellation Policies",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Cancellation Policy",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Cancellation Policy`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Cancellation Policy Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}

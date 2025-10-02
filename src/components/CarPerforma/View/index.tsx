@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/carperformaAction";
 import {
   Card,
@@ -11,7 +14,6 @@ import {
   Dropdown,
   Modal,
   Tag,
-  Tooltip,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -29,6 +31,7 @@ import {
   BookOutlined,
   DownloadOutlined,
   DollarOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarPerforma from "../Create";
@@ -165,6 +168,7 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -596,9 +600,86 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Car Performas",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Car Performa",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Car Performa`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Car Performa Details`,
+          },
+        ];
+      case "clientapproval":
+        return [
+          ...baseItems,
+          {
+            title: "Client Approval",
+          },
+        ];
+      case "attach":
+        return [
+          ...baseItems,
+          {
+            title: "Attachments",
+          },
+        ];
+      case "print":
+        return [
+          ...baseItems,
+          {
+            title: "Download",
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}

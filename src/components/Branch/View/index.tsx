@@ -1,7 +1,58 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/branchActions";
-import { Tooltip } from "antd";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import {
   Card,
   Table,
@@ -24,6 +75,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateBranch from "../Create";
@@ -87,6 +139,7 @@ const Branch: React.FC<BranchProps> = ({
   Delete,
   multiSoftDeleteBranches,
 }) => {
+  const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
@@ -454,8 +507,64 @@ const Branch: React.FC<BranchProps> = ({
     },
   ];
 
+  // Dynamic breadcrumb based on view mode
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"), // Navigate to dashboard
+      },
+      {
+        title: "Branches",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Branch",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit ${selectedBranch?.branchName || "Branch"}`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `${selectedBranch?.branchName || "Branch"} Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
+       <Breadcrumb 
+              items={getBreadcrumbItems()}
+              style={{ cursor: 'pointer' }}
+            />
       {contextHolder}
 
       <CSVLink
@@ -483,7 +592,14 @@ const Branch: React.FC<BranchProps> = ({
       </Modal>
 
       <Card
-        title="Branches"
+        title={
+          <div>
+            <div style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>
+              BRANCHES
+            </div>
+           
+          </div>
+        }
         extra={
           viewMode !== "list" ? (
             <Button
@@ -528,6 +644,8 @@ const Branch: React.FC<BranchProps> = ({
       >
         {viewMode === "list" && (
           <>
+          
+            
             <Input
               placeholder="Search by branch name or company ID"
               prefix={<SearchOutlined />}

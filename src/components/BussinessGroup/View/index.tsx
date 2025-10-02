@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/businessGroupActions";
-import { Tooltip } from "antd";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import {
   Card,
   Table,
@@ -24,6 +26,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateBusinessGroup from "../Create";
@@ -120,6 +123,7 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
+  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
@@ -262,9 +266,9 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
         if (document.body.contains(iframe)) {
-      document.body.removeChild(iframe);
-    }
-  }, 300);
+          document.body.removeChild(iframe);
+        }
+      }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
@@ -378,43 +382,43 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
       key: "actions",
       render: (_: any, record: BusinessGroup) => (
         <Space size="middle">
-      <Tooltip title="Edit">
-        <Button
-          type="text"
-          icon={<EditOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedBusinessGroup(record);
-            setViewMode("edit");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Detail">
-        <Button
-          type="text"
-          icon={<InfoCircleOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedBusinessGroup(record);
-            setViewMode("detail");
-          }}
-        />
-      </Tooltip>
-      <Tooltip title="Delete">
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={(e) => {
-            e.stopPropagation();
-            showDeleteConfirm(record.id);
-          }}
-        />
-      </Tooltip>
-    </Space>
-  ),
-}
-];
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBusinessGroup(record);
+                setViewMode("edit");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Detail">
+            <Button
+              type="text"
+              icon={<InfoCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedBusinessGroup(record);
+                setViewMode("detail");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete">
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                showDeleteConfirm(record.id);
+              }}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
@@ -446,9 +450,65 @@ const BusinessGroupList: React.FC<BusinessGroupProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Business Groups",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Business Group",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit ${selectedBusinessGroup?.businessGroupName || "Business Group"}`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `${selectedBusinessGroup?.businessGroupName || "Business Group"} Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+
   return (
     <div className="appcontainer">
       {contextHolder}
+
+      <Breadcrumb 
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: 'pointer' }}
+      />
 
       <CSVLink
         ref={csvLinkRef}

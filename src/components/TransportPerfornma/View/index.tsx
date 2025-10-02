@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/transportperformaAction";
 import {
   Card,
@@ -12,7 +15,6 @@ import {
   Modal,
   Tag,
 } from "antd";
-import { Tooltip } from "antd";
 import {
   CloseCircleOutlined,
   SearchOutlined,
@@ -30,6 +32,7 @@ import {
   DownloadOutlined,
   TruckOutlined,
   DeliveredProcedureOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateTransportPerforma from "../Create";
@@ -161,6 +164,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
   const [isTableLoading, setIsTableLoading] = useState(false);
+ const navigate = useNavigate();
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
     .filter((performa) => {
@@ -424,91 +428,108 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       key: "actions",
       render: (_: any, record: TransportPerforma) => (
         <Space size="middle">
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("edit");
-            }}
-          />
-          <Button
-            type="text"
-            icon={<InfoCircleOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("detail");
-            }}
-          />
-          {record.customerStatus === "true" ? (
-            <Tag
-              color="#87d068"
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            >
-              Client Accepted
-            </Tag>
-          ) : record.customerStatus === "false" ? (
-            <Tag
-              color="#f50"
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            >
-              Client Rejected
-            </Tag>
-          ) : (
-            <Button
-              type="text"
-              icon={<CheckCircleOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("clientapproval");
-              }}
-            />
-          )}
-          <Tooltip title="Loading Document">
-            <Button
-              type="text"
-              icon={<TruckOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("loading");
-              }}
-            />
-          </Tooltip>
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+            
+            <Tooltip title="Detail">
+              <Button
+                type="text"
+                icon={<InfoCircleOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("detail");
+                }}
+              />
+            </Tooltip>
 
-          <Button
-            type="text"
-            icon={<DeliveredProcedureOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedTransportPerforma(record);
-              setViewMode("attach");
-            }}
-          />
+            {record.customerStatus === "true" ? (
+              <Tooltip title="View Client Approval">
+                <Tag
+                  color="#87d068"
+                  style={{ cursor: "pointer" }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTransportPerforma(record);
+                    setViewMode("clientapproval");
+                  }}
+                >
+                  Client Accepted
+                </Tag>
+              </Tooltip>
+            ) : record.customerStatus === "false" ? (
+              <Tooltip title="View Client Approval">
+                <Tag
+                  color="#f50"
+                  style={{ cursor: "pointer" }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTransportPerforma(record);
+                    setViewMode("clientapproval");
+                  }}
+                >
+                  Client Rejected
+                </Tag>
+              </Tooltip>
+            ) : (
+              <Tooltip title="Client Approval">
+                <Button
+                  type="text"
+                  icon={<CheckCircleOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedTransportPerforma(record);
+                    setViewMode("clientapproval");
+                  }}
+                />
+              </Tooltip>
+            )}
+            
+            <Tooltip title="Loading Document">
+              <Button
+                type="text"
+                icon={<TruckOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("loading");
+                }}
+              />
+            </Tooltip>
 
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={(e) => {
-              e.stopPropagation();
-              showDeleteConfirm(record.id);
-            }}
-          />
-        </Space>
+            <Tooltip title="Delivery Document">
+              <Button
+                type="text"
+                icon={<DeliveredProcedureOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("attach");
+                }}
+              />
+            </Tooltip>
+
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          </Space>
       ),
     },
   ];
@@ -542,10 +563,100 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
     },
   ];
 
+const getBreadcrumb = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "Transport Performa",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New Transport Performa",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit Transport Performa`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `Transport Performa Details`,
+          },
+        ];
+      case "clientapproval":
+        return [
+          ...baseItems,
+          {
+            title: "Client Approval",
+          },
+        ];
+      case "loading":
+        return [
+          ...baseItems,
+          {
+            title: "Loading Transport",
+          },
+        ];
+        case "attach":
+        return [
+          ...baseItems,
+          {
+            title: "Delivery Order",
+          },
+        ];
+      case "attach":
+        return [
+          ...baseItems,
+          {
+            title: "Attachments",
+          },
+        ];
+      case "print":
+        return [
+          ...baseItems,
+          {
+            title: "Download",
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
+  
+
   return (
     <div className="appcontainer">
       {contextHolder}
-
+      <Breadcrumb 
+               items={getBreadcrumb() as any}
+               style={{ cursor: 'pointer' }}
+      />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}

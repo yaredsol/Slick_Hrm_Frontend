@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
+import { Tooltip, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import "../../../asset/main.css";
 import * as controllerActionActionCreators from "../../../state/actionCreators/controlleractionActions";
 import {
   Card,
@@ -21,6 +24,7 @@ import {
   EditOutlined,
   InfoCircleOutlined,
   PrinterOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import DetailControllerAction from "../Detail";
@@ -93,7 +97,7 @@ const ControllerAction: React.FC<ControllerActionProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
-
+  const navigate = useNavigate();
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
     .filter((permission) => {
@@ -298,6 +302,7 @@ const ControllerAction: React.FC<ControllerActionProps> = ({
       key: "actions",
       render: (_: any, record: ControllerAction) => (
         <Space size="middle">
+        <Tooltip title="Detail">
           <Button
             type="text"
             icon={<InfoCircleOutlined />}
@@ -307,6 +312,7 @@ const ControllerAction: React.FC<ControllerActionProps> = ({
               setViewMode("detail");
             }}
           />
+        </Tooltip>
         </Space>
       ),
     },
@@ -342,10 +348,45 @@ const ControllerAction: React.FC<ControllerActionProps> = ({
     },
   ];
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+         {
+           title: (
+             <>
+               <HomeOutlined />
+               <span>Home</span>
+             </>
+           ),
+           onClick: () => navigate("/dashboard"),
+         },
+         {
+           title: "Controller  Action",
+           onClick: () => setViewMode("list"),
+         },
+       ];
+   
+       switch (viewMode) {
+         case "detail":
+           return [
+             ...baseItems,
+             {
+               title: `Controller Action Details`,
+             },
+           ];
+         default:
+           return baseItems;
+       }
+     };
+
   return (
     <div className="appcontainer">
       {contextHolder}
 
+      <Breadcrumb 
+              items={getBreadcrumbItems() as any}
+              style={{ cursor: 'pointer' }}
+            />
+     
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
