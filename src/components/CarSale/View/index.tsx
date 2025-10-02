@@ -10,6 +10,7 @@ import {
   notification,
   Dropdown,
   Modal,
+  Tooltip,
 } from "antd";
 import {
   CloseCircleOutlined,
@@ -23,6 +24,7 @@ import {
   DeleteOutlined,
   PrinterOutlined,
   RestOutlined,
+  DollarOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarSales from "../Create";
@@ -33,6 +35,7 @@ import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
+import PaymentCollection from "../PaymentCollection";
 
 interface CarSales {
   id: string;
@@ -106,7 +109,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover"
+    "list" | "new" | "edit" | "detail" | "recover" | "money"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedCarSales, setSelectedCarSales] = useState<CarSales | null>(
@@ -450,6 +453,19 @@ const CarSaleList: React.FC<CarSaleProps> = ({
               setViewMode("detail");
             }}
           />
+          {record.approvedstatus === true && (
+            <Tooltip title="Payment Collection">
+              <Button
+                type="text"
+                icon={<DollarOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarSales(record);
+                  setViewMode("money");
+                }}
+              />
+            </Tooltip>
+          )}
           <Button
             type="text"
             danger
@@ -638,6 +654,12 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         {viewMode === "detail" && selectedCarSales && (
           <DetailCarSales
             closeedit={() => setViewMode("list")}
+            selectedCarSales={selectedCarSales}
+          />
+        )}
+        {viewMode === "money" && selectedCarSales && (
+          <PaymentCollection
+            closeDetailattch={() => setViewMode("list")}
             selectedCarSales={selectedCarSales}
           />
         )}

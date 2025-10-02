@@ -23,6 +23,9 @@ export interface CARPERFORMA {
   authorizedBy?: string;
   approvedBy?: string;
   checkedBy?: string;
+  totalPayemntCollected?: number;
+  totalPayemntUncollected?: number;
+  remaningPercentile?: number;
   daysUntilHardDelete: number;
   cancellationPolicyIds?: string[];
   companyAccountIds?: string[];

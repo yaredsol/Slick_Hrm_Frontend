@@ -66,6 +66,9 @@ interface CarPerforma {
   onBehalfCompanyName?: string;
   companyName?: string;
   customerId?: string;
+  totalPayemntCollected?: number;
+  totalPayemntUncollected?: number;
+  remaningPercentile?: number;
   toCompanyIdId?: string;
   onBehalfCompanyId: string;
   companyAccountIds?: string[];
@@ -513,19 +516,39 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               />
             </Tooltip>
           )}
-          {record.status === "true" && (
-            <Tooltip title="Payment Collection">
-              <Button
-                type="text"
-                icon={<DollarOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedCarPerforma(record);
-                  setViewMode("money");
-                }}
-              />
-            </Tooltip>
-          )}
+          {record.status === "true" &&
+            ((record.totalPayemntUncollected ?? 0) > 0 ? (
+              <Tooltip
+                title={`${record.remaningPercentile ?? 0}% (${(
+                  record.totalPayemntUncollected ?? 0
+                ).toLocaleString()} ETB) Remaining`}
+              >
+                <Button
+                  type="text"
+                  style={{ color: "green", fontWeight: "bold" }}
+                  icon={<DollarOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedCarPerforma(record);
+                    setViewMode("money");
+                  }}
+                >
+                  {`${record.remaningPercentile ?? 0}% (${(
+                    record.totalPayemntUncollected ?? 0
+                  ).toLocaleString()} ETB) Remaining`}
+                </Button>
+              </Tooltip>
+            ) : (
+              <Tooltip title="All payments collected">
+                <Button
+                  type="text"
+                  icon={<DollarOutlined />}
+                  disabled
+                  style={{ color: "gray" }}
+                />
+              </Tooltip>
+            ))}
+
           {record.status != "true" && (
             <Tooltip title="Delete">
               <Button
