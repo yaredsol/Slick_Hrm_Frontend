@@ -7,12 +7,7 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface GRN {
   id: string;
-  companyId: string;
-  carId: string;
-  motorNo: string;
-  chancyNo: string;
-  modelNo: string;
-  approvedBy: string;
+  grnNumber: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -240,16 +235,10 @@ const GRNRecovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Car ID",
-      dataIndex: "carId",
-      key: "carId",
+      title: "GRN Number",
+      dataIndex: "grnNumber",
+      key: "grnNumber",
       sorter: (a: GRN, b: GRN) => (a.carId || "").localeCompare(b.carId || ""),
-    },
-    {
-      title: "Motor Number",
-      dataIndex: "motorNo",
-      key: "motorNo",
-      sorter: (a: GRN, b: GRN) => (a.motorNo || "").localeCompare(b.motorNo || ""),
     },
     // {
     //   title: "Approved By",

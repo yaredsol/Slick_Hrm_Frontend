@@ -885,10 +885,12 @@ export const grnApi = (url: string = appUrl + "GRN") => ({
     }),
  fetchAvailableItems: (carId: string) =>
   axiosInstance.get(url + `/AvailableItems/${carId}`),
+  fetchAvailableItemsOnly: (carId: string) =>
+  axiosInstance.get(url + `/AvailableItemsOnly/${carId}`),
 
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-grns", {
+    axiosInstance.get(url + "/get-trash", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),

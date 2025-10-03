@@ -333,10 +333,35 @@ export const fetchAvailableGRNItems = (
   }
 };
 
+export const fetchAvailableGRNItemsOnly = (
+  carId: string,
+  onSuccess: (data: any) => void,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_GRN>) => {
+  try {
+    dispatch({ type: GRN_ACTION_TYPES.SET_LOADING, payload: true });
+
+    const response = await grnApi().fetchAvailableItemsOnly(carId);
+
+    dispatch({
+      type: GRN_ACTION_TYPES.FETCH_AVAILABLE_GRN_ITEMS,
+      payload: response.data,
+    });
+
+    onSuccess(response.data);
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: GRN_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: GRN_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 export const grnActions = {
   fetchAll: fetchAllGRNs,
   fetchTrash: fetchTrashGRNs,
   fetchGRNItems:fetchAvailableGRNItems,
+  fetchGRNItemsOnly:fetchAvailableGRNItemsOnly,
   fetch: fetchGRN,
   create: createGRN,
   update: updateGRN,

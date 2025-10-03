@@ -351,6 +351,6 @@ const mapStateToProps = (state: any) => ({});
 
 export default connect(mapStateToProps, {
   fetchAllCars: actionCarCreators.fetchCar,
-  fetchAvailableGRNItems: actionGRNCreators.fetchAvailableGRNItems,
+  fetchAvailableGRNItems: actionGRNCreators.fetchAvailableGRNItemsOnly,
   updateCarPerforma: actionCarPerformaCreators.updateCarPerforma,
 })(CarPerformaSpecUpdate);

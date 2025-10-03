@@ -18,6 +18,7 @@ import * as actionCompanyCreators from "../../../state/actionCreators/companyAct
 import * as actionBranchCreators from "../../../state/actionCreators/branchActions";
 import * as actionGRNCreators from "../../../state/actionCreators/grnActions";
 import { useNavigate } from "react-router-dom";
+import { fileUrl } from "../../../AppURI";
 
 const { Option } = Select;
 
@@ -96,8 +97,8 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
 
-  const handleSelectChange = (value: string) => {
-    setShowRejectionReason(value === "Rejected");
+  const handleSelectChange = (value: boolean) => {
+    setShowRejectionReason(value === false);
   };
 
   const onFinish = async (values: any) => {
@@ -109,13 +110,14 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
       await updateGRN(
         id,
         {
+          ...selectedGRN, // This adds all properties from selectedGRN
           status: values.status,
           rejectionReason: values.rejectionReason || "",
         },
         () => {
           form.resetFields();
           setShowRejectionReason(false);
-          navigate("/grn"); // Adjust this route as needed
+          navigate("/grn");
           window.location.reload();
         },
         (error: any) => {
@@ -279,41 +281,36 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
-
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Days Until Hard Delete
-              </label>
-              <Input
-                value={
-                  grnData.daysUntilHardDelete
-                    ? grnData.daysUntilHardDelete.toString()
-                    : "0"
-                }
-                readOnly
-                bordered
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
+              {grnData?.signedDocument && (
+                <div style={{ marginBottom: 16 }}>
+                  <label style={{ display: "block", marginBottom: 4 }}>
+                    Signed Document
+                  </label>
+                  <a
+                    href={`${fileUrl}${grnData.signedDocument}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-block",
+                      padding: "8px 16px",
+                      background: "#1890ff",
+                      color: "white",
+                      borderRadius: "4px",
+                      textDecoration: "none",
+                    }}
+                  >
+                    View Document
+                  </a>
+                </div>
+              )}
             </div>
-
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Status
               </label>
               <Input
                 value={grnData.status || "N/A"}
-                readOnly
-                bordered
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Signed Document
-              </label>
-              <Input
-                value={grnData.signedDocument ? "Available" : "Not Available"}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -439,63 +436,63 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
         )}
       </Card>
 
-      {/* Add Status Update Section Here */}
-      <div style={{ marginTop: 20, textAlign: "center" }}>
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={onFinish}
-          initialValues={{
-            status: undefined,
-          }}
-        >
-          <Row gutter={16} justify="center">
-            <Col span={8}>
-              <Form.Item name="status" label="Update Status">
-                <Select
-                  placeholder="Select status"
-                  onChange={handleSelectChange}
-                >
-                  <Option value="Approved">Approved</Option>
-                  <Option value="Rejected">Rejected</Option>
-                  <Option value="Pending">Pending</Option>
-                  <Option value="Completed">Completed</Option>
-                </Select>
+      {/* Add Status Update Section Here - Only show when status is null */}
+      {selectedGRN?.status === null && (
+        <div style={{ marginTop: 20, textAlign: "center" }}>
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={onFinish}
+            initialValues={{
+              status: undefined,
+            }}
+          >
+            <Row gutter={16} justify="center">
+              <Col span={8}>
+                <Form.Item name="status" label="Update Status">
+                  <Select
+                    placeholder="Select status"
+                    onChange={handleSelectChange}
+                  >
+                    <Option value={false}>Rejected</Option>
+                    <Option value={true}>Completed</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
+
+            {showRejectionReason && (
+              <Form.Item
+                name="rejectionReason"
+                label="Rejection Reason"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please provide a reason for rejection!",
+                  },
+                ]}
+              >
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Enter rejection reason"
+                  style={{ maxWidth: 400, margin: "0 auto" }}
+                />
               </Form.Item>
-            </Col>
-          </Row>
+            )}
 
-          {showRejectionReason && (
-            <Form.Item
-              name="rejectionReason"
-              label="Rejection Reason"
-              rules={[
-                {
-                  required: true,
-                  message: "Please provide a reason for rejection!",
-                },
-              ]}
-            >
-              <Input.TextArea
-                rows={3}
-                placeholder="Enter rejection reason"
-                style={{ maxWidth: 400, margin: "0 auto" }}
-              />
+            <Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                style={{ marginRight: 10 }}
+              >
+                Update Status
+              </Button>
+              <Button onClick={closeedit}>Back</Button>
             </Form.Item>
-          )}
-
-          <Form.Item>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{ marginRight: 10 }}
-            >
-              Update Status
-            </Button>
-            <Button onClick={closeedit}>Back</Button>
-          </Form.Item>
-        </Form>
-      </div>
+          </Form>
+        </div>
+      )}
     </div>
   );
 };

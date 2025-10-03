@@ -18,10 +18,12 @@ export interface GRN {
   companyName?:string;
   branchName?:string;
   transportInvoiceNo?:string;
+  totalQuantity?:string;
   grnNumber?:string;
   transportPerformaId?: string;
   signedDocument?: string | File;
   grnItems?: GRNCarItem[];
+  status?:boolean;
   daysUntilHardDelete:number;
 }
 export interface GRN_STATE {

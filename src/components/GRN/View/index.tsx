@@ -325,18 +325,19 @@ const GRNView: React.FC<GRNProps> = ({
       key: "actions",
       render: (_: any, record: GRNItem) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedGRN(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
-          
+          {(record.status === false || record.status == null) && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedGRN(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -348,18 +349,19 @@ const GRNView: React.FC<GRNProps> = ({
               }}
             />
           </Tooltip>
-
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {(record.status === false || record.status == null) && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -390,67 +392,65 @@ const GRNView: React.FC<GRNProps> = ({
       onClick: handlePrint,
     },
   ];
-   
-    const getBreadcrumbItems = () => {
-       const baseItems = [
-         {
-           title: (
-             <>
-               <HomeOutlined />
-               <span>Home</span>
-             </>
-           ),
-           onClick: () => navigate("/dashboard"),
-         },
-         {
-           title: "GRN",
-           onClick: () => setViewMode("list"),
-         },
-       ];
-   
-       switch (viewMode) {
-         case "new":
-           return [
-             ...baseItems,
-             {
-               title: "Create New GRN",
-             },
-           ];
-         case "edit":
-           return [
-             ...baseItems,
-             {
-               title: `Edit GRN`,
-             },
-           ];
-         case "detail":
-           return [
-             ...baseItems,
-             {
-               title: `GRN Details`,
-             },
-           ];
-         case "recover":
-           return [
-             ...baseItems,
-             {
-               title: "Trash Recovery",
-             },
-           ];
-         default:
-           return baseItems;
-       }
-     };
-   
 
+  const getBreadcrumbItems = () => {
+    const baseItems = [
+      {
+        title: (
+          <>
+            <HomeOutlined />
+            <span>Home</span>
+          </>
+        ),
+        onClick: () => navigate("/dashboard"),
+      },
+      {
+        title: "GRN",
+        onClick: () => setViewMode("list"),
+      },
+    ];
+
+    switch (viewMode) {
+      case "new":
+        return [
+          ...baseItems,
+          {
+            title: "Create New GRN",
+          },
+        ];
+      case "edit":
+        return [
+          ...baseItems,
+          {
+            title: `Edit GRN`,
+          },
+        ];
+      case "detail":
+        return [
+          ...baseItems,
+          {
+            title: `GRN Details`,
+          },
+        ];
+      case "recover":
+        return [
+          ...baseItems,
+          {
+            title: "Trash Recovery",
+          },
+        ];
+      default:
+        return baseItems;
+    }
+  };
 
   return (
     <div className="appcontainer">
       {contextHolder}
-      <Breadcrumb 
-               items={getBreadcrumbItems() as any}
-               style={{ cursor: 'pointer' }}
-             />
+      <Breadcrumb
+        items={getBreadcrumbItems() as any}
+        style={{ cursor: "pointer" }}
+      />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}

@@ -20,9 +20,11 @@ const normalizeGRN = (data: any): GRN => ({
   branchName:data.branchName,
   branchId: data.branchId,  
   transportPerformaId: data.transportPerformaId,
+  totalQuantity:data.totalQuantity,
   grnNumber:data.grnNumber,
   transportInvoiceNo:data.transportInvoiceNo,
   signedDocument: data.signedDocument,
+  status:data.status,
   grnItems:data.grnItems,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
