@@ -79,10 +79,10 @@ interface CarSales {
   id: string;
   carId: string;
   carName?: string;
-  unitprice: number;
+  unitPrice: number;
   customerId: string;
   onBehalfcompanyId: string;
-  totalprice: number;
+  totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
@@ -276,8 +276,8 @@ const DetailCarSalesAttachment: React.FC<DetailCarSalesProps> = ({
     );
 
   // Calculate values BEFORE VAT
-  const unitPriceBeforeVAT = selectedCarSales.unitprice / 1.15;
-  const totalPriceBeforeVAT = selectedCarSales.totalprice / 1.15;
+  const unitPriceBeforeVAT = selectedCarSales.unitPrice / 1.15;
+  const totalPriceBeforeVAT = selectedCarSales.totalPrice / 1.15;
   const vatAmount = totalPriceBeforeVAT * 0.15;
   const grandTotal = totalPriceBeforeVAT + vatAmount;
 

@@ -29,14 +29,15 @@ interface CarSales {
   id: string;
   carId: string;
   carName?: string;
-  unitprice: number;
+  unitPrice: number;
   customerId: string;
   onBehalfcompanyId: string;
-  totalprice: number;
+  totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
   soldStatus: boolean;
+  isCashSales?: boolean;
   approvedstatus: boolean;
   authorizedstatus: boolean;
   daysUntilHardDelete: number;
@@ -612,7 +613,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
                     textAlign: "center",
                   }}
                 >
-                  {selectedCarSales.unitprice?.toLocaleString() || "0"}
+                  {selectedCarSales.unitPrice?.toLocaleString() || "0"}
                 </td>
                 <td
                   style={{
@@ -621,7 +622,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
                     textAlign: "center",
                   }}
                 >
-                  {selectedCarSales.totalprice?.toLocaleString() || "0"}
+                  {selectedCarSales.totalPrice?.toLocaleString() || "0"}
                 </td>
               </tr>
               <tr>
@@ -644,7 +645,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
                     fontWeight: "bold",
                   }}
                 >
-                  {selectedCarSales.totalprice?.toLocaleString() || "0"}
+                  {selectedCarSales.totalPrice?.toLocaleString() || "0"}
                 </td>
               </tr>
             </tbody>
@@ -739,8 +740,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
             {/* Authorized Status - Show when sold is true but authorized and approved are null/false */}
             {(selectedCarSales.soldStatus === null ||
               selectedCarSales.soldStatus === false) &&
-              (selectedCarSales.approvedstatus === null ||
-                selectedCarSales.approvedstatus === false) && (
+              selectedCarSales.approvedstatus === true && (
                 <Col span={8}>
                   <Form.Item name="approvedstatus" label="Approved">
                     <Select

@@ -47,10 +47,10 @@ interface CarSales {
   id: string;
   carId: string;
   carName?: string;
-  unitprice: number;
+  unitPrice: number;
   customerId: string;
   onBehalfcompanyId: string;
-  totalprice: number;
+  totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
@@ -417,20 +417,20 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     },
     {
       title: "Unit Price",
-      dataIndex: "unitprice",
-      key: "unitprice",
+      dataIndex: "unitPrice",
+      key: "unitPrice",
       render: (amount: number | undefined) =>
         `ETB ${(amount ?? 0).toLocaleString(undefined, {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`,
       sorter: (a: CarSales, b: CarSales) =>
-        (a.unitprice ?? 0) - (b.unitprice ?? 0),
+        (a.unitPrice ?? 0) - (b.unitPrice ?? 0),
     },
     {
       title: "Total Price (incl. VAT)",
-      dataIndex: "unitprice",
-      key: "totalprice",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
       render: (amount: number | undefined) => {
         const total = (amount ?? 0) * 1.15; // add 15% VAT
         return `ETB ${total.toLocaleString(undefined, {
@@ -439,7 +439,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         })}`;
       },
       sorter: (a: CarSales, b: CarSales) =>
-        (a.unitprice ?? 0) * 1.15 - (b.unitprice ?? 0) * 1.15,
+        (a.unitPrice ?? 0) * 1.15 - (b.unitPrice ?? 0) * 1.15,
     },
     {
       title: "Actions",
@@ -448,7 +448,10 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         <Space size="middle">
           {(record.approvedstatus === false ||
             record.authorizedstatus === false ||
-            record.soldStatus === false) && (
+            record.soldStatus === false ||
+            record.approvedstatus === null ||
+            record.authorizedstatus === null ||
+            record.soldStatus === null) && (
             <Tooltip title="Edit">
               <Button
                 type="text"

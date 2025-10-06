@@ -155,7 +155,8 @@ const PaymentRequestRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this payment request?",
+      subTitle:
+        "Are you sure you want to permanently delete this payment request?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeletePaymentRequest(
@@ -169,7 +170,10 @@ const PaymentRequestRecovery: React.FC<Props> = ({
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete payment request");
+            showNotification(
+              "error",
+              error || "Failed to delete payment request"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -192,7 +196,10 @@ const PaymentRequestRecovery: React.FC<Props> = ({
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Payment requests recovered successfully!");
+            showNotification(
+              "success",
+              "Payment requests recovered successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -200,7 +207,10 @@ const PaymentRequestRecovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover payment requests");
+            showNotification(
+              "error",
+              error || "Failed to recover payment requests"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -219,7 +229,10 @@ const PaymentRequestRecovery: React.FC<Props> = ({
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Payment requests deleted successfully!");
+            showNotification(
+              "success",
+              "Payment requests deleted successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -227,7 +240,10 @@ const PaymentRequestRecovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete payment requests");
+            showNotification(
+              "error",
+              error || "Failed to delete payment requests"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -248,14 +264,17 @@ const PaymentRequestRecovery: React.FC<Props> = ({
       dataIndex: "transportperformaid",
       key: "transportperformaid",
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
-        (a.transportperformaid || "").localeCompare(b.transportperformaid || ""),
+        (a.transportperformaid || "").localeCompare(
+          b.transportperformaid || ""
+        ),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
       render: (amount: number) => `$${amount.toFixed(2)}`,
-      sorter: (a: PaymentRequest, b: PaymentRequest) => (a.amount || 0) - (b.amount || 0),
+      sorter: (a: PaymentRequest, b: PaymentRequest) =>
+        (a.amount || 0) - (b.amount || 0),
     },
     {
       title: "Remaining Time",
@@ -394,10 +413,12 @@ const PaymentRequestRecovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  paymentRequestTrashState: state.PAYMENT_REQUEST_REDUCER.trashIds.map((id: string) => ({
-    ...state.PAYMENT_REQUEST_REDUCER.trash[id],
-    key: id,
-  })),
+  paymentRequestTrashState: state.PAYMENT_REQUEST_REDUCER.trashIds.map(
+    (id: string) => ({
+      ...state.PAYMENT_REQUEST_REDUCER.trash[id],
+      key: id,
+    })
+  ),
   loading: state.PAYMENT_REQUEST_REDUCER.loading,
   total: state.PAYMENT_REQUEST_REDUCER.trashCount || 0,
 });

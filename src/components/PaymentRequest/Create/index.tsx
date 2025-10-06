@@ -27,12 +27,9 @@ interface PaymentRequestFormValues {
   requestName: string;
   amount: number;
   reason: string;
-  checkedStatus?: string;
-  approvedStatus?: string;
-  authorizedStatus?: string;
-  settlementStatus?: string;
-  settledAmount?: number;
-  remainingAmount?: number;
+  checkedStatus?: boolean;
+  approvedStatus?: boolean;
+  authorizedStatus?: boolean;
   daysUntilHardDelete?: number;
 }
 
@@ -63,12 +60,9 @@ const initialFieldValues: PaymentRequestFormValues = {
   requestName: "",
   amount: 0,
   reason: "",
-  checkedStatus: "",
-  approvedStatus: "",
-  authorizedStatus: "",
-  settlementStatus: "",
-  settledAmount: 0,
-  remainingAmount: 0,
+  checkedStatus: false,
+  approvedStatus: false,
+  authorizedStatus: false,
 };
 
 const statusOptions = [
@@ -151,9 +145,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         checkedStatus: selectedPaymentRequest.checkedStatus,
         approvedStatus: selectedPaymentRequest.approvedStatus,
         authorizedStatus: selectedPaymentRequest.authorizedStatus,
-        settlementStatus: selectedPaymentRequest.settlementStatus,
-        settledAmount: selectedPaymentRequest.settledAmount,
-        remainingAmount: selectedPaymentRequest.remainingAmount,
       };
       initialValues.current = transformedPaymentRequest;
       form.setFieldsValue(transformedPaymentRequest);
@@ -194,9 +185,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         checkedStatus: values.checkedStatus,
         approvedStatus: values.approvedStatus,
         authorizedStatus: values.authorizedStatus,
-        settlementStatus: values.settlementStatus,
-        settledAmount: values.settledAmount,
-        remainingAmount: values.remainingAmount,
       };
 
       if (viewMode === "new") {
@@ -363,12 +351,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter reason" />
               </Form.Item>
-              {/* <Form.Item
-                name="settlementStatus"
-                label="Settlement Status"
-              >
-                <Input placeholder="Enter settlement status" />
-              </Form.Item> */}
 
               <Form.Item>
                 <Button

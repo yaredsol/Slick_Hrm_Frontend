@@ -18,6 +18,7 @@ const normalizePaymentRequest = (data: any): PAYMENT_REQUEST => ({
   transportPerformaId: data.transportPerformaId,
   invoiceNumber:data.invoiceNumber,
   requestName: data.requestName,
+  rejectionReason:data.rejectionReason,
   amount: data.amount,
   reason: data.reason,
   checkedStatus: data.checkedStatus,

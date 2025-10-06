@@ -6,11 +6,11 @@ export interface CAR_SALE {
   id: string;
   carId: string;
   carName?:string;
-  unitprice: number;
+  unitPrice: number;
   customerId: string;
-   carSalesNumber?: string;
+  carSalesNumber?: string;
   onBehalfcompanyId: string;
-  totalprice: number;
+  totalPrice: number;
   motorNo:string;
   modelNo: string;
   chassisNo: string;

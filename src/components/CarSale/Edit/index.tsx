@@ -26,10 +26,10 @@ interface CarSalesFormValues {
   customerId: string;
   onBehalfcompanyId: string;
   carName?: string;
-  unitprice: number;
-  totalprice: number;
+  unitPrice: number;
+  totalPrice: number;
   motorNo: string;
-  isCashSales: boolean;
+  isCashSales?: boolean;
   modelNo: string;
   chassisNo: string;
   soldStatus: boolean;
@@ -117,8 +117,8 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         modelNo: selectedCarSales.modelNo,
         chassisNo: selectedCarSales.chassisNo,
         isCashSales: selectedCarSales.isCashSales,
-        unitprice: selectedCarSales.unitprice,
-        totalprice: selectedCarSales.totalprice,
+        unitPrice: selectedCarSales.unitPrice,
+        totalPrice: selectedCarSales.totalPrice,
         soldStatus: selectedCarSales.soldStatus,
         approvedstatus: selectedCarSales.approvedstatus,
         authorizedstatus: selectedCarSales.authorizedstatus,
@@ -204,8 +204,8 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         customerId: values.customerId,
         onBehalfcompanyId: values.onBehalfcompanyId,
         carId: values.carId,
-        unitprice: values.unitprice,
-        totalprice: values.totalprice,
+        unitPrice: values.unitPrice,
+        totalPrice: values.totalPrice,
         motorNo: values.motorNo,
         modelNo: values.modelNo,
         isCashSales: values.isCashSales,
@@ -273,7 +273,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         motorNo: selectedItem.motorNo,
         chassisNo: selectedItem.chassisNo,
         modelNo: selectedItem.modelNo,
-        unitprice: selectedItem.sallingPrice || selectedItem.unitprice || 0,
+        unitPrice: selectedItem.sallingPrice || selectedItem.unitPrice || 0,
       });
       calculateTotalPrice();
     }
@@ -389,7 +389,6 @@ const EditCarSales: React.FC<EditSalesProps> = ({
                   }
                 />
               </Form.Item>
-
               {/* Motor Number */}
               <Form.Item
                 name="motorNo"
@@ -416,7 +415,9 @@ const EditCarSales: React.FC<EditSalesProps> = ({
                   }
                 />
               </Form.Item>
+            </Col>
 
+            <Col span={12}>
               {/* Model Number */}
               <Form.Item
                 name="modelNo"
@@ -427,7 +428,6 @@ const EditCarSales: React.FC<EditSalesProps> = ({
               >
                 <Input />
               </Form.Item>
-
               {/* Chassis Number */}
               <Form.Item
                 name="chassisNo"
@@ -438,12 +438,9 @@ const EditCarSales: React.FC<EditSalesProps> = ({
               >
                 <Input />
               </Form.Item>
-            </Col>
-
-            <Col span={12}>
               {/* Unit Price */}
               <Form.Item
-                name="unitprice"
+                name="unitPrice"
                 label="Unit Price"
                 rules={[
                   { required: true, message: "Please input unit price!" },
@@ -462,7 +459,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
               </Form.Item>
 
               {/* Total Price */}
-              <Form.Item name="totalprice" label="Total Price">
+              <Form.Item name="totalPrice" label="Total Price">
                 <Input type="number" disabled />
               </Form.Item>
 

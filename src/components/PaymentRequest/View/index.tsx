@@ -288,7 +288,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
   const csvData = dataSource.map((item) => ({
     requestName: item.requestName,
     transportPerformaId: item.transportPerformaId,
-    amount: `$${item.amount.toFixed(2)}`,
+    amount: `$${item.amount?.toFixed(2) || "0.00"}`,
     reason: item.reason,
     checkedStatus: item.checkedStatus,
     approvedStatus: item.approvedStatus,
@@ -430,7 +430,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
               }}
             />
           </Tooltip>
-          
+
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -543,9 +543,9 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
   return (
     <div className="appcontainer">
       {contextHolder}
-      <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
       <CSVLink
         ref={csvLinkRef}
@@ -686,14 +686,20 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         )}
         {viewMode === "detail" && selectedPaymentRequest && (
           <DetailPaymentRequest
-            closeedit={() => setViewMode("list")}
+            closeedit={() => {
+              refreshData();
+              setViewMode("list");
+            }}
             viewMode={viewMode}
             selectedPaymentRequest={selectedPaymentRequest}
           />
         )}
         {viewMode === "recover" && (
           <PaymentRequestRecovery
-            closeedit={() => setViewMode("list")}
+            closeedit={() => {
+              refreshData();
+              setViewMode("list");
+            }}
             viewMode="recover"
             onSuccess={() => {
               refreshData();

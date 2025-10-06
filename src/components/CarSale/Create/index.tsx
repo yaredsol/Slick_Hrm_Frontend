@@ -27,9 +27,8 @@ interface CarSalesFormValues {
   customerId: string;
   onBehalfcompanyId: string;
   carName?: string;
-  unitprice: number;
-  totalprice: number;
-  isCashSales?: boolean;
+  unitPrice: number;
+  totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
@@ -37,6 +36,7 @@ interface CarSalesFormValues {
   approvedstatus: boolean;
   authorizedstatus: boolean;
   daysUntilHardDelete: number;
+  isCashSales?: boolean;
 }
 
 interface CreateSalesProps {
@@ -73,14 +73,15 @@ const initialFieldValues: CarSalesFormValues = {
   carName: "",
   onBehalfcompanyId: "",
   customerId: "",
-  unitprice: 0,
-  totalprice: 0,
+  unitPrice: 0,
+  totalPrice: 0,
   motorNo: "",
   modelNo: "",
   chassisNo: "",
   soldStatus: false,
   approvedstatus: false,
   authorizedstatus: false,
+  isCashSales: false,
   daysUntilHardDelete: 45,
 };
 
@@ -219,8 +220,8 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
         onBehalfcompanyId: values.onBehalfcompanyId,
         carId: values.carId,
         isCashSales: values.isCashSales,
-        unitprice: values.unitprice,
-        totalprice: values.totalprice,
+        unitPrice: values.unitPrice,
+        totalPrice: values.totalPrice,
         motorNo: values.motorNo,
         modelNo: values.modelNo,
         chassisNo: values.chassisNo,
@@ -334,13 +335,21 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
         >
           <Row gutter={16}>
             <Col span={12}>
-              {/* Customer Selection */}
-              <Form.Item name="customerId" label="Customer">
+              <Form.Item
+                name="customerId"
+                label="Customer"
+                rules={[
+                  { required: true, message: "Please select a customer!" },
+                ]}
+              >
                 <Spin spinning={isLoadingCustomers}>
                   <Select
                     showSearch
                     placeholder="Select Customer"
                     optionFilterProp="children"
+                    onChange={(value) =>
+                      form.setFieldsValue({ customerId: value })
+                    } // ✅ add this
                     filterOption={(input, option) =>
                       String(option?.children ?? "")
                         .toLowerCase()
@@ -397,7 +406,16 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
                   </Select>
                 </Spin>
               </Form.Item>
-
+              <Form.Item
+                name="isCashSales"
+                label="Is Cash Sales"
+                rules={[{ required: true }]}
+              >
+                <Select>
+                  <Select.Option value={true}>Yes</Select.Option>
+                  <Select.Option value={false}>No</Select.Option>
+                </Select>
+              </Form.Item>
               {/* Car Selection */}
               <Form.Item
                 name="carId"
@@ -433,16 +451,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
                   />
                 </Spin>
               </Form.Item>
-              <Form.Item
-                name="isCashSales"
-                label="Is Cash Sales"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  <Select.Option value={true}>Yes</Select.Option>
-                  <Select.Option value={false}>No</Select.Option>
-                </Select>
-              </Form.Item>
+
               {/* Motor Number */}
               <Form.Item
                 name="motorNo"

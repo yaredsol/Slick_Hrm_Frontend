@@ -7,13 +7,14 @@ export interface PAYMENT_REQUEST {
   requestName: string;
   amount: number;
   reason: string;
-  checkedStatus?: string;
-  approvedStatus?: string;
-  authorizedStatus?: string;
+  checkedStatus?: boolean;
+  approvedStatus?: boolean;
+  authorizedStatus?: boolean;
   settlementStatus?: string;
   settledAmount?: number;
   remainingAmount?: number;
   daysUntilHardDelete?: number;
+  rejectionReason?:string;
 }
 
 export interface PAYMENT_REQUEST_STATE {
