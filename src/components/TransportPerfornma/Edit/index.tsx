@@ -42,6 +42,7 @@ interface TransportPerformaFormValues {
   onBehalfcompanyId: string;
   pickupAddress: string;
   deliveryAddress: string;
+  isCashSales?: boolean;
   requestedPickupDate?: string;
   deliveryDeadline?: string;
   paymentDue?: string;
@@ -187,6 +188,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
         onBehalfcompanyId: selectedTransportPerforma.onBehalfcompanyId,
         pickupAddress: selectedTransportPerforma.pickupAddress,
         deliveryAddress: selectedTransportPerforma.deliveryAddress,
+        isCashSales: selectedTransportPerforma.isCashSales,
         // Convert stored strings to Dayjs for DatePickers
         requestedPickupDate: selectedTransportPerforma.requestedPickupDate
           ? dayjs(selectedTransportPerforma.requestedPickupDate)
@@ -326,7 +328,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
         ...values,
         id: selectedTransportPerforma.id,
         invoiceNo: selectedTransportPerforma.invoiceNo,
-
+        isCashSales: values.isCashSales,
         customerId: performaType === "customer" ? values.customerId : undefined,
         toCompanyIdId:
           performaType === "company" ? values.toCompanyIdId : undefined,
@@ -455,7 +457,18 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
               ))}
             </Select>
           </Form.Item>
-
+          {/* Is Cash Sales - ADD THIS */}
+          <Form.Item
+            name="isCashSales"
+            label="Is Cash Sales"
+            rules={[{ required: true }]}
+          >
+            <Select>
+              <Select.Option value={true}>Yes</Select.Option>
+              <Select.Option value={false}>No</Select.Option>
+            </Select>
+          </Form.Item>
+          {/* Multi-selects */}
           {/* Transport-specific fields */}
           <Row gutter={16}>
             <Col span={12}>

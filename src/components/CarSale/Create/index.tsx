@@ -29,6 +29,7 @@ interface CarSalesFormValues {
   carName?: string;
   unitprice: number;
   totalprice: number;
+  isCashSales?: boolean;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
@@ -217,6 +218,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
         customerId: values.customerId,
         onBehalfcompanyId: values.onBehalfcompanyId,
         carId: values.carId,
+        isCashSales: values.isCashSales,
         unitprice: values.unitprice,
         totalprice: values.totalprice,
         motorNo: values.motorNo,
@@ -431,7 +433,16 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
                   />
                 </Spin>
               </Form.Item>
-
+              <Form.Item
+                name="isCashSales"
+                label="Is Cash Sales"
+                rules={[{ required: true }]}
+              >
+                <Select>
+                  <Select.Option value={true}>Yes</Select.Option>
+                  <Select.Option value={false}>No</Select.Option>
+                </Select>
+              </Form.Item>
               {/* Motor Number */}
               <Form.Item
                 name="motorNo"

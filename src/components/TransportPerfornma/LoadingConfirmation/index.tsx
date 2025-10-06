@@ -10,6 +10,7 @@ import {
   Upload,
   Spin,
   Input,
+  notification,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -63,14 +64,41 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
     { id: string; plateNumber: string }[]
   >([]);
   const [loading, setLoading] = useState(true);
+  const [currentData, setCurrentData] = useState<TRANSPORTPERFORMA>(
+    selectedTransportperforma
+  );
+  const [isReadOnly, setIsReadOnly] = useState<boolean>(
+    !!selectedTransportperforma.carriersIds?.length ||
+      !!selectedTransportperforma.shipmentLoadingDate ||
+      !!selectedTransportperforma.shipmentDocument
+  );
   const navigate = useNavigate();
 
-  const isReadOnly =
-    !!selectedTransportperforma.carriersIds?.length ||
-    !!selectedTransportperforma.shipmentLoadingDate ||
-    !!selectedTransportperforma.shipmentDocument;
+  // Notification setup
+  const [api, contextHolder] = notification.useNotification();
 
-  // Fetch carriers on mount
+  const showSuccessNotification = () => {
+    api.success({
+      message: "Successfully Updated",
+      description: "Transport performa has been updated successfully.",
+      placement: "topRight",
+      duration: 3,
+    });
+  };
+
+  // Reset state when selectedTransportperforma changes (when component re-opens)
+  useEffect(() => {
+    setCurrentData(selectedTransportperforma);
+    setIsReadOnly(
+      !!selectedTransportperforma.carriersIds?.length ||
+        !!selectedTransportperforma.shipmentLoadingDate ||
+        !!selectedTransportperforma.shipmentDocument
+    );
+    setFileList([]);
+    form.resetFields();
+  }, [selectedTransportperforma, form]);
+
+  // Fetch carriers on mount and when selectedTransportperforma changes
   useEffect(() => {
     fetchCarCarriers(
       (data) => {
@@ -83,19 +111,19 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
         setLoading(false);
       }
     );
-  }, [fetchCarCarriers]);
+  }, [fetchCarCarriers, selectedTransportperforma]);
 
   // Map IDs to names after carriers are fetched
   const getSelectedCarrierNames = () => {
-    console.log("Selected Carrier IDs:", selectedTransportperforma.carriersIds);
+    console.log("Selected Carrier IDs:", currentData.carriersIds);
     console.log("Available carriers:", carriers);
 
-    if (!selectedTransportperforma.carriersIds?.length || !carriers.length) {
+    if (!currentData.carriersIds?.length || !carriers.length) {
       console.log("No carriers or IDs available");
       return "-";
     }
 
-    const names = selectedTransportperforma.carriersIds.map((id) => {
+    const names = currentData.carriersIds.map((id) => {
       const carrier = carriers.find((c) => {
         console.log(`Checking carrier id ${c.id} against selected id ${id}`);
         return c.id === id;
@@ -116,14 +144,14 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
   };
 
   const onFinish = async (values: any) => {
-    if (!selectedTransportperforma.id) return;
+    if (!currentData.id) return;
 
     const updateData: Partial<TRANSPORTPERFORMA> = {
-      ...selectedTransportperforma,
-      carriersIds: values.carriersIds || selectedTransportperforma.carriersIds,
+      ...currentData,
+      carriersIds: values.carriersIds || currentData.carriersIds,
       shipmentLoadingDate: values.shipmentLoadingDate
         ? values.shipmentLoadingDate.format("YYYY-MM-DD")
-        : selectedTransportperforma.shipmentLoadingDate,
+        : currentData.shipmentLoadingDate,
     };
 
     if (fileList.length > 0 && fileList[0].originFileObj) {
@@ -131,15 +159,28 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
     }
 
     await updateTransportPerforma(
-      selectedTransportperforma.id,
+      currentData.id,
       updateData,
       () => {
-        form.resetFields();
-        setFileList([]);
-        closeLoading();
-        navigate("/transportPerforma");
+        // Show success notification
+        showSuccessNotification();
+
+        // Close the form and reload the page after a short delay
+        setTimeout(() => {
+          closeLoading();
+          // Reload the page to refresh all data
+          window.location.reload();
+        }, 1500); // 1.5 second delay to show the success message
       },
-      (error) => console.error(error)
+      (error) => {
+        console.error(error);
+        api.error({
+          message: "Update Failed",
+          description: "There was an error updating the transport performa.",
+          placement: "topRight",
+          duration: 3,
+        });
+      }
     );
   };
 
@@ -147,15 +188,16 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
 
   return (
     <div className="insidefrontcontainer">
+      {contextHolder}
       <Card title="Loading Transport">
         <Form
           form={form}
           layout="vertical"
           onFinish={onFinish}
           initialValues={{
-            carriersIds: selectedTransportperforma.carriersIds,
-            shipmentLoadingDate: selectedTransportperforma.shipmentLoadingDate
-              ? dayjs(selectedTransportperforma.shipmentLoadingDate)
+            carriersIds: currentData.carriersIds,
+            shipmentLoadingDate: currentData.shipmentLoadingDate
+              ? dayjs(currentData.shipmentLoadingDate)
               : null,
           }}
         >
@@ -191,7 +233,7 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
               >
                 {isReadOnly ? (
                   <Input
-                    value={selectedTransportperforma.shipmentLoadingDate || "-"}
+                    value={currentData.shipmentLoadingDate || "-"}
                     readOnly
                   />
                 ) : (
@@ -205,10 +247,10 @@ const LoadingTransport: React.FC<LoadingTransportProps> = ({
             {/* Shipment Document */}
             <Col span={12}>
               <Form.Item label="Shipment Document" name="shipmentDocument">
-                {isReadOnly && selectedTransportperforma.shipmentDocument ? (
+                {isReadOnly && currentData.shipmentDocument ? (
                   <div>
                     <a
-                      href={`${fileUrl}${selectedTransportperforma.shipmentDocument}`}
+                      href={`${fileUrl}${currentData.shipmentDocument}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

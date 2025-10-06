@@ -40,6 +40,7 @@ interface TransportPerformaFormValues {
   deliveryAddress: string;
   requestedPickupDate: string;
   deliveryDeadline: string;
+  isCashSales: boolean;
   paymentDue: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -323,7 +324,11 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ transportCarItems: [{}], performaType: "customer" }}
+          initialValues={{
+            transportCarItems: [{}],
+            performaType: "customer",
+            isCashSales: false,
+          }}
         >
           <Row gutter={16}>
             <Col span={12}>
@@ -405,7 +410,17 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter pickup address" />
               </Form.Item>
-
+              {/* Is Cash Sales */}
+              <Form.Item
+                name="isCashSales"
+                label="Is Cash Sales"
+                rules={[{ required: true }]}
+              >
+                <Select>
+                  <Select.Option value={true}>Yes</Select.Option>
+                  <Select.Option value={false}>No</Select.Option>
+                </Select>
+              </Form.Item>
               <Form.Item
                 name="deliveryAddress"
                 label="Delivery Address"
@@ -656,10 +671,12 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
                       </Form.Item>
                     </Col>
                     <Col span={4}>
-                      <MinusCircleOutlined
-                        onClick={() => remove(name)}
-                        style={{ fontSize: 20, color: "red", marginRight: 8 }}
-                      />
+                      {fields.length > 1 && (
+                        <MinusCircleOutlined
+                          onClick={() => remove(name)}
+                          style={{ fontSize: 20, color: "red", marginRight: 8 }}
+                        />
+                      )}
                       <PlusOutlined
                         onClick={() => add()}
                         style={{ fontSize: 20, color: "green" }}

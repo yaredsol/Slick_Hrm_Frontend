@@ -15,8 +15,12 @@ export interface TRANSPORT_PERFORMA {
   companyName?:string;
   pickupAddress: string;
   deliveryAddress: string;
+  isCashSales?: boolean;
   requestedPickupDate: string;
   deliveryDeadline: string;
+  totalPayemntCollected?: number;
+  totalPayemntUncollected?: number;
+  remaningPercentile?: number;
   invoiceNo?:string;
   paymentDue: string;
   companyAccountIds?: string[];
@@ -36,6 +40,8 @@ export interface TRANSPORT_PERFORMA {
   daysUntilHardDelete?: number;
   rejectionReason?: string;
   deliveryOrderDocument?:File | string;
+  shipmentLoadingDate?: string;
+  
 }
 
 export interface TRANSPORT_PERFORMA_STATE {

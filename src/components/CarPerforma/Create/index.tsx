@@ -35,6 +35,7 @@ interface CarPerformaFormValues {
   customerId?: string;
   toCompanyIdId?: string;
   onBehalfCompanyId: string;
+  isCashSales?: boolean;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -312,7 +313,11 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ carItems: [{}], performaType: "customer" }}
+          initialValues={{
+            carItems: [{}],
+            performaType: "customer",
+            isCashSales: false, // Add this default value
+          }}
         >
           {/* Type Select */}
           <Form.Item
@@ -387,6 +392,18 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
                   {c.name}
                 </Select.Option>
               ))}
+            </Select>
+          </Form.Item>
+
+          {/* Is Cash Sales */}
+          <Form.Item
+            name="isCashSales"
+            label="Is Cash Sales"
+            rules={[{ required: true }]}
+          >
+            <Select>
+              <Select.Option value={true}>Yes</Select.Option>
+              <Select.Option value={false}>No</Select.Option>
             </Select>
           </Form.Item>
 
@@ -600,10 +617,12 @@ const CreateCarPerforma: React.FC<CreateCarPerformaProps> = ({
                       </Form.Item>
                     </Col>
                     <Col span={4}>
-                      <MinusCircleOutlined
-                        onClick={() => remove(name)}
-                        style={{ fontSize: 20, color: "red", marginRight: 8 }}
-                      />
+                      {fields.length > 1 && (
+                        <MinusCircleOutlined
+                          onClick={() => remove(name)}
+                          style={{ fontSize: 20, color: "red", marginRight: 8 }}
+                        />
+                      )}
                       <PlusOutlined
                         onClick={() => add()}
                         style={{ fontSize: 20, color: "green" }}

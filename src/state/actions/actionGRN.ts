@@ -20,6 +20,7 @@ export interface GRN {
   transportInvoiceNo?:string;
   totalQuantity?:string;
   grnNumber?:string;
+  isCashSales:boolean;
   transportPerformaId?: string;
   signedDocument?: string | File;
   grnItems?: GRNCarItem[];

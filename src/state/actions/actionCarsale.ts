@@ -15,6 +15,11 @@ export interface CAR_SALE {
   modelNo: string;
   chassisNo: string;
   soldStatus:boolean;
+  totalPayemntCollected?: number;
+  totalPayemntUncollected?: number;
+  remaningPercentile?: number;
+  isCashSales?: boolean;
+  rejectionReason?:string;
   approvedstatus:boolean;
   authorizedstatus:boolean;
   daysUntilHardDelete:number;

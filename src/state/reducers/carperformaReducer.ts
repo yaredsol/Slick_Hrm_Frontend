@@ -23,6 +23,7 @@ const normalizeCarPerforma = (data: any): CARPERFORMA => ({
   customerName: data.customerName,
   companyName: data.companyName,
   status: data.status,
+  isCashSales:data.isCashSales,
   totalPayemntCollected: data.totalPayemntCollected,
   totalPayemntUncollected: data.totalPayemntUncollected,
   remaningPercentile: data.remaningPercentile,

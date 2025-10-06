@@ -19,6 +19,7 @@ export interface CARPERFORMA {
   status?: string;
   authorizedStatus?: boolean;
   approvedStatus?: boolean;
+  isCashSales?:boolean;
   checkedStatus?: boolean;
   authorizedBy?: string;
   approvedBy?: string;

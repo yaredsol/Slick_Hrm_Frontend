@@ -84,6 +84,7 @@ interface CarDetail {
 interface CarItem {
   carId: string;
   quantity: number;
+  isCashSales?: boolean;
   unitPrice: number; // stored including VAT
   totalPrice: number; // stored including VAT
   carName?: string;
@@ -95,6 +96,7 @@ interface CarPerformaDetail {
   invoiceNumber: string;
   customerId?: string;
   toCompanyIdId?: string;
+  isCashSales?: boolean;
   onBehalfCompanyId: string;
   carItems?: CarItem[];
 }
@@ -359,7 +361,9 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           <Divider />
           <br /> <br /> <br />
           <h2 style={{ textAlign: "center", marginBottom: 20 }}>
-            Sales Attachement
+            {selectedCarperforma.isCashSales === true
+              ? "Cash Sales Attachment"
+              : "Credit Sales Attachment"}
           </h2>
           <br />
           {/* Invoice Info */}

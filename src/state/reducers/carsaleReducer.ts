@@ -25,12 +25,17 @@ const normalizeCarSale = (data: any): CAR_SALE => ({
   unitprice: data.unitprice,
   totalprice: data.totalprice,
   motorNo:data.motorNo,
+  isCashSales:data.isCashSales,
   modelNo: data.modelNo,
   chassisNo: data.chassisNo,
+  rejectionReason:data.rejectionReason,
   soldStatus:data.soldStatus,
   approvedstatus:data.approvedstatus,
   authorizedstatus:data.authorizedstatus,
   daysUntilHardDelete:data.daysUntilHardDelete,
+  totalPayemntCollected: data.totalPayemntCollected,
+  totalPayemntUncollected: data.totalPayemntUncollected,
+  remaningPercentile: data.remaningPercentile,
 });
 
 export const carSaleReducer = (

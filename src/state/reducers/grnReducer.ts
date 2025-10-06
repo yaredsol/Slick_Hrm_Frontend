@@ -19,6 +19,7 @@ const normalizeGRN = (data: any): GRN => ({
   companyName:data.companyName,
   branchName:data.branchName,
   branchId: data.branchId,  
+  isCashSales:data.isCashSales,
   transportPerformaId: data.transportPerformaId,
   totalQuantity:data.totalQuantity,
   grnNumber:data.grnNumber,

@@ -79,6 +79,7 @@ interface CarPerforma {
   paymentMethodIds?: string[];
   specialInstructionIds?: string[];
   termAndConditionIds?: string[];
+  isCashSales?: boolean;
   carItems: CarItem[];
   status?: string;
   daysUntilHardDelete: number;
@@ -506,8 +507,8 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               />
             </Tooltip>
           )}
-
-          {record.status === "true" && (
+          {((record.status === "true" && record.isCashSales === false) ||
+            (record.status === "true" && record.remaningPercentile === 0)) && (
             <Tooltip title="Sales Attachment">
               <Button
                 type="text"

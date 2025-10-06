@@ -29,6 +29,7 @@ interface CarSalesFormValues {
   unitprice: number;
   totalprice: number;
   motorNo: string;
+  isCashSales: boolean;
   modelNo: string;
   chassisNo: string;
   soldStatus: boolean;
@@ -115,6 +116,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         motorNo: selectedCarSales.motorNo,
         modelNo: selectedCarSales.modelNo,
         chassisNo: selectedCarSales.chassisNo,
+        isCashSales: selectedCarSales.isCashSales,
         unitprice: selectedCarSales.unitprice,
         totalprice: selectedCarSales.totalprice,
         soldStatus: selectedCarSales.soldStatus,
@@ -206,6 +208,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         totalprice: values.totalprice,
         motorNo: values.motorNo,
         modelNo: values.modelNo,
+        isCashSales: values.isCashSales,
         chassisNo: values.chassisNo,
         soldStatus: values.soldStatus,
         approvedstatus: values.approvedstatus,
@@ -353,7 +356,20 @@ const EditCarSales: React.FC<EditSalesProps> = ({
                   }}
                 />
               </Form.Item>
-
+              {/* Is Cash Sales */}
+              <Form.Item
+                name="isCashSales"
+                label="Is Cash Sales"
+                valuePropName="checked" // This is important for Switch component
+                rules={[
+                  { required: true, message: "Please specify sales type!" },
+                ]}
+              >
+                <Switch
+                  checkedChildren="Cash Sale"
+                  unCheckedChildren="Credit Sale"
+                />
+              </Form.Item>
               {/* Car Selection */}
               <Form.Item
                 name="carId"

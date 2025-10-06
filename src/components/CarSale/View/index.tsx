@@ -29,10 +29,12 @@ import {
   RestOutlined,
   DollarOutlined,
   HomeOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreateCarSales from "../Create";
 import EditCarSales from "../Edit";
+import DetailCarSalesAttachment from "../attachement";
 import RecoveryCarSales from "../Recovery";
 import DetailCarSales from "../Detail";
 import type { MenuProps } from "antd";
@@ -56,7 +58,11 @@ interface CarSales {
   approvedstatus: boolean;
   authorizedstatus: boolean;
   daysUntilHardDelete: number;
+  totalPayemntCollected?: number;
+  totalPayemntUncollected?: number;
+  remaningPercentile?: number;
   carSalesNumber?: string;
+  isCashSales?: boolean;
 }
 
 interface NotifyState {
@@ -113,7 +119,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
-    "list" | "new" | "edit" | "detail" | "recover" | "money"
+    "list" | "new" | "edit" | "detail" | "recover" | "money" | "print"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
   const [selectedCarSales, setSelectedCarSales] = useState<CarSales | null>(
@@ -440,18 +446,53 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       key: "actions",
       render: (_: any, record: CarSales) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedCarSales(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
-
+          {(record.approvedstatus === false ||
+            record.authorizedstatus === false ||
+            record.soldStatus === false) && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarSales(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
+          {record.soldStatus === true &&
+            ((record.totalPayemntUncollected ?? 0) > 0 ? (
+              <Tooltip
+                title={`${record.remaningPercentile ?? 0}% (${(
+                  record.totalPayemntUncollected ?? 0
+                ).toLocaleString()} ETB) Remaining`}
+              >
+                <Button
+                  type="text"
+                  style={{ color: "green", fontWeight: "bold" }}
+                  icon={<DollarOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedCarSales(record);
+                    setViewMode("money");
+                  }}
+                >
+                  {`${record.remaningPercentile ?? 0}% (${(
+                    record.totalPayemntUncollected ?? 0
+                  ).toLocaleString()} ETB) Remaining`}
+                </Button>
+              </Tooltip>
+            ) : (
+              <Tooltip title="All payments collected">
+                <Button
+                  type="text"
+                  icon={<DollarOutlined />}
+                  disabled
+                  style={{ color: "gray" }}
+                />
+              </Tooltip>
+            ))}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -463,18 +504,36 @@ const CarSaleList: React.FC<CarSaleProps> = ({
               }}
             />
           </Tooltip>
-
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {((record.soldStatus === true && record.isCashSales === false) ||
+            (record.soldStatus === true &&
+              record.remaningPercentile === 0)) && (
+            <Tooltip title="Sales Attachment">
+              <Button
+                type="text"
+                icon={<DownloadOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCarSales(record);
+                  setViewMode("print");
+                }}
+              />
+            </Tooltip>
+          )}
+          {(record.approvedstatus === false ||
+            record.authorizedstatus === false ||
+            record.soldStatus === false) && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -717,6 +776,12 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         )}
         {viewMode === "money" && selectedCarSales && (
           <PaymentCollection
+            closeDetailattch={() => setViewMode("list")}
+            selectedCarsales={selectedCarSales}
+          />
+        )}
+        {viewMode === "print" && selectedCarSales && (
+          <DetailCarSalesAttachment
             closeDetailattch={() => setViewMode("list")}
             selectedCarSales={selectedCarSales}
           />

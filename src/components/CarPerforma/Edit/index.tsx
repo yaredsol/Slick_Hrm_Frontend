@@ -36,6 +36,7 @@ interface CarPerformaFormValues {
   invoiceNumber?: string;
   toCompanyIdId?: string;
   onBehalfCompanyId: string;
+  isCashSales?: boolean;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
   paymentMethodIds?: string[];
@@ -172,6 +173,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
         invoiceNumber: selectedCarperforma.invoiceNumber,
         toCompanyIdId: selectedCarperforma.toCompanyIdId,
         onBehalfCompanyId: selectedCarperforma.onBehalfCompanyId,
+        isCashSales: selectedCarperforma.isCashSales, // Add this line
         companyAccountIds: selectedCarperforma.companyAccountIds || [],
         cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds || [],
         paymentMethodIds: selectedCarperforma.paymentMethodIds || [],
@@ -299,6 +301,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
         customerId: performaType === "customer" ? values.customerId : undefined,
         toCompanyIdId:
           performaType === "company" ? values.toCompanyIdId : undefined,
+        isCashSales: values.isCashSales,
         companyAccountIds: values.companyAccountIds?.length
           ? values.companyAccountIds
           : undefined,
@@ -421,7 +424,17 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
               ))}
             </Select>
           </Form.Item>
-
+          {/* Is Cash Sales - ADD THIS */}
+          <Form.Item
+            name="isCashSales"
+            label="Is Cash Sales"
+            rules={[{ required: true }]}
+          >
+            <Select>
+              <Select.Option value={true}>Yes</Select.Option>
+              <Select.Option value={false}>No</Select.Option>
+            </Select>
+          </Form.Item>
           {/* Multi-selects */}
           <Form.Item name="companyAccountIds" label="Company Accounts">
             <Select
