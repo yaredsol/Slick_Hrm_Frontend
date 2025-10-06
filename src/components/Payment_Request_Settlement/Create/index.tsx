@@ -12,7 +12,7 @@ import {
   Spin,
   Switch,
   DatePicker,
- Checkbox,
+  Checkbox,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -25,12 +25,12 @@ interface PaymentRequestSettlementFormValues {
   id?: string;
   paymentRequestId: string;
   amount: number;
-  purchasedFrom: string;
-  date: string;
-  receiptNo: string;
-  description: string;
-  checkedStatus: boolean;
-  checkedBy: string;
+  vendorName: string;
+  vendorTin: string;
+  vendorPhone: string;
+  rejectionReason?: string;
+  note?: string;
+  status?: string;
   daysUntilHardDelete?: number;
 }
 
@@ -68,7 +68,9 @@ const initialFieldValues: PaymentRequestSettlementFormValues = {
   daysUntilHardDelete: 45,
 };
 
-const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementProps> = ({
+const CreatePaymentRequestSettlement: React.FC<
+  CreatePaymentRequestSettlementProps
+> = ({
   viewMode = "new",
   selectedSettlement,
   closeedit,
@@ -79,12 +81,14 @@ const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementPro
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<PaymentRequestSettlementFormValues>(initialFieldValues);
+  const initialValues =
+    useRef<PaymentRequestSettlementFormValues>(initialFieldValues);
   const [paymentRequestOptions, setPaymentRequestOptions] = useState<
     { value: string; label: string }[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedPaymentRequestLabel, setSelectedPaymentRequestLabel] = useState<string>("");
+  const [selectedPaymentRequestLabel, setSelectedPaymentRequestLabel] =
+    useState<string>("");
 
   // Fetch payment requests
   useEffect(() => {
@@ -179,7 +183,10 @@ const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementPro
   const onFinish = async (values: PaymentRequestSettlementFormValues) => {
     try {
       const settlementData: PAYMENT_REQUEST_SETTLEMENT = {
-        id: viewMode === "edit" && selectedSettlement?.id ? selectedSettlement.id : "",
+        id:
+          viewMode === "edit" && selectedSettlement?.id
+            ? selectedSettlement.id
+            : "",
         paymentRequestId: values.paymentRequestId,
         amount: values.amount,
         purchasedFrom: values.purchasedFrom,
@@ -318,25 +325,26 @@ const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementPro
                 </Spin>
               </Form.Item>
 
-                            <Form.Item
-                  name="amount"
-                  label="Amount"
-                  rules={[
-                    { required: true, message: "Please input the amount!" },
-                    {
-                      type: 'number',
-                      min: 0,
-                      message: 'Amount must be positive',
-                    },
-                  ]}
-                >
-                  <InputNumber
-                    style={{ width: '100%' }}
-                    formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                    parser={value => value?.replace(/(,*)/g, '') || ''}
-                  />
-                </Form.Item>
-            
+              <Form.Item
+                name="amount"
+                label="Amount"
+                rules={[
+                  { required: true, message: "Please input the amount!" },
+                  {
+                    type: "number",
+                    min: 0,
+                    message: "Amount must be positive",
+                  },
+                ]}
+              >
+                <InputNumber
+                  style={{ width: "100%" }}
+                  formatter={(value) =>
+                    `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  }
+                  parser={(value) => value?.replace(/(,*)/g, "") || ""}
+                />
+              </Form.Item>
 
               <Form.Item
                 name="purchasedFrom"
@@ -351,11 +359,9 @@ const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementPro
               <Form.Item
                 name="date"
                 label="Date"
-                rules={[
-                  { required: true, message: "Please select a date!" },
-                ]}
+                rules={[{ required: true, message: "Please select a date!" }]}
               >
-                <DatePicker style={{ width: '100%' }} />
+                <DatePicker style={{ width: "100%" }} />
               </Form.Item>
             </Col>
 
@@ -373,13 +379,13 @@ const CreatePaymentRequestSettlement: React.FC<CreatePaymentRequestSettlementPro
               <Form.Item name="description" label="Description">
                 <Input.TextArea rows={2} placeholder="Enter description" />
               </Form.Item>
-                  <Form.Item
-                    name="checkedStatus"
-                    label="Checked Status"
-                    valuePropName="checked"
-                  >
-                    <Checkbox />
-                  </Form.Item>
+              <Form.Item
+                name="checkedStatus"
+                label="Checked Status"
+                valuePropName="checked"
+              >
+                <Checkbox />
+              </Form.Item>
               {/* <Form.Item
                 name="checkedBy"
                 label="Checked By"
@@ -435,4 +441,7 @@ const mapActionsToProps = {
   fetchPaymentRequests: actionPaymentRequestCreators.fetchPaymentRequest,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreatePaymentRequestSettlement);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(CreatePaymentRequestSettlement);

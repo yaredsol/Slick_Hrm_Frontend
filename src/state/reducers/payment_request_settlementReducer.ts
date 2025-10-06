@@ -17,12 +17,12 @@ const normalizeSettlement = (data: any): PAYMENT_REQUEST_SETTLEMENT => ({
   id: data.id,
   paymentRequestId: data.paymentRequestId,
   amount: data.amount,
-  purchasedFrom: data.purchasedFrom,
-  date: data.date,
-  receiptNo: data.receiptNo,
-  description: data.description,
-  checkedStatus: data.checkedStatus,
-  checkedBy: data.checkedBy,
+  vendorName: data.vendorName,
+  vendorTin: data.vendorTin,
+  vendorPhone: data.vendorPhone,
+  note: data.note,
+  rejectionReason: data.rejectionReason,
+  status: data.status,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

@@ -4,12 +4,12 @@ export interface PAYMENT_REQUEST_SETTLEMENT {
   id: string;
   paymentRequestId: string;
   amount: number;
-  purchasedFrom: string;
-  date: string;
-  receiptNo: string;
-  description: string;
-  checkedStatus: boolean;
-  checkedBy: string;
+  vendorName: string;
+  vendorTin: string;
+  vendorPhone: string;
+  rejectionReason?: string;
+  note?: string;
+  status?: string;
   daysUntilHardDelete?: number;
 }
 
