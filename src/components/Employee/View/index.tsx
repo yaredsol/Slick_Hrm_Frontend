@@ -180,33 +180,39 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     doc.setFontSize(18);
     doc.text("Employees List", 14, 15);
     const headers = [
-      ["Name", "Email", "Position", "Employment ID", "Date of Birth"],
+      ["Name", "Email", "Position", "Employment ID", "Date of Birth","username","Position","Company","TIN Number"],
     ];
-    const data = dataSource.map((item) => [
-      `${item.firstName} ${item.lastName}`,
-      item.email,
-      item.position,
-      item.employementIdNumber,
-      formatDate(item.dateofBirth),
-    ]);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-    });
-    doc.save("employees-list.pdf");
-  };
+ const data = dataSource.map((item) => [
+    `${item.firstName || ''} ${item.lastName || ''}`,
+    item.email || '',
+    item.position || '',
+    item.employementIdNumber || '',
+    formatDate(item.dateofBirth),
+    item.userName || '',
+    item.companyName || '',
+    item.tinNumber || '',
+  ]);
+
+     autoTable(doc, {
+    head: headers,
+    body: data,
+    startY: 25,
+    theme: "grid",
+    headStyles: {
+      fillColor: [22, 160, 133],
+      textColor: 255,
+      fontStyle: "bold",
+    },
+    styles: {
+      fontSize: 9,
+      cellPadding: 3,
+      overflow: "linebreak",
+    },
+    
+  });
+  
+  doc.save("employees-list.pdf");
+};
 
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
@@ -227,12 +233,15 @@ const EmployeeList: React.FC<EmployeeProps> = ({
       </style>
     `;
     const currentData = dataSource.map((item) => [
-      `${item.firstName} ${item.lastName}`,
-      item.email,
-      item.position,
-      item.employementIdNumber,
-      formatDate(item.dateofBirth),
-    ]);
+  `${item.firstName || ''} ${item.lastName || ''}`,
+  item.email || '',
+  item.position || '',
+  item.employementIdNumber || '',
+  formatDate(item.dateofBirth),
+  item.userName || '',
+  item.companyName || '',
+  item.tinNumber || '',
+]);
     const printContent = `
       <html>
         <head>
@@ -249,6 +258,9 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                 <th>Position</th>
                 <th>Employment ID</th>
                 <th>Date of Birth</th>
+                <th>UserName</th>
+                <th>Company Name</th>
+                <th>Tin Number</th>
               </tr>
             </thead>
             <tbody>
@@ -261,6 +273,9 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                   <td>${row[2]}</td>
                   <td>${row[3]}</td>
                   <td>${row[4]}</td>
+                  <td>${row[5]}</td>
+                  <td>${row[6]}</td> 
+                  <td>${row[7]}</td>
                 </tr>
               `
                 )
@@ -292,27 +307,29 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     iframe.contentDocument?.close();
   };
 
-  const csvData = dataSource.map((item) => ({
-    name: `${item.firstName} ${item.lastName}`,
-    email: item.email,
-    userName: item.userName,
-    position: item.position,
-    dateofBirth: formatDate(item.dateofBirth),
-    employementIdNumber: item.employementIdNumber,
-    tinNumber: item.tinNumber,
-    phoneNumber: item.phoneNumber,
-  }));
+ const csvData = dataSource.map((item) => ({
+  name: `${item.firstName || ''} ${item.lastName || ''}`,
+  email: item.email || '',
+  userName: item.userName || '',
+  position: item.position || '',
+  dateOfBirth: formatDate(item.dateofBirth),
+  employmentId: item.employementIdNumber || '',
+  tinNumber: item.tinNumber || '',
+  phoneNumber: item.phoneNumber || '',
+  companyName: item.companyName || '',
+}));
 
-  const csvHeaders = [
-    { label: "Name", key: "name" },
-    { label: "Email", key: "email" },
-    { label: "Username", key: "username" },
-    { label: "Position", key: "position" },
-    { label: "Date of Birth", key: "dateOfBirth" },
-    { label: "Employment ID", key: "employmentId" },
-    { label: "TIN Number", key: "tinNumber" },
-    { label: "Phone Number", key: "phoneNumber" },
-  ];
+const csvHeaders = [
+  { label: "Name", key: "name" },
+  { label: "Email", key: "email" },
+  { label: "Username", key: "userName" },
+  { label: "Position", key: "position" },
+  { label: "Date of Birth", key: "dateOfBirth" },
+  { label: "Employment ID", key: "employmentId" },
+  { label: "TIN Number", key: "tinNumber" },
+  { label: "Phone Number", key: "phoneNumber" },
+  { label: "Company Name", key: "companyName" },
+];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
