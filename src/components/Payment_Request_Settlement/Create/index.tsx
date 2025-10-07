@@ -10,16 +10,12 @@ import {
   Col,
   AutoComplete,
   Spin,
-  Switch,
-  DatePicker,
-  Checkbox,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/paymentrequestsettlementActions";
-import { PAYMENT_REQUEST_SETTLEMENT } from "../../../state/actions/actionPaymentRequestSettlement";
 import * as actionPaymentRequestCreators from "../../../state/actionCreators/paymentrequestActions";
-import dayjs from "dayjs";
+import { PAYMENT_REQUEST_SETTLEMENT } from "../../../state/actions/actionPaymentRequestSettlement";
 
 interface PaymentRequestSettlementFormValues {
   id?: string;
@@ -59,12 +55,10 @@ interface CreatePaymentRequestSettlementProps {
 const initialFieldValues: PaymentRequestSettlementFormValues = {
   paymentRequestId: "",
   amount: 0,
-  purchasedFrom: "",
-  date: dayjs().format("YYYY-MM-DD"),
-  receiptNo: "",
-  description: "",
-  checkedStatus: false,
-  checkedBy: "",
+  vendorName: "",
+  vendorTin: "",
+  vendorPhone: "",
+  note: "",
   daysUntilHardDelete: 45,
 };
 
@@ -106,22 +100,16 @@ const CreatePaymentRequestSettlement: React.FC<
 
         if (viewMode === "edit" && selectedSettlement?.paymentRequestId) {
           const selectedOption = options.find(
-            (option) => option.value === selectedSettlement.paymentRequestId
+            (o) => o.value === selectedSettlement.paymentRequestId
           );
           if (selectedOption) {
-            form.setFieldsValue({
-              paymentRequestId: selectedOption.value,
-            });
+            form.setFieldsValue({ paymentRequestId: selectedOption.value });
             setSelectedPaymentRequestLabel(selectedOption.label);
-          } else {
-            console.warn(
-              `Payment Request ID ${selectedSettlement.paymentRequestId} not found in options`
-            );
           }
         }
       },
       (error) => {
-        console.error("Error details:", error);
+        console.error("Error fetching payment requests:", error);
         api.error({
           message: "Error",
           description: error?.message || "Failed to fetch Payment Requests",
@@ -137,39 +125,29 @@ const CreatePaymentRequestSettlement: React.FC<
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedSettlement) {
-      const transformedSettlement: PaymentRequestSettlementFormValues = {
+      const transformed: PaymentRequestSettlementFormValues = {
         id: selectedSettlement.id,
         paymentRequestId: selectedSettlement.paymentRequestId ?? "",
         amount: selectedSettlement.amount ?? 0,
-        purchasedFrom: selectedSettlement.purchasedFrom ?? "",
-        date: selectedSettlement.date ?? dayjs().format("YYYY-MM-DD"),
-        receiptNo: selectedSettlement.receiptNo ?? "",
-        description: selectedSettlement.description ?? "",
-        checkedStatus: selectedSettlement.checkedStatus ?? false,
-        checkedBy: selectedSettlement.checkedBy ?? "",
+        vendorName: selectedSettlement.vendorName ?? "",
+        vendorTin: selectedSettlement.vendorTin ?? "",
+        vendorPhone: selectedSettlement.vendorPhone ?? "",
+        note: selectedSettlement.note ?? "",
+        rejectionReason: selectedSettlement.rejectionReason ?? "",
+        status: selectedSettlement.status ?? "",
         daysUntilHardDelete: selectedSettlement.daysUntilHardDelete ?? 45,
       };
-      initialValues.current = transformedSettlement;
-      form.setFieldsValue({
-        ...transformedSettlement,
-        date: dayjs(transformedSettlement.date),
-      });
+      initialValues.current = transformed;
+      form.setFieldsValue(transformed);
     } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
+      const newValues = { ...initialFieldValues, id: generateTempId() };
       initialValues.current = newValues;
-      form.setFieldsValue({
-        ...initialFieldValues,
-        date: dayjs(initialFieldValues.date),
-      });
+      form.setFieldsValue(initialFieldValues);
     }
   }, [form, viewMode, selectedSettlement]);
 
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
-  };
+  const generateTempId = (): string =>
+    `temp-${Math.random().toString(36).substr(2, 9)}`;
 
   const handleError = (error: any) => {
     api.error({
@@ -189,12 +167,10 @@ const CreatePaymentRequestSettlement: React.FC<
             : "",
         paymentRequestId: values.paymentRequestId,
         amount: values.amount,
-        purchasedFrom: values.purchasedFrom,
-        date: dayjs(values.date).format("YYYY-MM-DD"),
-        receiptNo: values.receiptNo,
-        description: values.description,
-        checkedStatus: values.checkedStatus,
-        checkedBy: values.checkedBy,
+        vendorName: values.vendorName,
+        vendorTin: values.vendorTin,
+        vendorPhone: values.vendorPhone,
+        note: values.note,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -202,7 +178,7 @@ const CreatePaymentRequestSettlement: React.FC<
         await createSettlement(
           settlementData,
           () => {
-            if (onSuccess) onSuccess();
+            onSuccess?.();
             closeedit();
             form.resetFields();
             setSelectedPaymentRequestLabel("");
@@ -214,7 +190,7 @@ const CreatePaymentRequestSettlement: React.FC<
           selectedSettlement.id,
           settlementData,
           () => {
-            if (onSuccess) onSuccess();
+            onSuccess?.();
             closeedit();
             setSelectedPaymentRequestLabel("");
           },
@@ -231,14 +207,12 @@ const CreatePaymentRequestSettlement: React.FC<
       form.setFieldsValue({
         ...initialFieldValues,
         id: selectedSettlement.id,
-        date: dayjs(selectedSettlement.date),
       });
       setSelectedPaymentRequestLabel("");
     } else {
       form.setFieldsValue({
         ...initialFieldValues,
         id: generateTempId(),
-        date: dayjs(initialFieldValues.date),
       });
       setSelectedPaymentRequestLabel("");
     }
@@ -259,7 +233,11 @@ const CreatePaymentRequestSettlement: React.FC<
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Settlement" : "Update Settlement"}
+        title={
+          viewMode === "new"
+            ? "Create Payment Request Settlement"
+            : "Update Payment Request Settlement"
+        }
         extra={
           <Button
             type="text"
@@ -271,27 +249,13 @@ const CreatePaymentRequestSettlement: React.FC<
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-          initialValues={{
-            ...initialFieldValues,
-            date: dayjs(initialFieldValues.date),
-          }}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
                 name="paymentRequestId"
                 label="Payment Request"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select a Payment Request!",
-                  },
-                ]}
+                rules={[{ required: true, message: "Please select request!" }]}
               >
                 <Spin spinning={isLoading}>
                   <AutoComplete
@@ -319,7 +283,7 @@ const CreatePaymentRequestSettlement: React.FC<
                     }
                     disabled={isLoading}
                     notFoundContent={
-                      isLoading ? "Loading..." : "No Payment Requests found"
+                      isLoading ? "Loading..." : "No payment requests found"
                     }
                   />
                 </Spin>
@@ -328,90 +292,47 @@ const CreatePaymentRequestSettlement: React.FC<
               <Form.Item
                 name="amount"
                 label="Amount"
-                rules={[
-                  { required: true, message: "Please input the amount!" },
-                  {
-                    type: "number",
-                    min: 0,
-                    message: "Amount must be positive",
-                  },
-                ]}
+                rules={[{ required: true, message: "Please input amount!" }]}
               >
-                <InputNumber
-                  style={{ width: "100%" }}
-                  formatter={(value) =>
-                    `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                  }
-                  parser={(value) => value?.replace(/(,*)/g, "") || ""}
-                />
+                <InputNumber min={0} style={{ width: "100%" }} />
               </Form.Item>
 
               <Form.Item
-                name="purchasedFrom"
-                label="Purchased From"
-                rules={[
-                  { required: true, message: "Please input purchased from!" },
-                ]}
+                name="vendorName"
+                label="Vendor Name"
+                rules={[{ required: true, message: "Enter vendor name!" }]}
               >
                 <Input placeholder="Enter vendor name" />
               </Form.Item>
 
               <Form.Item
-                name="date"
-                label="Date"
-                rules={[{ required: true, message: "Please select a date!" }]}
+                name="vendorTin"
+                label="Vendor TIN"
+                rules={[{ required: true, message: "Enter vendor TIN!" }]}
               >
-                <DatePicker style={{ width: "100%" }} />
+                <Input placeholder="Enter vendor TIN" />
               </Form.Item>
             </Col>
 
             <Col span={12}>
               <Form.Item
-                name="receiptNo"
-                label="Receipt Number"
-                rules={[
-                  { required: true, message: "Please input receipt number!" },
-                ]}
+                name="vendorPhone"
+                label="Vendor Phone"
+                rules={[{ required: true, message: "Enter vendor phone!" }]}
               >
-                <Input placeholder="Enter receipt number" />
+                <Input placeholder="Enter vendor phone" />
               </Form.Item>
 
-              <Form.Item name="description" label="Description">
-                <Input.TextArea rows={2} placeholder="Enter description" />
-              </Form.Item>
-              <Form.Item
-                name="checkedStatus"
-                label="Checked Status"
-                valuePropName="checked"
-              >
-                <Checkbox />
-              </Form.Item>
-              {/* <Form.Item
-                name="checkedBy"
-                label="Checked By"
-                rules={[
-                  {
-                    required: form.getFieldValue('checkedStatus'),
-                    message: "Please input who checked this!",
-                  },
-                ]}
-              >
-                <Input placeholder="Enter checker name" />
+              <Form.Item name="note" label="Note">
+                <Input.TextArea rows={3} placeholder="Enter note (optional)" />
               </Form.Item>
 
               <Form.Item
                 name="daysUntilHardDelete"
                 label="Days Until Hard Delete"
-                rules={[
-                  {
-                    type: 'number',
-                    min: 1,
-                    message: 'Must be at least 1 day',
-                  },
-                ]}
               >
-                <InputNumber min={1} style={{ width: '100%' }} />
-              </Form.Item> */}
+                <InputNumber min={1} style={{ width: "100%" }} />
+              </Form.Item>
 
               <Form.Item>
                 <Button
@@ -433,6 +354,7 @@ const CreatePaymentRequestSettlement: React.FC<
   );
 };
 
+// Redux connection
 const mapStateToProps = (state: any) => ({});
 
 const mapActionsToProps = {

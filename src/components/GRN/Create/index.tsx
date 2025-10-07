@@ -130,7 +130,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
 
   useEffect(() => {
     if (viewMode === "edit" && selectedGRN) {
-      console.log("new uupdate new", selectedGRN);
       const initValues: GRNFormValues = {
         id: selectedGRN.id,
         branchId: selectedGRN.branchId,
@@ -563,6 +562,17 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             `GRNItems[${index}].Qunatity`,
             (item.qunatity || 1).toString()
           );
+          if (
+            `GRNItems[${index}].SallingPrice` < `GRNItems[${index}].TotalCost`
+          ) {
+            api.error({
+              message: "Error",
+              description:
+                "Please select SallingPrice must be greater than TotalCost.",
+              placement: "topRight",
+              duration: 4.5,
+            });
+          }
           formData.append(`GRNItems[${index}].MotorNo`, item.motorNo || "");
           formData.append(`GRNItems[${index}].ModelNo`, item.modelNo || "");
           formData.append(`GRNItems[${index}].ChassisNo`, item.chassisNo || "");

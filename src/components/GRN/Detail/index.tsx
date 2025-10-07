@@ -21,7 +21,11 @@ import { useNavigate } from "react-router-dom";
 import { fileUrl } from "../../../AppURI";
 
 const { Option } = Select;
-
+interface NotifyState {
+  isOpen: boolean;
+  message: string;
+  type: "success" | "error" | "info" | "warning";
+}
 // Define interfaces based on your exact API response
 interface GrnItem {
   grnId: string;
@@ -57,6 +61,7 @@ interface BranchDetail {
 interface DetailGRNProps {
   selectedGRN: GRN;
   closeedit: () => void;
+  onSuccess?: () => void;
   viewMode: string;
   fetchAllCars: (
     onSuccess: (data: any) => void,
@@ -81,6 +86,7 @@ interface DetailGRNProps {
 const DetailGRN: React.FC<DetailGRNProps> = ({
   selectedGRN,
   closeedit,
+  onSuccess,
   fetchAllCars,
   fetchAllCompanies,
   fetchAllBranches,
@@ -92,6 +98,11 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
   const [companies, setCompanies] = useState<Record<string, CompanyDetail>>({});
   const [branches, setBranches] = useState<Record<string, BranchDetail>>({});
   const navigate = useNavigate();
+  const [notify, setNotify] = useState<NotifyState>({
+    isOpen: false,
+    message: "",
+    type: "info",
+  });
 
   // Add status update state
   const [form] = Form.useForm();
@@ -117,8 +128,8 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
         () => {
           form.resetFields();
           setShowRejectionReason(false);
-          navigate("/grn");
-          window.location.reload();
+          onSuccess?.();
+          closeedit();
         },
         (error: any) => {
           console.error("Status update error:", error);

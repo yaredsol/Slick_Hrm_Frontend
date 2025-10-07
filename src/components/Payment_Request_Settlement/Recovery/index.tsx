@@ -8,16 +8,16 @@ import { PAYMENT_REQUEST_SETTLEMENT } from "../../../state/actions/actionPayment
 
 interface PaymentRequestSettlement {
   id: string;
+  requestName?: string;
   paymentRequestId: string;
   amount: number;
-  purchasedFrom: string;
-  date: string;
-  receiptNo: string;
-  description: string;
-  checkedStatus: boolean;
-  checkedBy: string;
+  vendorName: string;
+  vendorTin: string;
+  vendorPhone: string;
+  note?: string;
+  status?: boolean | null;
+  rejectionReason?: string;
   daysUntilHardDelete?: number;
-  [key: string]: any;
 }
 
 type SuccessCallback = () => void;
@@ -126,7 +126,8 @@ const SettlementRecovery: React.FC<Props> = ({
     );
     fetchTrashCount(
       () => {},
-      (error) => showNotification("error", error || "Failed to fetch trash count")
+      (error) =>
+        showNotification("error", error || "Failed to fetch trash count")
     );
   };
 
@@ -152,7 +153,6 @@ const SettlementRecovery: React.FC<Props> = ({
       (error) => {
         setRecoveryLoading(null);
         showNotification("error", error || "Failed to recover settlement");
-        console.error("Recovery failed:", error);
       }
     );
   };
@@ -167,244 +167,235 @@ const SettlementRecovery: React.FC<Props> = ({
         singleHardDeleteSettlement(
           id,
           () => {
-        setRecoveryLoading(null);
-        showNotification("success", "Settlement permanently deleted!");
-        refreshData();
-        onSuccess();
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+            setRecoveryLoading(null);
+            showNotification("success", "Settlement permanently deleted!");
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setRecoveryLoading(null);
+            showNotification("error", error || "Failed to delete settlement");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
       },
-      (error) => {
-        setRecoveryLoading(null);
-        showNotification("error", error || "Failed to delete settlement");
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-      }
-    );
-  },
-});
-};
+    });
+  };
 
-const handleMultiRecovery = () => {
-  if (selectedRowKeys.length === 0) {
-    showNotification("error", "No settlements selected");
-    return;
-  }
-  setConfirmDialog({
-    isOpen: true,
-    title: "Confirm Recovery",
-    subTitle: `Recover ${selectedRowKeys.length} settlements?`,
-    onConfirm: () => {
-      setIsLoading(true);
-      multiRecoverSettlements(
-        selectedRowKeys,
-        () => {
-          setIsLoading(false);
-          showNotification("success", "Settlements recovered successfully!");
-          setSelectedRowKeys([]);
-          refreshData();
-          onSuccess();
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        },
-        (error) => {
-          setIsLoading(false);
-          showNotification("error", error || "Failed to recover settlements");
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        }
-      );
+  const handleMultiRecovery = () => {
+    if (selectedRowKeys.length === 0) {
+      showNotification("error", "No settlements selected");
+      return;
+    }
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Recovery",
+      subTitle: `Recover ${selectedRowKeys.length} settlements?`,
+      onConfirm: () => {
+        setIsLoading(true);
+        multiRecoverSettlements(
+          selectedRowKeys,
+          () => {
+            setIsLoading(false);
+            showNotification("success", "Settlements recovered successfully!");
+            setSelectedRowKeys([]);
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setIsLoading(false);
+            showNotification("error", error || "Failed to recover settlements");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedRowKeys.length === 0) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirm Hard Delete",
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} settlements?`,
+      onConfirm: () => {
+        setIsLoading(true);
+        multiHardDeleteSettlements(
+          selectedRowKeys,
+          () => {
+            setIsLoading(false);
+            showNotification("success", "Settlements deleted successfully!");
+            setSelectedRowKeys([]);
+            refreshData();
+            onSuccess();
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          },
+          (error) => {
+            setIsLoading(false);
+            showNotification("error", error || "Failed to delete settlements");
+            setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
+          }
+        );
+      },
+    });
+  };
+
+  const columns = [
+    { title: "Request Name", dataIndex: "requestName", key: "requestName" },
+    {
+      title: "Payment Request ID",
+      dataIndex: "paymentRequestId",
+      key: "paymentRequestId",
     },
-  });
-};
-
-const handleBulkDelete = () => {
-  setConfirmDialog({
-    isOpen: true,
-    title: "Confirm Hard Delete",
-    subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} settlements?`,
-    onConfirm: () => {
-      setIsLoading(true);
-      multiHardDeleteSettlements(
-        selectedRowKeys,
-        () => {
-          setIsLoading(false);
-          showNotification("success", "Settlements deleted successfully!");
-          setSelectedRowKeys([]);
-          refreshData();
-          onSuccess();
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        },
-        (error) => {
-          setIsLoading(false);
-          showNotification("error", error || "Failed to delete settlements");
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
-        }
-      );
+    {
+      title: "Amount",
+      dataIndex: "amount",
+      key: "amount",
+      render: (amount: number) => `$${amount.toFixed(2)}`,
     },
-  });
-};
-
-const columns = [
-  {
-    title: "Receipt No",
-    dataIndex: "receiptNo",
-    key: "receiptNo",
-    sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-      (a.receiptNo || "").localeCompare(b.receiptNo || ""),
-  },
-  {
-    title: "Amount",
-    dataIndex: "amount",
-    key: "amount",
-    render: (amount: number) => `$${amount.toFixed(2)}`,
-    sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-      (a.amount || 0) - (b.amount || 0),
-  },
-  {
-    title: "Purchased From",
-    dataIndex: "purchasedFrom",
-    key: "purchasedFrom",
-    sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-      (a.purchasedFrom || "").localeCompare(b.purchasedFrom || ""),
-  },
-  {
-    title: "Date",
-    dataIndex: "date",
-    key: "date",
-    sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-      new Date(a.date).getTime() - new Date(b.date).getTime(),
-  },
-  {
-    title: "Remaining Time",
-    dataIndex: "daysUntilHardDelete",
-    key: "daysUntilHardDelete",
-    render: (days: number) => (
-      <span style={{ color: "red" }}>{days} Days Remaining</span>
-    ),
-    sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-      (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
-  },
-  {
-    title: "Action",
-    key: "action",
-    fixed: "right" as const,
-    width: 220,
-    render: (_: any, record: PaymentRequestSettlement) => (
-      <Space size="middle">
-        <Button
-          type="primary"
-          onClick={() => handleSingleRecovery(record.id)}
-          loading={recoveryLoading === record.id}
-        >
-          Recover
-        </Button>
-        <Button
-          danger
-          onClick={() => handleSingleHardDelete(record.id)}
-          loading={recoveryLoading === record.id + "-delete"}
-        >
-          Delete
-        </Button>
-      </Space>
-    ),
-  },
-];
-
-const rowSelection = {
-  selectedRowKeys,
-  onChange: (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys as string[]);
-  },
-  getCheckboxProps: (record: PaymentRequestSettlement) => ({
-    disabled: !record.id,
-    id: record.id,
-  }),
-};
-
-return (
-  <div className="appcontainer">
-    {contextHolder}
-
-    <Modal
-      title={confirmDialog.title}
-      open={confirmDialog.isOpen}
-      onOk={confirmDialog.onConfirm}
-      onCancel={() =>
-        setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
-      }
-      okText="Confirm"
-      okType="danger"
-      cancelText="Cancel"
-    >
-      <p>{confirmDialog.subTitle}</p>
-    </Modal>
-
-    <Card
-      title="Payment Request Settlements Trash"
-      extra={
-        <a onClick={closeedit}>
-          <CloseCircleOutlined />
-        </a>
-      }
-      style={{ minHeight: "80vh" }}
-    >
-      {selectedRowKeys.length > 0 && (
-        <Space style={{ marginBottom: 16 }}>
+    { title: "Vendor Name", dataIndex: "vendorName", key: "vendorName" },
+    { title: "Vendor Tin", dataIndex: "vendorTin", key: "vendorTin" },
+    { title: "Vendor Phone", dataIndex: "vendorPhone", key: "vendorPhone" },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (status: boolean | null) =>
+        status === null ? "Pending" : status ? "Approved" : "Rejected",
+    },
+    {
+      title: "Remaining Time",
+      dataIndex: "daysUntilHardDelete",
+      key: "daysUntilHardDelete",
+      render: (days: number) => (
+        <span style={{ color: "red" }}>{days} Days</span>
+      ),
+    },
+    {
+      title: "Action",
+      key: "action",
+      fixed: "right" as const,
+      width: 220,
+      render: (_: any, record: PaymentRequestSettlement) => (
+        <Space size="middle">
           <Button
             type="primary"
-            danger
-            onClick={handleBulkDelete}
-            loading={isLoading}
+            onClick={() => handleSingleRecovery(record.id)}
+            loading={recoveryLoading === record.id}
           >
-            Hard Delete ({selectedRowKeys.length})
+            Recover
           </Button>
           <Button
-            type="primary"
-            onClick={handleMultiRecovery}
-            loading={isLoading}
+            danger
+            onClick={() => handleSingleHardDelete(record.id)}
+            loading={recoveryLoading === record.id + "-delete"}
           >
-            Recover Selected ({selectedRowKeys.length})
+            Delete
           </Button>
         </Space>
-      )}
+      ),
+    },
+  ];
 
-      <div style={{ marginBottom: 16 }}>
-        <Input
-          placeholder="Search settlements"
-          suffix={<SearchOutlined />}
-          onChange={(e) => onSearch(e.target.value)}
-          style={{ width: 200 }}
-          allowClear
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) =>
+      setSelectedRowKeys(newSelectedRowKeys as string[]),
+    getCheckboxProps: (record: PaymentRequestSettlement) => ({
+      disabled: !record.id,
+      id: record.id,
+    }),
+  };
+
+  return (
+    <div className="appcontainer">
+      {contextHolder}
+
+      <Modal
+        title={confirmDialog.title}
+        open={confirmDialog.isOpen}
+        onOk={confirmDialog.onConfirm}
+        onCancel={() =>
+          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
+        }
+        okText="Confirm"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>{confirmDialog.subTitle}</p>
+      </Modal>
+
+      <Card
+        title="Payment Request Settlements Trash"
+        extra={
+          <a onClick={closeedit}>
+            <CloseCircleOutlined />
+          </a>
+        }
+        style={{ minHeight: "80vh" }}
+      >
+        {selectedRowKeys.length > 0 && (
+          <Space style={{ marginBottom: 16 }}>
+            <Button
+              type="primary"
+              danger
+              onClick={handleBulkDelete}
+              loading={isLoading}
+            >
+              Hard Delete ({selectedRowKeys.length})
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleMultiRecovery}
+              loading={isLoading}
+            >
+              Recover Selected ({selectedRowKeys.length})
+            </Button>
+          </Space>
+        )}
+
+        <div style={{ marginBottom: 16 }}>
+          <Input
+            placeholder="Search settlements"
+            suffix={<SearchOutlined />}
+            onChange={(e) => onSearch(e.target.value)}
+            style={{ width: 200 }}
+            allowClear
+          />
+        </div>
+
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={settlementTrashState}
+          rowSelection={rowSelection}
+          scroll={{ x: true }}
+          pagination={{
+            current: pageNumber,
+            pageSize: pageSize,
+            total: total,
+            showSizeChanger: true,
+            pageSizeOptions: ["10", "20", "50"],
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} Trashed settlements`,
+            onChange: (page, size) => {
+              setPageNumber(page);
+              setPageSize(size);
+              setRequest((prev) => ({
+                ...prev,
+                pageNumber: page,
+                pageSize: size,
+              }));
+            },
+          }}
+          locale={{ emptyText: "No settlements in Trash found" }}
         />
-      </div>
-
-      <Table
-        rowKey="id"
-        loading={isLoading}
-        columns={columns}
-        dataSource={settlementTrashState}
-        rowSelection={rowSelection}
-        scroll={{ x: true }}
-        pagination={{
-          current: pageNumber,
-          pageSize: pageSize,
-          total: total,
-          showSizeChanger: true,
-          pageSizeOptions: ["10", "20", "50"],
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} Trashed settlements`,
-          onChange: (page, pageSize) => {
-            setPageNumber(page);
-            setPageSize(pageSize);
-            setRequest((prev) => ({
-              ...prev,
-              pageNumber: page,
-              pageSize,
-            }));
-          },
-        }}
-        locale={{ emptyText: "No settlements in Trash found" }}
-      />
-    </Card>
-  </div>
-);
+      </Card>
+    </div>
+  );
 };
 
 const mapStateToProps = (state: any): StateProps => ({
@@ -422,8 +413,10 @@ const mapDispatchToProps: DispatchProps = {
   fetchTrashSettlements: actionCreators.fetchTrashPaymentRequestSettlements,
   singleRecoverSettlement: actionCreators.singleRecoverPaymentRequestSettlement,
   multiRecoverSettlements: actionCreators.multiRecoverPaymentRequestSettlements,
-  multiHardDeleteSettlements: actionCreators.multiHardDeletePaymentRequestSettlements,
-  singleHardDeleteSettlement: actionCreators.singleHardDeletePaymentRequestSettlement,
+  multiHardDeleteSettlements:
+    actionCreators.multiHardDeletePaymentRequestSettlements,
+  singleHardDeleteSettlement:
+    actionCreators.singleHardDeletePaymentRequestSettlement,
   fetchTrashCount: actionCreators.fetchCount,
 };
 

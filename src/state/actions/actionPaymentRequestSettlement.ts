@@ -2,6 +2,7 @@ import { PAYMENT_REQUEST_SETTLEMENT_ACTION_TYPES } from "../actiontypes";
 
 export interface PAYMENT_REQUEST_SETTLEMENT {
   id: string;
+  requestName?:string;
   paymentRequestId: string;
   amount: number;
   vendorName: string;

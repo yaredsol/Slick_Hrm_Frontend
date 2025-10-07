@@ -589,6 +589,14 @@ const GRNView: React.FC<GRNProps> = ({
           <DetailGRN
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "GRN updated successfully!",
+                type: "success",
+              });
+            }}
             selectedGRN={selectedGRN}
           />
         )}

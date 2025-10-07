@@ -1,52 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/branchActions";
@@ -561,10 +512,7 @@ const Branch: React.FC<BranchProps> = ({
 
   return (
     <div className="appcontainer">
-       <Breadcrumb 
-              items={getBreadcrumbItems()}
-              style={{ cursor: 'pointer' }}
-            />
+      <Breadcrumb items={getBreadcrumbItems()} style={{ cursor: "pointer" }} />
       {contextHolder}
 
       <CSVLink
@@ -594,10 +542,15 @@ const Branch: React.FC<BranchProps> = ({
       <Card
         title={
           <div>
-            <div style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>
+            <div
+              style={{
+                fontSize: "16px",
+                fontWeight: "bold",
+                marginBottom: "8px",
+              }}
+            >
               BRANCHES
             </div>
-           
           </div>
         }
         extra={
@@ -644,8 +597,6 @@ const Branch: React.FC<BranchProps> = ({
       >
         {viewMode === "list" && (
           <>
-          
-            
             <Input
               placeholder="Search by branch name or company ID"
               prefix={<SearchOutlined />}

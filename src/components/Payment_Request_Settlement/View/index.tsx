@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import { Tooltip, Breadcrumb } from "antd";
-import { useNavigate } from "react-router-dom";
-import "../../../asset/main.css";
-import * as actionCreators from "../../../state/actionCreators/paymentrequestsettlementActions";
 import {
+  Tooltip,
+  Breadcrumb,
   Card,
   Table,
   Button,
@@ -14,6 +12,7 @@ import {
   Dropdown,
   Modal,
 } from "antd";
+import { useNavigate } from "react-router-dom";
 import {
   CloseCircleOutlined,
   SearchOutlined,
@@ -28,16 +27,19 @@ import {
   RestOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
-import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreatePaymentRequestSettlement from "../Create";
-import SettlementRecovery from "../Recovery";
-import DetailPaymentRequestSettlement from "../Detail";
-import type { MenuProps } from "antd";
-import { PAYMENT_REQUEST_SETTLEMENT } from "../../../state/actions/actionPaymentRequestSettlement";
+import dayjs from "dayjs";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
-import dayjs from "dayjs";
+
+import "../../../asset/main.css";
+import * as actionCreators from "../../../state/actionCreators/paymentrequestsettlementActions";
+import CreatePaymentRequestSettlement from "../Create";
+import SettlementRecovery from "../Recovery";
+import DetailPaymentRequestSettlement from "../Detail";
+import { CollectionQuery } from "../../../shared/models/collection-query.model";
+import type { MenuProps } from "antd";
+import { PAYMENT_REQUEST_SETTLEMENT } from "../../../state/actions/actionPaymentRequestSettlement";
 
 interface PaymentRequestSettlement extends PAYMENT_REQUEST_SETTLEMENT {
   id: string;
@@ -56,13 +58,16 @@ interface ConfirmDialog {
   onConfirm?: () => void;
 }
 
-interface PaymentRequestSettlementProps {
+interface Props {
   entities: Record<string, PAYMENT_REQUEST_SETTLEMENT>;
   activeIds: string[];
   loading: boolean;
   totalCount: number;
   trashCount: number;
-  fetchTrashCount: (onSuccess: () => void, onError: (error: any) => void) => void;
+  fetchTrashCount: (
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => void;
   fetchAllSettlements: (
     success: () => void,
     error: (error: any) => void,
@@ -80,13 +85,13 @@ interface PaymentRequestSettlementProps {
   ) => void;
 }
 
-const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
+const PaymentRequestSettlementView: React.FC<Props> = ({
   entities,
   activeIds,
   loading,
   totalCount,
-  fetchTrashCount,
   trashCount,
+  fetchTrashCount,
   fetchAllSettlements,
   deleteSettlement,
   multiSoftDeleteSettlements,
@@ -97,7 +102,8 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedSettlement, setSelectedSettlement] = useState<PaymentRequestSettlement | null>(null);
+  const [selectedSettlement, setSelectedSettlement] =
+    useState<PaymentRequestSettlement | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -118,14 +124,18 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
   const csvLinkRef = useRef<any>(null);
   const navigate = useNavigate();
 
+  // Filtered dataSource
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
     .filter((settlement) => {
       if (!searchQuery) return true;
+      const query = searchQuery.toLowerCase();
       return (
-        settlement.receiptNo?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        settlement.purchasedFrom?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        settlement.description?.toLowerCase().includes(searchQuery.toLowerCase())
+        settlement.requestName?.toLowerCase().includes(query) ||
+        settlement.vendorName?.toLowerCase().includes(query) ||
+        settlement.vendorTin?.toLowerCase().includes(query) ||
+        settlement.vendorPhone?.toLowerCase().includes(query) ||
+        settlement.amount?.toString().includes(query)
       );
     });
 
@@ -133,13 +143,8 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
     fetchAllSettlements(onFetchAllSuccess, onFetchAllError, request);
     fetchTrashCount(
       () => {},
-      (error) => {
-        setNotify({
-          isOpen: true,
-          message: error || "Failed to fetch trash count",
-          type: "error",
-        });
-      }
+      (error) =>
+        showNotification("error", error || "Failed to fetch trash count")
     );
   };
 
@@ -158,16 +163,35 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
     }
   }, [notify, api]);
 
+  const showNotification = (
+    type: "success" | "error" | "info" | "warning",
+    message: string
+  ) => {
+    setNotify({ isOpen: true, message, type });
+  };
+
+  // Export Handlers
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Payment Request Settlements List", 14, 15);
-    const headers = [["Receipt No", "Amount", "Purchased From", "Date"]];
+    const headers = [
+      [
+        "Request Name",
+        "Amount",
+        "Vendor Name",
+        "Vendor Tin",
+        "Vendor Phone",
+        "Note",
+      ],
+    ];
     const data = dataSource.map((item) => [
-      item.receiptNo,
-      `$${item.amount.toFixed(2)}`,
-      item.purchasedFrom,
-      dayjs(item.date).format("MMM D, YYYY"),
+      item.requestName || "",
+      `$${item.amount?.toFixed(2) || "0.00"}`,
+      item.vendorName || "",
+      item.vendorTin || "",
+      item.vendorPhone || "",
+      item.note || "",
     ]);
     autoTable(doc, {
       head: headers,
@@ -179,73 +203,53 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
         textColor: 255,
         fontStyle: "bold",
       },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
-        3: { cellWidth: "auto" },
-      },
+      styles: { fontSize: 10, cellPadding: 3, overflow: "linebreak" },
     });
     doc.save("payment-request-settlements-list.pdf");
   };
 
-  const handleExportCsv = () => {
-    if (csvLinkRef.current) {
-      csvLinkRef.current.link.click();
-    }
-  };
+  const handleExportCsv = () => csvLinkRef.current?.link.click();
 
   const handlePrint = () => {
-    const printStyles = `
-      <style>
-        @page { size: auto; margin: 5mm; }
-        body { margin: 0; padding: 20px; }
-        h1 { text-align: center; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; font-weight: bold; }
-        .no-print { display: none; }
-      </style>
-    `;
-    const currentData = dataSource.map((item) => [
-      item.receiptNo,
-      `$${item.amount.toFixed(2)}`,
-      item.purchasedFrom,
-      dayjs(item.date).format("MMM D, YYYY"),
-    ]);
     const printContent = `
       <html>
         <head>
           <title>Payment Request Settlements List</title>
-          ${printStyles}
+          <style>
+            @page { size: auto; margin: 5mm; }
+            body { margin: 0; padding: 20px; }
+            h1 { text-align: center; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+          </style>
         </head>
         <body>
           <h1>Payment Request Settlements List</h1>
           <table>
             <thead>
               <tr>
-                <th>Receipt No</th>
+                <th>Request Name</th>
                 <th>Amount</th>
-                <th>Purchased From</th>
-                <th>Date</th>
+                <th>Vendor Name</th>
+                <th>Vendor Tin</th>
+                <th>Vendor Phone</th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody>
-              ${currentData
+              ${dataSource
                 .map(
-                  (row) => `
-                <tr>
-                  <td>${row[0]}</td>
-                  <td>${row[1]}</td>
-                  <td>${row[2]}</td>
-                  <td>${row[3]}</td>
-                </tr>
-              `
+                  (item) => `
+                  <tr>
+                    <td>${item.requestName || ""}</td>
+                    <td>$${item.amount?.toFixed(2) || "0.00"}</td>
+                    <td>${item.vendorName || ""}</td>
+                    <td>${item.vendorTin || ""}</td>
+                    <td>${item.vendorPhone || ""}</td>
+                    <td>${item.note || ""}</td>
+                  </tr>
+                `
                 )
                 .join("")}
             </tbody>
@@ -254,156 +258,114 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
       </html>
     `;
     const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
+    Object.assign(iframe.style, {
+      position: "fixed",
+      right: "0",
+      bottom: "0",
+      width: "0",
+      height: "0",
+      border: "0",
+    });
+    iframe.onload = () =>
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        if (document.body.contains(iframe)) {
-          document.body.removeChild(iframe);
-        }
+        iframe.remove();
       }, 300);
-    };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
     iframe.contentDocument?.write(printContent);
     iframe.contentDocument?.close();
   };
 
-  const csvData = dataSource.map((item) => ({
-    receiptNo: item.receiptNo,
-    amount: `$${item.amount.toFixed(2)}`,
-    purchasedFrom: item.purchasedFrom,
-    date: dayjs(item.date).format("MMM D, YYYY"),
-    description: item.description,
-    checkedStatus: item.checkedStatus ? "Checked" : "Not Checked",
-    checkedBy: item.checkedBy || "N/A",
-  }));
-
-  const csvHeaders = [
-    { label: "Receipt No", key: "receiptNo" },
-    { label: "Amount", key: "amount" },
-    { label: "Purchased From", key: "purchasedFrom" },
-    { label: "Date", key: "date" },
-    { label: "Description", key: "description" },
-    { label: "Checked Status", key: "checkedStatus" },
-    { label: "Checked By", key: "checkedBy" },
-  ];
-
-  const onSearch = (query: string) => {
-    setSearchQuery(query);
-  };
-
+  // Delete Handlers
   const onDeleteSuccess = () => {
     setSelectedRowKeys([]);
     refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Success Alert: Settlement is successfully moved to trash!",
-      type: "success",
-    });
+    showNotification("success", "Settlement moved to trash successfully!");
   };
 
-  const onDeleteError = (action: any) => {
-    setNotify({
-      isOpen: true,
-      message: action?.message || "Failed to delete settlement",
-      type: "error",
-    });
-  };
+  const onDeleteError = (error: any) =>
+    showNotification("error", error?.message || "Failed to delete settlement");
 
   const onDelete = (id: string) => {
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
+    setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
     deleteSettlement(id, onDeleteSuccess, onDeleteError);
   };
 
   const onBulkDelete = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
+    if (!selectedRowKeys.length) return;
+    setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
     multiSoftDeleteSettlements(selectedRowKeys, onDeleteSuccess, onDeleteError);
   };
 
-  const showDeleteConfirm = (id: string) => {
+  const showDeleteConfirm = (id: string) =>
     setConfirmDialog({
       isOpen: true,
       title: "Are you sure you want to delete this settlement?",
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered",
+      subTitle: "The data will be in trash for 45 Days and can be recovered",
       onConfirm: () => onDelete(id),
     });
-  };
 
   const showBulkDeleteConfirm = () => {
-    if (selectedRowKeys.length === 0) return;
+    if (!selectedRowKeys.length) return;
     setConfirmDialog({
       isOpen: true,
       title: `Are you sure you want to delete ${selectedRowKeys.length} selected settlements?`,
-      subTitle:
-        "The data will be in trash for 45 Days and can be recovered",
-      onConfirm: () => onBulkDelete(),
+      subTitle: "The data will be in trash for 45 Days and can be recovered",
+      onConfirm: onBulkDelete,
     });
   };
 
   const onFetchAllSuccess = () => {};
+  const onFetchAllError = (error: any) =>
+    showNotification("error", error?.message || "Failed to fetch settlements");
 
-  const onFetchAllError = (error: any) => {
-    setNotify({
-      isOpen: true,
-      message: error?.message || "Failed to fetch settlements",
-      type: "error",
-    });
-  };
+  const onSearch = (query: string) => setSearchQuery(query);
+
+  const onSelectChange = (newSelectedRowKeys: React.Key[]) =>
+    setSelectedRowKeys(newSelectedRowKeys.map(String));
+
+  const rowSelection = { selectedRowKeys, onChange: onSelectChange };
 
   const columns = [
     {
-      title: "Receipt No",
-      dataIndex: "receiptNo",
-      key: "receiptNo",
+      title: "Request Name",
+      dataIndex: "requestName",
+      key: "requestName",
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-        (a.receiptNo || "").localeCompare(b.receiptNo || ""),
+        (a.requestName || "").localeCompare(b.requestName || ""),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toFixed(2)}`,
+      render: (amount: number) => `$${amount?.toFixed(2)}`,
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
         a.amount - b.amount,
     },
     {
-      title: "Purchased From",
-      dataIndex: "purchasedFrom",
-      key: "purchasedFrom",
+      title: "Vendor Name",
+      dataIndex: "vendorName",
+      key: "vendorName",
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-        a.purchasedFrom.localeCompare(b.purchasedFrom),
+        (a.vendorName || "").localeCompare(b.vendorName || ""),
     },
     {
-      title: "Date",
-      dataIndex: "date",
-      key: "date",
-      render: (date: string) => dayjs(date).format("MMM D, YYYY"),
+      title: "Vendor Tin",
+      dataIndex: "vendorTin",
+      key: "vendorTin",
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
-        new Date(a.date).getTime() - new Date(b.date).getTime(),
+        (a.vendorTin || "").localeCompare(b.vendorTin || ""),
     },
-    // {
-    //   title: "Checked",
-    //   dataIndex: "checkedStatus",
-    //   key: "checkedStatus",
-    //   render: (checked: boolean) => (checked ? "Yes" : "No"),
-    // },
+    {
+      title: "Vendor Phone",
+      dataIndex: "vendorPhone",
+      key: "vendorPhone",
+      sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
+        (a.vendorPhone || "").localeCompare(b.vendorPhone || ""),
+    },
+    { title: "Note", dataIndex: "note", key: "note" },
     {
       title: "Actions",
       key: "actions",
@@ -420,7 +382,6 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
               }}
             />
           </Tooltip>
-          
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -432,7 +393,6 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
               }}
             />
           </Tooltip>
-
           <Tooltip title="Delete">
             <Button
               type="text"
@@ -448,15 +408,6 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
       ),
     },
   ];
-
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys.map(String));
-  };
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: onSelectChange,
-  };
 
   const exportMenuItems: MenuProps["items"] = [
     {
@@ -479,14 +430,12 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
     },
   ];
 
-
-   const getBreadcrumbItems = () => {
+  const getBreadcrumbItems = () => {
     const baseItems = [
       {
         title: (
           <>
-            <HomeOutlined />
-            <span>Home</span>
+            <HomeOutlined /> Home
           </>
         ),
         onClick: () => navigate("/dashboard"),
@@ -496,58 +445,56 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
         onClick: () => setViewMode("list"),
       },
     ];
-
     switch (viewMode) {
       case "new":
         return [
           ...baseItems,
-          {
-            title: "Create New Payment Request Settlement",
-          },
+          { title: "Create New Payment Request Settlement" },
         ];
       case "edit":
-        return [
-          ...baseItems,
-          {
-            title: `Edit Payment Request Settlement`,
-          },
-        ];
+        return [...baseItems, { title: "Edit Payment Request Settlement" }];
       case "detail":
-        return [
-          ...baseItems,
-          {
-            title: `Payment Request Settlement Details`,
-          },
-        ];
+        return [...baseItems, { title: "Payment Request Settlement Details" }];
       case "recover":
-        return [
-          ...baseItems,
-          {
-            title: "Trash Recovery",
-          },
-        ];
+        return [...baseItems, { title: "Trash Recovery" }];
       default:
         return baseItems;
     }
   };
 
+  const csvHeaders = [
+    { label: "Request Name", key: "requestName" },
+    { label: "Amount", key: "amount" },
+    { label: "Vendor Name", key: "vendorName" },
+    { label: "Vendor Tin", key: "vendorTin" },
+    { label: "Vendor Phone", key: "vendorPhone" },
+    { label: "Note", key: "note" },
+  ];
+
+  const csvData = dataSource.map((item) => ({
+    requestName: item.requestName,
+    amount: `$${item.amount?.toFixed(2)}`,
+    vendorName: item.vendorName,
+    vendorTin: item.vendorTin,
+    vendorPhone: item.vendorPhone,
+    note: item.note || "",
+  }));
+
   return (
     <div className="appcontainer">
       {contextHolder}
-    <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
         headers={csvHeaders}
         filename="payment-request-settlements-list.csv"
-        className="hidden-csv-link"
         style={{ display: "none" }}
         target="_blank"
       />
-
       <Modal
         title={confirmDialog.title}
         open={confirmDialog.isOpen}
@@ -596,9 +543,7 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
               <Button
                 type="primary"
                 icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
+                onClick={() => setViewMode("recover")}
               >
                 Trash({trashCount ?? 0})
               </Button>
@@ -609,7 +554,7 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by receipt no, vendor, or description"
+              placeholder="Search by request, vendor, tin, phone, or amount"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -624,7 +569,7 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
                 columns={columns}
                 pagination={{
                   current: pageNumber,
-                  pageSize: pageSize,
+                  pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
                     `${range[0]}-${range[1]} of ${total} settlements`,
@@ -649,36 +594,28 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
         {viewMode === "new" && (
           <CreatePaymentRequestSettlement
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+            viewMode="new"
             onSuccess={() => {
               refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Settlement created successfully!",
-                type: "success",
-              });
+              showNotification("success", "Settlement created successfully!");
             }}
           />
         )}
         {viewMode === "edit" && selectedSettlement && (
           <CreatePaymentRequestSettlement
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+            viewMode="edit"
             selectedSettlement={selectedSettlement}
             onSuccess={() => {
               refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Settlement updated successfully!",
-                type: "success",
-              });
+              showNotification("success", "Settlement updated successfully!");
             }}
           />
         )}
         {viewMode === "detail" && selectedSettlement && (
           <DetailPaymentRequestSettlement
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
+            viewMode="detail"
             selectedSettlement={selectedSettlement}
           />
         )}
@@ -686,9 +623,7 @@ const PaymentRequestSettlementView: React.FC<PaymentRequestSettlementProps> = ({
           <SettlementRecovery
             closeedit={() => setViewMode("list")}
             viewMode="recover"
-            onSuccess={() => {
-              refreshData();
-            }}
+            onSuccess={() => refreshData()}
           />
         )}
       </Card>
@@ -707,8 +642,12 @@ const mapStateToProps = (state: any) => ({
 const mapActionsToProps = {
   fetchAllSettlements: actionCreators.fetchAllPaymentRequestSettlements,
   deleteSettlement: actionCreators.deletePaymentRequestSettlement,
-  multiSoftDeleteSettlements: actionCreators.multiSoftDeletePaymentRequestSettlements,
+  multiSoftDeleteSettlements:
+    actionCreators.multiSoftDeletePaymentRequestSettlements,
   fetchTrashCount: actionCreators.fetchCount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(PaymentRequestSettlementView);
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(PaymentRequestSettlementView);

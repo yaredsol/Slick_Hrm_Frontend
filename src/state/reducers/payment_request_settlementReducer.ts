@@ -15,6 +15,7 @@ const initialState: PAYMENT_REQUEST_SETTLEMENT_STATE = {
 
 const normalizeSettlement = (data: any): PAYMENT_REQUEST_SETTLEMENT => ({
   id: data.id,
+  requestName:data.requestName,
   paymentRequestId: data.paymentRequestId,
   amount: data.amount,
   vendorName: data.vendorName,
