@@ -14,7 +14,7 @@ interface Branch {
 }
 
 type SuccessCallback = () => void;
-type ErrorCallback = (error: string) => void;
+type ErrorCallback = (error: any) => void;
 
 interface DispatchProps {
   fetchTrashBranches: (
@@ -168,7 +168,7 @@ const Recovery: React.FC<Props> = ({
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete branch");
+            showNotification("error", error.data || "Failed to delete branch");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );

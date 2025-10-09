@@ -230,7 +230,7 @@ const CarView: React.FC<CarProps> = ({
       item.brandName || "N/A",
       item.colorName || "N/A",
       item.driveTypeName || "N/A",
-      item.name || "N/A",
+      item.fuelTypeName || "N/A",
       item.engineDescription || "N/A",
       item.batteryCapacity?.toString() || "N/A",
       item.batteryFuelRange?.toString() || "N/A",
@@ -307,7 +307,7 @@ const CarView: React.FC<CarProps> = ({
         item.carBodyTypeName || "N/A",
         item.colorName || "N/A",
         item.driveTypeName || "N/A",
-        item.name || "N/A",
+        item.fuelTypeName || "N/A",
         item.engineDescription || "N/A",
         item.batteryCapacity?.toString() || "N/A",
         item.batteryFuelRange?.toString() || "N/A",
@@ -372,7 +372,7 @@ const CarView: React.FC<CarProps> = ({
     Brand: item.carBodyTypeName || "N/A",
     Color: item.colorName || "N/A",
     DriveType: item.driveTypeName || "N/A",
-    FuelType: item.name || "N/A",
+    FuelType: item.fuelTypeName || "N/A",
     EngineDescription: item.engineDescription || "N/A",
     BatteryCapacity: item.batteryCapacity?.toString() || "N/A",
     BatteryFuelRange: item.batteryFuelRange?.toString() || "N/A",
@@ -389,7 +389,7 @@ const CarView: React.FC<CarProps> = ({
     { label: "Brand", key: "Brand" },
     { label: "Color", key: "Color" },
     { label: "Drive Type", key: "DriveType" },
-    { label: "Fuel Type", key: "FuelType" },
+    { label: "Fuel Type", key: "FuelTypeName" },
     { label: "Engine Description", key: "EngineDescription" },
     { label: "Battery Capacity", key: "BatteryCapacity" },
     { label: "Battery Fuel Range", key: "BatteryFuelRange" },
@@ -734,9 +734,9 @@ const CarView: React.FC<CarProps> = ({
     <div className="appcontainer">
       {contextHolder}
 
-      <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
 
       <CSVLink

@@ -100,11 +100,11 @@ const CreateRole: React.FC<CreateRoleProps> = ({
       setSelectedRowKeys([]);
     }
   }, [viewMode, selectedRole, form]);
-
   const handleError = (error: any) => {
+    const errorMessage = error.data;
     api.error({
       message: "Error",
-      description: error?.message || "An error occurred",
+      description: errorMessage,
       placement: "topRight",
       duration: 4.5,
     });

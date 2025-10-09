@@ -730,7 +730,7 @@ export const roleApi = (url: string = appUrl + "Role") => ({
 });
 
 
-export const rolePermissionApi = (url: string = appUrl + "RolePermission") => ({
+export const rolePermissionApi = (url: string = appUrl + "RolePermision") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
       params: collectionQueryBuilder(request),

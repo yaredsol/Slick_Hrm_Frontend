@@ -174,8 +174,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
           });
           form.resetFields();
           setShowRejectionReason(false);
-          navigate("/carsale");
-          window.location.reload();
+          closeedit();
         },
         (error: any) => {
           console.error("Approval update error:", error);

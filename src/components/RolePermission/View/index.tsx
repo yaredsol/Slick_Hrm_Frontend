@@ -29,19 +29,18 @@ import {
   HomeOutlined,
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
-import CreateRolePermission from "../Create";
-import Recovery from "../Recovery";
-import DetailRolePermission from "../Detail";
 import type { MenuProps } from "antd";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
 interface ROLE_PERMISSION {
-  id: number;
-  roleId: number;
-  permissionId: number;
+  id: string; // Changed from number to string
+  roleId: string; // Changed from number to string
+  permissionId: string; // Changed from number to string
   daysUntilHardDelete: number;
+  roleName?: string;
+  permissionTitle?: string;
 }
 
 interface NotifyState {
@@ -58,8 +57,8 @@ interface ConfirmDialog {
 }
 
 interface RolePermissionProps {
-  entities: Record<number, ROLE_PERMISSION>;
-  activeIds: number[];
+  entities: Record<string, ROLE_PERMISSION>; // Changed key from number to string
+  activeIds: string[]; // Changed from number[] to string[]
   loading: boolean;
   totalCount: number;
   trashCount: number;
@@ -68,16 +67,6 @@ interface RolePermissionProps {
     success: () => void,
     error: (error: any) => void,
     request: CollectionQuery
-  ) => void;
-  Delete: (
-    id: number,
-    success: () => void,
-    error: (error: any) => void
-  ) => void;
-  multiSoftDeleteRolePermissions: (
-    ids: number[],
-    success: () => void,
-    error: (error: any) => void
   ) => void;
 }
 
@@ -89,8 +78,6 @@ const RolePermission: React.FC<RolePermissionProps> = ({
   fetchCount,
   trashCount,
   fetchAllRolePermissions,
-  Delete,
-  multiSoftDeleteRolePermissions,
 }) => {
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
@@ -98,12 +85,14 @@ const RolePermission: React.FC<RolePermissionProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedRolePermission, setSelectedRolePermission] = useState<ROLE_PERMISSION | null>(null);
-  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
+  const [selectedRolePermission, setSelectedRolePermission] =
+    useState<ROLE_PERMISSION | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
     filters: [],
+    search: "", // Added search to CollectionQuery
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -120,25 +109,27 @@ const RolePermission: React.FC<RolePermissionProps> = ({
   const csvLinkRef = useRef<any>(null);
   const navigate = useNavigate();
 
-
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
     .filter((rolePermission) => {
       if (!searchQuery) return true;
       return (
-        String(rolePermission.roleId).includes(searchQuery) ||
-        String(rolePermission.permissionId).includes(searchQuery)
+        rolePermission.roleName!.includes(searchQuery) ||
+        rolePermission.permissionTitle!.includes(searchQuery)
       );
     });
 
   const refreshData = () => {
-    fetchAllRolePermissions(onFetchAllSuccess, onFetchAllError, request);
+    fetchAllRolePermissions(onFetchAllSuccess, onFetchAllError, {
+      ...request,
+      search: searchQuery, // Include search query in request
+    });
     fetchCount(
       () => {},
       (error) => {
         setNotify({
           isOpen: true,
-          message: error || "Failed to fetch trash count",
+          message: error?.message || "Failed to fetch trash count",
           type: "error",
         });
       }
@@ -147,7 +138,7 @@ const RolePermission: React.FC<RolePermissionProps> = ({
 
   useEffect(() => {
     refreshData();
-  }, [request, fetchCount]);
+  }, [request, searchQuery, fetchCount]);
 
   useEffect(() => {
     if (notify.isOpen) {
@@ -164,11 +155,10 @@ const RolePermission: React.FC<RolePermissionProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Role Permissions List", 14, 15);
-    const headers = [["Role ID", "Permission ID", "Days Until Hard Delete"]];
+    const headers = [["Role Name", "Permission Title"]];
     const data = dataSource.map((item) => [
-      item.roleId,
-      item.permissionId,
-      item.daysUntilHardDelete,
+      item.roleName ?? "N/A",
+      item.permissionTitle ?? "N/A",
     ]);
     autoTable(doc, {
       head: headers,
@@ -188,7 +178,6 @@ const RolePermission: React.FC<RolePermissionProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
       },
     });
     doc.save("role-permissions-list.pdf");
@@ -202,54 +191,51 @@ const RolePermission: React.FC<RolePermissionProps> = ({
 
   const handlePrint = () => {
     const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
+      <style>
+        @page { size: auto; margin: 5mm; }
+        body { margin: 0; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        .no-print { display: none; }
+      </style>
+    `;
     const currentData = dataSource.map((item) => [
-      item.roleId,
-      item.permissionId,
-      item.daysUntilHardDelete,
+      item.roleName,
+      item.permissionTitle,
     ]);
     const printContent = `
-    <html>
-      <head>
-        <title>Role Permissions List</title>
-        ${printStyles}
-      </head>
-      <body>
-        <h1>Role Permissions List</h1>
-        <table>
-          <thead>
-            <tr>
-              <th>Role ID</th>
-              <th>Permission ID</th>
-              <th>Days Until Hard Delete</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${currentData
-              .map(
-                (row) => `
+      <html>
+        <head>
+          <title>Role Permissions List</title>
+          ${printStyles}
+        </head>
+        <body>
+          <h1>Role Permissions List</h1>
+          <table>
+            <thead>
               <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td>${row[2]}</td>
+                <th>Role Name</th>
+                <th>Permission Title</th>
               </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+            </thead>
+            <tbody>
+              ${currentData
+                .map(
+                  (row) => `
+                <tr>
+                  <td>${row[0]}</td>
+                  <td>${row[1]}</td>
+                </tr>
+              `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -271,15 +257,13 @@ const RolePermission: React.FC<RolePermissionProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    roleId: item.roleId,
-    permissionId: item.permissionId,
-    daysUntilHardDelete: item.daysUntilHardDelete,
+    roleName: item.roleName,
+    permissionTitle: item.permissionTitle,
   }));
 
   const csvHeaders = [
-    { label: "Role ID", key: "roleId" },
+    { label: "Role Title", key: "roleName" },
     { label: "Permission ID", key: "permissionId" },
-    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
@@ -287,65 +271,8 @@ const RolePermission: React.FC<RolePermissionProps> = ({
     setRequest((prev) => ({
       ...prev,
       pageNumber: 1,
+      search: query, // Update search in request
     }));
-  };
-
-  const DeleteSuccess = () => {
-    setSelectedRowKeys([]);
-    refreshData();
-    setNotify({
-      isOpen: true,
-      message: "Success Alert: Role Permission is successfully Deleted!",
-      type: "success",
-    });
-  };
-
-  const DeleteError = (action: any) => {
-    setNotify({
-      isOpen: true,
-      message: action?.message || "Failed to delete role permission",
-      type: "error",
-    });
-  };
-
-  const onDelete = (id: number) => {
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    Delete(id, DeleteSuccess, DeleteError);
-  };
-
-  const onBulkDelete = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: false,
-      title: "",
-      subTitle: "",
-    });
-    multiSoftDeleteRolePermissions(selectedRowKeys, DeleteSuccess, DeleteError);
-  };
-
-  const showDeleteConfirm = (id: number) => {
-    setConfirmDialog({
-      isOpen: true,
-      title: "Are you sure you want to delete this role permission?",
-      subTitle:
-        "The data will be in trash for the specified days and can be recovered",
-      onConfirm: () => onDelete(id),
-    });
-  };
-
-  const showBulkDeleteConfirm = () => {
-    if (selectedRowKeys.length === 0) return;
-    setConfirmDialog({
-      isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected role permissions?`,
-      subTitle:
-        "The data will be in trash for the specified days and can be recovered",
-      onConfirm: () => onBulkDelete(),
-    });
   };
 
   const onFetchAllSuccess = () => {};
@@ -361,82 +288,35 @@ const RolePermission: React.FC<RolePermissionProps> = ({
   const columns = [
     {
       title: "Role ID",
-      dataIndex: "roleId",
-      key: "roleId",
-      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.roleId - b.roleId,
+      dataIndex: "roleName",
+      key: "roleName",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => {
+        // Check if roleName is defined for both a and b
+        if (!a.roleName || !b.roleName) {
+          // Handle cases where one or both are undefined
+          if (!a.roleName && !b.roleName) return 0; // Both undefined, equal
+          if (!a.roleName) return -1; // a undefined, b comes first
+          return 1; // b undefined, a comes first
+        }
+        return a.roleName.localeCompare(b.roleName);
+      },
     },
     {
-      title: "Permission ID",
-      dataIndex: "permissionId",
-      key: "permissionId",
-      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => a.permissionId - b.permissionId,
-    },
-    {
-      title: "Days Until Hard Delete",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) =>
-        a.daysUntilHardDelete - b.daysUntilHardDelete,
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_: any, record: ROLE_PERMISSION) => (
-        <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedRolePermission(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
-          
-          <Tooltip title="Detail">
-            <Button
-              type="text"
-              icon={<InfoCircleOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedRolePermission(record);
-                setViewMode("detail");
-              }}
-            />
-          </Tooltip>
-
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
-        </Space>
-      ),
+      title: "Permission",
+      dataIndex: "permissionTitle",
+      key: "permissionTitle",
+      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => {
+        // Check if permissionTitle is defined for both a and b
+        if (!a.permissionTitle || !b.permissionTitle) {
+          // Handle cases where one or both are undefined
+          if (!a.permissionTitle && !b.permissionTitle) return 0; // Both undefined, equal
+          if (!a.permissionTitle) return -1; // a undefined, b comes first
+          return 1; // b undefined, a comes first
+        }
+        return a.permissionTitle.localeCompare(b.permissionTitle);
+      },
     },
   ];
-
-  const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
-    setSelectedRowKeys(newSelectedRowKeys as number[]);
-  };
-
-  const rowSelection = {
-    selectedRowKeys: selectedRowKeys.map(String),
-    onChange: (newSelectedRowKeys: React.Key[]) => {
-      setSelectedRowKeys(newSelectedRowKeys.map(key => Number(key)));
-    },
-    getCheckboxProps: (record: ROLE_PERMISSION) => ({
-      disabled: !record.id,
-      id: String(record.id),
-    }),
-  };
 
   const exportMenuItems: MenuProps["items"] = [
     {
@@ -459,8 +339,7 @@ const RolePermission: React.FC<RolePermissionProps> = ({
     },
   ];
 
-
-   const getBreadcrumbItems = () => {
+  const getBreadcrumbItems = () => {
     const baseItems = [
       {
         title: (
@@ -476,55 +355,14 @@ const RolePermission: React.FC<RolePermissionProps> = ({
         onClick: () => setViewMode("list"),
       },
     ];
-
-    switch (viewMode) {
-      case "new":
-        return [
-          ...baseItems,
-          {
-            title: "Create New Role Permission",
-          },
-        ];
-      case "edit":
-        return [
-          ...baseItems,
-          {
-            title: `Edit Role Permission`,
-          },
-        ];
-      case "detail":
-        return [
-          ...baseItems,
-          {
-            title: `Company Role Permission`,
-          },
-        ];
-      case "recover":
-        return [
-          ...baseItems,
-          {
-            title: "Trash Recovery",
-          },
-        ];
-      default:
-        return baseItems;
-    }
   };
-
-
-
-
-
-
-
-
 
   return (
     <div className="appcontainer">
       {contextHolder}
-       <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
       <CSVLink
         ref={csvLinkRef}
@@ -535,20 +373,6 @@ const RolePermission: React.FC<RolePermissionProps> = ({
         style={{ display: "none" }}
         target="_blank"
       />
-
-      <Modal
-        title={confirmDialog.title}
-        open={confirmDialog.isOpen}
-        onOk={confirmDialog.onConfirm}
-        onCancel={() =>
-          setConfirmDialog({ isOpen: false, title: "", subTitle: "" })
-        }
-        okText="Yes, delete it"
-        okType="danger"
-        cancelText="No, cancel"
-      >
-        <p>{confirmDialog.subTitle}</p>
-      </Modal>
 
       <Card
         title="Role Permissions"
@@ -566,30 +390,6 @@ const RolePermission: React.FC<RolePermissionProps> = ({
                   Export <DownOutlined />
                 </Button>
               </Dropdown>
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => {
-                  setSelectedRolePermission(null);
-                  setViewMode("new");
-                }}
-              >
-                Create Role Permission
-              </Button>
-              {selectedRowKeys.length > 0 && (
-                <Button type="primary" danger onClick={showBulkDeleteConfirm}>
-                  Delete Selected ({selectedRowKeys.length})
-                </Button>
-              )}
-              <Button
-                type="primary"
-                icon={<RestOutlined />}
-                onClick={() => {
-                  setViewMode("recover");
-                }}
-              >
-                Trash({trashCount ?? 0})
-              </Button>
             </Space>
           )
         }
@@ -606,7 +406,7 @@ const RolePermission: React.FC<RolePermissionProps> = ({
             <div ref={tableRef}>
               <Table
                 loading={loading}
-                rowKey={(record) => String(record.id)}
+                rowKey={(record) => record.id}
                 size="small"
                 dataSource={dataSource}
                 columns={columns}
@@ -623,61 +423,16 @@ const RolePermission: React.FC<RolePermissionProps> = ({
                       ...prev,
                       pageNumber: page,
                       pageSize: size,
+                      search: searchQuery,
                     }));
                   },
                   showSizeChanger: true,
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
-                rowSelection={rowSelection}
                 locale={{ emptyText: "No role permissions found" }}
               />
             </div>
           </>
-        )}
-        {viewMode === "new" && (
-          <CreateRolePermission
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            onSuccess={() => {
-              refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Role permission created successfully!",
-                type: "success",
-              });
-            }}
-          />
-        )}
-        {viewMode === "edit" && selectedRolePermission && (
-          <CreateRolePermission
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedRolePermission={selectedRolePermission}
-            onSuccess={() => {
-              refreshData();
-              setNotify({
-                isOpen: true,
-                message: "Role permission updated successfully!",
-                type: "success",
-              });
-            }}
-          />
-        )}
-        {viewMode === "detail" && selectedRolePermission && (
-          <DetailRolePermission
-            closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
-            selectedRolePermission={selectedRolePermission}
-          />
-        )}
-        {viewMode === "recover" && (
-          <Recovery
-            closeedit={() => setViewMode("list")}
-            viewMode="recover"
-            onSuccess={() => {
-              refreshData();
-            }}
-          />
         )}
       </Card>
     </div>
@@ -694,8 +449,6 @@ const mapStateToProps = (state: any) => ({
 
 const mapActionsToProps = {
   fetchAllRolePermissions: actionCreators.fetchAllRolePermissions,
-  Delete: actionCreators.deleteRolePermission,
-  multiSoftDeleteRolePermissions: actionCreators.multiSoftDeleteRolePermissions,
   fetchCount: actionCreators.fetchRolePermissionCount,
 };
 

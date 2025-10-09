@@ -18,6 +18,8 @@ const normalizeRolePermission = (data: any): ROLE_PERMISSION => ({
   roleId: data.roleId,
   permissionId: data.permissionId,
   daysUntilHardDelete: data.daysUntilHardDelete, 
+  roleName: data.roleName,
+  permissionTitle: data.permissionTitle
 });
 
 export const rolePermissionReducer = (

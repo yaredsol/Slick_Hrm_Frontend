@@ -7,10 +7,8 @@ interface DetailCarProps {
   selectedCar: CAR;
 }
 
-const DetailCar: React.FC<DetailCarProps> = ({
-  selectedCar,
-}) => {
-  console.log("selected car",selectedCar)
+const DetailCar: React.FC<DetailCarProps> = ({ selectedCar }) => {
+  console.log("selected car", selectedCar);
   return (
     <div className="insidefrontcontainer">
       <Card title="Car Details">
@@ -27,7 +25,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
-            
+
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Car Short Name
@@ -45,31 +43,27 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Body Type
               </label>
               <AutoComplete
-                 value={selectedCar.carBodyTypeName}
-                  disabled
-                  style={{ width: "100%", background: "#f5f5f5" }}
-                />
-              </div>
+                value={selectedCar.carBodyTypeName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Brand
-              </label>
-             <AutoComplete
-                 value={selectedCar.brandName}
-                  disabled
-                  style={{ width: "100%", background: "#f5f5f5" }}
-                />
-              </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Color
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Brand</label>
               <AutoComplete
-                 value={selectedCar.colorName}
-                  disabled
-                  style={{ width: "100%", background: "#f5f5f5" }}
-                />
-              </div>
+                value={selectedCar.brandName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>Color</label>
+              <AutoComplete
+                value={selectedCar.colorName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
@@ -89,23 +83,23 @@ const DetailCar: React.FC<DetailCarProps> = ({
               <label style={{ display: "block", marginBottom: 4 }}>
                 Drive Type
               </label>
-             <AutoComplete
-                 value={selectedCar.driveTypeName}
-                  disabled
-                  style={{ width: "100%", background: "#f5f5f5" }}
-                />
-              </div>
+              <AutoComplete
+                value={selectedCar.driveTypeName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Fuel Type
               </label>
               <AutoComplete
-                 value={selectedCar.name}
-                  disabled
-                  style={{ width: "100%", background: "#f5f5f5" }}
-                />
-              </div>
+                value={selectedCar.fuelTypeName}
+                disabled
+                style={{ width: "100%", background: "#f5f5f5" }}
+              />
+            </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
@@ -144,9 +138,7 @@ const DetailCar: React.FC<DetailCarProps> = ({
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Year
-              </label>
+              <label style={{ display: "block", marginBottom: 4 }}>Year</label>
               <Input
                 value={selectedCar.year}
                 readOnly
@@ -172,9 +164,17 @@ const DetailCar: React.FC<DetailCarProps> = ({
                 Number of Seats
               </label>
               <InputNumber
-                value={selectedCar.noOfSeat ? Number(selectedCar.noOfSeat) : undefined}
+                value={
+                  selectedCar.noOfSeat
+                    ? Number(selectedCar.noOfSeat)
+                    : undefined
+                }
                 readOnly
-                style={{ width: '100%', background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+                style={{
+                  width: "100%",
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                }}
               />
             </div>
 
@@ -198,7 +198,6 @@ const DetailCar: React.FC<DetailCarProps> = ({
 
 const mapStateToProps = (state: any, ownProps: any) => {
   const selectedCar: CAR = ownProps.selectedCar;
-
 };
 
 export default connect(mapStateToProps)(DetailCar);

@@ -13,7 +13,7 @@ export interface CAR {
   brandName?:string;
   colorName?:string;
   driveTypeName?:string;
-  name?:string;
+  fuelTypeName?:string;
   
   engineDescription?: string;
   batteryCapacity?: string;

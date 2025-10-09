@@ -5,6 +5,8 @@ export interface ROLE_PERMISSION {
   roleId: string;
   permissionId: string[];
   daysUntilHardDelete: number;
+  roleName?: string;
+  permissionTitle?: string;
 }
 
 export interface ROLE_PERMISSION_STATE {

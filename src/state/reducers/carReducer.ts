@@ -26,7 +26,7 @@ const normalizeCar = (data: any): CAR => ({
   brandName: data.brandName,
   colorName: data.colorName,
   driveTypeName: data.driveTypeName,
-  name: data.name,
+  fuelTypeName: data.fuelTypeName,
   engineDescription: data.engineDescription || "",
   batteryCapacity: data.batteryCapacity || "",
   batteryFuelRange: data.batteryFuelRange || "",
