@@ -482,7 +482,7 @@ const EditGRN: React.FC<EditGRNProps> = ({
                   onRemove={() => setFileList([])}
                   fileList={fileList}
                 >
-                  <Button icon={<UploadOutlined />}>Upload Document</Button>
+                  <Button icon={<UploadOutlined />}>Upload PDF Document</Button>
                 </Upload>
               </Form.Item>
             </Col>

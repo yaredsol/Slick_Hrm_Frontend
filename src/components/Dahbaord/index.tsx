@@ -73,7 +73,6 @@ const featureItemIconColorMap: Record<
   Company: { icon: <ShopOutlined />, color: "#722ed1" },
   BusinessGroup: { icon: <ApartmentOutlined />, color: "#722ed1" },
   Branch: { icon: <EnvironmentOutlined />, color: "#722ed1" },
-  Campus: { icon: <EnvironmentOutlined />, color: "#722ed1" },
   CompanyAccount: { icon: <BankOutlined />, color: "#722ed1" },
 
   // Car Settings & Management
@@ -269,7 +268,7 @@ const Dashboard = () => {
       case "User & Permission Management":
         return ["Role", "RolePermission", "Permission", "TaskAction", "ControllerAction", "TaskController", "Employee"];
       case "Company & Branch Management":
-        return ["Company", "BusinessGroup", "Branch", "Campus", "CompanyAccount"];
+        return ["Company", "BusinessGroup", "Branch", "CompanyAccount"];
       case "Car Settings & Management":
         return ["Car", "CarBrand", "CarColor", "CarBodyType", "CarDriveType", "FuelType", "CarPerforma", "CarSale"];
       case "Transport Services":
@@ -299,7 +298,6 @@ const Dashboard = () => {
     Company: "/company",
     BusinessGroup: "/bussinessgroup",
     Branch: "/branch",
-    Campus: "/campus",
     CompanyAccount: "/companyaccount",
 
     // Car Settings & Management

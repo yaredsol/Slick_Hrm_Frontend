@@ -235,18 +235,20 @@ const ControllerAction: React.FC<ControllerActionProps> = ({
     iframe.style.height = "0";
     iframe.style.border = "0";
     iframe.onload = () => {
-      setTimeout(() => {
+     setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+        if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
     iframe.contentDocument?.write(printContent);
     iframe.contentDocument?.close();
   };
-
+  
   const csvData = dataSource.map((item) => ({
     displayController: item.displayController,
     actionName: item.actionName,

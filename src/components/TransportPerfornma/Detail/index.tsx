@@ -9,6 +9,7 @@ import {
   Input,
   Col,
   Row,
+  notification,
 } from "antd";
 import { fileUrl } from "../../../AppURI";
 import { connect } from "react-redux";
@@ -201,64 +202,87 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
   };
 
   const onFinish = async (values: any) => {
-    const id = selectedTransportperforma.id; // <-- attach your id here when calling onFinish
+  const id = selectedTransportperforma.id;
 
-    if (!id) return;
+  if (!id) return;
 
-    try {
-      await updateTransportPerforma(
+  try {
+    await updateTransportPerforma(
+      id,
+      {
         id,
-        {
-          id,
-          checkedStatus:
-            values.checkedStatus !== undefined
-              ? values.checkedStatus
-              : selectedTransportperforma.checkedStatus,
-          authorizedStatus:
-            values.authorizedStatus !== undefined
-              ? values.authorizedStatus
-              : selectedTransportperforma.authorizedStatus,
-          approvedStatus:
-            values.approvedStatus !== undefined
-              ? values.approvedStatus
-              : selectedTransportperforma.approvedStatus,
-          rejectionReason: values.rejectionReason || "",
-          customerId: selectedTransportperforma.customerId,
-          invoiceNo: selectedTransportperforma.invoiceNo,
-          toCompanyIdId: selectedTransportperforma.toCompanyIdId,
-          onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
-          companyAccountIds: selectedTransportperforma.companyAccountIds,
-          cancellationPolicyIds:
-            selectedTransportperforma.cancellationPolicyIds,
-          paymentMethodIds: selectedTransportperforma.paymentMethodIds,
-          specialInstructionIds:
-            selectedTransportperforma.specialInstructionIds,
-          termAndConditionIds: selectedTransportperforma.termAndConditionIds,
-          transportCarItems: selectedTransportperforma.transportCarItems,
-          pickupAddress: selectedTransportperforma.pickupAddress,
-          deliveryAddress: selectedTransportperforma.deliveryAddress,
-          requestedPickupDate: selectedTransportperforma.requestedPickupDate,
-          deliveryDeadline: selectedTransportperforma.deliveryDeadline,
-          paymentDue:
-            values.paymentDue !== undefined
-              ? values.paymentDue
-              : selectedTransportperforma.paymentDue,
-        },
-        () => {
-          form.resetFields();
-          setShowRejectionReason(false);
-          navigate("/transportPerforma");
-          window.location.reload();
-        },
-        (error: any) => {
-          console.error("Approval update error:", error);
-        }
-      );
-    } catch (error) {
-      console.error("Unexpected error:", error);
-    }
-  };
-  //end of authroization approval
+        checkedStatus:
+          values.checkedStatus !== undefined
+            ? values.checkedStatus
+            : selectedTransportperforma.checkedStatus,
+        authorizedStatus:
+          values.authorizedStatus !== undefined
+            ? values.authorizedStatus
+            : selectedTransportperforma.authorizedStatus,
+        approvedStatus:
+          values.approvedStatus !== undefined
+            ? values.approvedStatus
+            : selectedTransportperforma.approvedStatus,
+        rejectionReason: values.rejectionReason || "",
+        customerId: selectedTransportperforma.customerId,
+        invoiceNo: selectedTransportperforma.invoiceNo,
+        toCompanyIdId: selectedTransportperforma.toCompanyIdId,
+        onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
+        companyAccountIds: selectedTransportperforma.companyAccountIds,
+        cancellationPolicyIds:
+          selectedTransportperforma.cancellationPolicyIds,
+        paymentMethodIds: selectedTransportperforma.paymentMethodIds,
+        specialInstructionIds:
+          selectedTransportperforma.specialInstructionIds,
+        termAndConditionIds: selectedTransportperforma.termAndConditionIds,
+        transportCarItems: selectedTransportperforma.transportCarItems,
+        pickupAddress: selectedTransportperforma.pickupAddress,
+        deliveryAddress: selectedTransportperforma.deliveryAddress,
+        requestedPickupDate: selectedTransportperforma.requestedPickupDate,
+        deliveryDeadline: selectedTransportperforma.deliveryDeadline,
+        paymentDue:
+          values.paymentDue !== undefined
+            ? values.paymentDue
+            : selectedTransportperforma.paymentDue,
+      },
+      // ✅ SUCCESS CALLBACK
+      () => {
+    let statusMessage = "";
+    if (values.checkedStatus) statusMessage = "Checked ✅";
+    if (values.authorizedStatus) statusMessage = "Authorized ✅";
+    if (values.approvedStatus) statusMessage = "Approved ✅";
+    notification.success({
+      message: "Success",
+      description: `Transport Performa ${statusMessage} successfully!`,
+      placement: "topRight",
+      duration: 3, 
+    });
+
+    form.resetFields();
+    setShowRejectionReason(false);
+    if (values.approvedStatus) navigate("/transportPerforma");
+  },
+  // ❌ ERROR CALLBACK
+      (error: any) => {
+        console.error("Approval update error:", error);
+        notification.error({
+          message: "Update Failed",
+          description:
+            error?.message || "Something went wrong while updating.",
+          placement: "topRight",
+        });
+      }
+    );
+  } catch (error) {
+    console.error("Unexpected error:", error);
+    notification.error({
+      message: "Unexpected Error",
+      description: "An unexpected error occurred. Please try again.",
+      placement: "topRight",
+    });
+  }
+};
+
 
   const pdfRef = useRef<HTMLDivElement>(null);
 

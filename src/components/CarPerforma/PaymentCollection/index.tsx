@@ -961,7 +961,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     style={{ width: "100%" }}
                     placeholder="Enter amount"
                     formatter={(value) =>
-                      `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      ` ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
                     parser={(value) => value?.replace(/\$\s?|(,*)/g, "") as any}
                   />
@@ -983,7 +983,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     maxCount={1} // Only allow one file
                   >
                     <Button icon={<UploadOutlined />}>
-                      Upload File (Max: 1)
+                      Upload Image (Max: 1)
                     </Button>
                   </Upload>
                   <div

@@ -1,5 +1,4 @@
-import * as CAMPUS_REDUCER from "../../state/reducers/campusReducer";
-import { CAMPUS_STATE } from "../actions/actionCampus";
+
 import * as FUELTYPE_REDUCER from "../../state/reducers/fuelTypeReducer";
 import { FUELTYPE_STATE } from "../actions/actionFuelType";
 import * as BRANCH_REDUCER from "../../state/reducers/branchReducer";
@@ -82,7 +81,6 @@ import { AUTH_REDUCER } from "../reducers/authReducer";
 import { loadingReducer } from "../reducers/loadingReducer";
 
 export const reducers = {  
-CAMPUS_REDUCER: CAMPUS_REDUCER.campusReducer,
 CARBRAND_REDUCER:CARBRAND_REDUCER.carBrandReducer,
 BRANCH_REDUCER: BRANCH_REDUCER.branchReducer,
 FUELTYPE_REDUCER: FUELTYPE_REDUCER.fuelTypeReducer,
@@ -122,7 +120,6 @@ loading: loadingReducer,
 
 export interface ApplicationState {
   FUELTYPE_STATE: FUELTYPE_STATE;
-  CAMPUS_STATE: CAMPUS_STATE;
   CARBRAND_STATE: CARBRAND_STATE;
   BRANCH_STATE: BRANCH_STATE;
   COMPANY_STATE: COMPANY_STATE;

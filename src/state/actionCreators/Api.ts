@@ -1,5 +1,4 @@
 import axios from "axios";
-import { CAMPUS } from "../actions/actionCampus";
 import { FUELTYPE } from "../actions/actionFuelType";
 import { CARCOLOR } from "../actions/actionCarColor";
 import { CARBRAND } from "../actions/actionCarBrand";
@@ -168,27 +167,6 @@ export const carDriveTypeApi = (url: string = appUrl + "CarDriveType") => ({
   fetchCarDriveType: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
-  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
-  singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
-  singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
-});
-
-export const campusApi = (url: string = appUrl + "Campus") => ({
-  fetchAll: (request: any) =>
-    axiosInstance.get(url + "/get-paged", {
-      params: collectionQueryBuilder(request),
-    }),
- getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
-  fetchTrashCampus: (request: any) => axiosInstance.get(url + "/get-trash-campuses", {
-      params: collectionQueryBuilder(request),
-  }),
-  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: CAMPUS) => axiosInstance.post(url+"/add", data), 
-  update: (id: string, data: Partial<CAMPUS>) => axiosInstance.put(`${url}/update`, data), 
-  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchCampus: () => axiosInstance.get(`${url}/get-name`),
-  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`,ids),
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`,ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
   singleRecovery: (id: string) => axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
@@ -509,7 +487,7 @@ export const termAndConditionApi = (
     axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-Campuses", {
+    axiosInstance.get(url + "/get-trash-TermAndCondition", {
       params: collectionQueryBuilder(request),
     }),
 

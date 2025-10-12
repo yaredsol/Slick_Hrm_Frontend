@@ -239,15 +239,16 @@ const ControllerAction: React.FC<TaskActionProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
-      }, 300);
+        if (document.body.contains(iframe)) {
+      document.body.removeChild(iframe);
+    }
+  }, 300);
     };
     document.body.appendChild(iframe);
     iframe.contentDocument?.open();
     iframe.contentDocument?.write(printContent);
     iframe.contentDocument?.close();
   };
-
   const csvData = dataSource.map((item) => ({
     actionName: item.actionName,
     actionDesciption: item.actionDesciption,
@@ -255,7 +256,7 @@ const ControllerAction: React.FC<TaskActionProps> = ({
 
   const csvHeaders = [
     { label: " Action Name ", key: "actionName" },
-    { label: " Actin Description", key: "actionDescription" },
+    { label: " Actin Description", key: "actionDesciption" },
   ];
 
   const onSearch = (query: string) => {
@@ -293,8 +294,8 @@ const ControllerAction: React.FC<TaskActionProps> = ({
     },
     {
       title: " Action Description ",
-      dataIndex: "actionDescription",
-      key: "actionDescription",
+      dataIndex: "actionDesciption",
+      key: "actionDesciption",
       sorter: (a: TaskAction, b: TaskAction) =>
         a.actionDesciption!.localeCompare(b.actionDesciption!),
     },
