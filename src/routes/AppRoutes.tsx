@@ -3,10 +3,8 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { PrivateRoute } from "./PrivateRoute";
 import { PublicRoute } from "./PublicRoute";
-
 import LoginPage from "../components/login/Login";
 import Dashboard from "../components/Dahbaord";
-import Campus from "../components/Campus/View";
 import CarBrand from "../components/Carbrand/View";
 import Company from "../components/Company/View";
 import Branch from "../components/Branch/View";
@@ -67,7 +65,6 @@ const AppRoutes = () => {
             path="/profile"
             element={<PrivateRoute component={ProfilePage} />}
           />
-          <Route path="/campus" element={<PrivateRoute component={Campus} />} />
           <Route path="/branch" element={<PrivateRoute component={Branch} />} />
           <Route
             path="/carBrand"

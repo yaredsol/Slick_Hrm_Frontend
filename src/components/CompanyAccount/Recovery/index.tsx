@@ -260,13 +260,6 @@ const columns = [
       (a.bankAccountNumber || "").localeCompare(b.bankAccountNumber || ""),
   },
   {
-    title: "Company ID",
-    dataIndex: "companyId",
-    key: "companyId",
-    sorter: (a: CompanyAccount, b: CompanyAccount) =>
-      (a.companyId || "").localeCompare(b.companyId || ""),
-  },
-  {
     title: "Remaining Time",
     dataIndex: "daysUntilHardDelete",
     key: "daysUntilHardDelete",

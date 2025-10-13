@@ -677,7 +677,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                   onRemove={() => setFileList([])}
                   fileList={fileList}
                 >
-                  <Button icon={<UploadOutlined />}>Upload Document</Button>
+                  <Button icon={<UploadOutlined />}>Upload PDF Document</Button>
                 </Upload>
               </Form.Item>
             </Col>

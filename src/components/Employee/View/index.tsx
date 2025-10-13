@@ -180,7 +180,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     doc.setFontSize(18);
     doc.text("Employees List", 14, 15);
     const headers = [
-      ["Name", "Email", "Position", "Employment ID", "Date of Birth","username","Position","Company","TIN Number"],
+      ["Name", "Email", "Position", "Employment ID", "Date of Birth","username","Position","Company","TIN Number","phone No", "Branch","Employment Id"],
     ];
  const data = dataSource.map((item) => [
     `${item.firstName || ''} ${item.lastName || ''}`,
@@ -189,8 +189,12 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     item.employementIdNumber || '',
     formatDate(item.dateofBirth),
     item.userName || '',
+    item.position || '',
     item.companyName || '',
     item.tinNumber || '',
+    item.phoneNumber || '',
+    item.branchName || '',
+    item.employementIdNumber || '',
   ]);
 
      autoTable(doc, {
@@ -241,6 +245,10 @@ const EmployeeList: React.FC<EmployeeProps> = ({
   item.userName || '',
   item.companyName || '',
   item.tinNumber || '',
+  item.branchName || '',
+  item.phoneNumber || '',
+
+  
 ]);
     const printContent = `
       <html>
@@ -261,6 +269,8 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                 <th>UserName</th>
                 <th>Company Name</th>
                 <th>Tin Number</th>
+                <th>Branch</th>
+                <th>Phone No</th>
               </tr>
             </thead>
             <tbody>
@@ -276,6 +286,8 @@ const EmployeeList: React.FC<EmployeeProps> = ({
                   <td>${row[5]}</td>
                   <td>${row[6]}</td> 
                   <td>${row[7]}</td>
+                  <td>${row[8]}</td>
+                  <td>${row[9]}</td>
                 </tr>
               `
                 )
@@ -317,6 +329,7 @@ const EmployeeList: React.FC<EmployeeProps> = ({
   tinNumber: item.tinNumber || '',
   phoneNumber: item.phoneNumber || '',
   companyName: item.companyName || '',
+   branch: item.branchName || '',
 }));
 
 const csvHeaders = [
@@ -329,6 +342,7 @@ const csvHeaders = [
   { label: "TIN Number", key: "tinNumber" },
   { label: "Phone Number", key: "phoneNumber" },
   { label: "Company Name", key: "companyName" },
+  { label: "Branch", key: "branchName" },
 ];
 
   const onSearch = (query: string) => {

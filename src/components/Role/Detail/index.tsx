@@ -14,11 +14,11 @@ const DetailRole: React.FC<DetailRoleProps> = ({ selectedRole }) => {
       dataIndex: "permissionTitle",
       key: "permissionTitle",
     },
-    {
-      title: "Permission ID",
-      dataIndex: "permissionId",
-      key: "permissionId",
-    },
+    // {
+    //   title: "Permission ID",
+    //   dataIndex: "permissionId",
+    //   key: "permissionId",
+    // },
   ];
 
   return (
