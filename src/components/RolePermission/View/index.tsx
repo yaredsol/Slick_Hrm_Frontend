@@ -290,31 +290,11 @@ const RolePermission: React.FC<RolePermissionProps> = ({
       title: "Role ID",
       dataIndex: "roleName",
       key: "roleName",
-      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => {
-        // Check if roleName is defined for both a and b
-        if (!a.roleName || !b.roleName) {
-          // Handle cases where one or both are undefined
-          if (!a.roleName && !b.roleName) return 0; // Both undefined, equal
-          if (!a.roleName) return -1; // a undefined, b comes first
-          return 1; // b undefined, a comes first
-        }
-        return a.roleName.localeCompare(b.roleName);
-      },
     },
     {
       title: "Permission",
       dataIndex: "permissionTitle",
       key: "permissionTitle",
-      sorter: (a: ROLE_PERMISSION, b: ROLE_PERMISSION) => {
-        // Check if permissionTitle is defined for both a and b
-        if (!a.permissionTitle || !b.permissionTitle) {
-          // Handle cases where one or both are undefined
-          if (!a.permissionTitle && !b.permissionTitle) return 0; // Both undefined, equal
-          if (!a.permissionTitle) return -1; // a undefined, b comes first
-          return 1; // b undefined, a comes first
-        }
-        return a.permissionTitle.localeCompare(b.permissionTitle);
-      },
     },
   ];
 

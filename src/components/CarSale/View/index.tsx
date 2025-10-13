@@ -447,10 +447,10 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       render: (_: any, record: CarSales) => (
         <Space size="middle">
           {(record.approvedstatus === false ||
-            record.authorizedstatus === false ||
-            record.soldStatus === false ||
             record.approvedstatus === null ||
+            record.authorizedstatus === false ||
             record.authorizedstatus === null ||
+            record.soldStatus === false ||
             record.soldStatus === null) && (
             <Tooltip title="Edit">
               <Button
@@ -523,8 +523,11 @@ const CarSaleList: React.FC<CarSaleProps> = ({
             </Tooltip>
           )}
           {(record.approvedstatus === false ||
+            record.approvedstatus === null ||
             record.authorizedstatus === false ||
-            record.soldStatus === false) && (
+            record.authorizedstatus === null ||
+            record.soldStatus === false ||
+            record.soldStatus === null) && (
             <Tooltip title="Delete">
               <Button
                 type="text"
@@ -775,6 +778,14 @@ const CarSaleList: React.FC<CarSaleProps> = ({
           <DetailCarSales
             closeedit={() => setViewMode("list")}
             selectedCarSales={selectedCarSales}
+            onSuccess={() => {
+              refreshData(); // This will refresh the list data
+              setNotify({
+                isOpen: true,
+                message: "Car Sales updated successfully!",
+                type: "success",
+              });
+            }}
           />
         )}
         {viewMode === "money" && selectedCarSales && (

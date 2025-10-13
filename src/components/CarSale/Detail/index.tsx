@@ -69,7 +69,8 @@ interface CustomerDetail {
 
 interface DetailCarSalesProps {
   selectedCarSales: CarSales;
-  closeedit: () => void; // Changed from closeDetail to closeedit
+  closeedit: () => void;
+  onSuccess?: () => void;
   fetchAllCars: (
     onSuccess: (data: any) => void,
     onError: (err: any) => void
@@ -109,7 +110,8 @@ interface DetailCarSalesProps {
 
 const DetailCarSales: React.FC<DetailCarSalesProps> = ({
   selectedCarSales,
-  closeedit, // Using closeedit
+  closeedit,
+  onSuccess,
   fetchAllCars,
   fetchAllCompanies,
   fetchAllCustomers,
@@ -174,6 +176,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
           });
           form.resetFields();
           setShowRejectionReason(false);
+          onSuccess?.();
           closeedit();
         },
         (error: any) => {
@@ -739,7 +742,9 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
             {/* Authorized Status - Show when sold is true but authorized and approved are null/false */}
             {(selectedCarSales.soldStatus === null ||
               selectedCarSales.soldStatus === false) &&
-              selectedCarSales.approvedstatus === true && (
+              (selectedCarSales.approvedstatus === null ||
+                selectedCarSales.approvedstatus === false) &&
+              selectedCarSales.authorizedstatus === true && (
                 <Col span={8}>
                   <Form.Item name="approvedstatus" label="Approved">
                     <Select

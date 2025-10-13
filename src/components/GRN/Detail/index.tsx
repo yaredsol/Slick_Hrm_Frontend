@@ -466,7 +466,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                     onChange={handleSelectChange}
                   >
                     <Option value={false}>Rejected</Option>
-                    <Option value={true}>Completed</Option>
+                    <Option value={true}>Approved</Option>
                   </Select>
                 </Form.Item>
               </Col>

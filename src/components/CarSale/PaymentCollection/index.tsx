@@ -52,7 +52,7 @@ interface PaymentCollection {
   companyAccountName?: string;
   amount: number;
   settledDate: string;
-  carPerformaId?: string;
+  carSaleId?: string;
   note?: string;
   status?: boolean;
   sleepAttachment?: string;
@@ -70,7 +70,7 @@ interface CarPerforma {
 
 interface PaymentCollectionProps {
   fetchByCarSales: (
-    carPerformaId: string,
+    carSaleId: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => Promise<void>;
@@ -396,7 +396,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     formData.append("amount", values.amount.toString());
     formData.append("settledDate", values.settledDate);
     if (selectedCarsales?.id) {
-      formData.append("carPerformaId", selectedCarsales.id);
+      formData.append("carSaleId", selectedCarsales.id);
     }
     if (values.note) formData.append("note", values.note);
     formData.append(
@@ -481,7 +481,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     formData.append("companyAccountId", recordToUpdateStatus.companyAccountId);
     formData.append("amount", recordToUpdateStatus.amount.toString());
     formData.append("settledDate", recordToUpdateStatus.settledDate);
-    formData.append("carPerformaId", recordToUpdateStatus.carPerformaId || "");
+    formData.append("carSaleId", recordToUpdateStatus.carSaleId || "");
     if (recordToUpdateStatus.note)
       formData.append("note", recordToUpdateStatus.note);
     formData.append("status", (!recordToUpdateStatus.status).toString());

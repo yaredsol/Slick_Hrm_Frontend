@@ -382,118 +382,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     });
   };
 
-  // const onFinish = async (values: GRNFormValues) => {
-  //   try {
-  //     if (viewMode === "new" && !values.branchId) {
-  //       api.error({
-  //         message: "Error",
-  //         description: "Please select a branch before submitting.",
-  //         placement: "topRight",
-  //         duration: 4.5,
-  //       });
-  //       return;
-  //     }
-
-  //     const formData = new FormData();
-  //     if (viewMode !== "new" && selectedGRN?.id) {
-  //       formData.append("Id", selectedGRN.id);
-  //     }
-  //     if (values.companyId) formData.append("CompanyId", values.companyId);
-  //     if (values.transportPerformaId)
-  //       formData.append("TransportPerformaId", values.transportPerformaId);
-  //     if (values.branchId) formData.append("BranchId", values.branchId);
-  //     formData.append("RemoveSignedDocument", "false");
-
-  //     if (values.grnItems) {
-  //       const totalQuantity = values.grnItems.reduce(
-  //         (sum, item) => sum + (item.qunatity || 0),
-  //         0
-  //       );
-  //       formData.append("TotalQuantity", totalQuantity.toString());
-  //     }
-
-  //     if (fileList.length > 0 && fileList[0].originFileObj) {
-  //       formData.append("SignedDocument", fileList[0].originFileObj);
-  //     }
-
-  //     const isValidGuid = (value: string | undefined) =>
-  //       value &&
-  //       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-  //         value
-  //       )
-  //         ? value
-  //         : "";
-
-  //     if (values.grnItems) {
-  //       values.grnItems.forEach((item, index) => {
-  //         formData.append(
-  //           `GRNItems[${index}].CarId`,
-  //           isValidGuid(item.carId) || ""
-  //         );
-  //         formData.append(
-  //           `GRNItems[${index}].Qunatity`,
-  //           (item.qunatity || 1).toString()
-  //         );
-  //         formData.append(`GRNItems[${index}].MotorNo`, item.motorNo || "");
-  //         formData.append(`GRNItems[${index}].ModelNo`, item.modelNo || "");
-  //         formData.append(`GRNItems[${index}].ChassisNo`, item.chassisNo || "");
-  //         formData.append(
-  //           `GRNItems[${index}].TotalCost`,
-  //           item.totalCost !== undefined ? item.totalCost.toString() : ""
-  //         );
-  //         formData.append(
-  //           `GRNItems[${index}].SallingPrice`,
-  //           item.sallingPrice !== undefined ? item.sallingPrice.toString() : ""
-  //         );
-  //         formData.append(
-  //           `GRNItems[${index}].TransferedBranchId`,
-  //           viewMode === "new"
-  //             ? isValidGuid(values.branchId) || ""
-  //             : isValidGuid(item.transferredBranchId) || ""
-  //         );
-  //         formData.append(`GRNItems[${index}].GrnId`, "");
-  //         formData.append(`GRNItems[${index}].ItemDescription`, "");
-  //         formData.append(`GRNItems[${index}].SoldStatus`, "");
-  //         formData.append(`GRNItems[${index}].GRNApprovalStaatus`, "");
-  //       });
-  //     }
-
-  //     if (viewMode === "new") {
-  //       await createGRN(
-  //         formData,
-  //         () => {
-  //           onSuccess?.();
-  //           closeedit();
-  //           form.resetFields();
-  //           setFileList([]);
-  //           setSelectedCompanyLabel("");
-  //           setSelectedTransportPerformaLabel("");
-  //           setBranchOptions([]);
-  //           setSelectedBranchLabels({});
-  //         },
-  //         handleError
-  //       );
-  //     } else if (selectedGRN?.id) {
-  //       await updateGRN(
-  //         selectedGRN.id,
-  //         formData,
-  //         () => {
-  //           onSuccess?.();
-  //           closeedit();
-  //           form.resetFields();
-  //           setFileList([]);
-  //           setSelectedCompanyLabel("");
-  //           setSelectedTransportPerformaLabel("");
-  //           setBranchOptions([]);
-  //           setSelectedBranchLabels({});
-  //         },
-  //         handleError
-  //       );
-  //     }
-  //   } catch (error) {
-  //     handleError(error);
-  //   }
-  // };
   const onFinish = async (values: GRNFormValues) => {
     try {
       if (viewMode === "new" && !values.branchId) {
@@ -562,17 +450,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             `GRNItems[${index}].Qunatity`,
             (item.qunatity || 1).toString()
           );
-          if (
-            `GRNItems[${index}].SallingPrice` < `GRNItems[${index}].TotalCost`
-          ) {
-            api.error({
-              message: "Error",
-              description:
-                "Please select SallingPrice must be greater than TotalCost.",
-              placement: "topRight",
-              duration: 4.5,
-            });
-          }
           formData.append(`GRNItems[${index}].MotorNo`, item.motorNo || "");
           formData.append(`GRNItems[${index}].ModelNo`, item.modelNo || "");
           formData.append(`GRNItems[${index}].ChassisNo`, item.chassisNo || "");
@@ -637,6 +514,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
       handleError(error);
     }
   };
+
   const handleReset = () => {
     form.resetFields();
     setSelectedCompanyLabel("");
@@ -881,12 +759,39 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                         name={[name, "totalCost"]}
                         rules={[
                           { required: true, message: "Enter total cost" },
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              if (!value) {
+                                return Promise.resolve();
+                              }
+
+                              const sellingPrice = getFieldValue([
+                                "grnItems",
+                                name,
+                                "sallingPrice",
+                              ]);
+                              const cost = Number(value);
+                              const price = Number(sellingPrice) || 0;
+
+                              if (price > cost || price === 0) {
+                                return Promise.resolve();
+                              }
+
+                              return Promise.reject(
+                                new Error(
+                                  "Selling price must be greater than total cost"
+                                )
+                              );
+                            },
+                          }),
                         ]}
                       >
                         <InputNumber
                           style={{ width: "100%" }}
                           placeholder="Total Cost"
                           min={0}
+                          step={0.01}
+                          precision={2}
                         />
                       </Form.Item>
                     </Col>
@@ -896,12 +801,41 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                         name={[name, "sallingPrice"]}
                         rules={[
                           { required: true, message: "Enter selling price" },
+                          ({ getFieldValue }) => ({
+                            validator(_, value) {
+                              if (!value) {
+                                return Promise.resolve();
+                              }
+
+                              const totalCost = getFieldValue([
+                                "grnItems",
+                                name,
+                                "totalCost",
+                              ]);
+
+                              // Convert to numbers for comparison
+                              const sellingPrice = Number(value);
+                              const cost = Number(totalCost) || 0;
+
+                              if (sellingPrice > cost) {
+                                return Promise.resolve();
+                              }
+
+                              return Promise.reject(
+                                new Error(
+                                  "Selling price must be greater than total cost"
+                                )
+                              );
+                            },
+                          }),
                         ]}
                       >
                         <InputNumber
                           style={{ width: "100%" }}
                           placeholder="Selling Price"
                           min={0}
+                          step={0.01}
+                          precision={2}
                         />
                       </Form.Item>
                     </Col>
