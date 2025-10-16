@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { connect } from "react-redux";
 import {
   BarChart,
   Bar,
@@ -53,6 +54,11 @@ import StatCard from "../../uicontrols/StatCard/StatCard";
 import ActionButton from "../../uicontrols/ActionButton/ActionButton";
 import "../../asset/main.scss";
 import { useNavigate } from "react-router-dom";
+import {
+  DASHBOARD,
+  DASHBOARD_STATE,
+} from "../../state/actions/actionDashboard";
+import * as actionCreators from "../../state/actionCreators/dashboardAction";
 
 const { Title, Text } = Typography;
 
@@ -96,7 +102,10 @@ const featureItemIconColorMap: Record<
   // Payments & Finance
   PaymentMethod: { icon: <DollarCircleOutlined />, color: "#eb2f96" },
   PaymentRequest: { icon: <FileDoneOutlined />, color: "#eb2f96" },
-  PaymentRequestSettlement: { icon: <SafetyCertificateOutlined />, color: "#eb2f96" },
+  PaymentRequestSettlement: {
+    icon: <SafetyCertificateOutlined />,
+    color: "#eb2f96",
+  },
   GRN: { icon: <FileDoneOutlined />, color: "#eb2f96" },
 
   // Policies & Agreements
@@ -105,11 +114,103 @@ const featureItemIconColorMap: Record<
   TermAndCondition: { icon: <FileTextOutlined />, color: "#faad14" },
 };
 
-const Dashboard = () => {
+// Define callback types for action creators
+type SuccessCallback = (message?: string) => void;
+type ErrorCallback = (error: string) => void;
+
+type DashboardProps = {
+  dashboard: DASHBOARD_STATE;
+  loading: boolean;
+  fetchApprovedTransportPerformas: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchClientApprovedTransportPerformas: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchClientApprovedCarPerformas: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchClientApprovedCarSales: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchUsersCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchCustomersCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchGRNStatistics: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchCarSalesAmount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchTransportSalesAmount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  fetchBranchSales: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+};
+
+const Dashboard: React.FC<DashboardProps> = ({
+  dashboard,
+  loading,
+  fetchApprovedTransportPerformas,
+  fetchClientApprovedTransportPerformas,
+  fetchClientApprovedCarPerformas,
+  fetchClientApprovedCarSales,
+  fetchUsersCount,
+  fetchCustomersCount,
+  fetchGRNStatistics,
+  fetchCarSalesAmount,
+  fetchTransportSalesAmount,
+  fetchBranchSales,
+}) => {
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState<string | null>(null);
   const [showFeatureContent, setShowFeatureContent] = useState(false);
   const navigate = useNavigate();
+
+  // Fetch data on component mount - WITH PROPER CALLBACKS
+  useEffect(() => {
+    const onSuccess = (message?: string) => {};
+
+    const onError = (error: string) => {};
+
+    // Call action creators with required callbacks
+    fetchApprovedTransportPerformas(onSuccess, onError);
+    fetchClientApprovedTransportPerformas(onSuccess, onError);
+    fetchClientApprovedCarPerformas(onSuccess, onError);
+    fetchClientApprovedCarSales(onSuccess, onError);
+    fetchUsersCount(onSuccess, onError);
+    fetchCustomersCount(onSuccess, onError);
+    fetchGRNStatistics(onSuccess, onError);
+    fetchCarSalesAmount(onSuccess, onError);
+    fetchTransportSalesAmount(onSuccess, onError);
+    fetchBranchSales(onSuccess, onError);
+  }, [
+    fetchApprovedTransportPerformas,
+    fetchClientApprovedTransportPerformas,
+    fetchClientApprovedCarPerformas,
+    fetchClientApprovedCarSales,
+    fetchUsersCount,
+    fetchCustomersCount,
+    fetchGRNStatistics,
+    fetchCarSalesAmount,
+    fetchTransportSalesAmount,
+    fetchBranchSales,
+  ]);
   const data = [
     {
       name: "Page A",
@@ -196,21 +297,23 @@ const Dashboard = () => {
   const quickStats = [
     {
       title: "Total Users",
-      value: "1,248",
+      value: `${dashboard?.usersCount?.noOfUsers || "0"}`,
       icon: <TeamOutlined />,
       change: "+12%",
       color: "#1890ff",
     },
     {
-      title: "Cars in Stock",
-      value: "67",
+      title: "No of waybills",
+      value: `${
+        dashboard?.approvedTransportPerformas?.noOfTransportPerforoma || "0"
+      }`,
       icon: <CarOutlined />,
       change: "+8%",
       color: "#52c41a",
     },
     {
-      title: "Revenue",
-      value: "$34,567",
+      title: "No of Customers",
+      value: `${dashboard?.customersCount?.noOfCustomers || "0"}`,
       icon: <DollarCircleOutlined />,
       change: "+8%",
       color: "#52c41a",
@@ -266,17 +369,39 @@ const Dashboard = () => {
   const getFeatureItems = (feature: string) => {
     switch (feature) {
       case "User & Permission Management":
-        return ["Role", "RolePermission", "Permission", "TaskAction", "ControllerAction", "TaskController", "Employee"];
+        return [
+          "Role",
+          "RolePermission",
+          "Permission",
+          "TaskAction",
+          "ControllerAction",
+          "TaskController",
+          "Employee",
+        ];
       case "Company & Branch Management":
         return ["Company", "BusinessGroup", "Branch", "CompanyAccount"];
       case "Car Settings & Management":
-        return ["Car", "CarBrand", "CarColor", "CarBodyType", "CarDriveType", "FuelType", "CarPerforma", "CarSale"];
+        return [
+          "Car",
+          "CarBrand",
+          "CarColor",
+          "CarBodyType",
+          "CarDriveType",
+          "FuelType",
+          "CarPerforma",
+          "CarSale",
+        ];
       case "Transport Services":
         return ["TransportPerforma"];
       case "Customers & Suppliers":
         return ["Customer", "Supplier", "SupplierType"];
       case "Payments & Finance":
-        return ["PaymentMethod", "PaymentRequest","GRN", "PaymentRequestSettlement"];
+        return [
+          "PaymentMethod",
+          "PaymentRequest",
+          "GRN",
+          "PaymentRequestSettlement",
+        ];
       case "Policies & Agreements":
         return ["SpecialInstruction", "CancellationPolicy", "TermAndCondition"];
       default:
@@ -323,7 +448,6 @@ const Dashboard = () => {
     PaymentRequest: "/paymentrequest",
     GRN: "/grn",
     PaymentRequestSettlement: "/paymentrequestsettlement",
-    
 
     // Policies & Agreements
     SpecialInstruction: "/specialinstraction",
@@ -663,4 +787,25 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+const mapStateToProps = (state: any) => ({
+  dashboard: state.DASHBOARD_REDUCER,
+  loading: state.DASHBOARD_REDUCER.loading,
+});
+
+const mapActionsToProps = {
+  fetchApprovedTransportPerformas:
+    actionCreators.fetchApprovedTransportPerformas,
+  fetchClientApprovedTransportPerformas:
+    actionCreators.fetchClientApprovedTransportPerformas,
+  fetchClientApprovedCarPerformas:
+    actionCreators.fetchClientApprovedCarPerformas,
+  fetchClientApprovedCarSales: actionCreators.fetchClientApprovedCarSales,
+  fetchUsersCount: actionCreators.fetchUsersCount,
+  fetchCustomersCount: actionCreators.fetchCustomersCount,
+  fetchGRNStatistics: actionCreators.fetchGRNStatistics,
+  fetchCarSalesAmount: actionCreators.fetchCarSalesAmount,
+  fetchTransportSalesAmount: actionCreators.fetchTransportSalesAmount,
+  fetchBranchSales: actionCreators.fetchBranchSales,
+};
+
+export default connect(mapStateToProps, mapActionsToProps)(Dashboard);

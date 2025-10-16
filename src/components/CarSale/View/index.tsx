@@ -790,7 +790,10 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         )}
         {viewMode === "money" && selectedCarSales && (
           <PaymentCollection
-            closeDetailattch={() => setViewMode("list")}
+            closeDetailattch={() => {
+              setViewMode("list");
+              refreshData();
+            }}
             selectedCarsales={selectedCarSales}
           />
         )}

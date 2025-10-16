@@ -72,13 +72,12 @@ export const fetchTrashEmployees = (
 
 // Fetch employee by ID
 export const fetchEmployeeById = (
-  id: string,
   onSuccess: (data: EMPLOYEE) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_EMPLOYEE>) => {
   try {
     dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_LOADING, payload: true });
-    const response = await employeeApi().fetchById(id);
+    const response = await employeeApi().fetchById();
     dispatch({
       type: EMPLOYEE_ACTION_TYPES.FETCH_BY_ID_EMPLOYEE,
       payload: response.data,
@@ -140,6 +139,29 @@ export const updateEmployee = (
   }
 };
 
+export const updateEmployeeProfile = (
+  data: FormData,
+  onSuccess: SuccessCallback,
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_EMPLOYEE>) => {
+  try {
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_LOADING, payload: true });
+
+    const response = await employeeApi().updateProfile(data);
+
+    dispatch({
+      type: EMPLOYEE_ACTION_TYPES.UPDATE_EMPLOYEE_PROFILE,
+      payload: { updatedData: response.data },
+    });
+    onSuccess();
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: EMPLOYEE_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
 // Soft delete employee
 export const deleteEmployee = (
   id: string,
@@ -327,6 +349,7 @@ export const employeeActions = {
   fetchAll: fetchAllEmployees,
   fetchTrash: fetchTrashEmployees,
   fetchById: fetchEmployeeById,
+  updateEmployeeProfile:updateEmployeeProfile,
   fetchEmployee:fetchEmployee,
   create: createEmployee,
   update: updateEmployee,

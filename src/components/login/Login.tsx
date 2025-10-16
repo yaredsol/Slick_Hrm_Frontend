@@ -57,8 +57,13 @@ const LoginPage: React.FC = () => {
           id: response.user.id,
           username: response.user.username,
           email: response.user.email,
+          firstName: response.user.firstName,
+          lastName: response.user.lastName,
           fullName: response.user.fullName,
-          roles: response.user.roles || [],
+          isVerified: response.user.isVerified,
+          isActive: response.user.isActive,
+          profilePictureUrl: response.user.profilePictureUrl,
+          permissions: response.user.permissions,
         };
         setAuth(user);
         setAlertMessage("Login successful!");
@@ -86,17 +91,21 @@ const LoginPage: React.FC = () => {
     setAlertMessage(null);
 
     try {
+      // Send email as raw string instead of JSON object
       const response = await userService.forgotPassword(values.email);
       if (response.success) {
-        setAlertMessage("Reset link sent to your email.");
+        setAlertMessage("New Password sent to your email.");
         setAlertType("success");
+        forgotForm.resetFields(); // Clear the form
       } else {
-        setAlertMessage(response.message || "Failed to send reset link.");
+        setAlertMessage(
+          response.message || "Failed to send reset new password."
+        );
         setAlertType("error");
       }
     } catch (error: any) {
       console.log("Forgot password failed:", error.message);
-      setAlertMessage(error.message || "Failed to send reset link.");
+      setAlertMessage(error.message || "Failed to send reset new password.");
       setAlertType("error");
     } finally {
       setLoading(false);

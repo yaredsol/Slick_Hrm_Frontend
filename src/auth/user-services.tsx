@@ -7,12 +7,13 @@ const axiosInstance = axios.create({
 });
 
 interface Permission {
+  id: string;
   permissionTitle: string;
-}
-
-interface Role {
-  name: string;
-  permissions: Permission[];
+  roleName: string;
+  role: string;
+  permission: string;
+  roleId: string;
+  permissionId: string;
 }
 
 interface User {
@@ -22,7 +23,10 @@ interface User {
   firstName?: string;
   lastName?: string;
   fullName?: string;
-  permissions: Role[]; // Updated to match your API response
+  isVerified: boolean;
+  isActive: boolean;
+  profilePictureUrl: string | null;
+  permissions: Permission[];
 }
 
 interface LoginResponse {
@@ -40,18 +44,29 @@ interface ForgotPasswordResponse {
 const storeUserData = (user: User) => {
   localStorage.setItem("user", JSON.stringify(user));
 
+  // Extract unique roles and permissions
   if (user.permissions && user.permissions.length > 0) {
-    const role = user.permissions[0];
-    localStorage.setItem("userRole", role.name);
+    // Get unique roles
+    const roles = [...new Set(user.permissions.map((p) => p.roleName))];
+    localStorage.setItem("userRoles", JSON.stringify(roles));
 
-    const permissions = role.permissions.map((p) => p.permissionTitle);
+    // Get unique permissions
+    const permissions = [
+      ...new Set(user.permissions.map((p) => p.permissionTitle)),
+    ];
     localStorage.setItem("userPermissions", JSON.stringify(permissions));
+
+    // Store primary role (first role found)
+    if (roles.length > 0) {
+      localStorage.setItem("userRole", roles[0]);
+    }
   }
 };
 
 const clearUserData = () => {
   localStorage.removeItem("user");
   localStorage.removeItem("userRole");
+  localStorage.removeItem("userRoles");
   localStorage.removeItem("userPermissions");
 };
 
@@ -64,7 +79,7 @@ export const userService = {
         { email, password }
       );
       if (response.data.success && response.data.user) {
-        storeUserData(response.data.user); // Store user data in localStorage
+        storeUserData(response.data.user);
       }
       return response.data;
     } catch (error: any) {
@@ -75,8 +90,13 @@ export const userService = {
   forgotPassword: async (email: string): Promise<ForgotPasswordResponse> => {
     try {
       const response = await axiosInstance.post<ForgotPasswordResponse>(
-        "/Authentication/forgot-password",
-        { email }
+        "/Authentication/forgotPassword",
+        email, // Send as raw string instead of { email }
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
       return response.data;
     } catch (error: any) {
@@ -93,7 +113,7 @@ export const userService = {
         "/Authentication/validate-token"
       );
       if (response.data.success && response.data.user) {
-        storeUserData(response.data.user); // Store user data if token is valid
+        storeUserData(response.data.user);
         return response.data.user;
       }
       return null;
@@ -105,7 +125,7 @@ export const userService = {
   logout: async (): Promise<void> => {
     try {
       await axiosInstance.post("/Authentication/logout");
-      clearUserData(); // Clear localStorage on logout
+      clearUserData();
     } catch (error: any) {
       throw error;
     }
@@ -121,6 +141,11 @@ export const userService = {
     return localStorage.getItem("userRole");
   },
 
+  getUserRoles: (): string[] => {
+    const roles = localStorage.getItem("userRoles");
+    return roles ? JSON.parse(roles) : [];
+  },
+
   getUserPermissions: (): string[] => {
     const permissions = localStorage.getItem("userPermissions");
     return permissions ? JSON.parse(permissions) : [];
@@ -129,5 +154,10 @@ export const userService = {
   hasPermission: (permissionTitle: string): boolean => {
     const permissions = userService.getUserPermissions();
     return permissions.includes(permissionTitle);
+  },
+
+  hasRole: (roleName: string): boolean => {
+    const roles = userService.getUserRoles();
+    return roles.includes(roleName);
   },
 };

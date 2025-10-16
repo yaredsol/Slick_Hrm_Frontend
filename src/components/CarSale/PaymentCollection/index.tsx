@@ -52,7 +52,7 @@ interface PaymentCollection {
   companyAccountName?: string;
   amount: number;
   settledDate: string;
-  carSaleId?: string;
+  carSalesId?: string;
   note?: string;
   status?: boolean;
   sleepAttachment?: string;
@@ -70,7 +70,7 @@ interface CarPerforma {
 
 interface PaymentCollectionProps {
   fetchByCarSales: (
-    carSaleId: string,
+    carSalesId: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => Promise<void>;
@@ -396,7 +396,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     formData.append("amount", values.amount.toString());
     formData.append("settledDate", values.settledDate);
     if (selectedCarsales?.id) {
-      formData.append("carSaleId", selectedCarsales.id);
+      formData.append("carSalesId", selectedCarsales.id);
     }
     if (values.note) formData.append("note", values.note);
     formData.append(
@@ -481,7 +481,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     formData.append("companyAccountId", recordToUpdateStatus.companyAccountId);
     formData.append("amount", recordToUpdateStatus.amount.toString());
     formData.append("settledDate", recordToUpdateStatus.settledDate);
-    formData.append("carSaleId", recordToUpdateStatus.carSaleId || "");
+    formData.append("carSalesId", recordToUpdateStatus.carSalesId || "");
     if (recordToUpdateStatus.note)
       formData.append("note", recordToUpdateStatus.note);
     formData.append("status", (!recordToUpdateStatus.status).toString());
@@ -959,7 +959,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     style={{ width: "100%" }}
                     placeholder="Enter amount"
                     formatter={(value) =>
-                      `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      ` ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
                     parser={(value) => value?.replace(/\$\s?|(,*)/g, "") as any}
                   />
@@ -981,7 +981,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     maxCount={1} // Only allow one file
                   >
                     <Button icon={<UploadOutlined />}>
-                      Upload File (Max: 1)
+                      Upload Image (Max: 1)
                     </Button>
                   </Upload>
                   <div

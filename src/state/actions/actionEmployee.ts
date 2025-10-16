@@ -73,6 +73,12 @@ interface UpdateAction {
   };
 }
 
+interface UpdateProfileAction {
+  type: typeof EMPLOYEE_ACTION_TYPES.UPDATE_EMPLOYEE_PROFILE;
+  payload: {
+    updatedData: Partial<EMPLOYEE>;
+  };
+}
 interface DeleteAction {
   type: typeof EMPLOYEE_ACTION_TYPES.DELETE_EMPLOYEE;
   payload: string;
@@ -130,4 +136,5 @@ export type ACTION_EMPLOYEE =
   | SingleRecoverAction  
   | SingleHardDeleteAction 
   | SetLoadingAction
+  | UpdateProfileAction
   | SetErrorAction;

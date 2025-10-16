@@ -66,7 +66,10 @@ import { PAYMENT_REQUEST_STATE } from "../actions/actionPaymentRequest";
 
 import * as GRN_REDUCER from "../../state/reducers/grnReducer";
 import { GRN_STATE } from "../actions/actionGRN";
-
+import * as DASHBOARD_REDUCER from "../../state/reducers/dashboardReducer";
+import { DASHBOARD_STATE } from "../actions/actionDashboard";
+import { NOTIFICATION_STATE } from "../actions/actionNotification";
+import * as NOTIFICATION_REDUCER from "../reducers/notificationReducer";
 import * as CARSALE_REDUCER from "../reducers/carSaleReducer";
 import { CAR_SALE_STATE } from "../actions/actionCarSale";
 
@@ -110,6 +113,8 @@ EMPLOYEE_REDUCER:EMPLOYEE_REDUCER.employeeReducer,
 PAYMENT_REQUEST_SETTLEMENT_REDUCER:PAYMENT_REQUEST_SETTLEMENT_REDUCER.paymentRequestSettlementReducer,
 PAYMENT_REQUEST_REDUCER:PAYMENT_REQUEST_REDUCER.paymentRequestReducer,
 GRN_REDUCER:GRN_REDUCER.grnReducer,
+NOTIFICATION_REDUCER:NOTIFICATION_REDUCER.notificationReducer,
+DASHBOARD_REDUCER:DASHBOARD_REDUCER.dashboardReducer,
 CARSALE_REDUCER:CARSALE_REDUCER.carSaleReducer,
 CARRIER_REDUCER:CARRIER_REDUCER.carrierReducer,
 PAYMENT_COLLECTION_REDUCER:PAYMENT_COLLECTION_REDUCER.paymentCollectionReducer,
@@ -147,6 +152,8 @@ export interface ApplicationState {
   PAYMENT_REQUEST_SETTLEMENT_STATE:PAYMENT_REQUEST_SETTLEMENT_STATE,
   PAYMENT_REQUEST_STATE:PAYMENT_REQUEST_STATE,
   GRN_STATE:GRN_STATE,
+  DASHBAORD_STATE:DASHBOARD_STATE,
+  NOTIFICATION_STATE:NOTIFICATION_STATE,
   CAR_SALE_STATE:CAR_SALE_STATE,
   PAYMENT_COLLECTION_STATE:PAYMENT_COLLECTION_STATE,
   CARRIER_STATE:CARRIER_STATE,

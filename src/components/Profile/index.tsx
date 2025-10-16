@@ -8,19 +8,21 @@ import {
   Button,
   Avatar,
   Upload,
-  message,
   Spin,
-  Alert,
-  Divider,
   Typography,
+  notification,
 } from "antd";
-import { UserOutlined, UploadOutlined, LockOutlined, MailOutlined } from "@ant-design/icons";
+import { UserOutlined, UploadOutlined, MailOutlined } from "@ant-design/icons";
 import { useAuth, User } from "../../context/AuthContext";
-import { authApi } from "../../state/actionCreators/Api"; // Adjust the import path as needed
+import { connect } from "react-redux";
+import * as actionCreators from "../../state/actionCreators/employeeAction";
+import { fileUrl } from "../../AppURI";
 
 const { Title, Text } = Typography;
 
-// ✅ Function to load theme from localStorage and apply as CSS variables
+type SuccessCallback = (message?: string) => void;
+type ErrorCallback = (error: string) => void;
+
 const applyThemeFromLocalStorage = () => {
   const fontSize = localStorage.getItem("theme-font-size") || "14";
   const textColor = localStorage.getItem("theme-text-color") || "#000000";
@@ -36,33 +38,38 @@ const applyThemeFromLocalStorage = () => {
   document.documentElement.style.setProperty("--app-font-family", fontFamily);
 };
 
-const ProfileEditPage: React.FC = () => {
+interface ProfileEditPageProps {
+  fetchEmployeeById: (
+    onSuccess: (data: any) => void,
+    onError: ErrorCallback
+  ) => Promise<void>;
+  updateEmployeeProfile: (
+    formData: FormData,
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => Promise<void>;
+}
+
+const ProfileEditPageComponent: React.FC<ProfileEditPageProps> = ({
+  fetchEmployeeById,
+  updateEmployeeProfile,
+}) => {
   const { user, setAuth } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [passwordLoading, setPasswordLoading] = useState(false);
-  const [alertMessage, setAlertMessage] = useState<string | null>(null);
-  const [alertType, setAlertType] = useState<"success" | "error" | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [profileForm] = Form.useForm();
-  const [passwordForm] = Form.useForm();
 
   useEffect(() => {
     applyThemeFromLocalStorage();
   }, []);
 
-  // Extract first and last name from fullName
-  const extractNamesFromFullName = (fullName: string) => {
-    const names = fullName.split(' ');
-    return {
-      firstName: names[0] || '',
-      lastName: names.slice(1).join(' ') || ''
-    };
-  };
-
-  // Prefill form with user data
+  // Prefill form with user context data
   useEffect(() => {
     if (user) {
-      const names = user.fullName ? extractNamesFromFullName(user.fullName) : { firstName: '', lastName: '' };
-      
+      const names = user.fullName
+        ? extractNamesFromFullName(user.fullName)
+        : { firstName: "", lastName: "" };
+
       profileForm.setFieldsValue({
         firstName: names.firstName,
         lastName: names.lastName,
@@ -72,72 +79,92 @@ const ProfileEditPage: React.FC = () => {
     }
   }, [user, profileForm]);
 
-  // Submit profile changes
-  const handleUpdateProfile = async (values: any) => {
+  const extractNamesFromFullName = (fullName: string) => {
+    const names = fullName.split(" ");
+    return {
+      firstName: names[0] || "",
+      lastName: names.slice(1).join(" ") || "",
+    };
+  };
+
+  // Handle file selection
+  const handleFileSelect = (file: File) => {
+    const isValidType =
+      file.type === "image/jpeg" ||
+      file.type === "image/png" ||
+      file.type === "image/jpg";
+
+    if (!isValidType) {
+      notification.error({
+        message: "Invalid File Type",
+        description: "Please select only JPG or PNG files.",
+      });
+      return false;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      notification.error({
+        message: "File Too Large",
+        description: "Please select a file smaller than 5MB.",
+      });
+      return false;
+    }
+
+    setSelectedFile(file);
+    return false;
+  };
+
+  // Handle profile picture update
+  const handleUpdateProfilePicture = async () => {
+    if (!selectedFile) {
+      notification.warning({
+        message: "No File Selected",
+        description: "Please select a profile picture first.",
+      });
+      return;
+    }
+
     setLoading(true);
-    setAlertMessage(null);
-    
+
     try {
-      // Since I don't see a specific profile update endpoint in your API,
-      // we'll need to check what endpoints are available for updating user data
-      // For now, I'll use a generic approach
-      
-      // If you have a user update endpoint, it would look something like this:
-      // const response = await authApi().updateProfile(user!.id, values);
-      
-      // For demonstration, I'll simulate a successful update
-      setTimeout(() => {
-        setAlertMessage("Profile updated successfully!");
-        setAlertType("success");
-        
-        // Update the user context with new values
-        const updatedUser: User = { 
-          ...user!, 
-          username: values.username,
-          email: values.email,
-          fullName: `${values.firstName || ''} ${values.lastName || ''}`.trim()
-        };
-        
-        setAuth(updatedUser);
-        setLoading(false);
-      }, 1000);
-      
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      await updateEmployeeProfile(
+        formData,
+        (message) => {
+          notification.success({
+            message: "Success",
+            description: message || "Profile picture updated successfully!",
+          });
+
+          // Navigate to dashboard immediately after success
+          window.location.href = "/dashboard";
+        },
+        (error: any) => {
+          notification.error({
+            message: "Error",
+            description:
+              error || "Failed to update profile picture. Please try again.",
+          });
+          setLoading(false);
+        }
+      );
     } catch (err: any) {
-      setAlertMessage(err.message || "Something went wrong.");
-      setAlertType("error");
+      notification.error({
+        message: "Error",
+        description: "An unexpected error occurred. Please try again.",
+      });
       setLoading(false);
     }
   };
 
-  // Handle password change
-  const handleChangePassword = async (values: any) => {
-    if (values.newPassword !== values.confirmPassword) {
-      setAlertMessage("New passwords don't match!");
-      setAlertType("error");
-      return;
+  // Get avatar source - use fileUrl if profile picture exists, otherwise show icon
+  const getAvatarSrc = () => {
+    if (user?.profilePictureUrl) {
+      return `${fileUrl}${user.profilePictureUrl}`;
     }
-
-    setPasswordLoading(true);
-    setAlertMessage(null);
-    
-    try {
-      // Use your auth API for password change
-      // This would typically be something like:
-      // const response = await authApi().changePassword(values.currentPassword, values.newPassword);
-      
-      // For demonstration, I'll simulate a successful password change
-      setTimeout(() => {
-        setAlertMessage("Password changed successfully!");
-        setAlertType("success");
-        passwordForm.resetFields();
-        setPasswordLoading(false);
-      }, 1000);
-      
-    } catch (err: any) {
-      setAlertMessage(err.message || "Something went wrong.");
-      setAlertType("error");
-      setPasswordLoading(false);
-    }
+    return undefined; // This will make Avatar show the icon
   };
 
   return (
@@ -152,21 +179,17 @@ const ProfileEditPage: React.FC = () => {
       }}
     >
       <div style={{ maxWidth: 800, margin: "0 auto" }}>
-        <Title level={2} style={{ textAlign: "center", color: "var(--app-text-color)", marginBottom: 24 }}>
-          Edit Profile
+        <Title
+          level={2}
+          style={{
+            textAlign: "center",
+            color: "var(--app-text-color)",
+            marginBottom: 24,
+          }}
+        >
+          Edit Profile Picture
         </Title>
-        
-        {alertMessage && (
-          <Alert
-            message={alertMessage}
-            type={alertType!}
-            showIcon
-            closable
-            onClose={() => setAlertMessage(null)}
-            style={{ marginBottom: 24 }}
-          />
-        )}
-        
+
         <Card
           style={{
             borderRadius: "12px",
@@ -176,112 +199,123 @@ const ProfileEditPage: React.FC = () => {
             border: "1px solid rgba(255, 255, 255, 0.5)",
           }}
         >
-          <Spin spinning={loading || passwordLoading}>
+          <Spin spinning={loading}>
             <div style={{ textAlign: "center", marginBottom: 20 }}>
+              {/* Avatar only - shows profile picture if exists, otherwise shows icon */}
               <Avatar
-                size={80}
-                icon={<UserOutlined />}
-                style={{ marginBottom: 16, backgroundColor: '#1890ff' }}
+                size={120}
+                src={getAvatarSrc()}
+                icon={!user?.profilePictureUrl ? <UserOutlined /> : undefined}
+                style={{
+                  marginBottom: 16,
+                  backgroundColor: user?.profilePictureUrl
+                    ? "transparent"
+                    : "#1890ff",
+                  border: "2px solid #1890ff",
+                }}
               />
-              <div>
-                <Upload showUploadList={false} beforeUpload={() => false}>
-                  <Button icon={<UploadOutlined />}>Change Picture</Button>
+
+              {/* Upload Component */}
+              <div style={{ marginBottom: 16 }}>
+                <Upload
+                  beforeUpload={handleFileSelect}
+                  showUploadList={false}
+                  accept=".jpg,.jpeg,.png"
+                >
+                  <Button
+                    icon={<UploadOutlined />}
+                    type="default"
+                    disabled={loading}
+                  >
+                    Select Profile Picture (JPG/PNG only)
+                  </Button>
                 </Upload>
+                <div style={{ marginTop: 8 }}>
+                  <Text type="secondary" style={{ fontSize: "12px" }}>
+                    Max file size: 5MB | Supported formats: JPG, PNG
+                  </Text>
+                </div>
               </div>
-              <Text strong style={{ display: "block", marginTop: 8, fontSize: "16px" }}>
+
+              {selectedFile && (
+                <div style={{ marginBottom: 16 }}>
+                  <Button
+                    type="primary"
+                    loading={loading}
+                    onClick={handleUpdateProfilePicture}
+                    style={{ marginRight: 8 }}
+                  >
+                    Update Profile Picture
+                  </Button>
+                  <Button
+                    onClick={() => setSelectedFile(null)}
+                    disabled={loading}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              )}
+
+              <Text
+                strong
+                style={{ display: "block", marginTop: 8, fontSize: "18px" }}
+              >
                 {user?.fullName}
               </Text>
-              <Text type="secondary">@{user?.username}</Text>
-              <Text type="secondary" style={{ display: "block", marginTop: 4 }}>
+              <Text type="secondary" style={{ fontSize: "14px" }}>
+                @{user?.username}
+              </Text>
+              <Text
+                type="secondary"
+                style={{ display: "block", marginTop: 4, fontSize: "14px" }}
+              >
                 {user?.email}
               </Text>
             </div>
 
-            {/* Profile Form */}
-            <Form form={profileForm} layout="vertical" onFinish={handleUpdateProfile}>
+            {/* Read-only Profile Information */}
+            <Form form={profileForm} layout="vertical" disabled>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                 <div style={{ flex: "1 1 300px" }}>
-                  <Form.Item
-                    label="First Name"
-                    name="firstName"
-                    rules={[{ required: true, message: "Please enter your first name" }]}
-                  >
-                    <Input prefix={<UserOutlined />} />
+                  <Form.Item label="First Name" name="firstName">
+                    <Input
+                      prefix={<UserOutlined />}
+                      placeholder="First Name"
+                      readOnly
+                    />
                   </Form.Item>
                 </div>
                 <div style={{ flex: "1 1 300px" }}>
-                  <Form.Item
-                    label="Last Name"
-                    name="lastName"
-                    rules={[{ required: true, message: "Please enter your last name" }]}
-                  >
-                    <Input prefix={<UserOutlined />} />
+                  <Form.Item label="Last Name" name="lastName">
+                    <Input
+                      prefix={<UserOutlined />}
+                      placeholder="Last Name"
+                      readOnly
+                    />
                   </Form.Item>
                 </div>
               </div>
 
-              <Form.Item
-                label="Username"
-                name="username"
-                rules={[{ required: true, message: "Please enter your username" }]}
-              >
-                <Input prefix={<UserOutlined />} />
+              <Form.Item label="Username" name="username">
+                <Input
+                  prefix={<UserOutlined />}
+                  placeholder="Username"
+                  readOnly
+                />
               </Form.Item>
 
-              <Form.Item
-                label="Email"
-                name="email"
-                rules={[{ type: "email", required: true, message: "Please enter a valid email" }]}
-              >
-                <Input prefix={<MailOutlined />} disabled />
+              <Form.Item label="Email" name="email">
+                <Input prefix={<MailOutlined />} placeholder="Email" readOnly />
               </Form.Item>
 
               <Form.Item>
-                <Button type="primary" htmlType="submit" block loading={loading}>
-                  Save Changes
-                </Button>
-              </Form.Item>
-            </Form>
-            
-            <Divider />
-            
-            <Title level={4}>Change Password</Title>
-            
-            <Form form={passwordForm} layout="vertical" onFinish={handleChangePassword}>
-              <Form.Item
-                label="Current Password"
-                name="currentPassword"
-                rules={[{ required: true, message: "Please enter your current password" }]}
-              >
-                <Input.Password prefix={<LockOutlined />} />
-              </Form.Item>
-              
-              <Form.Item
-                label="New Password"
-                name="newPassword"
-                rules={[
-                  { required: true, message: "Please enter your new password" },
-                  {
-                    pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-                    message: "Password must include uppercase, lowercase, and a number.",
-                  },
-                  { min: 6, message: "Password must be at least 6 characters." },
-                ]}
-              >
-                <Input.Password prefix={<LockOutlined />} />
-              </Form.Item>
-              
-              <Form.Item
-                label="Confirm New Password"
-                name="confirmPassword"
-                rules={[{ required: true, message: "Please confirm your new password" }]}
-              >
-                <Input.Password prefix={<LockOutlined />} />
-              </Form.Item>
-              
-              <Form.Item>
-                <Button type="primary" htmlType="submit" block loading={passwordLoading}>
-                  Change Password
+                <Button
+                  type="default"
+                  onClick={() => (window.location.href = "/dashboard")}
+                  block
+                  disabled={loading}
+                >
+                  Back to Dashboard
                 </Button>
               </Form.Item>
             </Form>
@@ -292,4 +326,14 @@ const ProfileEditPage: React.FC = () => {
   );
 };
 
-export default ProfileEditPage;
+const mapStateToProps = (state: any) => ({});
+
+const mapActionsToProps = {
+  fetchEmployeeById: actionCreators.fetchEmployeeById,
+  updateEmployeeProfile: actionCreators.updateEmployeeProfile,
+};
+
+export default connect(
+  mapStateToProps,
+  mapActionsToProps
+)(ProfileEditPageComponent);

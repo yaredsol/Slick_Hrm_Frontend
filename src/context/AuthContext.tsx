@@ -9,12 +9,27 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { userService } from "../auth/user-services";
 import { message } from "antd";
 import GlobalLoading from "../uicontrols/Loading/LoadingOverlay";
+
+// Match the User interface from your service
 export interface User {
   id: string;
   username: string;
   email: string;
+  firstName?: string;
+  lastName?: string;
   fullName?: string;
-  roles: string[];
+  isVerified: boolean;
+  isActive: boolean;
+  profilePictureUrl: string | null;
+  permissions: Array<{
+    id: string;
+    permissionTitle: string;
+    roleName: string;
+    role: string;
+    permission: string;
+    roleId: string;
+    permissionId: string;
+  }>;
 }
 
 interface AuthContextType {
@@ -23,12 +38,16 @@ interface AuthContextType {
   isLoading: boolean;
   setAuth: (user: User) => void;
   logout: () => Promise<void>;
+  hasPermission: (permissionTitle: string) => boolean;
+  hasRole: (roleName: string) => boolean;
+  userRoles: string[];
+  userPermissions: string[];
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const IDLE_TIMEOUT = 1 * 60 * 1000; // 15 minutes
-const WARNING_TIMEOUT = 3 * 1000; // 30 seconds
+const IDLE_TIMEOUT = 15 * 60 * 1000; // 15 minutes
+const WARNING_TIMEOUT = 30 * 1000; // 30 seconds
 const SKIP_VALIDATION_ROUTES = ["/", "/login", "/forgot-password", "/register"];
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -40,6 +59,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [logoutRedirect, setLogoutRedirect] = useState<boolean>(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Helper functions for roles and permissions
+  const userRoles = useMemo(() => {
+    if (!user?.permissions) return [];
+    return [...new Set(user.permissions.map((p) => p.roleName))];
+  }, [user]);
+
+  const userPermissions = useMemo(() => {
+    if (!user?.permissions) return [];
+    return [...new Set(user.permissions.map((p) => p.permissionTitle))];
+  }, [user]);
+
+  const hasPermission = useCallback(
+    (permissionTitle: string): boolean => {
+      return userPermissions.includes(permissionTitle);
+    },
+    [userPermissions]
+  );
+
+  const hasRole = useCallback(
+    (roleName: string): boolean => {
+      return userRoles.includes(roleName);
+    },
+    [userRoles]
+  );
 
   const isAuthorizedRoute = useMemo(() => {
     const authorizedRoutes = ["/dashboard", "/profile"];
@@ -72,14 +116,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       } else {
         setIsAuthenticated(false);
         setUser(null);
+        // Only redirect if we're on an authorized route
+        if (isAuthorizedRoute) {
+          navigate("/login", { replace: true, state: { from: location } });
+        }
       }
     } catch (error) {
       setIsAuthenticated(false);
       setUser(null);
+      if (isAuthorizedRoute) {
+        navigate("/login", { replace: true, state: { from: location } });
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [location.pathname]);
+  }, [location.pathname, isAuthorizedRoute, navigate, location]);
 
   // Initial auth check on mount
   useEffect(() => {
@@ -90,9 +141,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (!isAuthenticated && isAuthorizedRoute && shouldValidateAuth) {
       message.info("Please login to access this page");
-      navigate("/login", { replace: true });
+      navigate("/login", { replace: true, state: { from: location } });
     }
-  }, [isAuthenticated, isAuthorizedRoute, shouldValidateAuth, navigate]);
+  }, [
+    isAuthenticated,
+    isAuthorizedRoute,
+    shouldValidateAuth,
+    navigate,
+    location,
+  ]);
 
   // Idle timeout handler
   useEffect(() => {
@@ -146,9 +203,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [isAuthenticated, isAuthorizedRoute]);
 
-  const setAuth = useCallback((user: User) => {
+  const setAuth = useCallback((userData: User) => {
     setIsAuthenticated(true);
-    setUser(user);
+    setUser(userData);
     setLogoutRedirect(false);
   }, []);
 
@@ -158,16 +215,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       await userService.logout();
       setIsAuthenticated(false);
       setUser(null);
-      navigate("/login");
+      navigate("/login", { replace: true });
     } catch (error) {
+      console.error("Logout error:", error);
+      // Clear local state even if server logout fails
       setIsAuthenticated(false);
       setUser(null);
+      userService.getCurrentUser(); // This will clear localStorage
+      navigate("/login", { replace: true });
     }
   }, [navigate]);
 
   const value = useMemo(
-    () => ({ isAuthenticated, user, isLoading, setAuth, logout }),
-    [isAuthenticated, user, isLoading, setAuth, logout]
+    () => ({
+      isAuthenticated,
+      user,
+      isLoading,
+      setAuth,
+      logout,
+      hasPermission,
+      hasRole,
+      userRoles,
+      userPermissions,
+    }),
+    [
+      isAuthenticated,
+      user,
+      isLoading,
+      setAuth,
+      logout,
+      hasPermission,
+      hasRole,
+      userRoles,
+      userPermissions,
+    ]
   );
 
   return (

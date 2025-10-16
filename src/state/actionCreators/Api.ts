@@ -795,9 +795,13 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
     axiosInstance.get(url + "/get-trash-user", {
       params: collectionQueryBuilder(request),
     }),
-  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  fetchById: () => axiosInstance.get(`${url}/getByToken`),
   create: (data: EMPLOYEE) => axiosInstance.post(url + "/create", data),
   update: (id: string, data: Partial<EMPLOYEE>) => axiosInstance.put(`${url}/update`, data),
+  updateProfile: (data: FormData) =>
+    axiosInstance.post(`${url}/uploadProfilePicture`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchemployee: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
@@ -808,7 +812,16 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
 });
 
 
-
+export const notificationApi = (
+  url: string = appUrl + "api/Notification"
+) => ({
+  getNotifications: () => axiosInstance.get(`${url}/notifications`),
+  getUnreadCount: () => axiosInstance.get(`${url}/unread-count`),
+  markAsRead: (notificationId: string) => 
+    axiosInstance.put(`${url}/mark-as-read/${notificationId}`),
+  markAllAsRead: () => 
+    axiosInstance.put(`${url}/mark-all-as-read`),
+});
 export const paymentRequestSettlementApi = (url: string = appUrl + "PaymentRequestSettlement") => ({
   fetchAll: (request: any) =>
     axiosInstance.get(url + "/get-paged", {
@@ -981,4 +994,21 @@ export const paymentCollectionApi = (
     axiosInstance.put(`${url}/recover`, null, { params: { id } }),
   singleHardDelete: (id: string) =>
     axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+});
+
+
+
+export const dashboardApi = (
+  url: string = appUrl + "Dashboard"
+) => ({
+  getApprovedTransportPerformas: () => axiosInstance.get(`${url}/approved-transport-performas`),
+  getClientApprovedTransportPerformas: () => axiosInstance.get(`${url}/client-approved-transport-performas`),
+  getClientApprovedCarPerformas: () => axiosInstance.get(`${url}/client-approved-car-performas`),
+  getClientApprovedCarSales: () => axiosInstance.get(`${url}/client-approved-car-sales`),
+  getUsersCount: () => axiosInstance.get(`${url}/users-count`),
+  getCustomersCount: () => axiosInstance.get(`${url}/customers-count`),
+  getGRNStatistics: () => axiosInstance.get(`${url}/grn-statistics`),
+  getCarSalesAmount: () => axiosInstance.get(`${url}/car-sales-amount`),
+  getTransportSalesAmount: () => axiosInstance.get(`${url}/transport-sales-amount`),
+  getBranchSales: () => axiosInstance.get(`${url}/branch-sales`),
 });
