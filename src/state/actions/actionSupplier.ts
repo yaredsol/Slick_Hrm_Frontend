@@ -11,6 +11,7 @@ export interface SUPPLIER {
   officePhone?: string;
   tinNo?: string;
   supplierTypeId?: string;
+  supplierTypeName: string;
   daysUntilHardDelete: number;
 }
 

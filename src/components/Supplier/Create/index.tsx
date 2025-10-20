@@ -8,6 +8,7 @@ import {
   Row,
   Col,
   AutoComplete,
+  Select ,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -25,6 +26,7 @@ interface SupplierFormValues {
   officePhone: string;
   tinNo: string;
   supplierTypeId: string;
+  supplierTypeName: string;
   daysUntilHardDelete: number;
 }
 
@@ -63,6 +65,7 @@ const initialFieldValues: SupplierFormValues = {
   officePhone: "",
   tinNo: "",
   supplierTypeId: "",
+  supplierTypeName: " ",
   daysUntilHardDelete: 45,
 };
 
@@ -81,22 +84,26 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
   const [supplierTypeOptions, setSupplierTypeOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [selectedSupplierTypeName, setSelectedSupplierTypeName] = useState<string>("");
 
   // Fetch supplier types on component mount
   useEffect(() => {
     fetchSupplierType(
       (data) => {
-        const options = data.map((type: { id: string; name: string }) => ({
+        const options = data.map((type: { id: string; typeName: string }) => ({
           value: type.id,
-          label: type.name,
+          label: type.typeName,
         }));
         setSupplierTypeOptions(options);
 
-        // Set supplierTypeId in form for edit mode
+        // Set supplier type name for edit mode
         if (viewMode === "edit" && selectedSupplier?.supplierTypeId) {
-          form.setFieldsValue({
-            supplierTypeId: selectedSupplier.supplierTypeId,
-          });
+          const foundType = data.find((type: { id: string; typeName: string }) => 
+            type.id === selectedSupplier.supplierTypeId
+          );
+          if (foundType) {
+            setSelectedSupplierTypeName(foundType.typeName);
+          }
         }
       },
       (error) => {
@@ -123,6 +130,7 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
         officePhone: selectedSupplier.officePhone ?? "",
         tinNo: selectedSupplier.tinNo ?? "",
         supplierTypeId: selectedSupplier.supplierTypeId ?? "",
+        supplierTypeName: selectedSupplier.supplierTypeName ?? "",
         daysUntilHardDelete: selectedSupplier.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedSupplier;
@@ -157,6 +165,7 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
         officePhone: values.officePhone,
         tinNo: values.tinNo,
         supplierTypeId: values.supplierTypeId,
+        supplierTypeName: values.supplierTypeName,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -167,6 +176,7 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
+            setSelectedSupplierTypeName("");
           },
           handleError
         );
@@ -188,10 +198,17 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
 
   const handleReset = () => {
     form.setFieldsValue(initialFieldValues); // Always reset to empty values
+    setSelectedSupplierTypeName("");
   };
 
-  const handleSupplierTypeChange = (value: string) => {
-    form.setFieldsValue({ supplierTypeId: value });
+  const handleSupplierTypeChange = (option: any) => {
+  form.setFieldsValue({ supplierTypeId: option.value }); 
+  setSelectedSupplierTypeName(option.label); 
+};
+
+
+  const handleSupplierTypeSearch = (value: string) => {
+    setSelectedSupplierTypeName(value);
   };
 
   return (
@@ -328,16 +345,25 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
                   },
                 ]}
               >
-                <AutoComplete
-                  options={supplierTypeOptions}
-                  onSelect={handleSupplierTypeChange}
-                  placeholder="Select Supplier Type"
-                  filterOption={(inputValue, option) =>
-                    (option?.label ?? "")
-                      .toUpperCase()
-                      .includes(inputValue.toUpperCase())
-                  }
-                />
+                <Select
+                    showSearch
+                    labelInValue
+                    placeholder="Select Supplier Type"
+                    options={supplierTypeOptions}
+                    value={
+                      selectedSupplierTypeName
+                        ? { value: form.getFieldValue("supplierTypeId"), label: selectedSupplierTypeName }
+                        : undefined
+                    }
+                    onChange={(option) => {
+                      form.setFieldsValue({ supplierTypeId: option.value });
+                      setSelectedSupplierTypeName(option.label);
+                    }}
+                    filterOption={(input, option) =>
+                      (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
+                    }
+                  />
+
               </Form.Item>
               <Form.Item>
                 <Button

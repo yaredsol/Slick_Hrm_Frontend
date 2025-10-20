@@ -15,14 +15,16 @@ interface Supplier {
   officePhone: string;
   tinNo: string;
   supplierTypeId: string;
+  supplierTypeName: string;
+  daysUntilHardDelete?: number;
   [key: string]: any;
 }
 
 type SuccessCallback = () => void;
-type ErrorCallback = (error: string) => void;
+type ErrorCallback = (error: any) => void;
 
 interface DispatchProps {
-  fetchTrashSupplier: (
+  fetchTrashSuppliers: (
     onSuccess: SuccessCallback,
     onError: ErrorCallback,
     request: CollectionQuery
@@ -75,7 +77,7 @@ const Recovery: React.FC<Props> = ({
   suppliertrashstate = [],
   loading = false,
   total = 0,
-  fetchTrashSupplier,
+  fetchTrashSuppliers,
   singleRecoverSupplier,
   multiRecoverSuppliers,
   multiHardDeleteSuppliers,
@@ -114,7 +116,7 @@ const Recovery: React.FC<Props> = ({
   };
 
   const refreshData = () => {
-    fetchTrashSupplier(
+    fetchTrashSuppliers(
       () => setIsLoading(false),
       (error) => {
         setIsLoading(false);
@@ -131,11 +133,11 @@ const Recovery: React.FC<Props> = ({
   useEffect(() => {
     setIsLoading(true);
     refreshData();
-  }, [request, fetchTrashSupplier]);
+  }, [request, fetchTrashSuppliers]);
 
   const handleSingleRecovery = (id: string) => {
     if (!id) {
-      showNotification("error", "Invalid supplier  ID");
+      showNotification("error", "Invalid supplier ID");
       return;
     }
     setRecoveryLoading(id);
@@ -143,13 +145,13 @@ const Recovery: React.FC<Props> = ({
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Supplier  recovered successfully!");
+        showNotification("success", "Supplier recovered successfully!");
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover Supplier ");
+        showNotification("error", error || "Failed to recover supplier");
         console.error("Recovery failed:", error);
       }
     );
@@ -159,7 +161,7 @@ const Recovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this supplier ?",
+      subTitle: "Are you sure you want to permanently delete this supplier?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteSupplier(
@@ -173,7 +175,7 @@ const Recovery: React.FC<Props> = ({
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete supplier ");
+            showNotification("error", error || "Failed to delete supplier");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -183,23 +185,20 @@ const Recovery: React.FC<Props> = ({
 
   const handleMultiRecovery = () => {
     if (selectedRowKeys.length === 0) {
-      showNotification("error", "No supplier Type selected");
+      showNotification("error", "No suppliers selected");
       return;
     }
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Recovery",
-      subTitle: `Recover ${selectedRowKeys.length} supplier Types?`,
+      subTitle: `Recover ${selectedRowKeys.length} suppliers?`,
       onConfirm: () => {
         setIsLoading(true);
         multiRecoverSuppliers(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification(
-              "success",
-              "Supplier Types recovered successfully!"
-            );
+            showNotification("success", "Suppliers recovered successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -207,7 +206,7 @@ const Recovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover Supplier");
+            showNotification("error", error || "Failed to recover suppliers");
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -219,14 +218,14 @@ const Recovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Hard Delete",
-      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} supplier ?`,
+      subTitle: `Are you sure you want to permanently delete ${selectedRowKeys.length} suppliers?`,
       onConfirm: () => {
         setIsLoading(true);
         multiHardDeleteSuppliers(
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Supplier deleted successfully!");
+            showNotification("success", "Suppliers deleted successfully!");
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -250,6 +249,21 @@ const Recovery: React.FC<Props> = ({
       sorter: (a: Supplier, b: Supplier) =>
         (a.name || "").localeCompare(b.name || ""),
     },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "Mobile No",
+      dataIndex: "mobileNo",
+      key: "mobileNo",
+    },
+    // {
+    //   title: "Supplier Type",
+    //   dataIndex: "supplierTypeName",
+    //   key: "supplierTypeName",
+    // },
     {
       title: "Remaining Time",
       dataIndex: "daysUntilHardDelete",
@@ -368,7 +382,7 @@ const Recovery: React.FC<Props> = ({
             showSizeChanger: true,
             pageSizeOptions: ["10", "20", "50"],
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} Trashed Supplier `,
+              `${range[0]}-${range[1]} of ${total} Trashed suppliers`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
               setPageSize(pageSize);
@@ -379,7 +393,7 @@ const Recovery: React.FC<Props> = ({
               }));
             },
           }}
-          locale={{ emptyText: "No Supplier  on Trash found" }}
+          locale={{ emptyText: "No suppliers on Trash found" }}
         />
       </Card>
     </div>
@@ -387,16 +401,16 @@ const Recovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  suppliertrashstate: state.SUPPLIERTYPE_REDUCER.trashIds.map((id: string) => ({
-    ...state.SUPPLIERTYPE_REDUCER.trash[id],
+  suppliertrashstate: state.SUPPLIER_REDUCER.trashIds.map((id: string) => ({
+    ...state.SUPPLIER_REDUCER.trash[id],
     key: id,
   })),
-  loading: state.SUPPLIERTYPE_REDUCER.loading,
-  total: state.SUPPLIERTYPE_REDUCER.trashCount || 0,
+  loading: state.SUPPLIER_REDUCER.loading,
+  total: state.SUPPLIER_REDUCER.trashCount || 0,
 });
 
 const mapDispatchToProps: DispatchProps = {
-  fetchTrashSupplier: actionCreators.fetchTrashSuppliers,
+  fetchTrashSuppliers: actionCreators.fetchTrashSuppliers,
   singleRecoverSupplier: actionCreators.singleRecoverSupplier,
   multiRecoverSuppliers: actionCreators.multiRecoverSuppliers,
   multiHardDeleteSuppliers: actionCreators.multiHardDeleteSuppliers,

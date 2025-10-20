@@ -11,7 +11,7 @@ import Branch from "../components/Branch/View";
 import CUSTOMER from "../components/Customer/View";
 import BussinessGroup from "../components/BussinessGroup/View";
 import ROLE from "../components/Role/View";
-import SUPPLIERTYPE from "../components/SupplierType/View";
+
 import CAR from "../components/Car/View";
 import CARCOLOR from "../components/CarColor/View";
 import ROLEPERMISSION from "../components/RolePermission/View";
@@ -83,10 +83,6 @@ const AppRoutes = () => {
             element={<PrivateRoute component={BussinessGroup} />}
           />
           <Route path="/role" element={<PrivateRoute component={ROLE} />} />
-          <Route
-            path="/suppliertype"
-            element={<PrivateRoute component={SUPPLIERTYPE} />}
-          />
           <Route path="/car" element={<PrivateRoute component={CAR} />} />
           <Route
             path="/carcolor"
