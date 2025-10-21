@@ -27,6 +27,7 @@ const normalizeGRN = (data: any): GRN => ({
   signedDocument: data.signedDocument,
   status:data.status,
   grnItems:data.grnItems,
+  rejectionReason:data.rejectionReason,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

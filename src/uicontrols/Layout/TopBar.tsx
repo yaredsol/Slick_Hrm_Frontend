@@ -40,10 +40,6 @@ interface Notification {
   message: string;
   type: "info" | "warning" | "error" | "success";
   isRead: boolean;
-  createdAt: string;
-  createdBy?: string;
-  relatedEntity?: string;
-  relatedEntityId?: string;
 }
 
 interface UserData {
@@ -180,15 +176,6 @@ const TopBar: React.FC<TopBarProps> = ({
     if (!notification.isRead) {
       handleMarkAsRead(notification.id);
     }
-
-    // Navigate based on notification type
-    if (notification.relatedEntity === "leave") {
-      navigate("/leave-requests");
-    } else if (notification.relatedEntity === "timesheet") {
-      navigate("/timesheets");
-    } else {
-      navigate("/notifications");
-    }
   };
 
   // Get latest 3 notifications
@@ -298,11 +285,6 @@ const TopBar: React.FC<TopBarProps> = ({
                       <Text type="secondary" style={{ fontSize: 12 }}>
                         {notification.message}
                       </Text>
-                      <div
-                        style={{ fontSize: 11, color: "#999", marginTop: 4 }}
-                      >
-                        {new Date(notification.createdAt).toLocaleDateString()}
-                      </div>
                     </div>
                   }
                 />

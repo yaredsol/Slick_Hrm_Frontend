@@ -29,12 +29,12 @@ import { fileUrl } from "../../../AppURI";
 
 interface GRNCarItem {
   carId?: string;
-  qunatity?: number;
+  quantity?: number;
   motorNo?: string;
   modelNo?: string;
   chassisNo?: string;
   totalCost?: number;
-  sallingPrice?: number;
+  sellingPrice?: number;
   transferredBranchId?: string;
 }
 
@@ -100,7 +100,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<GRNFormValues>({
     id: "",
-    grnItems: [{ qunatity: 1 }],
+    grnItems: [{ quantity: 1 }],
     daysUntilHardDelete: 45,
   });
 
@@ -138,14 +138,14 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
         transportPerformaId: selectedGRN.transportPerformaId,
         grnItems: selectedGRN.grnItems?.map((item: GRNCarItem) => ({
           carId: item.carId,
-          qunatity: item.qunatity || 1,
+          quantity: item.quantity || 1,
           motorNo: item.motorNo,
           modelNo: item.modelNo,
           chassisNo: item.chassisNo,
           totalCost: item.totalCost,
-          sallingPrice: item.sallingPrice,
+          sellingPrice: item.sellingPrice,
           transferredBranchId: item.transferredBranchId,
-        })) || [{ qunatity: 1 }],
+        })) || [{ quantity: 1 }],
         signedDocument: selectedGRN.signedDocument,
         daysUntilHardDelete: selectedGRN.daysUntilHardDelete || 45,
       };
@@ -422,7 +422,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
 
       if (values.grnItems) {
         const totalQuantity = values.grnItems.reduce(
-          (sum, item) => sum + (item.qunatity || 0),
+          (sum, item) => sum + (item.quantity || 0),
           0
         );
         formData.append("TotalQuantity", totalQuantity.toString());
@@ -447,8 +447,8 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             isValidGuid(item.carId) || ""
           );
           formData.append(
-            `GRNItems[${index}].Qunatity`,
-            (item.qunatity || 1).toString()
+            `GRNItems[${index}].Quantity`,
+            (item.quantity || 1).toString()
           );
           formData.append(`GRNItems[${index}].MotorNo`, item.motorNo || "");
           formData.append(`GRNItems[${index}].ModelNo`, item.modelNo || "");
@@ -458,8 +458,8 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             item.totalCost !== undefined ? item.totalCost.toString() : ""
           );
           formData.append(
-            `GRNItems[${index}].SallingPrice`,
-            item.sallingPrice !== undefined ? item.sallingPrice.toString() : ""
+            `GRNItems[${index}].sellingPrice`,
+            item.sellingPrice !== undefined ? item.sellingPrice.toString() : ""
           );
           formData.append(
             `GRNItems[${index}].TransferedBranchId`,
@@ -709,9 +709,9 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                     <Col xs={24} sm={12} md={2}>
                       <Form.Item
                         {...restField}
-                        name={[name, "qunatity"]}
+                        name={[name, "quantity"]}
                         initialValue={1}
-                        rules={[{ required: true, message: "Enter qunatity" }]}
+                        rules={[{ required: true, message: "Enter quantity" }]}
                       >
                         <InputNumber
                           min={1}
@@ -768,7 +768,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                               const sellingPrice = getFieldValue([
                                 "grnItems",
                                 name,
-                                "sallingPrice",
+                                "sellingPrice",
                               ]);
                               const cost = Number(value);
                               const price = Number(sellingPrice) || 0;
@@ -798,7 +798,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                     <Col xs={24} sm={12} md={4}>
                       <Form.Item
                         {...restField}
-                        name={[name, "sallingPrice"]}
+                        name={[name, "sellingPrice"]}
                         rules={[
                           { required: true, message: "Enter selling price" },
                           ({ getFieldValue }) => ({

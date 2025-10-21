@@ -6,10 +6,6 @@ export interface Notification {
   message: string;
   type: 'info' | 'warning' | 'error' | 'success';
   isRead: boolean;
-  createdAt: string;
-  createdBy?: string;
-  relatedEntity?: string;
-  relatedEntityId?: string;
 }
 
 export interface NOTIFICATION_STATE {

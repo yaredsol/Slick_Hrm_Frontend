@@ -19,7 +19,7 @@ import * as actionCreators from "../../../state/actionCreators/employeeAction";
 import { EMPLOYEE } from "../../../state/actions/actionEmployee";
 import * as actioncompanyCreators from "../../../state/actionCreators/companyActions";
 import * as actionroleCreators from "../../../state/actionCreators/roleActions";
-import * as actionBranchCreators from "../../../state/actionCreators/branchActions"; // Added branch actions
+import * as actionBranchCreators from "../../../state/actionCreators/branchActions";
 import dayjs from "dayjs";
 
 const { Text } = Typography;
@@ -38,7 +38,7 @@ interface EmployeeFormValues {
   dateofBirth: string;
   position: string;
   companyId: string;
-  branchId?: string; // Added branch
+  branchId?: string;
   roleId: string;
   employementIdNumber: string;
   tinNumber: string;
@@ -112,12 +112,12 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const initialValues = useRef<EmployeeFormValues>(initialFieldValues);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCompanyLabel, setSelectedCompanyLabel] = useState("");
   const [selectedRoleLabel, setSelectedRoleLabel] = useState("");
-  const [selectedBranchLabel, setSelectedBranchLabel] = useState(""); // Branch label
+  const [selectedBranchLabel, setSelectedBranchLabel] = useState("");
   const [companyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -126,7 +126,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   >([]);
   const [branchOptions, setBranchOptions] = useState<
     { value: string; label: string }[]
-  >([]); // Branch options
+  >([]);
 
   // Fetch companies and roles
   useEffect(() => {
@@ -192,9 +192,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   ) => {
     if (!companyId) return;
 
-    // Prefer explicit selectedBranchId, fallback to employee
     const branchIdToSelect = selectedBranchId ?? selectedEmployee?.branchId;
-    console.log("newaman", branchIdToSelect);
 
     fetchBranchesByCompanyId(
       companyId,
@@ -215,12 +213,10 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
             setSelectedBranchLabel(selected.label);
             form.setFieldsValue({ branchId: selected.value });
           } else {
-            // If branchId no longer valid, reset
             setSelectedBranchLabel("");
             form.setFieldsValue({ branchId: "" });
           }
         } else {
-          // No branch preselected
           setSelectedBranchLabel("");
           form.setFieldsValue({ branchId: "" });
         }
@@ -249,7 +245,6 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
             ? selectedEmployee.isActive
             : true,
       };
-      initialValues.current = transformedEmployee;
       form.setFieldsValue({
         ...transformedEmployee,
         dateofBirth: transformedEmployee.dateofBirth
@@ -261,8 +256,7 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
         ...initialFieldValues,
         id: generateTempId(),
       };
-      initialValues.current = newValues;
-      form.setFieldsValue(initialFieldValues);
+      form.setFieldsValue(newValues);
       setSelectedCompanyLabel("");
       setSelectedRoleLabel("");
       setSelectedBranchLabel("");
@@ -283,6 +277,8 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
   };
 
   const onFinish = async (values: EmployeeFormValues) => {
+    setIsSubmitting(true);
+
     try {
       const formattedDate = values.dateofBirth
         ? dayjs(values.dateofBirth).format("YYYY-MM-DD")
@@ -304,12 +300,13 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           () => {
             onSuccess?.();
             closeedit();
-            form.resetFields();
-            setSelectedCompanyLabel("");
-            setSelectedRoleLabel("");
-            setSelectedBranchLabel("");
+            handleReset(); // Reset form after successful creation
+            setIsSubmitting(false);
           },
-          handleError
+          (error) => {
+            handleError(error);
+            setIsSubmitting(false);
+          }
         );
       } else if (
         viewMode === "edit" &&
@@ -322,49 +319,38 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
           () => {
             onSuccess?.();
             closeedit();
+            setIsSubmitting(false);
           },
-          handleError
+          (error) => {
+            handleError(error);
+            setIsSubmitting(false);
+          }
         );
       }
     } catch (error) {
       handleError(error);
+      setIsSubmitting(false);
     }
   };
 
+  // Reset function that clears ALL values
   const handleReset = () => {
-    if (viewMode === "edit" && selectedEmployee) {
-      form.setFieldsValue({
-        ...initialValues.current,
-        isActive:
-          selectedEmployee.isActive !== undefined
-            ? selectedEmployee.isActive
-            : true,
-        dateofBirth: selectedEmployee.dateofBirth
-          ? dayjs(selectedEmployee.dateofBirth)
-          : null,
-      });
+    // Reset form fields to empty values
+    const emptyValues = {
+      ...initialFieldValues,
+      id: viewMode === "new" ? generateTempId() : "",
+      isActive: viewMode === "edit" ? true : initialFieldValues.isActive,
+    };
 
-      const selectedCompanyOption = companyOptions.find(
-        (option) => option.value === selectedEmployee.companyId
-      );
-      setSelectedCompanyLabel(selectedCompanyOption?.label || "");
+    form.setFieldsValue(emptyValues);
 
-      const selectedRoleOption = roleOptions.find(
-        (option) => option.value === selectedEmployee.roleId
-      );
-      setSelectedRoleLabel(selectedRoleOption?.label || "");
+    // Clear all autocomplete labels
+    setSelectedCompanyLabel("");
+    setSelectedRoleLabel("");
+    setSelectedBranchLabel("");
 
-      handleFetchBranches(
-        selectedEmployee.companyId,
-        selectedEmployee.branchId
-      );
-    } else {
-      form.setFieldsValue(initialFieldValues);
-      setSelectedCompanyLabel("");
-      setSelectedRoleLabel("");
-      setSelectedBranchLabel("");
-      setBranchOptions([]);
-    }
+    // Clear branch options
+    setBranchOptions([]);
   };
 
   const handleCompanySelect = (
@@ -766,10 +752,15 @@ const CreateEmployee: React.FC<CreateEmployeeProps> = ({
                     type="primary"
                     htmlType="submit"
                     style={{ marginRight: 8 }}
+                    loading={isSubmitting}
                   >
                     {viewMode === "new" ? "Submit" : "Update"}
                   </Button>
-                  <Button htmlType="button" onClick={handleReset}>
+                  <Button
+                    htmlType="button"
+                    onClick={handleReset}
+                    disabled={isSubmitting}
+                  >
                     Reset
                   </Button>
                 </Form.Item>
@@ -789,7 +780,7 @@ const mapActionsToProps = {
   updateEmployee: actionCreators.updateEmployee,
   fetchCompany: actioncompanyCreators.fetchCompany,
   fetchRole: actionroleCreators.fetchRole,
-  fetchBranchesByCompanyId: actionBranchCreators.fetchBranchesByCompanyId, // Added
+  fetchBranchesByCompanyId: actionBranchCreators.fetchBranchesByCompanyId,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateEmployee);

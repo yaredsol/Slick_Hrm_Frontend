@@ -31,7 +31,7 @@ interface GrnItem {
   grnId: string;
   itemDescription: string | null;
   carId: string;
-  qunatity: number;
+  quantity: number;
   totalCost: number;
   sallingPrice: number;
   motorNo: string;
@@ -327,6 +327,22 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
+            {grnData.status === false && (
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: "block", marginBottom: 4 }}>
+                  RejectionStatus
+                </label>
+                <Input
+                  value={grnData.rejectionReason || "N/A"}
+                  readOnly
+                  bordered
+                  style={{
+                    background: "#f5f5f5",
+                    color: "rgba(0, 0, 0, 0.85)",
+                  }}
+                />
+              </div>
+            )}
           </Col>
         </Row>
 
@@ -410,7 +426,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                           Quantity
                         </label>
                         <Input
-                          value={item.qunatity ? item.qunatity.toString() : "0"}
+                          value={item.quantity ? item.quantity.toString() : "0"}
                           readOnly
                           bordered
                           style={{

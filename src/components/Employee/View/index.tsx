@@ -180,43 +180,55 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     doc.setFontSize(18);
     doc.text("Employees List", 14, 15);
     const headers = [
-      ["Name", "Email", "Position", "Employment ID", "Date of Birth","username","Position","Company","TIN Number","phone No", "Branch","Employment Id"],
+      [
+        "Name",
+        "Email",
+        "Position",
+        "Employment ID",
+        "Date of Birth",
+        "username",
+        "Position",
+        "Company",
+        "TIN Number",
+        "phone No",
+        "Branch",
+        "Employment Id",
+      ],
     ];
- const data = dataSource.map((item) => [
-    `${item.firstName || ''} ${item.lastName || ''}`,
-    item.email || '',
-    item.position || '',
-    item.employementIdNumber || '',
-    formatDate(item.dateofBirth),
-    item.userName || '',
-    item.position || '',
-    item.companyName || '',
-    item.tinNumber || '',
-    item.phoneNumber || '',
-    item.branchName || '',
-    item.employementIdNumber || '',
-  ]);
+    const data = dataSource.map((item) => [
+      `${item.firstName || ""} ${item.lastName || ""}`,
+      item.email || "",
+      item.position || "",
+      item.employementIdNumber || "",
+      formatDate(item.dateofBirth),
+      item.userName || "",
+      item.position || "",
+      item.companyName || "",
+      item.tinNumber || "",
+      item.phoneNumber || "",
+      item.branchName || "",
+      item.employementIdNumber || "",
+    ]);
 
-     autoTable(doc, {
-    head: headers,
-    body: data,
-    startY: 25,
-    theme: "grid",
-    headStyles: {
-      fillColor: [22, 160, 133],
-      textColor: 255,
-      fontStyle: "bold",
-    },
-    styles: {
-      fontSize: 9,
-      cellPadding: 3,
-      overflow: "linebreak",
-    },
-    
-  });
-  
-  doc.save("employees-list.pdf");
-};
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY: 25,
+      theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 9,
+        cellPadding: 3,
+        overflow: "linebreak",
+      },
+    });
+
+    doc.save("employees-list.pdf");
+  };
 
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
@@ -237,19 +249,17 @@ const EmployeeList: React.FC<EmployeeProps> = ({
       </style>
     `;
     const currentData = dataSource.map((item) => [
-  `${item.firstName || ''} ${item.lastName || ''}`,
-  item.email || '',
-  item.position || '',
-  item.employementIdNumber || '',
-  formatDate(item.dateofBirth),
-  item.userName || '',
-  item.companyName || '',
-  item.tinNumber || '',
-  item.branchName || '',
-  item.phoneNumber || '',
-
-  
-]);
+      `${item.firstName || ""} ${item.lastName || ""}`,
+      item.email || "",
+      item.position || "",
+      item.employementIdNumber || "",
+      formatDate(item.dateofBirth),
+      item.userName || "",
+      item.companyName || "",
+      item.tinNumber || "",
+      item.branchName || "",
+      item.phoneNumber || "",
+    ]);
     const printContent = `
       <html>
         <head>
@@ -319,31 +329,31 @@ const EmployeeList: React.FC<EmployeeProps> = ({
     iframe.contentDocument?.close();
   };
 
- const csvData = dataSource.map((item) => ({
-  name: `${item.firstName || ''} ${item.lastName || ''}`,
-  email: item.email || '',
-  userName: item.userName || '',
-  position: item.position || '',
-  dateOfBirth: formatDate(item.dateofBirth),
-  employmentId: item.employementIdNumber || '',
-  tinNumber: item.tinNumber || '',
-  phoneNumber: item.phoneNumber || '',
-  companyName: item.companyName || '',
-   branch: item.branchName || '',
-}));
+  const csvData = dataSource.map((item) => ({
+    name: `${item.firstName || ""} ${item.lastName || ""}`,
+    email: item.email || "",
+    userName: item.userName || "",
+    position: item.position || "",
+    dateOfBirth: formatDate(item.dateofBirth),
+    employmentId: item.employementIdNumber || "",
+    tinNumber: item.tinNumber || "",
+    phoneNumber: item.phoneNumber || "",
+    companyName: item.companyName || "",
+    branch: item.branchName || "",
+  }));
 
-const csvHeaders = [
-  { label: "Name", key: "name" },
-  { label: "Email", key: "email" },
-  { label: "Username", key: "userName" },
-  { label: "Position", key: "position" },
-  { label: "Date of Birth", key: "dateOfBirth" },
-  { label: "Employment ID", key: "employmentId" },
-  { label: "TIN Number", key: "tinNumber" },
-  { label: "Phone Number", key: "phoneNumber" },
-  { label: "Company Name", key: "companyName" },
-  { label: "Branch", key: "branchName" },
-];
+  const csvHeaders = [
+    { label: "Name", key: "name" },
+    { label: "Email", key: "email" },
+    { label: "Username", key: "userName" },
+    { label: "Position", key: "position" },
+    { label: "Date of Birth", key: "dateOfBirth" },
+    { label: "Employment ID", key: "employmentId" },
+    { label: "TIN Number", key: "tinNumber" },
+    { label: "Phone Number", key: "phoneNumber" },
+    { label: "Company Name", key: "companyName" },
+    { label: "Branch", key: "branchName" },
+  ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
@@ -445,21 +455,18 @@ const csvHeaders = [
         (a.position || "").localeCompare(b.position || ""),
     },
     {
-      title: "Employment ID",
-      dataIndex: "employementIdNumber",
-      key: "employementIdNumber",
+      title: "Company",
+      dataIndex: "companyName",
+      key: "companyName",
       sorter: (a: Employee, b: Employee) =>
-        (a.employementIdNumber || "").localeCompare(
-          b.employementIdNumber || ""
-        ),
+        (a.companyName || "").localeCompare(b.companyName || ""),
     },
     {
-      title: "Date of Birth",
-      dataIndex: "dateofBirth",
-      key: "dateofBirth",
-      render: (date: string) => formatDate(date),
+      title: "Branch",
+      dataIndex: "branchName",
+      key: "branchName",
       sorter: (a: Employee, b: Employee) =>
-        dayjs(a.dateofBirth).unix() - dayjs(b.dateofBirth).unix(),
+        (a.branchName || "").localeCompare(b.branchName || ""),
     },
     {
       title: "Actions",
@@ -477,7 +484,7 @@ const csvHeaders = [
               }}
             />
           </Tooltip>
-          
+
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -590,9 +597,9 @@ const csvHeaders = [
   return (
     <div className="appcontainer">
       {contextHolder}
-       <Breadcrumb 
+      <Breadcrumb
         items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
+        style={{ cursor: "pointer" }}
       />
       <CSVLink
         ref={csvLinkRef}

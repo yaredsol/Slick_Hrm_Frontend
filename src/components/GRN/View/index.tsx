@@ -325,7 +325,7 @@ const GRNView: React.FC<GRNProps> = ({
       key: "actions",
       render: (_: any, record: GRNItem) => (
         <Space size="middle">
-          {(record.status === false || record.status == null) && (
+          {record.status == null && (
             <Tooltip title="Edit">
               <Button
                 type="text"

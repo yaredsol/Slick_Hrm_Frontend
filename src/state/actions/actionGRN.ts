@@ -2,12 +2,12 @@ import { GRN_ACTION_TYPES } from "../actiontypes";
 
 interface GRNCarItem {
   carId?: string;
-  qunatity?: number;
+  quantity?: number;
   motorNo?: string;
   modelNo?: string;
   chassisNo?: string;
   totalCost?: number;
-  sallingPrice?: number;
+  sellingPrice?: number;
   transferedBranchId?: string;
 }
 
@@ -25,6 +25,7 @@ export interface GRN {
   signedDocument?: string | File;
   grnItems?: GRNCarItem[];
   status?:boolean;
+  rejectionReason?:string;
   daysUntilHardDelete:number;
 }
 export interface GRN_STATE {
