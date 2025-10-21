@@ -220,7 +220,7 @@ const CreateBranch: React.FC<CreateBranchProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card
-        title={viewMode === "new" ? "Create Company" : "Update Company"}
+        title={viewMode === "new" ? "Create Branch" : "Update Company"}
         extra={
           <Button
             type="text"

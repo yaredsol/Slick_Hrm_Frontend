@@ -97,7 +97,6 @@ const featureItemIconColorMap: Record<
   // Customers & Suppliers
   Customer: { icon: <TeamOutlined />, color: "#13c2c2" },
   Supplier: { icon: <ShopOutlined />, color: "#13c2c2" },
-  SupplierType: { icon: <AppstoreOutlined />, color: "#13c2c2" },
 
   // Payments & Finance
   PaymentMethod: { icon: <DollarCircleOutlined />, color: "#eb2f96" },
@@ -394,7 +393,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       case "Transport Services":
         return ["TransportPerforma"];
       case "Customers & Suppliers":
-        return ["Customer", "Supplier", "SupplierType"];
+        return ["Customer", "Supplier"];
       case "Payments & Finance":
         return [
           "PaymentMethod",
@@ -441,7 +440,7 @@ const Dashboard: React.FC<DashboardProps> = ({
     // Customers & Suppliers
     Customer: "/customer",
     Supplier: "/supplier",
-    SupplierType: "/suppliertype",
+
 
     // Payments & Finance
     PaymentMethod: "/paymentmethod",

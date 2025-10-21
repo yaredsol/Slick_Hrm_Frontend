@@ -37,6 +37,7 @@ import { SUPPLIER } from "../../../state/actions/actionSupplier";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
+
 interface Supplier extends SUPPLIER {
   id: string;
 }
@@ -71,7 +72,7 @@ interface SupplierProps {
     success: () => void,
     error: (error: any) => void
   ) => void;
-  multiSoftDeleteSupliers: (
+  multiSoftDeleteSuppliers: (
     ids: string[],
     success: () => void,
     error: (error: any) => void
@@ -87,22 +88,20 @@ const Supplier: React.FC<SupplierProps> = ({
   trashCount,
   fetchAllSuppliers,
   Delete,
-  multiSoftDeleteSupliers,
+  multiSoftDeleteSuppliers,
 }) => {
+  const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(10);
   const [pageNumber, setPageNumber] = useState(1);
   const [viewMode, setViewMode] = useState<
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(
-    null
-  );
+  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
     pageSize: 10,
-    filters: [],
   });
   const [notify, setNotify] = useState<NotifyState>({
     isOpen: false,
@@ -117,13 +116,12 @@ const Supplier: React.FC<SupplierProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [api, contextHolder] = notification.useNotification();
   const csvLinkRef = useRef<any>(null);
-  const navigate = useNavigate();
 
   const dataSource = activeIds
     .map((id) => ({ ...entities[id], id }))
-    .filter((Supplier) => {
+    .filter((supplier) => {
       if (!searchQuery) return true;
-      return Supplier.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return supplier.name.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
   const refreshData = () => {
@@ -158,9 +156,18 @@ const Supplier: React.FC<SupplierProps> = ({
   const handleExportPdf = () => {
     const doc = new jsPDF();
     doc.setFontSize(18);
-    doc.text("Supplier  List", 14, 15);
-    const headers = [["name"]];
-    const data = dataSource.map((item) => [item.name]);
+    doc.text("Suppliers List", 14, 15);
+    const headers = [["Supplier Name", "Email", "Mobile No", "Supplier Type", "Address", "Website", "Office Phone", "TIN No"]];
+    const data = dataSource.map((item) => [
+      item.name,
+      item.email || "",
+      item.mobileNo || "",
+      item.supplierTypeName || "",
+      item.address || "",
+      item.website || "",
+      item.officePhone || "",
+      item.tinNo || "",
+    ]);
     autoTable(doc, {
       head: headers,
       body: data,
@@ -172,16 +179,23 @@ const Supplier: React.FC<SupplierProps> = ({
         fontStyle: "bold",
       },
       styles: {
-        fontSize: 10,
-        cellPadding: 3,
+        fontSize: 8,
+        cellPadding: 2,
         overflow: "linebreak",
       },
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
+        2: { cellWidth: "auto" },
+        3: { cellWidth: "auto" },
+        4: { cellWidth: "auto" },
+        5: { cellWidth: "auto" },
+        6: { cellWidth: "auto" },
+        7: { cellWidth: "auto" },
       },
+      margin: { top: 25 },
     });
-    doc.save("supplier-list.pdf");
+    doc.save("suppliers-list.pdf");
   };
 
   const handleExportCsv = () => {
@@ -202,19 +216,35 @@ const Supplier: React.FC<SupplierProps> = ({
       .no-print { display: none; }
     </style>
   `;
-    const currentData = dataSource.map((item) => [item.name]);
+    const currentData = dataSource.map((item) => [
+      item.name,
+      item.email || "",
+      item.mobileNo || "",
+      item.supplierTypeName || "",
+      item.address || "",
+      item.website || "",
+      item.officePhone || "",
+      item.tinNo || "",
+    ]);
     const printContent = `
     <html>
       <head>
-        <title>Supplier  List</title>
+        <title>Suppliers List</title>
         ${printStyles}
       </head>
       <body>
-        <h1>Supplier  List</h1>
+        <h1>Suppliers List</h1>
         <table>
           <thead>
             <tr>
-              <th> Name</th>
+              <th>Supplier Name</th>
+              <th>Email</th>
+              <th>Mobile No</th>
+              <th>Supplier Type</th>
+              <th>Address</th>
+              <th>Website</th>
+              <th>Office Phone</th>
+              <th>TIN No</th>
             </tr>
           </thead>
           <tbody>
@@ -223,6 +253,13 @@ const Supplier: React.FC<SupplierProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+                <td>${row[3]}</td>
+                <td>${row[4]}</td>
+                <td>${row[5]}</td>
+                <td>${row[6]}</td>
+                <td>${row[7]}</td>
               </tr>
             `
               )
@@ -243,7 +280,9 @@ const Supplier: React.FC<SupplierProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
       }, 300);
     };
     document.body.appendChild(iframe);
@@ -254,16 +293,28 @@ const Supplier: React.FC<SupplierProps> = ({
 
   const csvData = dataSource.map((item) => ({
     name: item.name,
+    email: item.email,
+    mobileNo: item.mobileNo,
+    supplierTypeName: item.supplierTypeName,
+    address: item.address,
+    website: item.website,
+    officePhone: item.officePhone,
+    tinNo: item.tinNo,
   }));
 
-  const csvHeaders = [{ label: "name", key: "name" }];
+  const csvHeaders = [
+    { label: "Supplier Name", key: "name" },
+    { label: "Email", key: "email" },
+    { label: "Mobile No", key: "mobileNo" },
+    { label: "Supplier Type", key: "supplierTypeName" },
+    { label: "Address", key: "address" },
+    { label: "Website", key: "website" },
+    { label: "Office Phone", key: "officePhone" },
+    { label: "TIN No", key: "tinNo" },
+  ];
 
   const onSearch = (query: string) => {
     setSearchQuery(query);
-    setRequest((prev) => ({
-      ...prev,
-      pageNumber: 1,
-    }));
   };
 
   const DeleteSuccess = () => {
@@ -271,7 +322,7 @@ const Supplier: React.FC<SupplierProps> = ({
     refreshData();
     setNotify({
       isOpen: true,
-      message: "Success Alert: Supplier  is successfully Deleted!",
+      message: "Success Alert: Supplier is successfully Deleted!",
       type: "success",
     });
   };
@@ -279,7 +330,7 @@ const Supplier: React.FC<SupplierProps> = ({
   const DeleteError = (action: any) => {
     setNotify({
       isOpen: true,
-      message: action?.message || "Failed to delete Supplier",
+      message: action?.message || "Failed to delete supplier",
       type: "error",
     });
   };
@@ -300,13 +351,13 @@ const Supplier: React.FC<SupplierProps> = ({
       title: "",
       subTitle: "",
     });
-    multiSoftDeleteSupliers(selectedRowKeys, DeleteSuccess, DeleteError);
+    multiSoftDeleteSuppliers(selectedRowKeys, DeleteSuccess, DeleteError);
   };
 
   const showDeleteConfirm = (id: string) => {
     setConfirmDialog({
       isOpen: true,
-      title: "Are you sure you want to delete this supplier ?",
+      title: "Are you sure you want to delete this supplier?",
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onDelete(id),
@@ -317,7 +368,7 @@ const Supplier: React.FC<SupplierProps> = ({
     if (selectedRowKeys.length === 0) return;
     setConfirmDialog({
       isOpen: true,
-      title: `Are you sure you want to delete ${selectedRowKeys.length} selected supplier ?`,
+      title: `Are you sure you want to delete ${selectedRowKeys.length} selected suppliers?`,
       subTitle:
         "The data will be in trash for 45 Days and can be recovered and can be restored",
       onConfirm: () => onBulkDelete(),
@@ -329,19 +380,36 @@ const Supplier: React.FC<SupplierProps> = ({
   const onFetchAllError = (error: any) => {
     setNotify({
       isOpen: true,
-      message: error?.message || "Failed to fetch Supplier ",
+      message: error?.message || "Failed to fetch suppliers",
       type: "error",
     });
   };
 
   const columns = [
     {
-      title: "Supplier ",
+      title: "Supplier Name",
       dataIndex: "name",
       key: "name",
       sorter: (a: Supplier, b: Supplier) => a.name.localeCompare(b.name),
     },
-
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+      sorter: (a: Supplier, b: Supplier) => (a.email || "").localeCompare(b.email || ""),
+    },
+    {
+      title: "Mobile No",
+      dataIndex: "mobileNo",
+      key: "mobileNo",
+      sorter: (a: Supplier, b: Supplier) => (a.mobileNo || "").localeCompare(b.mobileNo || ""),
+    },
+    {
+      title: "Supplier Type",
+      dataIndex: "supplierTypeName",
+      key: "supplierTypeName",
+      sorter: (a: Supplier, b: Supplier) => (a.supplierTypeName || "").localeCompare(b.supplierTypeName || ""),
+    },
     {
       title: "Actions",
       key: "actions",
@@ -358,7 +426,6 @@ const Supplier: React.FC<SupplierProps> = ({
               }}
             />
           </Tooltip>
-          
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -370,7 +437,6 @@ const Supplier: React.FC<SupplierProps> = ({
               }}
             />
           </Tooltip>
-
           <Tooltip title="Delete">
             <Button
               type="text"
@@ -417,7 +483,7 @@ const Supplier: React.FC<SupplierProps> = ({
     },
   ];
 
-    const getBreadcrumbItems = () => {
+  const getBreadcrumbItems = () => {
     const baseItems = [
       {
         title: (
@@ -429,7 +495,7 @@ const Supplier: React.FC<SupplierProps> = ({
         onClick: () => navigate("/dashboard"),
       },
       {
-        title: "Supplier",
+        title: "Suppliers",
         onClick: () => setViewMode("list"),
       },
     ];
@@ -468,15 +534,11 @@ const Supplier: React.FC<SupplierProps> = ({
     }
   };
 
-
-
   return (
     <div className="appcontainer">
+      <Breadcrumb items={getBreadcrumbItems()} style={{ cursor: "pointer" }} />
       {contextHolder}
-      <Breadcrumb 
-        items={getBreadcrumbItems() as any}
-        style={{ cursor: 'pointer' }}
-      />
+
       <CSVLink
         ref={csvLinkRef}
         data={csvData}
@@ -502,7 +564,19 @@ const Supplier: React.FC<SupplierProps> = ({
       </Modal>
 
       <Card
-        title="suppliers"
+        title={
+          <div>
+            <div
+              style={{
+                fontSize: "16px",
+                fontWeight: "bold",
+                marginBottom: "8px",
+              }}
+            >
+              SUPPLIERS
+            </div>
+          </div>
+        }
         extra={
           viewMode !== "list" ? (
             <Button
@@ -548,7 +622,7 @@ const Supplier: React.FC<SupplierProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by  Name"
+              placeholder="Search by supplier name"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -566,7 +640,7 @@ const Supplier: React.FC<SupplierProps> = ({
                   pageSize: pageSize,
                   total: totalCount,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} Suppliers`,
+                    `${range[0]}-${range[1]} of ${total} suppliers`,
                   onChange: (page, size) => {
                     setPageNumber(page);
                     setPageSize(size);
@@ -580,7 +654,7 @@ const Supplier: React.FC<SupplierProps> = ({
                   pageSizeOptions: ["10", "20", "50", "100"],
                 }}
                 rowSelection={rowSelection}
-                locale={{ emptyText: "No Suppliers found" }}
+                locale={{ emptyText: "No suppliers found" }}
               />
             </div>
           </>
@@ -608,7 +682,7 @@ const Supplier: React.FC<SupplierProps> = ({
               refreshData();
               setNotify({
                 isOpen: true,
-                message: "Supplier  updated successfully!",
+                message: "Supplier updated successfully!",
                 type: "success",
               });
             }}
@@ -646,7 +720,7 @@ const mapStateToProps = (state: any) => ({
 const mapActionsToProps = {
   fetchAllSuppliers: actionCreators.fetchAllSuppliers,
   Delete: actionCreators.deleteSupplier,
-  multiHardDeleteSuppliers: actionCreators.multiHardDeleteSuppliers,
+  multiSoftDeleteSuppliers: actionCreators.multiSoftDeleteSuppliers,
   fetchCount: actionCreators.fetchCount,
 };
 

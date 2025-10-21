@@ -13,6 +13,7 @@ interface SupplierDetail {
   officePhone: string;
   tinNo: string;
   supplierTypeId: string;
+  supplierTypeName: string;
 }
 
 const DetailSupplier = ({ ...props }) => {
@@ -104,21 +105,10 @@ const DetailSupplier = ({ ...props }) => {
             </div>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Supplier Tin No
-              </label>
-              <Input
-                value={selectedSupplier.tinNo}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
                 Supplier Type
               </label>
               <Input
-                value={selectedSupplier.supplierTypeId}
+                value={selectedSupplier.supplierTypeName}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}

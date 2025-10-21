@@ -23,6 +23,7 @@ const normalizeSupplier = (data: any): SUPPLIER => ({
   officePhone: data.officePhone,
   tinNo: data.tinNo,
   supplierTypeId: data.supplierTypeId,
+  supplierTypeName:data.supplierTypeName,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 
