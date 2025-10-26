@@ -78,7 +78,6 @@ import { PAYMENT_COLLECTION_STATE } from "../actions/actionPaymentCollection";
 
 import * as CARRIER_REDUCER from "../../state/reducers/carrierReducer";
 import { CARRIER_STATE } from "../actions/actionCarrier";
-
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
 import { loadingReducer } from "../reducers/loadingReducer";

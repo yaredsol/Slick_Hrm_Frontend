@@ -856,6 +856,14 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
           <DetailTransportPerforma
             closeDetail={() => setViewMode("list")}
             selectedTransportperforma={selectedTransportPerforma}
+            onSuccess={() => {
+              refreshData(); // This will refresh the list data
+              setNotify({
+                isOpen: true,
+                message: "Car Sales updated successfully!",
+                type: "success",
+              });
+            }}
           />
         )}
         {viewMode === "loading" && selectedTransportPerforma && (
@@ -872,7 +880,10 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
         )}
         {viewMode === "money" && selectedTransportPerforma && (
           <PaymentCollection
-            closeDetailattch={() => setViewMode("list")}
+            closeDetailattch={() => {
+              setViewMode("list");
+              refreshData();
+            }}
             selectedTransportperforma={selectedTransportPerforma}
           />
         )}

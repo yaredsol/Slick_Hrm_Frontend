@@ -107,7 +107,7 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-
+  const [submitting, setSubmitting] = useState(false);
   // Options
   const [carOptions, setCarOptions] = useState<
     { value: string; label: string }[]
@@ -261,6 +261,7 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
     quantity * unitPrice;
 
   const onFinish = async (values: any) => {
+    setSubmitting(true); // Start loading
     try {
       const payload: TransportPerformaFormValues = {
         ...values,
@@ -313,6 +314,8 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
       );
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -689,7 +692,7 @@ const CreateTransportPerforma: React.FC<CreateTransportPerformaProps> = ({
           </Form.List>
 
           <Form.Item>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" disabled={submitting}>
               Submit
             </Button>
             <Button

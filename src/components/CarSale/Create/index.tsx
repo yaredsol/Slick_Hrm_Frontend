@@ -25,16 +25,16 @@ interface CarSalesFormValues {
   id: string;
   carId: string;
   customerId: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   carName?: string;
   unitPrice: number;
   totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
-  soldStatus: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  checkedStatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete: number;
   isCashSales?: boolean;
 }
@@ -71,16 +71,16 @@ const initialFieldValues: CarSalesFormValues = {
   id: "",
   carId: "",
   carName: "",
-  onBehalfcompanyId: "",
+  companyId: "",
   customerId: "",
   unitPrice: 0,
   totalPrice: 0,
   motorNo: "",
   modelNo: "",
   chassisNo: "",
-  soldStatus: false,
-  approvedstatus: false,
-  authorizedstatus: false,
+  checkedStatus: false,
+  approvedStatus: false,
+  authorizedStatus: false,
   isCashSales: false,
   daysUntilHardDelete: 45,
 };
@@ -115,6 +115,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
   const [selectedMotor, setSelectedMotor] = useState<string | undefined>(
     undefined
   );
+  const [submitting, setSubmitting] = useState(false);
 
   // Fetch customers and companies
   useEffect(() => {
@@ -213,11 +214,12 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
   };
 
   const onFinish = async (values: CarSalesFormValues) => {
+    setSubmitting(true); // Start loading
     try {
       const carSalesData: CAR_SALE = {
         id: "", // new item, backend will assign id
         customerId: values.customerId,
-        onBehalfcompanyId: values.onBehalfcompanyId,
+        companyId: values.companyId,
         carId: values.carId,
         isCashSales: values.isCashSales,
         unitPrice: values.unitPrice,
@@ -225,9 +227,9 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
         motorNo: values.motorNo,
         modelNo: values.modelNo,
         chassisNo: values.chassisNo,
-        soldStatus: values.soldStatus,
-        approvedstatus: values.approvedstatus,
-        authorizedstatus: values.authorizedstatus,
+        checkedStatus: values.checkedStatus,
+        approvedStatus: values.approvedStatus,
+        authorizedStatus: values.authorizedStatus,
         daysUntilHardDelete: 45,
       };
 
@@ -248,6 +250,8 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
       );
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -286,7 +290,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
   };
 
   const handleCompanyChange = (value: string) => {
-    form.setFieldsValue({ onBehalfcompanyId: value });
+    form.setFieldsValue({ companyId: value });
     setSelectedCompanyId(value);
   };
 
@@ -300,7 +304,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
         motorNo: selectedItem.motorNo,
         chassisNo: selectedItem.chassisNo,
         modelNo: selectedItem.modelNo,
-        unitPrice: selectedItem.sallingPrice,
+        unitPrice: selectedItem.sellingPrice,
       });
       calculateTotalPrice();
     }
@@ -375,7 +379,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
 
               {/* On behalf company */}
               <Form.Item
-                name="onBehalfcompanyId"
+                name="companyId"
                 label="On Behalf Company"
                 rules={[
                   { required: true, message: "Please select a company!" },
@@ -529,6 +533,7 @@ const CreateCarSales: React.FC<CreateSalesProps> = ({
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
+                  disabled={submitting}
                 >
                   Submit
                 </Button>

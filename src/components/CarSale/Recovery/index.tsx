@@ -32,8 +32,8 @@ interface CarSale {
   modelNumber: string;
   chassisNo: string;
   soldStatus: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -278,47 +278,13 @@ const RecoveryCarSales: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Car Name",
-      dataIndex: "carName",
-      key: "carName",
+      title: "Car Sales Number",
+      dataIndex: "carSalesNumber",
+      key: "carSalesNumber",
       sorter: (a: CarSale, b: CarSale) =>
-        (a.carName || "").localeCompare(b.carName || ""),
+        (a.carSalesNumber || "").localeCompare(b.carSalesNumber || ""),
     },
-    {
-      title: "Model Number",
-      dataIndex: "modelNumber",
-      key: "modelNumber",
-      sorter: (a: CarSale, b: CarSale) =>
-        (a.modelNumber || "").localeCompare(b.modelNumber || ""),
-    },
-    {
-      title: "Unit Price",
-      dataIndex: "unitPrice",
-      key: "unitPrice",
-      render: (price: number) => formatPrice(price),
-      sorter: (a: CarSale, b: CarSale) =>
-        (a.unitPrice || 0) - (b.unitPrice || 0),
-    },
-    {
-      title: "Status",
-      key: "status",
-      render: (_: any, record: CarSale) => (
-        <Space direction="vertical" size="small">
-          <Tag
-            color={record.soldStatus ? "green" : "blue"}
-            style={{ margin: 0 }}
-          >
-            {record.soldStatus ? "Sold" : "Available"}
-          </Tag>
-          <Tag
-            color={record.approvedstatus ? "green" : "orange"}
-            style={{ margin: 0 }}
-          >
-            {record.approvedstatus ? "Approved" : "Pending"}
-          </Tag>
-        </Space>
-      ),
-    },
+
     {
       title: "Remaining Time",
       dataIndex: "daysUntilHardDelete",
@@ -337,24 +303,20 @@ const RecoveryCarSales: React.FC<Props> = ({
       title: "Action",
       key: "action",
       fixed: "right" as const,
-      width: 200,
+      width: 220,
       render: (_: any, record: CarSale) => (
         <Space size="middle">
           <Button
             type="primary"
-            icon={<RedoOutlined />}
             onClick={() => handleSingleRecovery(record.id)}
             loading={recoveryLoading === record.id}
-            size="small"
           >
             Recover
           </Button>
           <Button
             danger
-            icon={<DeleteOutlined />}
-            onClick={() => handleSingleHardDelete(record.id, record.carName)}
+            onClick={() => handleSingleHardDelete(record.id)}
             loading={recoveryLoading === record.id + "-delete"}
-            size="small"
           >
             Delete
           </Button>
@@ -375,7 +337,7 @@ const RecoveryCarSales: React.FC<Props> = ({
   };
 
   return (
-    <div className="insidefrontcontainer">
+    <div className="appcontainer">
       {contextHolder}
 
       <Modal
@@ -430,7 +392,7 @@ const RecoveryCarSales: React.FC<Props> = ({
             placeholder="Search car sales..."
             suffix={<SearchOutlined />}
             onChange={(e) => onSearch(e.target.value)}
-            style={{ width: 250 }}
+            style={{ width: 200 }}
             allowClear
           />
         </div>
@@ -441,7 +403,7 @@ const RecoveryCarSales: React.FC<Props> = ({
           columns={columns}
           dataSource={carSaleTrashState}
           rowSelection={rowSelection}
-          scroll={{ x: 800 }}
+          scroll={{ x: true }}
           pagination={{
             current: pageNumber,
             pageSize: pageSize,
@@ -452,11 +414,11 @@ const RecoveryCarSales: React.FC<Props> = ({
               `${range[0]}-${range[1]} of ${total} trashed car sales`,
             onChange: (page, pageSize) => {
               setPageNumber(page);
-              setPageSize(pageSize || 10);
+              setPageSize(pageSize);
               setRequest((prev) => ({
                 ...prev,
                 pageNumber: page,
-                pageSize: pageSize || 10,
+                pageSize: pageSize,
               }));
             },
           }}

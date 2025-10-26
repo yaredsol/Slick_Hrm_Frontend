@@ -9,19 +9,19 @@ export interface CAR_SALE {
   unitPrice: number;
   customerId: string;
   carSalesNumber?: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   totalPrice: number;
   motorNo:string;
   modelNo: string;
   chassisNo: string;
-  soldStatus:boolean;
+  checkedStatus:boolean;
   totalPayemntCollected?: number;
   totalPayemntUncollected?: number;
   remaningPercentile?: number;
   isCashSales?: boolean;
   rejectionReason?:string;
-  approvedstatus:boolean;
-  authorizedstatus:boolean;
+  approvedStatus:boolean;
+  authorizedStatus:boolean;
   daysUntilHardDelete:number;
 }
 

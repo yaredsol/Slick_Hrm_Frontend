@@ -43,6 +43,7 @@ import Layout from "../uicontrols/Layout/MainLayout";
 import ProfilePage from "../components/Profile";
 import VerifyToken from "../components/VerifyToken";
 import SettingsPanel from "../components/setting/SettingsPanel";
+import Notifications from "../components/Notification";
 const AppRoutes = () => {
   return (
     <div className="app">
@@ -127,6 +128,10 @@ const AppRoutes = () => {
           <Route
             path="/fueltype"
             element={<PrivateRoute component={FUELTYPE} />}
+          />
+          <Route
+            path="/notfications"
+            element={<PrivateRoute component={Notifications} />}
           />
           <Route
             path="/transportperforma"

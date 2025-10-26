@@ -63,9 +63,11 @@ interface CompanyAccount {
   name: string;
 }
 
-interface CarPerforma {
+interface CarSales {
   id: string;
   referenceNumber?: string;
+  totalPayemntUncollected?: number;
+  totalPayemntCollected?: number;
 }
 
 interface PaymentCollectionProps {
@@ -97,7 +99,7 @@ interface PaymentCollectionProps {
   ) => Promise<void>;
   fetchAllCompanyAccounts: (onSuccess: any, onError: any) => Promise<void>;
   closeDetailattch: () => void;
-  selectedCarsales: CarPerforma | null;
+  selectedCarsales: CarSales | null;
 }
 
 type ViewMode = "list" | "new" | "edit";
@@ -174,8 +176,36 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
   };
 
   // Upload props for single file upload
+  // Upload props for single file upload with image-only restriction
   const uploadProps: UploadProps = {
-    beforeUpload: () => false, // Prevent auto upload
+    beforeUpload: (file) => {
+      // Check if file is an image and has allowed extension
+      const isImage = file.type.startsWith("image/");
+      const allowedTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/gif",
+        "image/png",
+      ];
+      const isValidType = allowedTypes.includes(file.type);
+      const isLt5M = file.size / 1024 / 1024 < 5; // 5MB limit
+
+      if (!isImage || !isValidType) {
+        api.error({
+          message: "Invalid File Type",
+          description: "Only JPG, GIF, and PNG images are allowed.",
+        });
+        return Upload.LIST_IGNORE; // Prevent the file from being added to fileList
+      }
+      if (!isLt5M) {
+        api.error({
+          message: "File Too Large",
+          description: "Image must be smaller than 5MB.",
+        });
+        return Upload.LIST_IGNORE;
+      }
+      return false; // Prevent auto upload
+    },
     fileList,
     onChange: ({ fileList: newFileList }) => {
       // Only keep the last uploaded file
@@ -187,7 +217,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     onRemove: () => {
       setFileList([]);
     },
-    accept: "image/*,.pdf,.doc,.docx",
+    accept: "image/jpeg,image/jpg,image/gif,image/png", // Specific MIME types
     multiple: false, // Only allow single file
   };
 
@@ -735,17 +765,19 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setViewMode("new");
-              setFileList([]);
-              form.resetFields();
-            }}
-          >
-            Add Payment
-          </Button>
+          {selectedCarsales.totalPayemntUncollected != 0 && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setViewMode("new");
+                setFileList([]);
+                form.resetFields();
+              }}
+            >
+              Add Payment
+            </Button>
+          )}
 
           {/* Multi Delete Button - Only shown when rows are selected */}
           {selectedRowKeys.length > 0 && (
@@ -952,7 +984,29 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                 <Form.Item
                   name="amount"
                   label="Amount"
-                  rules={[{ required: true, message: "Enter amount" }]}
+                  rules={[
+                    { required: true, message: "Enter amount" },
+                    {
+                      validator: (_, value) => {
+                        if (
+                          value &&
+                          selectedCarsales?.totalPayemntUncollected !==
+                            undefined
+                        ) {
+                          if (
+                            value > selectedCarsales.totalPayemntUncollected
+                          ) {
+                            return Promise.reject(
+                              new Error(
+                                `Amount cannot exceed uncollected total of $${selectedCarsales.totalPayemntUncollected}`
+                              )
+                            );
+                          }
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]}
                 >
                   <InputNumber
                     min={0}
@@ -981,7 +1035,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     maxCount={1} // Only allow one file
                   >
                     <Button icon={<UploadOutlined />}>
-                      Upload Image (Max: 1)
+                      Upload Image (JPG, GIF, PNG Only) Max 1
                     </Button>
                   </Upload>
                   <div

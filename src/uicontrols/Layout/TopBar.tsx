@@ -23,6 +23,7 @@ import {
   EyeOutlined,
   CheckCircleOutlined,
   NotificationOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../../context/AuthContext";
 import { authActions } from "../../state/actionCreators/authActions";
@@ -33,13 +34,13 @@ import * as notificationActionCreators from "../../state/actionCreators/notifica
 
 const { Title, Text } = Typography;
 
-// Add Notification interface
 interface Notification {
   id: string;
   title: string;
   message: string;
-  type: "info" | "warning" | "error" | "success";
+  notificationType: "info" | "warning" | "error" | "success";
   isRead: boolean;
+  createdAt?: string;
 }
 
 interface UserData {
@@ -70,9 +71,13 @@ interface TopBarProps {
     onError: (error: string) => void
   ) => Promise<void>;
   markAllAsRead: (
+    ids: string[],
     onSuccess: () => void,
     onError: (error: string) => void
   ) => Promise<void>;
+  notifications: Notification[];
+  loading: boolean;
+  unreadCount: number;
 }
 
 const TopBar: React.FC<TopBarProps> = ({
@@ -80,72 +85,46 @@ const TopBar: React.FC<TopBarProps> = ({
   fetchUnreadCount,
   markAsRead,
   markAllAsRead,
+  notifications,
+  loading,
+  unreadCount,
 }) => {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const dispatch = useAppDispatch();
+  const [notificationOpen, setNotificationOpen] = useState(false);
 
-  // Get notifications from Redux store with safe access
-  const notificationState = useAppSelector((state: any) => state.notification);
-
-  // Safe defaults if notification state is undefined
-  const notifications: Notification[] = notificationState?.notifications || [];
-  const unreadCount: number = notificationState?.unreadCount || 0;
-  const loading: boolean = notificationState?.loading || false;
-
-  // Get user data from localStorage
-  const getUserFromLocalStorage = (): UserData | null => {
+  // Get user
+  const user: UserData | null = (() => {
     try {
-      const userData = localStorage.getItem("user");
-      if (userData) {
-        return JSON.parse(userData);
-      }
-    } catch (error) {
-      console.error("Error parsing user data from localStorage:", error);
+      const u = localStorage.getItem("user");
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
     }
-    return null;
-  };
+  })();
 
-  const user = getUserFromLocalStorage();
+  const roleName = user?.roles?.[0] || null;
+  const userDisplayName = user?.fullName
+    ? roleName
+      ? `${user.fullName} (${roleName})`
+      : user.fullName
+    : user?.username || "User";
 
-  // Get the first role from the roles array
-  const getRoleName = () => {
-    if (user?.roles && user.roles.length > 0) {
-      return user.roles[0];
-    }
-    return null;
-  };
-
-  const roleName = getRoleName();
-
-  // Format: FullName (Role)
-  const getUserDisplayName = () => {
-    if (user?.fullName) {
-      return roleName ? `${user.fullName} (${roleName})` : user.fullName;
-    }
-    return user?.username || "User";
-  };
-
-  const userDisplayName = getUserDisplayName();
-
-  // Load notifications on component mount
   useEffect(() => {
     fetchNotifications(
-      () => console.log("Notifications loaded"),
-      (error) => console.error("Failed to load notifications:", error)
+      () => {},
+      (err) => console.error(err)
     );
-
     fetchUnreadCount(
-      () => console.log("Unread count loaded"),
-      (error) => console.error("Failed to load unread count:", error)
+      () => {},
+      (err) => console.error(err)
     );
   }, [fetchNotifications, fetchUnreadCount]);
 
   const handleLogout = async () => {
     try {
       await logout();
-    } catch (err) {
-      console.warn("Logout error", err);
     } finally {
       dispatch(authActions.logout());
       localStorage.clear();
@@ -153,34 +132,33 @@ const TopBar: React.FC<TopBarProps> = ({
     }
   };
 
-  const handleMarkAsRead = (notificationId: string, e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-    }
+  const handleMarkAsRead = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
     markAsRead(
-      notificationId,
-      () => console.log("Notification marked as read"),
-      (error) => console.error("Failed to mark as read:", error)
+      id,
+      () => {},
+      (err) => console.error(err)
     );
   };
 
   const handleMarkAllAsRead = () => {
+    const unreadIds = notifications.filter((n) => !n.isRead).map((n) => n.id);
+    if (!unreadIds.length) return;
     markAllAsRead(
-      () => console.log("All notifications marked as read"),
-      (error) => console.error("Failed to mark all as read:", error)
+      unreadIds,
+      () => {},
+      (err) => console.error(err)
     );
   };
 
-  const handleNotificationClick = (notification: Notification) => {
-    // Mark as read when clicked
-    if (!notification.isRead) {
-      handleMarkAsRead(notification.id);
-    }
+  const handleViewAllNotifications = () => {
+    setNotificationOpen(false);
+    navigate("/notfications");
   };
 
-  // Get latest 3 notifications
   const latestNotifications = notifications.slice(0, 3);
 
+  // Profile menu (hover)
   const profileMenu = (
     <Menu
       items={[
@@ -196,9 +174,7 @@ const TopBar: React.FC<TopBarProps> = ({
           label: "Branch",
           onClick: () => navigate("/branch"),
         },
-        {
-          type: "divider",
-        },
+        { type: "divider" },
         {
           key: "logout",
           icon: <LogoutOutlined />,
@@ -212,7 +188,7 @@ const TopBar: React.FC<TopBarProps> = ({
 
   const notificationContent = (
     <Card
-      style={{ width: 350, maxHeight: 400, overflow: "auto" }}
+      style={{ width: 320, maxHeight: 400, overflow: "hidden" }}
       title={
         <div
           style={{
@@ -221,152 +197,143 @@ const TopBar: React.FC<TopBarProps> = ({
             alignItems: "center",
           }}
         >
-          <span>Notifications</span>
+          <span style={{ fontWeight: 600 }}>Notifications</span>
           {unreadCount > 0 && (
-            <Button
-              type="link"
-              size="small"
-              icon={<CheckCircleOutlined />}
-              onClick={handleMarkAllAsRead}
-            >
+            <Button type="link" size="small" onClick={handleMarkAllAsRead}>
               Mark all as read
             </Button>
           )}
         </div>
       }
+      bodyStyle={{ padding: 0 }}
+      actions={[
+        <Button
+          type="link"
+          icon={<EyeOutlined />}
+          onClick={handleViewAllNotifications}
+          style={{ width: "100%", fontWeight: 500 }}
+        >
+          View All Notifications
+        </Button>,
+      ]}
     >
       <Spin spinning={loading}>
         {latestNotifications.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "20px", color: "#999" }}>
+          <div style={{ textAlign: "center", padding: 20, color: "#999" }}>
             <NotificationOutlined style={{ fontSize: 24, marginBottom: 8 }} />
             <div>No notifications</div>
           </div>
         ) : (
-          <List
-            dataSource={latestNotifications}
-            renderItem={(notification: Notification) => (
-              <List.Item
-                style={{
-                  cursor: "pointer",
-                  padding: "8px 0",
-                  backgroundColor: notification.isRead
-                    ? "transparent"
-                    : "#f0f8ff",
-                  borderRadius: 6,
-                  marginBottom: 4,
-                }}
-                onClick={() => handleNotificationClick(notification)}
-              >
-                <List.Item.Meta
-                  title={
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                      }}
-                    >
-                      <Text strong style={{ fontSize: 13, flex: 1 }}>
-                        {notification.title}
-                      </Text>
-                      {!notification.isRead && (
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<CheckCircleOutlined />}
-                          onClick={(e) => handleMarkAsRead(notification.id, e)}
-                          style={{ marginLeft: 8 }}
-                        />
-                      )}
-                    </div>
+          <div style={{ maxHeight: 300, overflow: "auto" }}>
+            <List
+              dataSource={latestNotifications}
+              renderItem={(notification) => (
+                <List.Item
+                  key={notification.id}
+                  style={{
+                    cursor: "pointer",
+                    padding: "12px 16px",
+                    backgroundColor: notification.isRead
+                      ? "transparent"
+                      : "#f0f8ff",
+                    borderBottom: "1px solid #f0f0f0",
+                    margin: 7,
+                  }}
+                  onClick={() =>
+                    !notification.isRead && handleMarkAsRead(notification.id)
                   }
-                  description={
-                    <div>
-                      <Text type="secondary" style={{ fontSize: 12 }}>
+                >
+                  <List.Item.Meta
+                    title={
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <Text strong style={{ fontSize: 13, lineHeight: 1.4 }}>
+                          {notification.title}
+                        </Text>
+                        {!notification.isRead && (
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={
+                              <CheckCircleOutlined
+                                style={{ color: "#52c41a" }}
+                              />
+                            }
+                            onClick={(e) =>
+                              handleMarkAsRead(notification.id, e)
+                            }
+                            style={{ marginLeft: 8, flexShrink: 0 }}
+                          />
+                        )}
+                      </div>
+                    }
+                    description={
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          color: "#666",
+                          lineHeight: 1.4,
+                          marginTop: 4,
+                          display: "block",
+                        }}
+                      >
                         {notification.message}
                       </Text>
+                    }
+                  />
+                  {notification.createdAt && (
+                    <div style={{ marginTop: 4 }}>
+                      <Text type="secondary" style={{ fontSize: 11 }}>
+                        {new Date(notification.createdAt).toLocaleDateString()}
+                      </Text>
                     </div>
-                  }
-                />
-              </List.Item>
-            )}
-          />
-        )}
-
-        {notifications.length > 3 && (
-          <>
-            <Divider style={{ margin: "12px 0" }} />
-            <div style={{ textAlign: "center" }}>
-              <Button
-                type="link"
-                icon={<EyeOutlined />}
-                onClick={() => navigate("/notifications")}
-              >
-                View all notifications
-              </Button>
-            </div>
-          </>
+                  )}
+                </List.Item>
+              )}
+            />
+          </div>
         )}
       </Spin>
     </Card>
   );
 
-  // Get avatar source - use fileUrl if profile picture exists
-  const getAvatarSrc = () => {
-    if (user?.profilePictureUrl) {
-      return `${fileUrl}${user.profilePictureUrl}`;
-    }
-    return undefined;
-  };
+  const getAvatarSrc = () =>
+    user?.profilePictureUrl ? `${fileUrl}${user.profilePictureUrl}` : undefined;
 
   return (
     <div className="subtopholder">
       <Title level={4} style={{ margin: 20, color: "#fff" }}>
         Finance Management
       </Title>
-
       <Space size="large">
-        {/* User Display Name */}
-        <div
-          style={{
-            textAlign: "right",
-            marginRight: 16,
-            cursor: "default",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 16,
-              fontWeight: 600,
-              color: "#fff",
-            }}
-          >
+        <div style={{ textAlign: "right", marginRight: 16, cursor: "default" }}>
+          <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>
             {userDisplayName}
           </div>
         </div>
 
-        {/* Notification Icon */}
         <Popover
           content={notificationContent}
-          title={null}
           trigger="click"
           placement="bottomRight"
+          open={notificationOpen}
+          onOpenChange={setNotificationOpen}
         >
           <Badge count={unreadCount} offset={[-5, 5]}>
             <BellOutlined
-              style={{
-                fontSize: 20,
-                cursor: "pointer",
-                color: "#fff",
-              }}
+              style={{ fontSize: 20, cursor: "pointer", color: "#fff" }}
             />
           </Badge>
         </Popover>
 
-        {/* Avatar with Dropdown */}
         <Dropdown
           overlay={profileMenu}
-          trigger={["click"]}
+          trigger={["hover"]}
           placement="bottomRight"
         >
           <Avatar
@@ -386,7 +353,23 @@ const TopBar: React.FC<TopBarProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({});
+const mapStateToProps = (state: any) => {
+  const notificationState = state.NOTIFICATION_REDUCER || {
+    entities: {},
+    activeIds: [],
+    loading: false,
+    unreadCount: 0,
+  };
+
+  return {
+    notifications:
+      notificationState.activeIds
+        ?.map((id: string) => notificationState.entities[id])
+        ?.filter(Boolean) || [],
+    loading: notificationState.loading || false,
+    unreadCount: notificationState.unreadCount || 0,
+  };
+};
 
 const mapActionsToProps = {
   fetchNotifications: notificationActionCreators.fetchNotifications,

@@ -115,7 +115,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-
+  const [submitting, setSubmitting] = useState(false);
   // Options
   const [carOptions, setCarOptions] = useState<
     { value: string; label: string }[]
@@ -322,7 +322,50 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
   const calculateTotalPrice = (quantity: number, unitPrice: number) =>
     (quantity || 0) * (unitPrice || 0);
 
+  const handleReset = () => {
+    const currentValues = form.getFieldsValue();
+
+    // Create reset values that preserve structure but clear content
+    const resetValues = {
+      ...currentValues,
+      // Reset all simple fields to undefined or empty
+      performaType: undefined,
+      customerId: undefined,
+      toCompanyIdId: undefined,
+      onBehalfcompanyId: undefined,
+      isCashSales: undefined,
+      pickupAddress: undefined,
+      deliveryAddress: undefined,
+      requestedPickupDate: undefined,
+      deliveryDeadline: undefined,
+      paymentDue: undefined,
+      companyAccountIds: [],
+      cancellationPolicyIds: [],
+      paymentMethodIds: [],
+      specialInstructionIds: [],
+      termAndConditionIds: [],
+      // Reset car items but keep the same number of rows
+      transportCarItems:
+        currentValues.transportCarItems?.map(() => ({
+          carId: undefined,
+          quantity: undefined,
+          unitPrice: undefined,
+          totalPrice: undefined,
+        })) || [],
+    };
+
+    form.setFieldsValue(resetValues);
+
+    // Also reset the state for multi-select fields
+    setSelectedAccountIds([]);
+    setSelectedPolicyIds([]);
+    setSelectedPaymentIds([]);
+    setSelectedSpecialIds([]);
+    setSelectedTermIds([]);
+  };
+
   const onFinish = async (values: any) => {
+    setSubmitting(true); // Start loading
     try {
       const payload: TransportPerformaFormValues = {
         ...values,
@@ -374,6 +417,8 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
       );
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -386,116 +431,135 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
       {contextHolder}
       <Card title="Edit Transport Performa">
         <Form form={form} layout="vertical" onFinish={onFinish}>
-          {/* Type Select */}
-          <Form.Item
-            name="performaType"
-            label="Performa Type"
-            rules={[{ required: true }]}
-          >
-            <Select value={performaType} onChange={(v) => setPerformaType(v)}>
-              <Select.Option value="customer">Customer</Select.Option>
-              <Select.Option value="company">Company</Select.Option>
-            </Select>
-          </Form.Item>
-
-          {/* Conditional Customer or Company */}
-          {performaType === "customer" && (
-            <Form.Item
-              name="customerId"
-              label="Customer"
-              rules={[{ required: true }]}
-            >
-              <Select
-                showSearch
-                placeholder="Select Customer"
-                optionFilterProp="label"
-                options={customerOptions}
-                onChange={(value) => form.setFieldsValue({ customerId: value })}
-              />
-            </Form.Item>
-          )}
-
-          {performaType === "company" && (
-            <Form.Item
-              name="toCompanyIdId"
-              label="Company"
-              rules={[{ required: true }]}
-            >
-              <Select
-                value={selectedCompanyId}
-                onChange={(value) => {
-                  form.setFieldsValue({ toCompanyIdId: value });
-                  setSelectedCompanyId(value);
-                }}
-              >
-                {companyOptions.map((c) => (
-                  <Select.Option key={c.id} value={c.id}>
-                    {c.name}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          )}
-
-          {/* On behalf company */}
-          <Form.Item
-            name="onBehalfcompanyId"
-            label="On Behalf Company"
-            rules={[{ required: true }]}
-          >
-            <Select
-              value={selectedCompanyId}
-              onChange={(value) => {
-                form.setFieldsValue({ onBehalfcompanyId: value });
-                setSelectedCompanyId(value);
-              }}
-            >
-              {companyOptions.map((c) => (
-                <Select.Option key={c.id} value={c.id}>
-                  {c.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-          {/* Is Cash Sales - ADD THIS */}
-          <Form.Item
-            name="isCashSales"
-            label="Is Cash Sales"
-            rules={[{ required: true }]}
-          >
-            <Select>
-              <Select.Option value={true}>Yes</Select.Option>
-              <Select.Option value={false}>No</Select.Option>
-            </Select>
-          </Form.Item>
-          {/* Multi-selects */}
-          {/* Transport-specific fields */}
           <Row gutter={16}>
             <Col span={12}>
+              {/* Type Select */}
               <Form.Item
-                name="pickupAddress"
-                label="Pickup Address"
+                name="performaType"
+                label="Performa Type"
                 rules={[{ required: true }]}
               >
-                <Input.TextArea rows={2} placeholder="Enter pickup address" />
+                <Select
+                  value={performaType}
+                  onChange={(v) => setPerformaType(v)}
+                >
+                  <Select.Option value="customer">Customer</Select.Option>
+                  <Select.Option value="company">Company</Select.Option>
+                </Select>
               </Form.Item>
 
+              {/* Conditional Customer or Company */}
+              {performaType === "customer" && (
+                <Form.Item
+                  name="customerId"
+                  label="Customer"
+                  rules={[{ required: true }]}
+                >
+                  <Select
+                    showSearch
+                    placeholder="Select Customer"
+                    optionFilterProp="label"
+                    options={customerOptions}
+                    onChange={(value) =>
+                      form.setFieldsValue({ customerId: value })
+                    }
+                  />
+                </Form.Item>
+              )}
+
+              {performaType === "company" && (
+                <Form.Item
+                  name="toCompanyIdId"
+                  label="Company"
+                  rules={[{ required: true }]}
+                >
+                  <Select
+                    value={selectedCompanyId}
+                    onChange={(value) => {
+                      form.setFieldsValue({ toCompanyIdId: value });
+                      setSelectedCompanyId(value);
+                    }}
+                  >
+                    {companyOptions.map((c) => (
+                      <Select.Option key={c.id} value={c.id}>
+                        {c.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+
+              {/* On behalf company */}
               <Form.Item
-                name="requestedPickupDate"
-                label="Requested Pickup Date"
+                name="onBehalfcompanyId"
+                label="On Behalf Company"
                 rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: "100%" }} />
+                <Select
+                  value={selectedCompanyId}
+                  onChange={(value) => {
+                    form.setFieldsValue({ onBehalfcompanyId: value });
+                    setSelectedCompanyId(value);
+                  }}
+                >
+                  {companyOptions.map((c) => (
+                    <Select.Option key={c.id} value={c.id}>
+                      {c.name}
+                    </Select.Option>
+                  ))}
+                </Select>
               </Form.Item>
+              {/* Is Cash Sales - ADD THIS */}
               <Form.Item
-                name="paymentDue"
-                label="Payment Due Date"
+                name="isCashSales"
+                label="Is Cash Sales"
                 rules={[{ required: true }]}
               >
-                <DatePicker style={{ width: "100%" }} />
+                <Select>
+                  <Select.Option value={true}>Yes</Select.Option>
+                  <Select.Option value={false}>No</Select.Option>
+                </Select>
               </Form.Item>
+              {/* Multi-selects */}
+              {/* Transport-specific fields */}
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    name="pickupAddress"
+                    label="Pickup Address"
+                    rules={[{ required: true }]}
+                  >
+                    <Input.TextArea
+                      rows={2}
+                      placeholder="Enter pickup address"
+                    />
+                  </Form.Item>
+
+                  <Form.Item
+                    name="requestedPickupDate"
+                    label="Requested Pickup Date"
+                    rules={[{ required: true }]}
+                  >
+                    <DatePicker style={{ width: "100%" }} />
+                  </Form.Item>
+                  <Form.Item
+                    name="paymentDue"
+                    label="Payment Due Date"
+                    rules={[{ required: true }]}
+                  >
+                    <DatePicker style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+
+                <Form.Item
+                  name="deliveryDeadline"
+                  label="Delivery Deadline"
+                  rules={[{ required: true }]}
+                >
+                  <DatePicker style={{ width: "100%" }} />
+                </Form.Item>
+              </Row>
             </Col>
-
             <Col span={12}>
               <Form.Item
                 name="deliveryAddress"
@@ -504,108 +568,104 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter delivery address" />
               </Form.Item>
+              {/* Multi-selects */}
+              <Form.Item name="companyAccountIds" label="Company Accounts">
+                <Select
+                  mode="multiple"
+                  placeholder="Select accounts"
+                  value={selectedAccountIds}
+                  onChange={(values) => {
+                    setSelectedAccountIds(values);
+                    form.setFieldsValue({ companyAccountIds: values });
+                  }}
+                >
+                  {companyAccounts.map((acc) => (
+                    <Select.Option key={acc.id} value={acc.id}>
+                      {acc.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
 
               <Form.Item
-                name="deliveryDeadline"
-                label="Delivery Deadline"
-                rules={[{ required: true }]}
+                name="cancellationPolicyIds"
+                label="Cancellation Policies"
               >
-                <DatePicker style={{ width: "100%" }} />
+                <Select
+                  mode="multiple"
+                  placeholder="Select policies"
+                  value={selectedPolicyIds}
+                  onChange={(values) => {
+                    setSelectedPolicyIds(values);
+                    form.setFieldsValue({ cancellationPolicyIds: values });
+                  }}
+                >
+                  {cancellationPolicies.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item name="paymentMethodIds" label="Payment Methods">
+                <Select
+                  mode="multiple"
+                  placeholder="Select payment methods"
+                  value={selectedPaymentIds}
+                  onChange={(values) => {
+                    setSelectedPaymentIds(values);
+                    form.setFieldsValue({ paymentMethodIds: values });
+                  }}
+                >
+                  {paymentMethods.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="specialInstructionIds"
+                label="Special Instructions"
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Select special instructions"
+                  value={selectedSpecialIds}
+                  onChange={(values) => {
+                    setSelectedSpecialIds(values);
+                    form.setFieldsValue({ specialInstructionIds: values });
+                  }}
+                >
+                  {specialInstructions.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item name="termAndConditionIds" label="Terms & Conditions">
+                <Select
+                  mode="multiple"
+                  placeholder="Select terms and conditions"
+                  value={selectedTermIds}
+                  onChange={(values) => {
+                    setSelectedTermIds(values);
+                    form.setFieldsValue({ termAndConditionIds: values });
+                  }}
+                >
+                  {termsAndConditions.map((p) => (
+                    <Select.Option key={p.id} value={p.id}>
+                      {p.name}
+                    </Select.Option>
+                  ))}
+                </Select>
               </Form.Item>
             </Col>
           </Row>
-
-          {/* Multi-selects */}
-          <Form.Item name="companyAccountIds" label="Company Accounts">
-            <Select
-              mode="multiple"
-              placeholder="Select accounts"
-              value={selectedAccountIds}
-              onChange={(values) => {
-                setSelectedAccountIds(values);
-                form.setFieldsValue({ companyAccountIds: values });
-              }}
-            >
-              {companyAccounts.map((acc) => (
-                <Select.Option key={acc.id} value={acc.id}>
-                  {acc.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="cancellationPolicyIds" label="Cancellation Policies">
-            <Select
-              mode="multiple"
-              placeholder="Select policies"
-              value={selectedPolicyIds}
-              onChange={(values) => {
-                setSelectedPolicyIds(values);
-                form.setFieldsValue({ cancellationPolicyIds: values });
-              }}
-            >
-              {cancellationPolicies.map((p) => (
-                <Select.Option key={p.id} value={p.id}>
-                  {p.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="paymentMethodIds" label="Payment Methods">
-            <Select
-              mode="multiple"
-              placeholder="Select payment methods"
-              value={selectedPaymentIds}
-              onChange={(values) => {
-                setSelectedPaymentIds(values);
-                form.setFieldsValue({ paymentMethodIds: values });
-              }}
-            >
-              {paymentMethods.map((p) => (
-                <Select.Option key={p.id} value={p.id}>
-                  {p.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="specialInstructionIds" label="Special Instructions">
-            <Select
-              mode="multiple"
-              placeholder="Select special instructions"
-              value={selectedSpecialIds}
-              onChange={(values) => {
-                setSelectedSpecialIds(values);
-                form.setFieldsValue({ specialInstructionIds: values });
-              }}
-            >
-              {specialInstructions.map((p) => (
-                <Select.Option key={p.id} value={p.id}>
-                  {p.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="termAndConditionIds" label="Terms & Conditions">
-            <Select
-              mode="multiple"
-              placeholder="Select terms and conditions"
-              value={selectedTermIds}
-              onChange={(values) => {
-                setSelectedTermIds(values);
-                form.setFieldsValue({ termAndConditionIds: values });
-              }}
-            >
-              {termsAndConditions.map((p) => (
-                <Select.Option key={p.id} value={p.id}>
-                  {p.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
           {/* Car Items */}
           <Form.List name="transportCarItems">
             {(fields, { add, remove }) => (
@@ -778,13 +838,13 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
           </Form.List>
 
           <Form.Item>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" disabled={submitting}>
               Update
             </Button>
             <Button
               htmlType="button"
               style={{ marginLeft: 8 }}
-              onClick={() => form.resetFields()}
+              onClick={handleReset}
             >
               Reset
             </Button>

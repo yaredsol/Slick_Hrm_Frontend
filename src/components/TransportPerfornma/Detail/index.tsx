@@ -92,6 +92,7 @@ interface PolicyItem {
 interface DetailTransportPerformaProps {
   selectedTransportperforma: TransportPerformaDetail;
   closeDetail: () => void;
+  onSuccess?: () => void;
   fetchAllCars: (
     onSuccess: (data: any) => void,
     onError: (err: any) => void
@@ -156,6 +157,7 @@ interface DetailTransportPerformaProps {
 const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
   selectedTransportperforma,
   closeDetail,
+  onSuccess,
   fetchAllCars,
   fetchAllCompanies,
   fetchAllCustomers,
@@ -191,7 +193,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
   //start of authorization approval
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
-
+  console.log("newudpate", selectedTransportperforma);
   useEffect(() => {
     form.resetFields();
     setShowRejectionReason(false);
@@ -202,87 +204,87 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
   };
 
   const onFinish = async (values: any) => {
-  const id = selectedTransportperforma.id;
+    const id = selectedTransportperforma.id;
 
-  if (!id) return;
+    if (!id) return;
 
-  try {
-    await updateTransportPerforma(
-      id,
-      {
+    try {
+      await updateTransportPerforma(
         id,
-        checkedStatus:
-          values.checkedStatus !== undefined
-            ? values.checkedStatus
-            : selectedTransportperforma.checkedStatus,
-        authorizedStatus:
-          values.authorizedStatus !== undefined
-            ? values.authorizedStatus
-            : selectedTransportperforma.authorizedStatus,
-        approvedStatus:
-          values.approvedStatus !== undefined
-            ? values.approvedStatus
-            : selectedTransportperforma.approvedStatus,
-        rejectionReason: values.rejectionReason || "",
-        customerId: selectedTransportperforma.customerId,
-        invoiceNo: selectedTransportperforma.invoiceNo,
-        toCompanyIdId: selectedTransportperforma.toCompanyIdId,
-        onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
-        companyAccountIds: selectedTransportperforma.companyAccountIds,
-        cancellationPolicyIds:
-          selectedTransportperforma.cancellationPolicyIds,
-        paymentMethodIds: selectedTransportperforma.paymentMethodIds,
-        specialInstructionIds:
-          selectedTransportperforma.specialInstructionIds,
-        termAndConditionIds: selectedTransportperforma.termAndConditionIds,
-        transportCarItems: selectedTransportperforma.transportCarItems,
-        pickupAddress: selectedTransportperforma.pickupAddress,
-        deliveryAddress: selectedTransportperforma.deliveryAddress,
-        requestedPickupDate: selectedTransportperforma.requestedPickupDate,
-        deliveryDeadline: selectedTransportperforma.deliveryDeadline,
-        paymentDue:
-          values.paymentDue !== undefined
-            ? values.paymentDue
-            : selectedTransportperforma.paymentDue,
-      },
-      // ✅ SUCCESS CALLBACK
-      () => {
-    let statusMessage = "";
-    if (values.checkedStatus) statusMessage = "Checked ✅";
-    if (values.authorizedStatus) statusMessage = "Authorized ✅";
-    if (values.approvedStatus) statusMessage = "Approved ✅";
-    notification.success({
-      message: "Success",
-      description: `Transport Performa ${statusMessage} successfully!`,
-      placement: "topRight",
-      duration: 3, 
-    });
+        {
+          id,
+          checkedStatus:
+            values.checkedStatus !== undefined
+              ? values.checkedStatus
+              : selectedTransportperforma.checkedStatus,
+          authorizedStatus:
+            values.authorizedStatus !== undefined
+              ? values.authorizedStatus
+              : selectedTransportperforma.authorizedStatus,
+          approvedStatus:
+            values.approvedStatus !== undefined
+              ? values.approvedStatus
+              : selectedTransportperforma.approvedStatus,
+          rejectionReason: values.rejectionReason || "",
+          customerId: selectedTransportperforma.customerId,
+          invoiceNo: selectedTransportperforma.invoiceNo,
+          toCompanyIdId: selectedTransportperforma.toCompanyIdId,
+          onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
+          companyAccountIds: selectedTransportperforma.companyAccountIds,
+          cancellationPolicyIds:
+            selectedTransportperforma.cancellationPolicyIds,
+          paymentMethodIds: selectedTransportperforma.paymentMethodIds,
+          specialInstructionIds:
+            selectedTransportperforma.specialInstructionIds,
+          termAndConditionIds: selectedTransportperforma.termAndConditionIds,
+          transportCarItems: selectedTransportperforma.transportCarItems,
+          pickupAddress: selectedTransportperforma.pickupAddress,
+          deliveryAddress: selectedTransportperforma.deliveryAddress,
+          requestedPickupDate: selectedTransportperforma.requestedPickupDate,
+          deliveryDeadline: selectedTransportperforma.deliveryDeadline,
+          paymentDue:
+            values.paymentDue !== undefined
+              ? values.paymentDue
+              : selectedTransportperforma.paymentDue,
+        },
+        // ✅ SUCCESS CALLBACK
+        () => {
+          let statusMessage = "";
+          if (values.checkedStatus) statusMessage = "Checked ✅";
+          if (values.authorizedStatus) statusMessage = "Authorized ✅";
+          if (values.approvedStatus) statusMessage = "Approved ✅";
+          notification.success({
+            message: "Success",
+            description: `Transport Performa ${statusMessage} successfully!`,
+            placement: "topRight",
+            duration: 3,
+          });
 
-    form.resetFields();
-    setShowRejectionReason(false);
-    if (values.approvedStatus) navigate("/transportPerforma");
-  },
-  // ❌ ERROR CALLBACK
-      (error: any) => {
-        console.error("Approval update error:", error);
-        notification.error({
-          message: "Update Failed",
-          description:
-            error?.message || "Something went wrong while updating.",
-          placement: "topRight",
-        });
-      }
-    );
-  } catch (error) {
-    console.error("Unexpected error:", error);
-    notification.error({
-      message: "Unexpected Error",
-      description: "An unexpected error occurred. Please try again.",
-      placement: "topRight",
-    });
-  }
-};
-
+          form.resetFields();
+          setShowRejectionReason(false);
+          onSuccess?.();
+          closeDetail();
+        },
+        // ❌ ERROR CALLBACK
+        (error: any) => {
+          console.error("Approval update error:", error);
+          notification.error({
+            message: "Update Failed",
+            description:
+              error?.message || "Something went wrong while updating.",
+            placement: "topRight",
+          });
+        }
+      );
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      notification.error({
+        message: "Unexpected Error",
+        description: "An unexpected error occurred. Please try again.",
+        placement: "topRight",
+      });
+    }
+  };
 
   const pdfRef = useRef<HTMLDivElement>(null);
 
@@ -914,9 +916,9 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
           }}
         >
           <Row gutter={16}>
-            {selectedTransportperforma.checkedStatus === false &&
-              selectedTransportperforma.authorizedStatus === false &&
-              selectedTransportperforma.checkedStatus === false && (
+            {selectedTransportperforma.checkedStatus === null &&
+              selectedTransportperforma.authorizedStatus === null &&
+              selectedTransportperforma.checkedStatus === null && (
                 <Col span={8}>
                   <Form.Item name="checkedStatus" label="Checked">
                     <Select
@@ -929,8 +931,9 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   </Form.Item>
                 </Col>
               )}
-            {selectedTransportperforma.authorizedStatus === false &&
-              selectedTransportperforma.checkedStatus === true && (
+            {selectedTransportperforma.checkedStatus === true &&
+              selectedTransportperforma.authorizedStatus === null &&
+              selectedTransportperforma.approvedStatus === null && (
                 <Col span={8}>
                   <Form.Item name="authorizedStatus" label="Authorized">
                     <Select
@@ -943,9 +946,9 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   </Form.Item>
                 </Col>
               )}
-            {selectedTransportperforma.approvedStatus === false &&
-              selectedTransportperforma.authorizedStatus === true &&
-              selectedTransportperforma.checkedStatus === true && (
+            {selectedTransportperforma.checkedStatus === true &&
+              selectedTransportperforma.approvedStatus === null &&
+              selectedTransportperforma.authorizedStatus === true && (
                 <Col span={8}>
                   <Form.Item name="approvedStatus" label="Approved">
                     <Select
@@ -974,15 +977,20 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
               <Input.TextArea rows={3} placeholder="Enter rejection reason" />
             </Form.Item>
           )}
-          {(selectedTransportperforma.approvedStatus === false ||
-            selectedTransportperforma.authorizedStatus === false ||
-            selectedTransportperforma.checkedStatus === false) && (
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-            </Form.Item>
-          )}
+          {selectedTransportperforma.checkedStatus != false &&
+            selectedTransportperforma.authorizedStatus != false &&
+            selectedTransportperforma.approvedStatus != false &&
+            !(
+              selectedTransportperforma.checkedStatus == true &&
+              selectedTransportperforma.authorizedStatus == true &&
+              selectedTransportperforma.approvedStatus == true
+            ) && (
+              <Form.Item>
+                <Button type="primary" htmlType="submit">
+                  Submit
+                </Button>
+              </Form.Item>
+            )}
         </Form>
         {selectedTransportperforma.approvedStatus === true &&
           selectedTransportperforma.authorizedStatus === true &&

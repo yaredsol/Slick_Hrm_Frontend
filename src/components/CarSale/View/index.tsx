@@ -49,14 +49,14 @@ interface CarSales {
   carName?: string;
   unitPrice: number;
   customerId: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
-  soldStatus: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  checkedStatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete: number;
   totalPayemntCollected?: number;
   totalPayemntUncollected?: number;
@@ -93,7 +93,7 @@ interface CarSaleProps {
     error: (error: any) => void,
     request: CollectionQuery
   ) => void;
-  deleteCarSales: (
+  deleteCarSale: (
     id: string,
     success: () => void,
     error: (error: any) => void
@@ -113,7 +113,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
   fetchCarSalesTrashCount,
   trashCount,
   fetchAllCarSales,
-  deleteCarSales,
+  deleteCarSale,
   multiSoftDeleteCarSales,
 }) => {
   const [pageSize, setPageSize] = useState(10);
@@ -185,63 +185,121 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     }
   }, [notify, api]);
 
-  const handleExportPdf = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text("Car Sales List", 14, 15);
-    const headers = [["montor Number", "model no", "chassis number"]];
-    const data = dataSource.map((item) => [
-      item.motorNo,
-      item.modelNo,
-      item.chassisNo,
-    ]);
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-      columnStyles: {
-        0: { cellWidth: "auto" },
-        1: { cellWidth: "auto" },
-      },
-    });
-    doc.save("car-brands-list.pdf");
-  };
-
+ const handleExportPdf = () => {
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Car Sales List", 14, 15);
+  
+  
+  const headers = [
+    ["Car Sales Number", "Car Name", "Motor Number", "Chassis No", "Model Number", "Unit Price", "Total Price"]
+  ];
+  
+  // Updated data with more columns
+  const data = dataSource.map((item) => [
+    item.carSalesNumber || "-",
+    item.carName || "-",
+    item.motorNo,
+    item.chassisNo || "-",
+    item.modelNo || "-",
+    `ETB ${(item.unitPrice ?? 0).toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`,
+    `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`
+  ]);
+  
+  autoTable(doc, {
+    head: headers,
+    body: data,
+    startY: 25,
+    theme: "grid",
+    headStyles: {
+      fillColor: [22, 160, 133],
+      textColor: 255,
+      fontStyle: "bold",
+    },
+    styles: {
+      fontSize: 8,
+      cellPadding: 2,
+      overflow: "linebreak",
+    },
+    margin: { left: 10, right: 10 },
+    tableWidth: 'auto',
+  });
+  
+  doc.save("car-sales-list.pdf");
+};
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
       csvLinkRef.current.link.click();
     }
   };
 
-  const handlePrint = () => {
-    const printStyles = `
+ const handlePrint = () => {
+  const printStyles = `
     <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
+      @page { 
+        size: landscape;
+        margin: 5mm; 
+      }
+      body { 
+        margin: 0; 
+        padding: 20px; 
+        font-family: Arial, sans-serif;
+      }
+      h1 { 
+        text-align: center; 
+        margin-bottom: 20px; 
+        color: #333;
+      }
+      table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        font-size: 12px;
+      }
+      th, td { 
+        border: 1px solid #ddd; 
+        padding: 8px; 
+        text-align: left; 
+        word-wrap: break-word;
+      }
+      th { 
+        background-color: #f2f2f2; 
+        font-weight: bold; 
+        color: #333;
+      }
+      tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+      .no-print { 
+        display: none; 
+      }
+      @media print {
+        table { 
+          font-size: 10px;
+        }
+        th, td {
+          padding: 6px;
+        }
+      }
     </style>
   `;
-    const currentData = dataSource.map((item) => [
-      item.motorNo,
-      item.modelNo,
-      item.chassisNo,
-    ]);
-    const printContent = `
+
+  const currentData = dataSource.map((item) => [
+    item.carSalesNumber || "-",
+    item.carName || "-",
+    item.motorNo,
+    item.modelNo || "-",
+    item.chassisNo || "-",
+    `ETB ${(item.unitPrice ?? 0).toLocaleString()}`,
+    `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString()}`,
+  ]);
+
+  const printContent = `
     <html>
       <head>
         <title>Car Sales List</title>
@@ -252,9 +310,13 @@ const CarSaleList: React.FC<CarSaleProps> = ({
         <table>
           <thead>
             <tr>
+              <th>Car Sales Number</th>
+              <th>Car Name</th>
               <th>Motor Number</th>
-               <th>Model Number</th>
+              <th>Model Number</th>
               <th>Chassis Number</th>
+              <th>Unit Price</th>
+              <th>Total Price (incl. VAT)</th>
             </tr>
           </thead>
           <tbody>
@@ -263,53 +325,76 @@ const CarSaleList: React.FC<CarSaleProps> = ({
                 (row) => `
               <tr>
                 <td>${row[0]}</td>
-                <td>${row[1] || "-"}</td>
-                <td>${row[2] || "-"}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+                <td>${row[3]}</td>
+                <td>${row[4]}</td>
+                <td>${row[5]}</td>
+                <td>${row[6]}</td>
               </tr>
             `
               )
               .join("")}
           </tbody>
         </table>
+        </div>
       </body>
     </html>
   `;
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.onload = () => {
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        if (document.body.contains(iframe)) {
-          document.body.removeChild(iframe);
-        }
-      }, 300);
-    };
-    document.body.appendChild(iframe);
-    iframe.contentDocument?.open();
-    iframe.contentDocument?.write(printContent);
-    iframe.contentDocument?.close();
+
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  
+  iframe.onload = () => {
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      if (document.body.contains(iframe)) {
+        document.body.removeChild(iframe);
+      }
+    }, 300);
   };
+  
+  document.body.appendChild(iframe);
+  iframe.contentDocument?.open();
+  iframe.contentDocument?.write(printContent);
+  iframe.contentDocument?.close();
+};
 
-  const csvData = dataSource.map((item) => ({
-    carName: item.carName,
-    motorNo: item.motorNo,
-    modelNo: item.modelNo,
-    chassisNo: item.chassisNo,
-  }));
+  
+const csvData = dataSource.map((item) => ({
+  carSalesNumber: item.carSalesNumber,
+  carName: item.carName,
+  motorNo: item.motorNo,
+  modelNo: item.modelNo,
+  chassisNo: item.chassisNo,
+  unitPrice: item.unitPrice,
+  totalPrice: (item.totalPrice ?? 0) * 1.15,
+  totalPayemntCollected: item.totalPayemntCollected,
+  totalPayemntUncollected: item.totalPayemntUncollected,
+  remaningPercentile: item.remaningPercentile,
+  isCashSales: item.isCashSales ? "Yes" : "No",
+}));
 
-  const csvHeaders = [
-    { label: "Car Name", key: "carName" },
-    { label: "Motor  Number", key: "motorNo" },
-    { label: "Model Number", key: "modelNo" },
-    { label: "Chassis No", key: "chassisNo" },
-  ];
 
+const csvHeaders = [
+  { label: "Car Sales Number", key: "carSalesNumber" },
+  { label: "Car Name", key: "carName" },
+  { label: "Motor Number", key: "motorNo" },
+  { label: "Model Number", key: "modelNo" },
+  { label: "Chassis No", key: "chassisNo" },
+  { label: "Unit Price (ETB)", key: "unitPrice" },
+  { label: "Total Price incl. VAT (ETB)", key: "totalPrice" },
+  { label: "Payment Collected (ETB)", key: "totalPayemntCollected" },
+  { label: "Payment Uncollected (ETB)", key: "totalPayemntUncollected" },
+  { label: "Remaining (%)", key: "remaningPercentile" },
+  { label: "Cash Sales", key: "isCashSales" },
+];
   const onSearch = (query: string) => {
     setSearchQuery(query);
     setRequest((prev) => ({
@@ -342,7 +427,7 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       title: "",
       subTitle: "",
     });
-    deleteCarSales(id, deleteSuccess, deleteError);
+    deleteCarSale(id, deleteSuccess, deleteError);
   };
 
   const onBulkDelete = () => {
@@ -387,6 +472,13 @@ const CarSaleList: React.FC<CarSaleProps> = ({
   };
 
   const columns = [
+    {
+      title: "Car Sales Number",
+      dataIndex: "carSalesNumber",
+      key: "carSalesNumber",
+      sorter: (a: CarSales, b: CarSales) =>
+        a.carSalesNumber!.localeCompare(b.carSalesNumber!),
+    },
     {
       title: "Car Name",
       dataIndex: "carName",
@@ -446,25 +538,22 @@ const CarSaleList: React.FC<CarSaleProps> = ({
       key: "actions",
       render: (_: any, record: CarSales) => (
         <Space size="middle">
-          {(record.approvedstatus === false ||
-            record.approvedstatus === null ||
-            record.authorizedstatus === false ||
-            record.authorizedstatus === null ||
-            record.soldStatus === false ||
-            record.soldStatus === null) && (
-            <Tooltip title="Edit">
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedCarSales(record);
-                  setViewMode("edit");
-                }}
-              />
-            </Tooltip>
-          )}
-          {record.soldStatus === true &&
+          {record.approvedStatus === null &&
+            record.authorizedStatus === null &&
+            record.checkedStatus === null && (
+              <Tooltip title="Edit">
+                <Button
+                  type="text"
+                  icon={<EditOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedCarSales(record);
+                    setViewMode("edit");
+                  }}
+                />
+              </Tooltip>
+            )}
+          {record.approvedStatus === true &&
             ((record.totalPayemntUncollected ?? 0) > 0 ? (
               <Tooltip
                 title={`${record.remaningPercentile ?? 0}% (${(
@@ -507,8 +596,9 @@ const CarSaleList: React.FC<CarSaleProps> = ({
               }}
             />
           </Tooltip>
-          {((record.soldStatus === true && record.isCashSales === false) ||
-            (record.soldStatus === true &&
+          {((record.approvedStatus === true && record.isCashSales === false) ||
+            (record.approvedStatus === true &&
+              record.isCashSales === true &&
               record.remaningPercentile === 0)) && (
             <Tooltip title="Sales Attachment">
               <Button
@@ -522,12 +612,11 @@ const CarSaleList: React.FC<CarSaleProps> = ({
               />
             </Tooltip>
           )}
-          {(record.approvedstatus === false ||
-            record.approvedstatus === null ||
-            record.authorizedstatus === false ||
-            record.authorizedstatus === null ||
-            record.soldStatus === false ||
-            record.soldStatus === null) && (
+          {!(
+            record.approvedStatus === true &&
+            record.authorizedStatus === true &&
+            record.checkedStatus === true
+          ) && (
             <Tooltip title="Delete">
               <Button
                 type="text"

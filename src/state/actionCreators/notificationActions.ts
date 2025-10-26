@@ -12,90 +12,99 @@ const getErrorMessage = (err: any): string =>
   err.message ||
   "An unknown error occurred";
 
-// Fetch all notifications
+// ✅ Fetch all notifications
 export const fetchNotifications =
   (onSuccess: SuccessCallback, onError: ErrorCallback) =>
   async (dispatch: Dispatch<ACTION_NOTIFICATION>) => {
     try {
-      dispatch({ type: NOTIFICATION_ACTION_TYPES.SET_LOADING, payload: true });
+      dispatch({
+        type: NOTIFICATION_ACTION_TYPES.SET_LOADING,
+        payload: true,
+      });
 
       const response = await notificationApi().getNotifications();
-      
+      const data = Array.isArray(response.data) ? response.data : [];
+
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.FETCH_NOTIFICATIONS,
-        payload: response.data,
+        payload: data,
       });
 
-      onSuccess?.();
+      onSuccess();
     } catch (err) {
-      const errorMessage = getErrorMessage(err);
+      const message = getErrorMessage(err);
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.SET_ERROR,
-        payload: errorMessage,
+        payload: message,
       });
-      onError?.(errorMessage);
+      onError(message);
     } finally {
-      dispatch({ type: NOTIFICATION_ACTION_TYPES.SET_LOADING, payload: false });
+      dispatch({
+        type: NOTIFICATION_ACTION_TYPES.SET_LOADING,
+        payload: false,
+      });
     }
   };
 
-// Fetch unread count
+// ✅ Fetch unread count
 export const fetchUnreadCount =
   (onSuccess: SuccessCallback, onError: ErrorCallback) =>
   async (dispatch: Dispatch<ACTION_NOTIFICATION>) => {
     try {
       const response = await notificationApi().getUnreadCount();
-      
+      const unreadCount = response.data?.count ?? 0;
+
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.FETCH_UNREAD_COUNT,
-        payload: response.data,
+        payload: unreadCount,
       });
 
-      onSuccess?.();
+      onSuccess();
     } catch (err) {
-      const errorMessage = getErrorMessage(err);
+      const message = getErrorMessage(err);
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.SET_ERROR,
-        payload: errorMessage,
+        payload: message,
       });
-      onError?.(errorMessage);
+      onError(message);
     }
   };
 
-// Mark notification as read
+// ✅ Mark as read
 export const markAsRead =
   (notificationId: string, onSuccess: SuccessCallback, onError: ErrorCallback) =>
   async (dispatch: Dispatch<ACTION_NOTIFICATION>) => {
     try {
       await notificationApi().markAsRead(notificationId);
-      
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.MARK_AS_READ,
         payload: notificationId,
       });
-
-      onSuccess?.();
+      onSuccess();
     } catch (err) {
-      const errorMessage = getErrorMessage(err);
-      onError?.(errorMessage);
+      const message = getErrorMessage(err);
+      onError(message);
     }
   };
 
-// Mark all notifications as read
+// ✅ Mark all as read
 export const markAllAsRead =
-  (onSuccess: SuccessCallback, onError: ErrorCallback) =>
+  (ids: string[], onSuccess: SuccessCallback, onError: ErrorCallback) =>
   async (dispatch: Dispatch<ACTION_NOTIFICATION>) => {
     try {
-      await notificationApi().markAllAsRead();
-      
+      await notificationApi().markAllAsRead(ids);
       dispatch({
         type: NOTIFICATION_ACTION_TYPES.MARK_ALL_AS_READ,
+        payload: ids,
       });
-
-      onSuccess?.();
+      onSuccess();
     } catch (err) {
-      const errorMessage = getErrorMessage(err);
-      onError?.(errorMessage);
+      const message = getErrorMessage(err);
+      dispatch({
+        type: NOTIFICATION_ACTION_TYPES.SET_ERROR,
+        payload: message,
+      });
+      onError(message);
     }
   };
 

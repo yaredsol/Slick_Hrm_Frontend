@@ -112,6 +112,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   const [carOptions, setCarOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [submitting, setSubmitting] = useState(false);
   const [transportPerformaOptions, setTransportPerformaOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -383,6 +384,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   };
 
   const onFinish = async (values: GRNFormValues) => {
+    setSubmitting(true); // Start loading
     try {
       if (viewMode === "new" && !values.branchId) {
         api.error({
@@ -512,6 +514,8 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
       }
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -929,7 +933,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
               type="primary"
               htmlType="submit"
               style={{ marginRight: 8 }}
-              disabled={isLoadingBranches}
+              disabled={isLoadingBranches || submitting}
             >
               {viewMode === "new" ? "Submit" : "Update"}
             </Button>

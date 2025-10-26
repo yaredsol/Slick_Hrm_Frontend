@@ -38,7 +38,6 @@ interface GrnItem {
   modelNo: string;
   chassisNo: string;
   soldStatus: string | null;
-  grnApprovalStaatus: string | null;
   transferedBranchId: string;
 }
 
@@ -103,7 +102,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
     message: "",
     type: "info",
   });
-
+  const [submitting, setSubmitting] = useState(false);
   // Add status update state
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
@@ -113,6 +112,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
   };
 
   const onFinish = async (values: any) => {
+    setSubmitting(true); // Start loading
     const id = (selectedGRN as any).id;
 
     if (!id) return;
@@ -137,6 +137,8 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
       );
     } catch (error) {
       console.error("Unexpected error:", error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -464,7 +466,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
       </Card>
 
       {/* Add Status Update Section Here - Only show when status is null */}
-      {selectedGRN?.status === null && (
+      {selectedGRN.status === null && (
         <div style={{ marginTop: 20, textAlign: "center" }}>
           <Form
             form={form}
@@ -481,8 +483,8 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                     placeholder="Select status"
                     onChange={handleSelectChange}
                   >
-                    <Option value={false}>Rejected</Option>
-                    <Option value={true}>Approved</Option>
+                    <Option value={false}>Reject</Option>
+                    <Option value={true}>Approve</Option>
                   </Select>
                 </Form.Item>
               </Col>
@@ -512,6 +514,7 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                 type="primary"
                 htmlType="submit"
                 style={{ marginRight: 10 }}
+                disabled={submitting}
               >
                 Update Status
               </Button>

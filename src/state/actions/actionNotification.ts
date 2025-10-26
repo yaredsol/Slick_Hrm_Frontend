@@ -4,57 +4,60 @@ export interface Notification {
   id: string;
   title: string;
   message: string;
-  type: 'info' | 'warning' | 'error' | 'success';
+  notificationType: "info" | "warning" | "error" | "success";
   isRead: boolean;
+  toUserId: string;
+  appUser: any;
+  createdAt?: string;
 }
 
 export interface NOTIFICATION_STATE {
-  notifications: Notification[];
-  unreadCount: number;
+  entities: Record<string, Notification>;
+  activeIds: string[];
+  unreadIds: string[];
   loading: boolean;
   error: string | null;
+  lastUpdated?: number;
+  totalCount: number;
+  unreadCount: number;
 }
 
-// Action interfaces
-interface FetchNotificationsAction {
+// ✅ Strongly typed actions
+export interface FetchNotificationsAction {
   type: typeof NOTIFICATION_ACTION_TYPES.FETCH_NOTIFICATIONS;
   payload: Notification[];
 }
 
-interface FetchUnreadCountAction {
+export interface FetchUnreadCountAction {
   type: typeof NOTIFICATION_ACTION_TYPES.FETCH_UNREAD_COUNT;
   payload: number;
 }
 
-interface MarkAsReadAction {
+export interface MarkAsReadAction {
   type: typeof NOTIFICATION_ACTION_TYPES.MARK_AS_READ;
-  payload: string; // notification id
+  payload: string;
 }
 
-interface MarkAllAsReadAction {
+export interface MarkAllAsReadAction {
   type: typeof NOTIFICATION_ACTION_TYPES.MARK_ALL_AS_READ;
+  payload: string[];
 }
 
-interface AddNotificationAction {
-  type: typeof NOTIFICATION_ACTION_TYPES.ADD_NOTIFICATION;
-  payload: Notification;
-}
-
-interface SetLoadingAction {
+export interface SetLoadingAction {
   type: typeof NOTIFICATION_ACTION_TYPES.SET_LOADING;
   payload: boolean;
 }
 
-interface SetErrorAction {
+export interface SetErrorAction {
   type: typeof NOTIFICATION_ACTION_TYPES.SET_ERROR;
   payload: string | null;
 }
 
+// ✅ Union of all possible notification actions
 export type ACTION_NOTIFICATION =
   | FetchNotificationsAction
   | FetchUnreadCountAction
   | MarkAsReadAction
   | MarkAllAsReadAction
-  | AddNotificationAction
   | SetLoadingAction
   | SetErrorAction;

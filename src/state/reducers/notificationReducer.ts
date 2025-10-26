@@ -1,73 +1,134 @@
 import { NOTIFICATION_ACTION_TYPES } from "../actiontypes";
-import { NOTIFICATION_STATE, ACTION_NOTIFICATION } from "../actions/actionNotification";
+import {
+  NOTIFICATION_STATE,
+  ACTION_NOTIFICATION,
+  Notification,
+} from "../actions/actionNotification";
 
 const initialState: NOTIFICATION_STATE = {
-  notifications: [],
-  unreadCount: 0,
+  entities: {},
+  activeIds: [],
+  unreadIds: [],
   loading: false,
   error: null,
+  lastUpdated: undefined,
+  totalCount: 0,
+  unreadCount: 0,
 };
+
+// ✅ Normalizer - Updated to match API response
+const normalizeNotification = (data: any): Notification => ({
+  id: data.id,
+  title: data.title,
+  message: data.message,
+  notificationType: data.notificationType,
+  isRead: data.isRead,
+  toUserId: data.toUserId,
+  appUser: data.appUser,
+  createdAt: data.createdAt,
+});
 
 export const notificationReducer = (
   state: NOTIFICATION_STATE = initialState,
   action: ACTION_NOTIFICATION
 ): NOTIFICATION_STATE => {
   switch (action.type) {
-    case NOTIFICATION_ACTION_TYPES.FETCH_NOTIFICATIONS:
+    // ✅ FETCH_NOTIFICATIONS - Updated to match branch pattern
+    case NOTIFICATION_ACTION_TYPES.FETCH_NOTIFICATIONS: {
+      // Type guard for Notification[] payload
+      const payload = action.payload as Notification[];
+      const allNotifications = payload.map(normalizeNotification);
+      
+      const entities = allNotifications.reduce(
+        (acc: Record<string, Notification>, item) => {
+          acc[item.id] = item;
+          return acc;
+        },
+        {}
+      );
+
+      const unreadIds = allNotifications
+        .filter((n: Notification) => !n.isRead)
+        .map((n: Notification) => n.id);
+
       return {
         ...state,
-        notifications: (action as any).payload, // Use type assertion for payload
+        entities: entities,
+        activeIds: allNotifications.map((item: Notification) => item.id),
+        unreadIds,
+        unreadCount: unreadIds.length,
+        loading: false,
+        error: null,
+        lastUpdated: Date.now(),
+        totalCount: allNotifications.length,
+      };
+    }
+
+    // ✅ FETCH_UNREAD_COUNT
+    case NOTIFICATION_ACTION_TYPES.FETCH_UNREAD_COUNT: {
+      return {
+        ...state,
+        unreadCount: action.payload as number,
+        loading: false,
         error: null,
       };
+    }
 
-    case NOTIFICATION_ACTION_TYPES.FETCH_UNREAD_COUNT:
+    // ✅ MARK_AS_READ
+    case NOTIFICATION_ACTION_TYPES.MARK_AS_READ: {
+      const id = action.payload as string;
+      const notification = state.entities[id];
+      
+      if (!notification) return state;
+
       return {
         ...state,
-        unreadCount: (action as any).payload, // Use type assertion for payload
-      };
-
-    case NOTIFICATION_ACTION_TYPES.MARK_AS_READ:
-      const notificationId = (action as any).payload; // Use type assertion for payload
-      return {
-        ...state,
-        notifications: state.notifications.map(notification =>
-          notification.id === notificationId
-            ? { ...notification, isRead: true }
-            : notification
-        ),
+        entities: {
+          ...state.entities,
+          [id]: { ...notification, isRead: true },
+        },
+        unreadIds: state.unreadIds.filter((nId) => nId !== id),
         unreadCount: Math.max(0, state.unreadCount - 1),
       };
+    }
 
-    case NOTIFICATION_ACTION_TYPES.MARK_ALL_AS_READ:
-      // No payload for MARK_ALL_AS_READ
+    // ✅ MARK_ALL_AS_READ
+    case NOTIFICATION_ACTION_TYPES.MARK_ALL_AS_READ: {
+      const ids = action.payload as string[];
+      const updatedEntities = Object.fromEntries(
+        Object.entries(state.entities).map(([id, n]) => [
+          id,
+          { ...n, isRead: true },
+        ])
+      );
+
       return {
         ...state,
-        notifications: state.notifications.map(notification => ({
-          ...notification,
-          isRead: true,
-        })),
+        entities: updatedEntities,
+        unreadIds: [],
         unreadCount: 0,
+        loading: false,
+        error: null,
+        lastUpdated: Date.now(),
       };
+    }
 
-    case NOTIFICATION_ACTION_TYPES.ADD_NOTIFICATION:
+    // ✅ SET_LOADING
+    case NOTIFICATION_ACTION_TYPES.SET_LOADING: {
       return {
         ...state,
-        notifications: [(action as any).payload, ...state.notifications], // Use type assertion for payload
-        unreadCount: state.unreadCount + 1,
+        loading: action.payload as boolean,
       };
+    }
 
-    case NOTIFICATION_ACTION_TYPES.SET_LOADING:
+    // ✅ SET_ERROR
+    case NOTIFICATION_ACTION_TYPES.SET_ERROR: {
       return {
         ...state,
-        loading: (action as any).payload, // Use type assertion for payload
-      };
-
-    case NOTIFICATION_ACTION_TYPES.SET_ERROR:
-      return {
-        ...state,
-        error: (action as any).payload, // Use type assertion for payload
+        error: action.payload as string | null,
         loading: false,
       };
+    }
 
     default:
       return state;

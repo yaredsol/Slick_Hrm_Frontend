@@ -35,7 +35,10 @@ interface DispatchProps {
     onSuccess: SuccessCallback,
     onError: ErrorCallback
   ) => void;
-  fetchCarTrashCount: (onSuccess: SuccessCallback, onError: ErrorCallback) => void;
+  fetchCarTrashCount: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
+  ) => void;
 }
 
 interface OwnProps {
@@ -147,7 +150,8 @@ const CarRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this car? This action cannot be undone.",
+      subTitle:
+        "Are you sure you want to permanently delete this car? This action cannot be undone.",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteCar(
@@ -244,10 +248,9 @@ const CarRecovery: React.FC<Props> = ({
     },
     {
       title: "Year",
-      dataIndex: "Year",
-      key: "Year",
-      sorter: (a: CAR, b: CAR) =>
-        (a.year || "").localeCompare(b.year || ""),
+      dataIndex: "year",
+      key: "year",
+      sorter: (a: CAR, b: CAR) => (a.year || "").localeCompare(b.year || ""),
     },
     {
       title: "Remaining Time",

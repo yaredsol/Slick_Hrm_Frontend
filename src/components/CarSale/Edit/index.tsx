@@ -24,17 +24,18 @@ interface CarSalesFormValues {
   id: string;
   carId: string;
   customerId: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   carName?: string;
+  carSalesNumber?: string;
   unitPrice: number;
   totalPrice: number;
   motorNo: string;
   isCashSales?: boolean;
   modelNo: string;
   chassisNo: string;
-  soldStatus: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  checkedStatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete: number;
 }
 
@@ -92,7 +93,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
   const [companyOptions, setCompanyOptions] = useState<
     { value: string; label: string }[]
   >([]);
-
+  const [submitting, setSubmitting] = useState(false);
   const [availableGRNItems, setAvailableGRNItems] = useState<any[]>([]);
   const [selectedMotor, setSelectedMotor] = useState<string | undefined>(
     undefined
@@ -111,17 +112,18 @@ const EditCarSales: React.FC<EditSalesProps> = ({
       const initialValues = {
         ...selectedCarSales,
         customerId: selectedCarSales.customerId,
-        onBehalfcompanyId: selectedCarSales.onBehalfcompanyId,
+        companyId: selectedCarSales.companyId,
         carId: selectedCarSales.carId,
         motorNo: selectedCarSales.motorNo,
         modelNo: selectedCarSales.modelNo,
         chassisNo: selectedCarSales.chassisNo,
         isCashSales: selectedCarSales.isCashSales,
+        carSalesNumber: selectedCarSales.carSalesNumber,
         unitPrice: selectedCarSales.unitPrice,
         totalPrice: selectedCarSales.totalPrice,
-        soldStatus: selectedCarSales.soldStatus,
-        approvedstatus: selectedCarSales.approvedstatus,
-        authorizedstatus: selectedCarSales.authorizedstatus,
+        checkedStatus: selectedCarSales.checkedStatus,
+        approvedStatus: selectedCarSales.approvedStatus,
+        authorizedStatus: selectedCarSales.authorizedStatus,
       };
 
       form.setFieldsValue(initialValues);
@@ -198,11 +200,12 @@ const EditCarSales: React.FC<EditSalesProps> = ({
   };
 
   const onFinish = async (values: CarSalesFormValues) => {
+    setSubmitting(true); // Start loading
     try {
       const carSalesData: Partial<CAR_SALE> = {
         id: selectedCarSales.id,
         customerId: values.customerId,
-        onBehalfcompanyId: values.onBehalfcompanyId,
+        companyId: values.companyId,
         carId: values.carId,
         unitPrice: values.unitPrice,
         totalPrice: values.totalPrice,
@@ -210,9 +213,10 @@ const EditCarSales: React.FC<EditSalesProps> = ({
         modelNo: values.modelNo,
         isCashSales: values.isCashSales,
         chassisNo: values.chassisNo,
-        soldStatus: values.soldStatus,
-        approvedstatus: values.approvedstatus,
-        authorizedstatus: values.authorizedstatus,
+        checkedStatus: values.checkedStatus,
+        approvedStatus: values.approvedStatus,
+        authorizedStatus: values.authorizedStatus,
+        carSalesNumber: selectedCarSales.carSalesNumber,
         daysUntilHardDelete: selectedCarSales.daysUntilHardDelete,
       };
 
@@ -227,6 +231,8 @@ const EditCarSales: React.FC<EditSalesProps> = ({
       );
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false); // Stop loading regardless of success/error
     }
   };
 
@@ -335,7 +341,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
 
               {/* On Behalf Company */}
               <Form.Item
-                name="onBehalfcompanyId"
+                name="companyId"
                 label="On Behalf Company"
                 rules={[
                   { required: true, message: "Please select a company!" },
@@ -352,7 +358,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
                   }
                   options={companyOptions}
                   onChange={(value) => {
-                    form.setFieldsValue({ onBehalfcompanyId: value });
+                    form.setFieldsValue({ companyId: value });
                   }}
                 />
               </Form.Item>
@@ -469,6 +475,7 @@ const EditCarSales: React.FC<EditSalesProps> = ({
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
+                  disabled={submitting}
                 >
                   Update
                 </Button>

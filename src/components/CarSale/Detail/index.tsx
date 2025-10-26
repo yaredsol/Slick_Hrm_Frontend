@@ -31,15 +31,15 @@ interface CarSales {
   carName?: string;
   unitPrice: number;
   customerId: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
-  soldStatus: boolean;
+  checkedStatus: boolean;
   isCashSales?: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete: number;
   carSalesNumber?: string;
   rejectionReason?: string;
@@ -91,14 +91,14 @@ interface DetailCarSalesProps {
       carName?: string;
       unitprice: number;
       customerId: string;
-      onBehalfcompanyId: string;
+      companyId: string;
       totalprice: number;
       motorNo: string;
       modelNo: string;
       chassisNo: string;
-      soldStatus: boolean;
-      approvedstatus: boolean;
-      authorizedstatus: boolean;
+      checkedStatus: boolean;
+      approvedStatus: boolean;
+      authorizedStatus: boolean;
       daysUntilHardDelete: number;
       carSalesNumber?: string;
       rejectionReason?: string;
@@ -127,7 +127,6 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
   // Authorization and approval state
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
-
   useEffect(() => {
     form.resetFields();
     setShowRejectionReason(false);
@@ -148,24 +147,18 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
         {
           ...selectedCarSales, // Spread all selectedCarSales properties
           id,
-          soldStatus:
-            values.soldStatus !== undefined
-              ? values.soldStatus
-              : selectedCarSales.soldStatus !== null
-              ? selectedCarSales.soldStatus
-              : false,
-          authorizedstatus:
-            values.authorizedstatus !== undefined
-              ? values.authorizedstatus
-              : selectedCarSales.authorizedstatus !== null
-              ? selectedCarSales.authorizedstatus
-              : false,
-          approvedstatus:
-            values.approvedstatus !== undefined
-              ? values.approvedstatus
-              : selectedCarSales.approvedstatus !== null
-              ? selectedCarSales.approvedstatus
-              : false,
+          checkedStatus:
+            values.checkedStatus !== undefined
+              ? values.checkedStatus
+              : selectedCarSales.checkedStatus,
+          authorizedStatus:
+            values.authorizedStatus !== undefined
+              ? values.authorizedStatus
+              : selectedCarSales.authorizedStatus,
+          approvedStatus:
+            values.approvedStatus !== undefined
+              ? values.approvedStatus
+              : selectedCarSales.approvedStatus,
           rejectionReason: values.rejectionReason || "",
         },
         () => {
@@ -217,9 +210,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
         new Promise<void>((resolve, reject) => {
           fetchAllCompanies((data) => {
             const foundCompany = Array.isArray(data)
-              ? data.find(
-                  (x: any) => x.id === selectedCarSales.onBehalfcompanyId
-                )
+              ? data.find((x: any) => x.id === selectedCarSales.companyId)
               : null;
             if (foundCompany) setCompany(foundCompany);
             resolve();
@@ -713,21 +704,33 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
           layout="vertical"
           onFinish={onFinish}
           initialValues={{
-            soldStatus: undefined,
-            authorizedstatus: undefined,
-            approvedstatus: undefined,
+            checkedStatus: undefined,
+            authorizedStatus: undefined,
+            approvedStatus: undefined,
           }}
         >
           <Row gutter={16}>
-            {/* Sold Status - Show when all statuses are null or false */}
-            {(selectedCarSales.soldStatus === null ||
-              selectedCarSales.soldStatus === false) &&
-              (selectedCarSales.authorizedstatus === null ||
-                selectedCarSales.authorizedstatus === false) &&
-              (selectedCarSales.approvedstatus === null ||
-                selectedCarSales.approvedstatus === false) && (
+            {selectedCarSales.checkedStatus === null &&
+              selectedCarSales.authorizedStatus === null &&
+              selectedCarSales.approvedStatus === null && (
                 <Col span={8}>
-                  <Form.Item name="authorizedstatus" label="Authorized">
+                  <Form.Item name="checkedStatus" label="Checked Status">
+                    <Select
+                      placeholder="Select status"
+                      onChange={handleSelectChange}
+                    >
+                      <Option value={true}>Checked</Option>
+                      <Option value={false}>Rejected</Option>
+                    </Select>
+                  </Form.Item>
+                </Col>
+              )}
+            {/* Sold Status - Show when all statuses are null or false */}
+            {selectedCarSales.checkedStatus === true &&
+              selectedCarSales.authorizedStatus === null &&
+              selectedCarSales.approvedStatus === null && (
+                <Col span={8}>
+                  <Form.Item name="authorizedStatus" label="Authorized">
                     <Select
                       placeholder="Select status"
                       onChange={handleSelectChange}
@@ -740,13 +743,11 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
               )}
 
             {/* Authorized Status - Show when sold is true but authorized and approved are null/false */}
-            {(selectedCarSales.soldStatus === null ||
-              selectedCarSales.soldStatus === false) &&
-              (selectedCarSales.approvedstatus === null ||
-                selectedCarSales.approvedstatus === false) &&
-              selectedCarSales.authorizedstatus === true && (
+            {selectedCarSales.checkedStatus === true &&
+              selectedCarSales.approvedStatus === null &&
+              selectedCarSales.authorizedStatus === true && (
                 <Col span={8}>
-                  <Form.Item name="approvedstatus" label="Approved">
+                  <Form.Item name="approvedStatus" label="Approved">
                     <Select
                       placeholder="Select status"
                       onChange={handleSelectChange}
@@ -759,21 +760,6 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
               )}
 
             {/* Approved Status - Show when sold and authorized are true but approved is null/false */}
-            {selectedCarSales.approvedstatus === true &&
-              (selectedCarSales.soldStatus === null ||
-                selectedCarSales.soldStatus === false) && (
-                <Col span={8}>
-                  <Form.Item name="soldStatus" label="Sold Status">
-                    <Select
-                      placeholder="Select status"
-                      onChange={handleSelectChange}
-                    >
-                      <Option value={true}>Sold</Option>
-                      <Option value={false}>Rejected</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              )}
           </Row>
 
           {showRejectionReason && (
@@ -790,22 +776,24 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
               <Input.TextArea rows={3} placeholder="Enter rejection reason" />
             </Form.Item>
           )}
-          {(selectedCarSales.approvedstatus === null ||
-            selectedCarSales.approvedstatus === false ||
-            selectedCarSales.authorizedstatus === null ||
-            selectedCarSales.authorizedstatus === false ||
-            selectedCarSales.soldStatus === null ||
-            selectedCarSales.soldStatus === false) && (
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-            </Form.Item>
-          )}
+          {selectedCarSales.checkedStatus != false &&
+            selectedCarSales.authorizedStatus != false &&
+            selectedCarSales.approvedStatus != false &&
+            !(
+              selectedCarSales.checkedStatus == true &&
+              selectedCarSales.authorizedStatus == true &&
+              selectedCarSales.approvedStatus == true
+            ) && (
+              <Form.Item>
+                <Button type="primary" htmlType="submit">
+                  Submit
+                </Button>
+              </Form.Item>
+            )}
         </Form>
-        {selectedCarSales.approvedstatus === true &&
-          selectedCarSales.authorizedstatus === true &&
-          selectedCarSales.soldStatus === true && (
+        {selectedCarSales.approvedStatus === true &&
+          selectedCarSales.authorizedStatus === true &&
+          selectedCarSales.checkedStatus === true && (
             <Button
               type="primary"
               onClick={generatePdf}

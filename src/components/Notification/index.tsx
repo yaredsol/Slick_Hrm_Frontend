@@ -1,19 +1,39 @@
 import React, { useEffect } from "react";
-import { Card, List, Button, Typography, Space, Tag, Spin, Empty } from "antd";
+import {
+  Card,
+  List,
+  Button,
+  Typography,
+  Tag,
+  Spin,
+  Empty,
+  Space,
+  Breadcrumb,
+} from "antd";
 import { connect } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import * as notificationActionCreators from "../../state/actionCreators/notificationActions";
 import {
   CheckCircleOutlined,
-  EyeOutlined,
   CheckOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
-import * as notificationActionCreators from "../../state/actionCreators/notificationActions";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  notificationType: "info" | "warning" | "error" | "success";
+  isRead: boolean;
+  createdAt?: string;
+}
+
 interface NotificationsProps {
-  notifications: any[];
+  notifications: Notification[];
   loading: boolean;
+  unreadCount: number;
   fetchNotifications: (
     onSuccess: () => void,
     onError: (error: string) => void
@@ -24,6 +44,7 @@ interface NotificationsProps {
     onError: (error: string) => void
   ) => Promise<void>;
   markAllAsRead: (
+    ids: string[],
     onSuccess: () => void,
     onError: (error: string) => void
   ) => Promise<void>;
@@ -32,6 +53,7 @@ interface NotificationsProps {
 const Notifications: React.FC<NotificationsProps> = ({
   notifications,
   loading,
+  unreadCount,
   fetchNotifications,
   markAsRead,
   markAllAsRead,
@@ -40,41 +62,63 @@ const Notifications: React.FC<NotificationsProps> = ({
 
   useEffect(() => {
     fetchNotifications(
-      () => console.log("Notifications loaded"),
-      (error) => console.error("Failed to load notifications:", error)
+      () => {},
+      (err) => console.error(err)
     );
   }, [fetchNotifications]);
 
-  const handleMarkAsRead = (notificationId: string) => {
+  const handleMarkAsRead = (id: string) => {
     markAsRead(
-      notificationId,
-      () => console.log("Notification marked as read"),
-      (error) => console.error("Failed to mark as read:", error)
+      id,
+      () => {},
+      (err) => console.error(err)
     );
   };
 
   const handleMarkAllAsRead = () => {
+    const unreadIds = notifications.filter((n) => !n.isRead).map((n) => n.id);
+    if (!unreadIds.length) return;
     markAllAsRead(
-      () => console.log("All notifications marked as read"),
-      (error) => console.error("Failed to mark all as read:", error)
+      unreadIds,
+      () => {},
+      (err) => console.error(err)
     );
   };
 
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const breadcrumbItems = [
+    {
+      title: (
+        <>
+          <HomeOutlined />
+          <span>Home</span>
+        </>
+      ),
+      onClick: () => navigate("/dashboard"),
+    },
+    {
+      title: "Notifications",
+    },
+  ];
 
   return (
-    <div style={{ padding: 24 }}>
-      <Card>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 16,
-          }}
-        >
-          <Title level={3}>Notifications</Title>
-          {unreadCount > 0 && (
+    <div className="appcontainer" style={{ padding: 24 }}>
+      <Card
+        title={
+          <div>
+            <div
+              style={{
+                fontSize: "16px",
+                fontWeight: "bold",
+                marginBottom: "8px",
+              }}
+            >
+              NOTIFICATIONS
+            </div>
+            <Breadcrumb items={breadcrumbItems} style={{ cursor: "pointer" }} />
+          </div>
+        }
+        extra={
+          unreadCount > 0 && (
             <Button
               type="primary"
               icon={<CheckOutlined />}
@@ -82,9 +126,9 @@ const Notifications: React.FC<NotificationsProps> = ({
             >
               Mark all as read ({unreadCount})
             </Button>
-          )}
-        </div>
-
+          )
+        }
+      >
         <Spin spinning={loading}>
           {notifications.length === 0 ? (
             <Empty description="No notifications" />
@@ -92,16 +136,66 @@ const Notifications: React.FC<NotificationsProps> = ({
             <List
               dataSource={notifications}
               renderItem={(notification) => (
-                <List.Item
+                <Card
+                  key={notification.id}
+                  size="small"
                   style={{
-                    padding: "16px 0",
-                    backgroundColor: notification.isRead
-                      ? "transparent"
-                      : "#f0f8ff",
-                    borderBottom: "1px solid #f0f0f0",
+                    marginBottom: 16,
+                    borderLeft: `4px solid ${
+                      notification.notificationType === "error"
+                        ? "#ff4d4f"
+                        : notification.notificationType === "warning"
+                        ? "#faad14"
+                        : notification.notificationType === "success"
+                        ? "#52c41a"
+                        : "#1890ff"
+                    }`,
                   }}
-                  actions={[
-                    !notification.isRead && (
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                    }}
+                  >
+                    <div style={{ flex: 1 }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          marginBottom: 8,
+                        }}
+                      >
+                        <Tag
+                          color={
+                            notification.notificationType === "error"
+                              ? "red"
+                              : notification.notificationType === "warning"
+                              ? "orange"
+                              : notification.notificationType === "success"
+                              ? "green"
+                              : "blue"
+                          }
+                        >
+                          {notification.notificationType}
+                        </Tag>
+                        <Text strong style={{ fontSize: "16px" }}>
+                          {notification.title}
+                        </Text>
+                        {!notification.isRead && <Tag color="blue">New</Tag>}
+                      </div>
+                      <Text style={{ display: "block", marginBottom: 8 }}>
+                        {notification.message}
+                      </Text>
+                      {notification.createdAt && (
+                        <Text type="secondary" style={{ fontSize: "12px" }}>
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </Text>
+                      )}
+                    </div>
+                    {!notification.isRead && (
                       <Button
                         type="link"
                         icon={<CheckCircleOutlined />}
@@ -109,43 +203,9 @@ const Notifications: React.FC<NotificationsProps> = ({
                       >
                         Mark as read
                       </Button>
-                    ),
-                  ]}
-                >
-                  <List.Item.Meta
-                    avatar={
-                      <Tag
-                        color={
-                          notification.type === "error"
-                            ? "red"
-                            : notification.type === "warning"
-                            ? "orange"
-                            : notification.type === "success"
-                            ? "green"
-                            : "blue"
-                        }
-                      >
-                        {notification.type}
-                      </Tag>
-                    }
-                    title={
-                      <Space>
-                        <Text strong>{notification.title}</Text>
-                        {!notification.isRead && <Tag color="blue">New</Tag>}
-                      </Space>
-                    }
-                    description={
-                      <div>
-                        <Text>{notification.message}</Text>
-                        <div
-                          style={{ marginTop: 8, color: "#999", fontSize: 12 }}
-                        >
-                          {new Date(notification.createdAt).toLocaleString()}
-                        </div>
-                      </div>
-                    }
-                  />
-                </List.Item>
+                    )}
+                  </div>
+                </Card>
               )}
             />
           )}
@@ -155,10 +215,23 @@ const Notifications: React.FC<NotificationsProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({
-  notifications: state.notification.notifications,
-  loading: state.notification.loading,
-});
+const mapStateToProps = (state: any) => {
+  const notificationState = state.NOTIFICATION_REDUCER || {
+    entities: {},
+    activeIds: [],
+    loading: false,
+    unreadCount: 0,
+  };
+
+  return {
+    notifications:
+      notificationState.activeIds
+        ?.map((id: string) => notificationState.entities[id])
+        ?.filter(Boolean) || [],
+    loading: notificationState.loading || false,
+    unreadCount: notificationState.unreadCount || 0,
+  };
+};
 
 const mapActionsToProps = {
   fetchNotifications: notificationActionCreators.fetchNotifications,

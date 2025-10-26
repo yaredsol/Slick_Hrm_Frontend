@@ -813,14 +813,14 @@ export const employeeApi = (url: string = appUrl + "Authentication") => ({
 
 
 export const notificationApi = (
-  url: string = appUrl + "api/Notification"
+  url: string = appUrl + "Notification"
 ) => ({
-  getNotifications: () => axiosInstance.get(`${url}/notifications`),
+  getNotifications: () => axiosInstance.get(`${url}/user-notifications`),
   getUnreadCount: () => axiosInstance.get(`${url}/unread-count`),
   markAsRead: (notificationId: string) => 
-    axiosInstance.put(`${url}/mark-as-read/${notificationId}`),
-  markAllAsRead: () => 
-    axiosInstance.put(`${url}/mark-all-as-read`),
+    axiosInstance.put(`${url}/mark-read/${notificationId}`),
+  markAllAsRead: (ids: string[]) => 
+    axiosInstance.put(`${url}/mark-multiple-read`,ids),
 });
 export const paymentRequestSettlementApi = (url: string = appUrl + "PaymentRequestSettlement") => ({
   fetchAll: (request: any) =>

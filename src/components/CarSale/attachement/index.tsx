@@ -81,14 +81,14 @@ interface CarSales {
   carName?: string;
   unitPrice: number;
   customerId: string;
-  onBehalfcompanyId: string;
+  companyId: string;
   totalPrice: number;
   motorNo: string;
   modelNo: string;
   chassisNo: string;
-  soldStatus: boolean;
-  approvedstatus: boolean;
-  authorizedstatus: boolean;
+  checkedStatus: boolean;
+  approvedStatus: boolean;
+  authorizedStatus: boolean;
   daysUntilHardDelete: number;
   totalPayemntCollected?: number;
   totalPayemntUncollected?: number;
@@ -170,9 +170,7 @@ const DetailCarSalesAttachment: React.FC<DetailCarSalesProps> = ({
         new Promise<void>((resolve, reject) => {
           fetchAllCompanies((data) => {
             const foundCompany = Array.isArray(data)
-              ? data.find(
-                  (x: any) => x.id === selectedCarSales.onBehalfcompanyId
-                )
+              ? data.find((x: any) => x.id === selectedCarSales.companyId)
               : null;
             if (foundCompany) setCompany(foundCompany);
             resolve();
