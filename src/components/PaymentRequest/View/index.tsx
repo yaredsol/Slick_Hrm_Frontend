@@ -40,6 +40,7 @@ import { CSVLink } from "react-csv";
 
 interface PaymentRequest extends PAYMENT_REQUEST {
   id: string;
+  companyName?: string;
 }
 
 interface NotifyState {
@@ -133,6 +134,10 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         (paymentRequest.reason &&
           paymentRequest.reason
             .toLowerCase()
+            .includes(searchQuery.toLowerCase())) ||
+        (paymentRequest.companyName &&
+          paymentRequest.companyName
+            .toLowerCase()
             .includes(searchQuery.toLowerCase()))
       );
     });
@@ -171,12 +176,13 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     doc.setFontSize(18);
     doc.text("Payment Requests List", 14, 15);
     const headers = [
-      ["Request Name", "Transport Performa ID", "Amount", "Status"],
+      ["Request Name", "Company", "Transport Performa ID", "Amount", "Status"],
     ];
     const data = dataSource.map((item) => [
       item.requestName,
+      item.companyName || "N/A",
       item.transportPerformaId,
-      `$${item.amount.toFixed(2)}`,
+      `$${item.amount?.toFixed(2) || '0.00'}`,
       item.settlementStatus || "Pending",
     ]);
     autoTable(doc, {
@@ -199,6 +205,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
         3: { cellWidth: "auto" },
+        4: { cellWidth: "auto" },
       },
     });
     doc.save("payment-requests-list.pdf");
@@ -224,8 +231,9 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.requestName,
+      item.companyName || "N/A",
       item.transportPerformaId,
-      `$${item.amount.toFixed(2)}`,
+      `$${item.amount?.toFixed(2) || '0.00'}`,
       item.settlementStatus || "Pending",
     ]);
     const printContent = `
@@ -240,6 +248,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
           <thead>
             <tr>
               <th>Request Name</th>
+              <th>Company</th>
               <th>Transport Performa ID</th>
               <th>Amount</th>
               <th>Status</th>
@@ -254,6 +263,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
                 <td>${row[3]}</td>
+                <td>${row[4]}</td>
               </tr>
             `
               )
@@ -287,6 +297,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
 
   const csvData = dataSource.map((item) => ({
     requestName: item.requestName,
+    companyName: item.companyName || "N/A",
     transportPerformaId: item.transportPerformaId,
     amount: `$${item.amount?.toFixed(2) || "0.00"}`,
     reason: item.reason,
@@ -300,6 +311,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
 
   const csvHeaders = [
     { label: "Request Name", key: "requestName" },
+    { label: "Company", key: "companyName" },
     { label: "Transport Performa ID", key: "transportPerformaId" },
     { label: "Amount", key: "amount" },
     { label: "Reason", key: "reason" },
@@ -392,11 +404,19 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         a.requestName.localeCompare(b.requestName),
     },
     {
+      title: "Company",
+      dataIndex: "companyName",
+      key: "companyName",
+      render: (companyName: string) => companyName || "N/A",
+      sorter: (a: PaymentRequest, b: PaymentRequest) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
+    },
+    {
       title: "Transport Performa",
       dataIndex: "invoiceNumber",
       key: "invoiceNumber",
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
-        a.invoiceNumber!.localeCompare(b.invoiceNumber!),
+        (a.invoiceNumber || "").localeCompare(b.invoiceNumber || ""),
     },
     {
       title: "Amount",
@@ -618,10 +638,10 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by request name or transport performa ID"
+              placeholder="Search by request name, company, or transport performa ID"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
-              style={{ marginBottom: 16, width: 300 }}
+              style={{ marginBottom: 16, width: 400 }}
               allowClear
             />
             <div ref={tableRef}>

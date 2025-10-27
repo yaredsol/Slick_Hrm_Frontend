@@ -88,11 +88,12 @@ const featureItemIconColorMap: Record<
   CarBodyType: { icon: <CarOutlined />, color: "#52c41a" },
   CarDriveType: { icon: <SyncOutlined />, color: "#52c41a" },
   FuelType: { icon: <ThunderboltOutlined />, color: "#52c41a" },
-  CarPerforma: { icon: <FileDoneOutlined />, color: "#52c41a" },
-  CarSale: { icon: <DollarCircleOutlined />, color: "#52c41a" },
+
 
   // Transport Services
   TransportPerforma: { icon: <TruckOutlined />, color: "#fa8c16" },
+    CarPerforma: { icon: <FileDoneOutlined />, color: "#fa8c16"},
+  CarSale: { icon: <DollarCircleOutlined />, color: "#fa8c16" },
 
   // Customers & Suppliers
   Customer: { icon: <TeamOutlined />, color: "#13c2c2" },
@@ -387,11 +388,9 @@ const Dashboard: React.FC<DashboardProps> = ({
           "CarBodyType",
           "CarDriveType",
           "FuelType",
-          "CarPerforma",
-          "CarSale",
         ];
       case "Transport Services":
-        return ["TransportPerforma"];
+        return ["TransportPerforma","CarSale","CarPerforma"];
       case "Customers & Suppliers":
         return ["Customer", "Supplier"];
       case "Payments & Finance":
@@ -481,6 +480,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           cursor: "pointer",
           textAlign: "center",
           userSelect: "none",
+          margin: "0 16px 16px 0",
         }}
       >
         <div

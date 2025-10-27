@@ -5,6 +5,10 @@ export interface PAYMENT_REQUEST {
   transportPerformaId: string;
   invoiceNumber?:string;
   requestName: string;
+  companyId?: string;
+  companyName?:string;
+  companyAccountId?: string; 
+  companyAccountName?: string;
   amount: number;
   reason: string;
   checkedStatus?: boolean;

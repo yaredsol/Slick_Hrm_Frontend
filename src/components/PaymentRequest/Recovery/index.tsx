@@ -10,6 +10,8 @@ interface PaymentRequest {
   requestName: string;
   transportperformaid: string;
   amount: number;
+  companyId?: string;
+  companyName?: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -260,6 +262,14 @@ const PaymentRequestRecovery: React.FC<Props> = ({
         (a.requestName || "").localeCompare(b.requestName || ""),
     },
     {
+      title: "Company",
+      dataIndex: "companyName",
+      key: "companyName",
+      render: (companyName: string) => companyName || "N/A",
+      sorter: (a: PaymentRequest, b: PaymentRequest) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
+    },
+    {
       title: "Transport Performa ID",
       dataIndex: "transportperformaid",
       key: "transportperformaid",
@@ -272,7 +282,7 @@ const PaymentRequestRecovery: React.FC<Props> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toFixed(2)}`,
+      render: (amount: number) => `$${amount?.toFixed(2) || '0.00'}`,
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
         (a.amount || 0) - (b.amount || 0),
     },
