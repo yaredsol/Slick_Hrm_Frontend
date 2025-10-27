@@ -10,7 +10,6 @@ import {
   Col,
   AutoComplete,
   Spin,
-  Select,
   Checkbox,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
@@ -18,11 +17,17 @@ import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/paymentrequestActions";
 import { PAYMENT_REQUEST } from "../../../state/actions/actionPaymentRequest";
 import * as actionTransportPerformaCreators from "../../../state/actionCreators/transportperformaAction";
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
+import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
+import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
-const { Option } = Select;
+type SuccessCallback = () => void;
+type ErrorCallback = (message: string) => void;
 
 interface PaymentRequestFormValues {
   id?: string;
+  companyId?: string;
+  companyAccountId?: string;
   transportPerformaId: string;
   requestName: string;
   amount: number;
@@ -40,22 +45,33 @@ interface CreatePaymentRequestProps {
   onSuccess?: () => void;
   createPaymentRequest: (
     data: PAYMENT_REQUEST,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
   updatePaymentRequest: (
     id: string,
     data: Partial<PAYMENT_REQUEST>,
-    onSuccess: () => void,
-    onError: (error: any) => void
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback
   ) => Promise<void>;
   fetchTransportPerforma: (
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
+  fetchCompany: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  fetchAllCompanyAccounts: (
+    onSuccess: SuccessCallback,
+    onError: ErrorCallback,
+    request: CollectionQuery
+  ) => Promise<void>;
 }
 
 const initialFieldValues: PaymentRequestFormValues = {
+  companyId: "",
+  companyAccountId: "",
   transportPerformaId: "",
   requestName: "",
   amount: 0,
@@ -65,12 +81,6 @@ const initialFieldValues: PaymentRequestFormValues = {
   authorizedStatus: false,
 };
 
-const statusOptions = [
-  { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected", label: "Rejected" },
-];
-
 const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   viewMode = "new",
   selectedPaymentRequest,
@@ -79,6 +89,8 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   createPaymentRequest,
   updatePaymentRequest,
   fetchTransportPerforma,
+  fetchCompany,
+  fetchAllCompanyAccounts,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
@@ -86,9 +98,89 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   const [transportPerformaOptions, setTransportPerformaOptions] = useState<
     { value: string; label: string }[]
   >([]);
+  const [companyOptions, setCompanyOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [companyAccountOptions, setCompanyAccountOptions] = useState<
+    { value: string; label: string; companyId: string }[]
+  >([]);
+  const [filteredCompanyAccountOptions, setFilteredCompanyAccountOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingCompany, setIsLoadingCompany] = useState(false);
+  const [isLoadingCompanyAccounts, setIsLoadingCompanyAccounts] = useState(false);
   const [selectedTransportPerformaLabel, setSelectedTransportPerformaLabel] =
     useState<string>("");
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [selectedCompanyAccountLabel, setSelectedCompanyAccountLabel] = useState<string>("");
+
+  // Fetch companies
+  useEffect(() => {
+    setIsLoadingCompany(true);
+    fetchCompany(
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((item: { id: string; name: string }) => ({
+              value: item.id,
+              label: item.name,
+            }))
+          : [];
+        setCompanyOptions(options);
+        setIsLoadingCompany(false);
+
+        if (viewMode === "edit" && selectedPaymentRequest?.companyId) {
+          const selectedOption = options.find(
+            (option) => option.value === selectedPaymentRequest.companyId
+          );
+          if (selectedOption) {
+            form.setFieldsValue({
+              companyId: selectedOption.value,
+            });
+            setSelectedCompanyLabel(selectedOption.label);
+          }
+        }
+      },
+      (error) => {
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch Companies",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setCompanyOptions([]);
+        setIsLoadingCompany(false);
+      }
+    );
+  }, [fetchCompany, viewMode, selectedPaymentRequest, form, api]);
+
+  // Fetch company accounts
+  useEffect(() => {
+    setIsLoadingCompanyAccounts(true);
+    const request: CollectionQuery = {
+      pageNumber: 1,
+      pageSize: 1000,
+      filters: []
+    };
+
+    fetchAllCompanyAccounts(
+      () => {
+        setIsLoadingCompanyAccounts(false);
+      },
+      (error) => {
+        api.error({
+          message: "Error",
+          description: error || "Failed to fetch Company Accounts",
+          placement: "topRight",
+          duration: 4.5,
+        });
+        setCompanyAccountOptions([]);
+        setFilteredCompanyAccountOptions([]);
+        setIsLoadingCompanyAccounts(false);
+      },
+      request
+    );
+  }, [fetchAllCompanyAccounts, api]);
 
   // Fetch transport performa
   useEffect(() => {
@@ -138,6 +230,8 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     if (viewMode === "edit" && selectedPaymentRequest) {
       const transformedPaymentRequest: PaymentRequestFormValues = {
         id: selectedPaymentRequest.id,
+        companyId: selectedPaymentRequest.companyId,
+        companyAccountId: selectedPaymentRequest.companyAccountId,
         transportPerformaId: selectedPaymentRequest.transportPerformaId,
         requestName: selectedPaymentRequest.requestName,
         amount: selectedPaymentRequest.amount,
@@ -171,6 +265,42 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     });
   };
 
+  // Handle company change - filter company accounts
+  const handleCompanyChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
+    form.setFieldsValue({ 
+      companyId: value,
+      companyAccountId: ""
+    });
+    setSelectedCompanyLabel(selectedOption.label);
+    setSelectedCompanyAccountLabel("");
+
+    // Filter company accounts based on selected company
+    if (value) {
+      const filtered = companyAccountOptions.filter(acc => acc.companyId === value);
+      setFilteredCompanyAccountOptions(filtered);
+    } else {
+      setFilteredCompanyAccountOptions([]);
+    }
+  };
+
+  // Handle company account change
+  const handleCompanyAccountChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
+    form.setFieldsValue({ companyAccountId: value });
+    setSelectedCompanyAccountLabel(selectedOption.label);
+  };
+
   const onFinish = async (values: PaymentRequestFormValues) => {
     try {
       const paymentRequestData: PAYMENT_REQUEST = {
@@ -178,6 +308,8 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           viewMode === "edit" && selectedPaymentRequest?.id
             ? selectedPaymentRequest.id
             : "",
+        companyId: values.companyId,
+        companyAccountId: values.companyAccountId,
         transportPerformaId: values.transportPerformaId,
         requestName: values.requestName,
         amount: values.amount,
@@ -195,6 +327,9 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
             closeedit();
             form.resetFields();
             setSelectedTransportPerformaLabel("");
+            setSelectedCompanyLabel("");
+            setSelectedCompanyAccountLabel("");
+            setFilteredCompanyAccountOptions([]);
           },
           handleError
         );
@@ -206,6 +341,8 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             setSelectedTransportPerformaLabel("");
+            setSelectedCompanyLabel("");
+            setSelectedCompanyAccountLabel("");
           },
           handleError
         );
@@ -222,12 +359,18 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         id: selectedPaymentRequest.id,
       });
       setSelectedTransportPerformaLabel("");
+      setSelectedCompanyLabel("");
+      setSelectedCompanyAccountLabel("");
+      setFilteredCompanyAccountOptions([]);
     } else {
       form.setFieldsValue({
         ...initialFieldValues,
         id: generateTempId(),
       });
       setSelectedTransportPerformaLabel("");
+      setSelectedCompanyLabel("");
+      setSelectedCompanyAccountLabel("");
+      setFilteredCompanyAccountOptions([]);
     }
   };
 
@@ -270,6 +413,101 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         >
           <Row gutter={16}>
             <Col span={12}>
+              {/* Company Field */}
+              <Form.Item
+                name="companyId"
+                label="Company"
+                rules={[{ required: true, message: "Please select company!" }]}
+              >
+                <Spin spinning={isLoadingCompany}>
+                  <AutoComplete
+                    options={companyOptions}
+                    onSelect={handleCompanyChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ 
+                          companyId: "",
+                          companyAccountId: ""
+                        });
+                        setSelectedCompanyLabel("");
+                        setSelectedCompanyAccountLabel("");
+                        setFilteredCompanyAccountOptions([]);
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({
+                          companyId: option.value,
+                          companyAccountId: ""
+                        });
+                        setSelectedCompanyLabel(option.label);
+                        setSelectedCompanyAccountLabel("");
+                        
+                      
+                        const filtered = companyAccountOptions.filter(acc => acc.companyId === option.value);
+                        setFilteredCompanyAccountOptions(filtered);
+                      } else {
+                        setSelectedCompanyLabel(value);
+                      }
+                    }}
+                    value={selectedCompanyLabel}
+                    placeholder="Select Company"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoadingCompany}
+                    notFoundContent={
+                      isLoadingCompany ? "Loading..." : "No Company found"
+                    }
+                  />
+                </Spin>
+              </Form.Item>
+
+              {/* Company Account Field */}
+              <Form.Item
+                name="companyAccountId"
+                label="Company Account"
+                rules={[{ required: true, message: "Please select company account!" }]}
+              >
+                <Spin spinning={isLoadingCompanyAccounts}>
+                  <AutoComplete
+                    options={filteredCompanyAccountOptions}
+                    onSelect={handleCompanyAccountChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ companyAccountId: "" });
+                        setSelectedCompanyAccountLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({
+                          companyAccountId: option.value,
+                        });
+                        setSelectedCompanyAccountLabel(option.label);
+                      } else {
+                        setSelectedCompanyAccountLabel(value);
+                      }
+                    }}
+                    value={selectedCompanyAccountLabel}
+                    placeholder="Select Company Account"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoadingCompanyAccounts || !form.getFieldValue("companyId")}
+                    notFoundContent={
+                      !form.getFieldValue("companyId") 
+                        ? "Please select a company first" 
+                        : filteredCompanyAccountOptions.length === 0 
+                        ? "No company accounts found for this company" 
+                        : "No company accounts found"
+                    }
+                  />
+                </Spin>
+              </Form.Item>
+
               <Form.Item
                 name="requestName"
                 label="Request Name"
@@ -285,7 +523,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 label="Transport Performa"
                 rules={[
                   {
-                    required: true,
                     message: "Please select transport performa!",
                   },
                 ]}
@@ -351,7 +588,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
               >
                 <Input.TextArea rows={2} placeholder="Enter reason" />
               </Form.Item>
-
               <Form.Item>
                 <Button
                   type="primary"
@@ -379,6 +615,8 @@ const mapActionsToProps = {
   updatePaymentRequest: actionCreators.updatePaymentRequest,
   fetchTransportPerforma:
     actionTransportPerformaCreators.fetchTransportPerforma,
+  fetchCompany: actionCompanyCreators.fetchCompany,
+  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchAllCompanyAccounts,
 };
 
 export default connect(

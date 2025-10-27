@@ -20,6 +20,7 @@ interface CompanyAccountFormValues {
   id?: string;
   companyId: string;
   accountName: string;
+  logo:string;
   bankName: string;
   bankAccountNumber: string;
    daysUntilHardDelete: number;
@@ -54,7 +55,8 @@ const initialFieldValues: CompanyAccountFormValues = {
   companyId: "",
   accountName: "",
   bankName: "",
-  bankAccountNumber: "",
+  bankAccountNumber: "", 
+  logo:"",
    daysUntilHardDelete: 45,
 };
 
@@ -127,6 +129,7 @@ const CreateCompany: React.FC<CreateCompanyAccountProps> = ({
         id: selectedCompanyAccount.id,
         companyId: selectedCompanyAccount.companyId ?? "",
         accountName: selectedCompanyAccount.accountName ?? "",
+        logo:selectedCompanyAccount.logo ?? "",
         bankName: selectedCompanyAccount.bankName ?? "",
         bankAccountNumber: selectedCompanyAccount.bankAccountNumber ?? "",
                 daysUntilHardDelete: selectedCompanyAccount.daysUntilHardDelete ?? 45,
@@ -162,6 +165,7 @@ const CreateCompany: React.FC<CreateCompanyAccountProps> = ({
         companyId: values.companyId,
         accountName: values.accountName,
         bankName: values.bankName,
+        logo:values.logo,
         bankAccountNumber: values.bankAccountNumber,
         daysUntilHardDelete: values.daysUntilHardDelete,
       };

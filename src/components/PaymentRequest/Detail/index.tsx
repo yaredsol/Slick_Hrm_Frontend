@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   Col,
@@ -7,90 +7,100 @@ import {
   InputNumber,
   Form,
   Button,
-  Select,
-  message,
+  AutoComplete,
+  Spin,
 } from "antd";
 import { connect } from "react-redux";
 import { PAYMENT_REQUEST } from "../../../state/actions/actionPaymentRequest";
 import * as actionPaymentRequestCreators from "../../../state/actionCreators/paymentrequestActions";
-
-const { Option } = Select;
+import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 
 interface PaymentRequest extends PAYMENT_REQUEST {
   id: string;
+  companyId?: string;
 }
 
 interface DetailPaymentRequestProps {
   selectedPaymentRequest: PaymentRequest;
-  updatePaymentRequest: (
-    id: string,
-    data: Partial<PaymentRequest>,
-    onSuccess: () => void,
+  closeedit: () => void;
+  fetchCompany: (
+    onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  closeedit: () => void;
 }
 
 const DetailPaymentRequest: React.FC<DetailPaymentRequestProps> = ({
   selectedPaymentRequest,
-  updatePaymentRequest,
   closeedit,
+  fetchCompany,
 }) => {
-  const [form] = Form.useForm();
-  const [showRejectionReason, setShowRejectionReason] = useState(false);
+  const [companyOptions, setCompanyOptions] = useState<{ value: string; label: string }[]>([]);
+  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [isLoadingCompany, setIsLoadingCompany] = useState(false);
 
-  const handleSelectChange = (value: boolean) => {
-    // Show rejection reason only if status = false
-    setShowRejectionReason(value === false);
-  };
-
-  const onFinish = async (values: any) => {
-    const id = selectedPaymentRequest?.id;
-
-    if (!id) {
-      message.error("No payment request ID found!");
-      return;
-    }
-
-    try {
-      const updateData: Partial<PaymentRequest> = {
-        ...selectedPaymentRequest,
-        checkedStatus:
-          values.checkedStatus ?? selectedPaymentRequest.checkedStatus,
-        authorizedStatus:
-          values.authorizedStatus ?? selectedPaymentRequest.authorizedStatus,
-        approvedStatus:
-          values.approvedStatus ?? selectedPaymentRequest.approvedStatus,
-        rejectionReason: values.rejectionReason || null,
-      };
-
-      await updatePaymentRequest(
-        id,
-        updateData,
-        () => {
-          message.success("Payment request status updated successfully!");
-          form.resetFields();
-          setShowRejectionReason(false);
-          closeedit();
+  
+  useEffect(() => {
+    if (selectedPaymentRequest?.companyId) {
+      setIsLoadingCompany(true);
+      fetchCompany(
+        (data) => {
+          const options = Array.isArray(data)
+            ? data.map((item: { id: string; name: string }) => ({
+                value: item.id,
+                label: item.name,
+              }))
+            : [];
+          setCompanyOptions(options);
+          
+          
+          const selectedCompany = options.find(
+            (option) => option.value === selectedPaymentRequest.companyId
+          );
+          if (selectedCompany) {
+            setSelectedCompanyLabel(selectedCompany.label);
+          }
+          setIsLoadingCompany(false);
         },
-        (error: any) => {
-          console.error("Update error:", error);
-          message.error("Failed to update payment request!");
+        (error) => {
+          console.error("Failed to fetch company data:", error);
+          setIsLoadingCompany(false);
         }
       );
-    } catch (error) {
-      console.error("Unexpected error:", error);
-      message.error("An unexpected error occurred!");
     }
-  };
+  }, [fetchCompany, selectedPaymentRequest?.companyId]);
 
   return (
     <div className="insidefrontcontainer">
-      <Card title="Payment Request Details">
+      <Card 
+        title="Payment Request Details"
+        extra={
+          <Button onClick={closeedit}>
+            Back
+          </Button>
+        }
+      >
         <Row gutter={16}>
           <Col span={12}>
+            {/* Company Field */}
             <div style={{ marginBottom: 16 }}>
-              <label>Request Name</label>
+              <label><strong>Company</strong></label>
+              <Spin spinning={isLoadingCompany}>
+                <AutoComplete
+                  value={selectedCompanyLabel || "N/A"}
+                  disabled
+                  style={{ 
+                    width: "100%", 
+                    background: "#f5f5f5",
+                    color: "rgba(0, 0, 0, 0.85)"
+                  }}
+                  options={companyOptions}
+                  placeholder="No company selected"
+                />
+              </Spin>
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <label><strong>Request Name</strong></label>
               <Input
                 value={selectedPaymentRequest.requestName}
                 readOnly
@@ -100,17 +110,19 @@ const DetailPaymentRequest: React.FC<DetailPaymentRequestProps> = ({
             </div>
 
             <div style={{ marginBottom: 16 }}>
-              <label>Invoice Number</label>
+              <label><strong>Transport Performa ID</strong></label>
               <Input
-                value={selectedPaymentRequest.invoiceNumber}
+                value={selectedPaymentRequest.transportPerformaId || "N/A"}
                 readOnly
                 bordered
                 style={{ background: "#f5f5f5" }}
               />
             </div>
+          </Col>
 
+          <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label>Amount</label>
+              <label><strong>Amount</strong></label>
               <InputNumber
                 value={selectedPaymentRequest.amount}
                 readOnly
@@ -119,132 +131,56 @@ const DetailPaymentRequest: React.FC<DetailPaymentRequestProps> = ({
                   background: "#f5f5f5",
                   borderColor: "#d9d9d9",
                 }}
+                formatter={value => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               />
             </div>
-          </Col>
 
-          <Col span={12}>
             <div style={{ marginBottom: 16 }}>
-              <label>Reason</label>
+              <label><strong>Reason</strong></label>
               <Input.TextArea
-                rows={2}
+                rows={3}
                 value={selectedPaymentRequest.reason}
                 readOnly
                 style={{ background: "#f5f5f5" }}
               />
             </div>
+
+            {/* Status Display */}
+            <div style={{ marginBottom: 16 }}>
+              <label><strong>Status</strong></label>
+              <div style={{ 
+                padding: '12px', 
+                background: '#f5f5f5', 
+                borderRadius: '4px',
+                border: '1px solid #d9d9d9'
+              }}>
+                <div style={{ marginBottom: '8px' }}>
+                  <strong>Checked:</strong> {selectedPaymentRequest.checkedStatus === null ? 'Pending' : selectedPaymentRequest.checkedStatus ? 'Approved' : 'Rejected'}
+                </div>
+                <div style={{ marginBottom: '8px' }}>
+                  <strong>Authorized:</strong> {selectedPaymentRequest.authorizedStatus === null ? 'Pending' : selectedPaymentRequest.authorizedStatus ? 'Approved' : 'Rejected'}
+                </div>
+                <div>
+                  <strong>Approved:</strong> {selectedPaymentRequest.approvedStatus === null ? 'Pending' : selectedPaymentRequest.approvedStatus ? 'Approved' : 'Rejected'}
+                </div>
+              </div>
+            </div>
+
+            {/* Display rejection reason if exists */}
+            {selectedPaymentRequest.rejectionReason && (
+              <div style={{ marginBottom: 16 }}>
+                <label><strong>Rejection Reason</strong></label>
+                <Input.TextArea
+                  rows={2}
+                  value={selectedPaymentRequest.rejectionReason}
+                  readOnly
+                  style={{ background: "#f5f5f5" }}
+                />
+              </div>
+            )}
           </Col>
         </Row>
       </Card>
-
-      <div style={{ marginTop: 20, textAlign: "center" }}>
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={onFinish}
-          initialValues={{
-            checkedStatus: selectedPaymentRequest.checkedStatus,
-            authorizedStatus: selectedPaymentRequest.authorizedStatus,
-            approvedStatus: selectedPaymentRequest.approvedStatus,
-          }}
-        >
-          <Row gutter={16}>
-            {/* Checked Status */}
-            {selectedPaymentRequest.checkedStatus == null && (
-              <Col span={8}>
-                <Form.Item
-                  name="checkedStatus"
-                  label="Checked"
-                  rules={[
-                    { required: true, message: "Select checked status!" },
-                  ]}
-                >
-                  <Select
-                    placeholder="Select status"
-                    onChange={handleSelectChange}
-                  >
-                    <Option value={true}>Checked</Option>
-                    <Option value={false}>Rejected</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-            )}
-
-            {/* Authorized Status */}
-            {selectedPaymentRequest.checkedStatus === true &&
-              selectedPaymentRequest.authorizedStatus == null && (
-                <Col span={8}>
-                  <Form.Item
-                    name="authorizedStatus"
-                    label="Authorized"
-                    rules={[
-                      { required: true, message: "Select authorized status!" },
-                    ]}
-                  >
-                    <Select
-                      placeholder="Select status"
-                      onChange={handleSelectChange}
-                    >
-                      <Option value={true}>Authorized</Option>
-                      <Option value={false}>Rejected</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              )}
-
-            {/* Approved Status */}
-            {selectedPaymentRequest.checkedStatus === true &&
-              selectedPaymentRequest.authorizedStatus === true &&
-              selectedPaymentRequest.approvedStatus == null && (
-                <Col span={8}>
-                  <Form.Item
-                    name="approvedStatus"
-                    label="Approved"
-                    rules={[
-                      { required: true, message: "Select approved status!" },
-                    ]}
-                  >
-                    <Select
-                      placeholder="Select status"
-                      onChange={handleSelectChange}
-                    >
-                      <Option value={true}>Approved</Option>
-                      <Option value={false}>Rejected</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              )}
-          </Row>
-
-          {showRejectionReason && (
-            <Form.Item
-              name="rejectionReason"
-              label="Rejection Reason"
-              rules={[
-                {
-                  required: true,
-                  message: "Please provide a reason for rejection!",
-                },
-              ]}
-            >
-              <Input.TextArea rows={3} placeholder="Enter rejection reason" />
-            </Form.Item>
-          )}
-
-          <Form.Item>
-            {(selectedPaymentRequest.checkedStatus === null ||
-              selectedPaymentRequest.authorizedStatus === null ||
-              selectedPaymentRequest.approvedStatus == null) && (
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-            )}
-            <Button style={{ marginLeft: 10 }} onClick={closeedit}>
-              Back
-            </Button>
-          </Form.Item>
-        </Form>
-      </div>
     </div>
   );
 };
@@ -254,7 +190,7 @@ const mapStateToProps = (state: any, ownProps: any) => ({
 });
 
 const mapActionsToProps = {
-  updatePaymentRequest: actionPaymentRequestCreators.updatePaymentRequest,
+  fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
 export default connect(
