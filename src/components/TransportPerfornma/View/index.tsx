@@ -189,7 +189,6 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
           performa.invoiceNo.toLowerCase().includes(searchQuery.toLowerCase()))
       );
     });
-
   const refreshData = () => {
     setIsTableLoading(true); // start loading
     fetchAllTransportPerformas(onFetchAllSuccess, onFetchAllError, request);

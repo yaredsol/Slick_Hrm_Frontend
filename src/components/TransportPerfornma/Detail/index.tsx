@@ -193,7 +193,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
   //start of authorization approval
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
-  console.log("newudpate", selectedTransportperforma);
+
   useEffect(() => {
     form.resetFields();
     setShowRejectionReason(false);

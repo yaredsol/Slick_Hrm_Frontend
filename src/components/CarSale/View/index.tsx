@@ -185,62 +185,69 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     }
   }, [notify, api]);
 
- const handleExportPdf = () => {
-  const doc = new jsPDF();
-  doc.setFontSize(18);
-  doc.text("Car Sales List", 14, 15);
-  
-  
-  const headers = [
-    ["Car Sales Number", "Car Name", "Motor Number", "Chassis No", "Model Number", "Unit Price", "Total Price"]
-  ];
-  
-  // Updated data with more columns
-  const data = dataSource.map((item) => [
-    item.carSalesNumber || "-",
-    item.carName || "-",
-    item.motorNo,
-    item.chassisNo || "-",
-    item.modelNo || "-",
-    `ETB ${(item.unitPrice ?? 0).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`,
-    `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`
-  ]);
-  
-  autoTable(doc, {
-    head: headers,
-    body: data,
-    startY: 25,
-    theme: "grid",
-    headStyles: {
-      fillColor: [22, 160, 133],
-      textColor: 255,
-      fontStyle: "bold",
-    },
-    styles: {
-      fontSize: 8,
-      cellPadding: 2,
-      overflow: "linebreak",
-    },
-    margin: { left: 10, right: 10 },
-    tableWidth: 'auto',
-  });
-  
-  doc.save("car-sales-list.pdf");
-};
+  const handleExportPdf = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text("Car Sales List", 14, 15);
+
+    const headers = [
+      [
+        "Car Sales Number",
+        "Car Name",
+        "Motor Number",
+        "Chassis No",
+        "Model Number",
+        "Unit Price",
+        "Total Price",
+      ],
+    ];
+
+    // Updated data with more columns
+    const data = dataSource.map((item) => [
+      item.carSalesNumber || "-",
+      item.carName || "-",
+      item.motorNo,
+      item.chassisNo || "-",
+      item.modelNo || "-",
+      `ETB ${(item.unitPrice ?? 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`,
+      `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`,
+    ]);
+
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY: 25,
+      theme: "grid",
+      headStyles: {
+        fillColor: [22, 160, 133],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        overflow: "linebreak",
+      },
+      margin: { left: 10, right: 10 },
+      tableWidth: "auto",
+    });
+
+    doc.save("car-sales-list.pdf");
+  };
   const handleExportCsv = () => {
     if (csvLinkRef.current) {
       csvLinkRef.current.link.click();
     }
   };
 
- const handlePrint = () => {
-  const printStyles = `
+  const handlePrint = () => {
+    const printStyles = `
     <style>
       @page { 
         size: landscape;
@@ -289,17 +296,17 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     </style>
   `;
 
-  const currentData = dataSource.map((item) => [
-    item.carSalesNumber || "-",
-    item.carName || "-",
-    item.motorNo,
-    item.modelNo || "-",
-    item.chassisNo || "-",
-    `ETB ${(item.unitPrice ?? 0).toLocaleString()}`,
-    `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString()}`,
-  ]);
+    const currentData = dataSource.map((item) => [
+      item.carSalesNumber || "-",
+      item.carName || "-",
+      item.motorNo,
+      item.modelNo || "-",
+      item.chassisNo || "-",
+      `ETB ${(item.unitPrice ?? 0).toLocaleString()}`,
+      `ETB ${((item.totalPrice ?? 0) * 1.15).toLocaleString()}`,
+    ]);
 
-  const printContent = `
+    const printContent = `
     <html>
       <head>
         <title>Car Sales List</title>
@@ -342,59 +349,57 @@ const CarSaleList: React.FC<CarSaleProps> = ({
     </html>
   `;
 
-  const iframe = document.createElement("iframe");
-  iframe.style.position = "fixed";
-  iframe.style.right = "0";
-  iframe.style.bottom = "0";
-  iframe.style.width = "0";
-  iframe.style.height = "0";
-  iframe.style.border = "0";
-  
-  iframe.onload = () => {
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      if (document.body.contains(iframe)) {
-        document.body.removeChild(iframe);
-      }
-    }, 300);
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+
+    iframe.onload = () => {
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 300);
+    };
+
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
   };
-  
-  document.body.appendChild(iframe);
-  iframe.contentDocument?.open();
-  iframe.contentDocument?.write(printContent);
-  iframe.contentDocument?.close();
-};
 
-  
-const csvData = dataSource.map((item) => ({
-  carSalesNumber: item.carSalesNumber,
-  carName: item.carName,
-  motorNo: item.motorNo,
-  modelNo: item.modelNo,
-  chassisNo: item.chassisNo,
-  unitPrice: item.unitPrice,
-  totalPrice: (item.totalPrice ?? 0) * 1.15,
-  totalPayemntCollected: item.totalPayemntCollected,
-  totalPayemntUncollected: item.totalPayemntUncollected,
-  remaningPercentile: item.remaningPercentile,
-  isCashSales: item.isCashSales ? "Yes" : "No",
-}));
+  const csvData = dataSource.map((item) => ({
+    carSalesNumber: item.carSalesNumber,
+    carName: item.carName,
+    motorNo: item.motorNo,
+    modelNo: item.modelNo,
+    chassisNo: item.chassisNo,
+    unitPrice: item.unitPrice,
+    totalPrice: (item.totalPrice ?? 0) * 1.15,
+    totalPayemntCollected: item.totalPayemntCollected,
+    totalPayemntUncollected: item.totalPayemntUncollected,
+    remaningPercentile: item.remaningPercentile,
+    isCashSales: item.isCashSales ? "Yes" : "No",
+  }));
 
-
-const csvHeaders = [
-  { label: "Car Sales Number", key: "carSalesNumber" },
-  { label: "Car Name", key: "carName" },
-  { label: "Motor Number", key: "motorNo" },
-  { label: "Model Number", key: "modelNo" },
-  { label: "Chassis No", key: "chassisNo" },
-  { label: "Unit Price (ETB)", key: "unitPrice" },
-  { label: "Total Price incl. VAT (ETB)", key: "totalPrice" },
-  { label: "Payment Collected (ETB)", key: "totalPayemntCollected" },
-  { label: "Payment Uncollected (ETB)", key: "totalPayemntUncollected" },
-  { label: "Remaining (%)", key: "remaningPercentile" },
-  { label: "Cash Sales", key: "isCashSales" },
-];
+  const csvHeaders = [
+    { label: "Car Sales Number", key: "carSalesNumber" },
+    { label: "Car Name", key: "carName" },
+    { label: "Motor Number", key: "motorNo" },
+    { label: "Model Number", key: "modelNo" },
+    { label: "Chassis No", key: "chassisNo" },
+    { label: "Unit Price (ETB)", key: "unitPrice" },
+    { label: "Total Price incl. VAT (ETB)", key: "totalPrice" },
+    { label: "Payment Collected (ETB)", key: "totalPayemntCollected" },
+    { label: "Payment Uncollected (ETB)", key: "totalPayemntUncollected" },
+    { label: "Remaining (%)", key: "remaningPercentile" },
+    { label: "Cash Sales", key: "isCashSales" },
+  ];
   const onSearch = (query: string) => {
     setSearchQuery(query);
     setRequest((prev) => ({
