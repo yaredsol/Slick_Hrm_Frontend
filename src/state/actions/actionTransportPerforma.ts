@@ -9,10 +9,11 @@ export interface TRANSPORT_PERFORMA {
   shipmentDocument?: File | string;
   id: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   customerName?:string;
-  companyName?:string;
+ toCompanyName?: string;
+  onBehalfCompanyName?: string;
   pickupAddress: string;
   deliveryAddress: string;
   isCashSales?: boolean;

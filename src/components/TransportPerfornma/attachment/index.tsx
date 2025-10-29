@@ -88,7 +88,7 @@ interface TransportPerformaDetail {
   id: string;
   invoiceNo: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   transportCarItems: TransportCarItem[];
   pickupAddress: string;
@@ -182,13 +182,13 @@ const DetailTransportPerformaAttachment: React.FC<
             resolve();
           }, reject);
         }),
-        ...(selectedTransportperforma.toCompanyIdId !== EMPTY_GUID &&
-        selectedTransportperforma.toCompanyIdId !== null
+        ...(selectedTransportperforma.toCompanyId !== EMPTY_GUID &&
+        selectedTransportperforma.toCompanyId !== null
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
                   const c = data.find(
-                    (x: any) => x.id === selectedTransportperforma.toCompanyIdId
+                    (x: any) => x.id === selectedTransportperforma.toCompanyId
                   );
                   if (c) setCustomerCompany(c);
                   resolve();
@@ -422,8 +422,8 @@ const DetailTransportPerformaAttachment: React.FC<
                 >
                   <strong>
                     Customer Name:{" "}
-                    {selectedTransportperforma.toCompanyIdId &&
-                    selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId &&
+                    selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? customercompany?.name
                       : customer?.customerName}
                   </strong>
@@ -436,8 +436,8 @@ const DetailTransportPerformaAttachment: React.FC<
                   }}
                 >
                   <strong>TIN NO</strong>:{" "}
-                  {selectedTransportperforma.toCompanyIdId &&
-                  selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId &&
+                  selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? customercompany?.tin
                     : customer?.tinNo}
                 </td>
@@ -452,12 +452,12 @@ const DetailTransportPerformaAttachment: React.FC<
                 >
                   <strong>
                     Customer Address:{" "}
-                    {selectedTransportperforma.toCompanyIdId &&
-                    selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId &&
+                    selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
-                    {selectedTransportperforma.toCompanyIdId &&
-                    selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId &&
+                    selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? "- " +
                         `${customercompany?.officePhone ?? ""} / ${
                           customercompany?.mobileNo ?? ""

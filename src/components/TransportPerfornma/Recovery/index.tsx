@@ -148,13 +148,19 @@ const TransportPerformaRecovery: React.FC<Props> = ({
       id,
       () => {
         setRecoveryLoading(null);
-        showNotification("success", "Transport performa recovered successfully!");
+        showNotification(
+          "success",
+          "Transport performa recovered successfully!"
+        );
         refreshData();
         onSuccess();
       },
       (error) => {
         setRecoveryLoading(null);
-        showNotification("error", error || "Failed to recover transport performa");
+        showNotification(
+          "error",
+          error || "Failed to recover transport performa"
+        );
         console.error("Recovery failed:", error);
       }
     );
@@ -164,21 +170,28 @@ const TransportPerformaRecovery: React.FC<Props> = ({
     setConfirmDialog({
       isOpen: true,
       title: "Confirm Permanent Delete",
-      subTitle: "Are you sure you want to permanently delete this transport performa?",
+      subTitle:
+        "Are you sure you want to permanently delete this transport performa?",
       onConfirm: () => {
         setRecoveryLoading(id + "-delete");
         singleHardDeleteTransportPerforma(
           id,
           () => {
             setRecoveryLoading(null);
-            showNotification("success", "Transport performa permanently deleted!");
+            showNotification(
+              "success",
+              "Transport performa permanently deleted!"
+            );
             refreshData();
             onSuccess();
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           },
           (error) => {
             setRecoveryLoading(null);
-            showNotification("error", error || "Failed to delete transport performa");
+            showNotification(
+              "error",
+              error || "Failed to delete transport performa"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -201,7 +214,10 @@ const TransportPerformaRecovery: React.FC<Props> = ({
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Transport performas recovered successfully!");
+            showNotification(
+              "success",
+              "Transport performas recovered successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -209,7 +225,10 @@ const TransportPerformaRecovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to recover transport performas");
+            showNotification(
+              "error",
+              error || "Failed to recover transport performas"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -228,7 +247,10 @@ const TransportPerformaRecovery: React.FC<Props> = ({
           selectedRowKeys,
           () => {
             setIsLoading(false);
-            showNotification("success", "Transport performas deleted successfully!");
+            showNotification(
+              "success",
+              "Transport performas deleted successfully!"
+            );
             setSelectedRowKeys([]);
             refreshData();
             onSuccess();
@@ -236,7 +258,10 @@ const TransportPerformaRecovery: React.FC<Props> = ({
           },
           (error) => {
             setIsLoading(false);
-            showNotification("error", error || "Failed to delete transport performas");
+            showNotification(
+              "error",
+              error || "Failed to delete transport performas"
+            );
             setConfirmDialog({ isOpen: false, title: "", subTitle: "" });
           }
         );
@@ -264,11 +289,16 @@ const TransportPerformaRecovery: React.FC<Props> = ({
       dataIndex: "status",
       key: "status",
       render: (status: string) => (
-        <span style={{ 
-          color: status === 'completed' ? 'green' : 
-                status === 'cancelled' ? 'red' : 
-                'orange'
-        }}>
+        <span
+          style={{
+            color:
+              status === "completed"
+                ? "green"
+                : status === "cancelled"
+                ? "red"
+                : "orange",
+          }}
+        >
           {status}
         </span>
       ),
@@ -412,10 +442,12 @@ const TransportPerformaRecovery: React.FC<Props> = ({
 };
 
 const mapStateToProps = (state: any): StateProps => ({
-  transportPerformaTrashState: state.TRANSPORT_PERFORMA_REDUCER.trashIds.map((id: string) => ({
-    ...state.TRANSPORT_PERFORMA_REDUCER.trash[id],
-    key: id,
-  })),
+  transportPerformaTrashState: state.TRANSPORT_PERFORMA_REDUCER.trashIds.map(
+    (id: string) => ({
+      ...state.TRANSPORT_PERFORMA_REDUCER.trash[id],
+      key: id,
+    })
+  ),
   loading: state.TRANSPORT_PERFORMA_REDUCER.loading,
   total: state.TRANSPORT_PERFORMA_REDUCER.trashCount || 0,
 });
@@ -424,8 +456,10 @@ const mapDispatchToProps: DispatchProps = {
   fetchTrashTransportPerformas: actionCreators.fetchTrashTransportPerformas,
   singleRecoverTransportPerforma: actionCreators.singleRecoverTransportPerforma,
   multiRecoverTransportPerformas: actionCreators.multiRecoverTransportPerformas,
-  multiHardDeleteTransportPerformas: actionCreators.multiHardDeleteTransportPerformas,
-  singleHardDeleteTransportPerforma: actionCreators.singleHardDeleteTransportPerforma,
+  multiHardDeleteTransportPerformas:
+    actionCreators.multiHardDeleteTransportPerformas,
+  singleHardDeleteTransportPerforma:
+    actionCreators.singleHardDeleteTransportPerforma,
   fetchTrashCount: actionCreators.fetchCount,
 };
 

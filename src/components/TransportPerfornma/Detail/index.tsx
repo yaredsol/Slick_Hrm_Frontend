@@ -40,7 +40,7 @@ interface TransportPerformaDetail {
   id: string;
   invoiceNo: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -135,7 +135,7 @@ interface DetailTransportPerformaProps {
       rejectionReason: string;
       customerId?: string;
       invoiceNo?: string;
-      toCompanyIdId?: string;
+      toCompanyId?: string;
       onBehalfcompanyId: string;
       companyAccountIds?: string[];
       cancellationPolicyIds?: string[];
@@ -228,7 +228,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
           rejectionReason: values.rejectionReason || "",
           customerId: selectedTransportperforma.customerId,
           invoiceNo: selectedTransportperforma.invoiceNo,
-          toCompanyIdId: selectedTransportperforma.toCompanyIdId,
+          toCompanyId: selectedTransportperforma.toCompanyId,
           onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
           companyAccountIds: selectedTransportperforma.companyAccountIds,
           cancellationPolicyIds:
@@ -312,12 +312,12 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
           }, reject);
         }),
         // if()
-        ...(selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+        ...(selectedTransportperforma.toCompanyId !== EMPTY_GUID
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
                   const c = data.find(
-                    (x: any) => x.id === selectedTransportperforma.toCompanyIdId
+                    (x: any) => x.id === selectedTransportperforma.toCompanyId
                   );
                   if (c) setCustomerCompany(c);
                   resolve();
@@ -636,7 +636,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                     border: "2px solid #000",
                   }}
                 >
-                  {selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? customercompany?.name
                     : customer?.customerName}
                 </td>
@@ -651,7 +651,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:
-                    {selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
                   </strong>
@@ -664,7 +664,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   }}
                 >
                   <strong> Mobile No/office Phone:</strong>{" "}
-                  {selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? `${customercompany?.officePhone ?? ""} / ${
                         customercompany?.mobileNo ?? ""
                       }`
@@ -683,7 +683,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                 >
                   <strong>
                     Customer Tin:
-                    {selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? customercompany?.tin
                       : customer?.tinNo}
                   </strong>
@@ -696,7 +696,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   }}
                 >
                   <strong>Customer Email: </strong>{" "}
-                  {selectedTransportperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? "-"
                     : customer?.email}
                 </td>

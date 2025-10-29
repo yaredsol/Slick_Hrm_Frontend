@@ -38,7 +38,7 @@ interface TransportPerformaFormValues {
   performaType: "customer" | "company";
   customerId?: string;
   invoiceNo?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   pickupAddress: string;
   deliveryAddress: string;
@@ -152,8 +152,8 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
   const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
   const [performaType, setPerformaType] = useState<"customer" | "company">(
-    selectedTransportPerforma.toCompanyIdId &&
-      selectedTransportPerforma.toCompanyIdId !==
+    selectedTransportPerforma.toCompanyId &&
+      selectedTransportPerforma.toCompanyId !==
         "00000000-0000-0000-0000-000000000000"
       ? "company"
       : selectedTransportPerforma.customerId &&
@@ -176,7 +176,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
       const initialValues: any = {
         ...selectedTransportPerforma,
 
-        performaType: selectedTransportPerforma.toCompanyIdId
+        performaType: selectedTransportPerforma.toCompanyId
           ? "company"
           : selectedTransportPerforma.customerId
           ? "customer"
@@ -184,7 +184,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
 
         customerId: selectedTransportPerforma.customerId,
         invoiceNo: selectedTransportPerforma.invoiceNo,
-        toCompanyIdId: selectedTransportPerforma.toCompanyIdId,
+        toCompanyId: selectedTransportPerforma.toCompanyId,
         onBehalfcompanyId: selectedTransportPerforma.onBehalfcompanyId,
         pickupAddress: selectedTransportPerforma.pickupAddress,
         deliveryAddress: selectedTransportPerforma.deliveryAddress,
@@ -331,7 +331,7 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
       // Reset all simple fields to undefined or empty
       performaType: undefined,
       customerId: undefined,
-      toCompanyIdId: undefined,
+      toCompanyId: undefined,
       onBehalfcompanyId: undefined,
       isCashSales: undefined,
       pickupAddress: undefined,
@@ -373,8 +373,8 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
         invoiceNo: selectedTransportPerforma.invoiceNo,
         isCashSales: values.isCashSales,
         customerId: performaType === "customer" ? values.customerId : undefined,
-        toCompanyIdId:
-          performaType === "company" ? values.toCompanyIdId : undefined,
+        toCompanyId:
+          performaType === "company" ? values.toCompanyId : undefined,
 
         pickupAddress: values.pickupAddress,
         deliveryAddress: values.deliveryAddress,
@@ -469,14 +469,14 @@ const EditTransportPerforma: React.FC<EditTransportPerformaProps> = ({
 
               {performaType === "company" && (
                 <Form.Item
-                  name="toCompanyIdId"
+                  name="toCompanyId"
                   label="Company"
                   rules={[{ required: true }]}
                 >
                   <Select
                     value={selectedCompanyId}
                     onChange={(value) => {
-                      form.setFieldsValue({ toCompanyIdId: value });
+                      form.setFieldsValue({ toCompanyId: value });
                       setSelectedCompanyId(value);
                     }}
                   >

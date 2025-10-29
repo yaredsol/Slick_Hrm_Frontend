@@ -20,7 +20,7 @@ interface TRANSPORTPERFORMA {
   id: string;
   invoiceNo: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -90,7 +90,7 @@ const ClientApprovalTransportPerforma: React.FC<ClientApprovalProps> = ({
         customerStatus: values.customerStatus,
         customerId: selectedTransportperforma.customerId,
         invoiceNo: selectedTransportperforma.invoiceNo,
-        toCompanyIdId: selectedTransportperforma.toCompanyIdId,
+        toCompanyId: selectedTransportperforma.toCompanyId,
         onBehalfcompanyId: selectedTransportperforma.onBehalfcompanyId,
         companyAccountIds: selectedTransportperforma.companyAccountIds,
         cancellationPolicyIds: selectedTransportperforma.cancellationPolicyIds,

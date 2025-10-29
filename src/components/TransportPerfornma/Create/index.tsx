@@ -34,7 +34,7 @@ interface TransportPerformaFormValues {
   id: string;
   waybillType: "customer" | "company";
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   pickupAddress: string;
   deliveryAddress: string;

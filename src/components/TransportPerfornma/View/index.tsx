@@ -62,9 +62,10 @@ interface TransportPerforma {
   performaType: "customer" | "company";
   invoiceNo: string;
   customerName?: string;
-  companyName?: string;
+  toCompanyName?: string;
+  onBehalfCompanyName?: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfcompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -434,13 +435,20 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
         (a.customerName || "").localeCompare(b.customerName || ""),
     },
     {
+      title: "Sister Company",
+      dataIndex: "toCompanyName",
+      key: "toCompanyName",
+      sorter: (a: TransportPerforma, b: TransportPerforma) =>
+        (a.toCompanyName || "").localeCompare(b.toCompanyName || ""),
+    },
+    {
       title: "Actions",
       key: "actions",
       render: (_: any, record: TransportPerforma) => (
         <Space size="middle">
-          {(record.approvedStatus === false ||
-            record.checkedStatus === false ||
-            record.authorizedStatus === false) && (
+          {(record.approvedStatus === null ||
+            record.checkedStatus === null ||
+            record.authorizedStatus === null) && (
             <Tooltip title="Edit">
               <Button
                 type="text"
@@ -497,35 +505,43 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
               />
             </Tooltip>
           )}
-          <Tooltip title="Loading Document">
-            <Button
-              type="text"
-              icon={<TruckOutlined />}
-              style={{
-                color: record.shipmentLoadingDate ? "#52c41a" : "inherit",
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("loading");
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Delivery Document">
-            <Button
-              type="text"
-              icon={<DeliveredProcedureOutlined />}
-              style={{
-                color: record.deliveryOrderDocument ? "#52c41a" : "inherit",
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTransportPerforma(record);
-                setViewMode("attach");
-              }}
-            />
-          </Tooltip>
-          {record.customerStatus != "true" && (
+          {record.customerStatus === "true" && (
+            <Tooltip title="Loading Document">
+              <Button
+                type="text"
+                icon={<TruckOutlined />}
+                style={{
+                  color: record.shipmentLoadingDate ? "#52c41a" : "inherit",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("loading");
+                }}
+              />
+            </Tooltip>
+          )}
+          {record.customerStatus === "true" && (
+            <Tooltip title="Delivery Document">
+              <Button
+                type="text"
+                icon={<DeliveredProcedureOutlined />}
+                style={{
+                  color: record.deliveryOrderDocument ? "#52c41a" : "inherit",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedTransportPerforma(record);
+                  setViewMode("attach");
+                }}
+              />
+            </Tooltip>
+          )}
+          {!(
+            record.approvedStatus === true &&
+            record.authorizedStatus === true &&
+            record.checkedStatus === true
+          ) && (
             <Tooltip title="Delete">
               <Button
                 type="text"

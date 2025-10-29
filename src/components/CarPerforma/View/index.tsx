@@ -435,21 +435,21 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
       key: "actions",
       render: (_: any, record: CarPerforma) => (
         <Space size="middle">
-          {(record.approvedStatus === false ||
-            record.checkedStatus === false ||
-            record.authorizedStatus === false) && (
-            <Tooltip title="Edit">
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedCarPerforma(record);
-                  setViewMode("edit");
-                }}
-              />
-            </Tooltip>
-          )}
+          {record.approvedStatus === null &&
+            record.authorizedStatus === null &&
+            record.checkedStatus === null && (
+              <Tooltip title="Edit">
+                <Button
+                  type="text"
+                  icon={<EditOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedCarPerforma(record);
+                    setViewMode("edit");
+                  }}
+                />
+              </Tooltip>
+            )}
           <Tooltip title="Detail">
             <Button
               type="text"
