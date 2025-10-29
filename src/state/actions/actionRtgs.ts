@@ -2,11 +2,9 @@ import { RTGS_ACTION_TYPES } from "../actiontypes";
 
 export interface RTGS {
   id: string;
-  companyId: string;
-  companyName?: string;
-  companyAccount: string;
+  fromAccount :string;
+  toAccount:string;
   amount: number;
-  loanFrom: string;
   status: 'Approved' | 'Rejected';
   slipAttachment: File | null;
   daysUntilHardDelete: number;

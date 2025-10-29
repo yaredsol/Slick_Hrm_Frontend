@@ -4,13 +4,11 @@ import { connect } from "react-redux";
 
 interface RTGSDetail {
   id: string;
-  companyId: string;
-  companyName: string;
-  companyAccount: string;
+  fromAccount: string;
+  toAccount: string;
   amount: number;
-  loanFrom: string;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: File | null;
+  status: 'approved' | 'rejected';
+  slipAttachment: string;
   daysUntilHardDelete: number;
 }
 
@@ -26,10 +24,10 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Company Name
+                From Account
               </label>
               <Input
-                value={selectedRTGS.companyName}
+                value={selectedRTGS.fromAccount}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -38,10 +36,10 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Company Account
+                To Account
               </label>
               <Input
-                value={selectedRTGS.companyAccount}
+                value={selectedRTGS.toAccount}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -56,28 +54,16 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
                 value={selectedRTGS.amount}
                 readOnly
                 style={{ 
+                  width: '100%', 
                   background: "#f5f5f5", 
-                  color: "rgba(0, 0, 0, 0.85)",
-                  width: '100%'
+                  color: "rgba(0, 0, 0, 0.85)" 
                 }}
-                formatter={value => `₹ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               />
             </div>
           </Col>
           
           <Col span={12}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Loan From
-              </label>
-              <Input
-                value={selectedRTGS.loanFrom}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Status
@@ -86,24 +72,51 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
                 value={selectedRTGS.status}
                 readOnly
                 bordered={true}
-                style={{ 
-                  background: "#f5f5f5", 
-                  color: selectedRTGS.status === 'Approved' ? '#52c41a' : '#ff4d4f'
-                }}
+                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                Slip Attachment
+                Slip Attachment URL
               </label>
               <Input
-                value={selectedRTGS.slipAttachment ? "File Attached" : "No File"}
+                value={selectedRTGS.slipAttachment}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
               />
             </div>
+
+            {selectedRTGS.slipAttachment && (
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: "block", marginBottom: 4 }}>
+                  Slip Preview
+                </label>
+                {selectedRTGS.slipAttachment.match(/\.(pdf)$/i) ? (
+                  <a 
+                    href={selectedRTGS.slipAttachment} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    style={{ color: '#1890ff' }}
+                  >
+                    View PDF Slip
+                  </a>
+                ) : (
+                  <img
+                    src={selectedRTGS.slipAttachment}
+                    alt="Slip Attachment"
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: 200,
+                      objectFit: "contain",
+                      border: '1px solid #d9d9d9',
+                      borderRadius: 4,
+                    }}
+                  />
+                )}
+              </div>
+            )}
           </Col>
         </Row>
       </Card>

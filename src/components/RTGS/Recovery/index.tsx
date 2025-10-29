@@ -7,11 +7,11 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface RTGS {
   id: string;
-  companyName: string;
-  companyAccount: string;
+  fromAccount: string;
+  toAccount: string;
   amount: number;
-  loanFrom: string;
-  status: 'Approved' | 'Rejected';
+  status: 'approved' | 'rejected';
+  slipAttachment: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -239,32 +239,25 @@ const Recovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
+      title: "From Account",
+      dataIndex: "fromAccount",
+      key: "fromAccount",
       sorter: (a: RTGS, b: RTGS) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.fromAccount || "").localeCompare(b.fromAccount || ""),
     },
     {
-      title: "Company Account",
-      dataIndex: "companyAccount",
-      key: "companyAccount",
+      title: "To Account",
+      dataIndex: "toAccount",
+      key: "toAccount",
       sorter: (a: RTGS, b: RTGS) =>
-        (a.companyAccount || "").localeCompare(b.companyAccount || ""),
+        (a.toAccount || "").localeCompare(b.toAccount || ""),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `₹ ${amount?.toLocaleString()}`,
+      render: (amount: number) => `${amount?.toLocaleString()}`,
       sorter: (a: RTGS, b: RTGS) => (a.amount || 0) - (b.amount || 0),
-    },
-    {
-      title: "Loan From",
-      dataIndex: "loanFrom",
-      key: "loanFrom",
-      sorter: (a: RTGS, b: RTGS) =>
-        (a.loanFrom || "").localeCompare(b.loanFrom || ""),
     },
     {
       title: "Status",
@@ -272,12 +265,14 @@ const Recovery: React.FC<Props> = ({
       key: "status",
       render: (status: string) => (
         <span style={{ 
-          color: status === 'Approved' ? '#52c41a' : '#ff4d4f',
+          color: status === 'approved' ? 'green' : 'red',
           fontWeight: 'bold'
         }}>
-          {status}
+          {status?.toUpperCase()}
         </span>
       ),
+      sorter: (a: RTGS, b: RTGS) =>
+        (a.status || "").localeCompare(b.status || ""),
     },
     {
       title: "Remaining Time",

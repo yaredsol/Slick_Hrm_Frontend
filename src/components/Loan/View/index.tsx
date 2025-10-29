@@ -39,7 +39,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CSVLink } from "react-csv";
 
-interface Loan extends LOAN {
+interface LoanEntity extends LOAN {
   id: string;
 }
 
@@ -98,7 +98,7 @@ const Loan: React.FC<LoanProps> = ({
     "list" | "new" | "edit" | "detail" | "recover"
   >("list");
   const tableRef = useRef<HTMLDivElement>(null);
-  const [selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
+  const [selectedLoan, setSelectedLoan] = useState<LoanEntity | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [request, setRequest] = useState<CollectionQuery>({
     pageNumber: 1,
@@ -123,9 +123,9 @@ const Loan: React.FC<LoanProps> = ({
     .filter((loan) => {
       if (!searchQuery) return true;
       return (
-        loan.fromAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loan.toAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loan.amount.toString().includes(searchQuery) ||
+        loan.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        loan.companyAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        loan.loanFrom.toLowerCase().includes(searchQuery.toLowerCase()) ||
         loan.status.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
@@ -163,12 +163,13 @@ const Loan: React.FC<LoanProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Loans List", 14, 15);
-    const headers = [["From Account", "To Account", "Amount", "Status"]];
+    const headers = [["Company", "Account", "Amount", "Loan From", "Status"]];
     const data = dataSource.map((item) => [
-      item.fromAccount,
-      item.toAccount,
-      `$${item.amount.toLocaleString()}`,
-      item.status.toUpperCase(),
+      item.companyName || "",
+      item.companyAccount,
+      `${item.amount?.toLocaleString()}`,
+      item.loanFrom,
+      item.status,
     ]);
     autoTable(doc, {
       head: headers,
@@ -190,6 +191,7 @@ const Loan: React.FC<LoanProps> = ({
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
         3: { cellWidth: "auto" },
+        4: { cellWidth: "auto" },
       },
     });
     doc.save("loans-list.pdf");
@@ -216,9 +218,10 @@ const Loan: React.FC<LoanProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.fromAccount,
-      item.toAccount,
-      `$${item.amount.toLocaleString()}`,
+      item.companyName || "",
+      item.companyAccount,
+      `${item.amount?.toLocaleString()}`,
+      item.loanFrom,
       item.status,
     ]);
     const printContent = `
@@ -232,9 +235,10 @@ const Loan: React.FC<LoanProps> = ({
         <table>
           <thead>
             <tr>
-              <th>From Account</th>
-              <th>To Account</th>
+              <th>Company</th>
+              <th>Account</th>
               <th>Amount</th>
+              <th>Loan From</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -246,7 +250,8 @@ const Loan: React.FC<LoanProps> = ({
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
-                <td class="status-${row[3]}">${row[3].toUpperCase()}</td>
+                <td>${row[3]}</td>
+                <td class="status-${row[4].toLowerCase()}">${row[4]}</td>
               </tr>
             `
               )
@@ -279,19 +284,19 @@ const Loan: React.FC<LoanProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    fromAccount: item.fromAccount,
-    toAccount: item.toAccount,
+    companyName: item.companyName,
+    companyAccount: item.companyAccount,
     amount: item.amount,
+    loanFrom: item.loanFrom,
     status: item.status,
-    slipAttachment: item.slipAttachment,
   }));
 
   const csvHeaders = [
-    { label: "From Account", key: "fromAccount" },
-    { label: "To Account", key: "toAccount" },
+    { label: "Company Name", key: "companyName" },
+    { label: "Company Account", key: "companyAccount" },
     { label: "Amount", key: "amount" },
+    { label: "Loan From", key: "loanFrom" },
     { label: "Status", key: "status" },
-    { label: "Slip Attachment", key: "slipAttachment" },
   ];
 
   const onSearch = (query: string) => {
@@ -368,39 +373,48 @@ const Loan: React.FC<LoanProps> = ({
 
   const columns = [
     {
-      title: "From Account",
-      dataIndex: "fromAccount",
-      key: "fromAccount",
-      sorter: (a: Loan, b: Loan) => a.fromAccount.localeCompare(b.fromAccount),
+      title: "Company Name",
+      dataIndex: "companyName",
+      key: "companyName",
+      sorter: (a: LoanEntity, b: LoanEntity) =>
+        (a.companyName || "").localeCompare(b.companyName || ""),
     },
     {
-      title: "To Account",
-      dataIndex: "toAccount",
-      key: "toAccount",
-      sorter: (a: Loan, b: Loan) => a.toAccount.localeCompare(b.toAccount),
+      title: "Company Account",
+      dataIndex: "companyAccount",
+      key: "companyAccount",
+      sorter: (a: LoanEntity, b: LoanEntity) =>
+        a.companyAccount.localeCompare(b.companyAccount),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toLocaleString()}`,
-      sorter: (a: Loan, b: Loan) => a.amount - b.amount,
+      render: (amount: number) => `${amount?.toLocaleString()}`,
+      sorter: (a: LoanEntity, b: LoanEntity) => (a.amount || 0) - (b.amount || 0),
+    },
+    {
+      title: "Loan From",
+      dataIndex: "loanFrom",
+      key: "loanFrom",
+      sorter: (a: LoanEntity, b: LoanEntity) =>
+        a.loanFrom.localeCompare(b.loanFrom),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       render: (status: string) => (
-        <Tag color={status === 'approved' ? 'green' : 'red'}>
-          {status.toUpperCase()}
+        <Tag color={status === 'Approved' ? 'green' : 'red'}>
+          {status}
         </Tag>
       ),
-      sorter: (a: Loan, b: Loan) => a.status.localeCompare(b.status),
+      sorter: (a: LoanEntity, b: LoanEntity) => a.status.localeCompare(b.status),
     },
     {
       title: "Actions",
       key: "actions",
-      render: (_: any, record: Loan) => (
+      render: (_: any, record: LoanEntity) => (
         <Space size="middle">
           <Tooltip title="Edit">
             <Button
@@ -610,7 +624,7 @@ const Loan: React.FC<LoanProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by account numbers, amount, or status"
+              placeholder="Search by company, account, loan source or status"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}

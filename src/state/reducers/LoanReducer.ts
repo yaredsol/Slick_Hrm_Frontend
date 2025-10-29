@@ -13,11 +13,13 @@ const initialState: LOAN_STATE = {
   trashCount: 0,
 };
 
-const normalizeLoan = (data: any): LOAN => ({
+const normalizeLOAN = (data: any): LOAN => ({
   id: data.id,
-  fromAccount: data.fromAccount,
-  toAccount: data.toAccount,
+  companyId: data.companyId,
+  companyName: data.companyName,
+  companyAccount: data.companyAccount,
   amount: data.amount,
+  loanFrom: data.loanFrom,
   status: data.status,
   slipAttachment: data.slipAttachment,
   daysUntilHardDelete: data.daysUntilHardDelete,
@@ -29,7 +31,7 @@ export const loanReducer = (
 ): LOAN_STATE => {
   switch (action.type) {
     case LOAN_ACTION_TYPES.FETCH_ALL_LOAN:
-      const all = (action.payload as LOAN[]).map(normalizeLoan);
+      const all = (action.payload as LOAN[]).map(normalizeLOAN);
       return {
         ...state,
         entities: all.reduce((acc: Record<string, LOAN>, item: LOAN) => ({ ...acc, [item.id]: item }), {}),
@@ -49,7 +51,7 @@ export const loanReducer = (
       };
 
     case LOAN_ACTION_TYPES.FETCH_TRASH_LOANS:
-      const trash = (action.payload as LOAN[]).map(normalizeLoan);
+      const trash = (action.payload as LOAN[]).map(normalizeLOAN);
       return {
         ...state,
         trash: trash.reduce((acc: Record<string, LOAN>, item: LOAN) => ({ ...acc, [item.id]: item }), {}),
@@ -60,7 +62,7 @@ export const loanReducer = (
       };
 
     case LOAN_ACTION_TYPES.FETCH_LOAN:
-      const fetched = (action.payload as LOAN[]).map(normalizeLoan);
+      const fetched = (action.payload as LOAN[]).map(normalizeLOAN);
       return {
         ...state,
         entities: {
@@ -73,7 +75,7 @@ export const loanReducer = (
       };
 
     case LOAN_ACTION_TYPES.FETCH_BY_ID_LOAN:
-      const single = normalizeLoan(action.payload as LOAN);
+      const single = normalizeLOAN(action.payload as LOAN);
       return {
         ...state,
         entities: {
@@ -89,7 +91,7 @@ export const loanReducer = (
       };
 
     case LOAN_ACTION_TYPES.CREATE_LOAN:
-      const newItem = normalizeLoan(action.payload as LOAN);
+      const newItem = normalizeLOAN(action.payload as LOAN);
       return {
         ...state,
         entities: {

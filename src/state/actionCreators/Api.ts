@@ -36,8 +36,8 @@ import { PAYMENT_REQUEST } from "../actions/actionPaymentRequest";
 import { GRN } from "../actions/actionGRN";
 import {CAR_SALE} from "../actions/actionCarSale";
 import { CARRIER } from '../actions/actionCarrier';
-import { LOAN } from '../actions/actionLoan';
 import { RTGS } from '../actions/actionRtgs';
+import { LOAN } from '../actions/actionLoan';
 import {PAYMENT_COLLECTION } from '../actions/actionPaymentCollection'
 import { fetchPaymentCollection } from "./paymentcollectionActions";
 // ✅ Create instance with credentials
