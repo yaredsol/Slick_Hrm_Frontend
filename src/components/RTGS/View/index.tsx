@@ -123,9 +123,9 @@ const RTGSView: React.FC<RTGSProps> = ({
     .filter((rtgs) => {
       if (!searchQuery) return true;
       return (
-        rtgs.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rtgs.companyAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rtgs.loanFrom.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.fromAccount?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.toAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.amount.toString().includes(searchQuery) ||
         rtgs.status.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
@@ -163,13 +163,12 @@ const RTGSView: React.FC<RTGSProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("RTGS List", 14, 15);
-    const headers = [["Company", "Account", "Amount", "Loan From", "Status"]];
+    const headers = [["From Account", "To Account", "Amount", "Status"]];
     const data = dataSource.map((item) => [
-      item.companyName || "",
-      item.companyAccount,
-      `₹ ${item.amount?.toLocaleString()}`,
-      item.loanFrom,
-      item.status,
+      item.fromAccount,
+      item.toAccount,
+      `${item.amount?.toLocaleString()}`,
+      item.status.toUpperCase(),
     ]);
     autoTable(doc, {
       head: headers,
@@ -191,7 +190,6 @@ const RTGSView: React.FC<RTGSProps> = ({
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
         3: { cellWidth: "auto" },
-        4: { cellWidth: "auto" },
       },
     });
     doc.save("rtgs-list.pdf");
@@ -218,10 +216,9 @@ const RTGSView: React.FC<RTGSProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.companyName || "",
-      item.companyAccount,
-      `₹ ${item.amount?.toLocaleString()}`,
-      item.loanFrom,
+      item.fromAccount,
+      item.toAccount,
+      `${item.amount?.toLocaleString()}`,
       item.status,
     ]);
     const printContent = `
@@ -235,10 +232,9 @@ const RTGSView: React.FC<RTGSProps> = ({
         <table>
           <thead>
             <tr>
-              <th>Company</th>
-              <th>Account</th>
+              <th>From Account</th>
+              <th>To Account</th>
               <th>Amount</th>
-              <th>Loan From</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -250,8 +246,7 @@ const RTGSView: React.FC<RTGSProps> = ({
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
-                <td>${row[3]}</td>
-                <td class="status-${row[4].toLowerCase()}">${row[4]}</td>
+                <td class="status-${row[3]}">${row[3].toUpperCase()}</td>
               </tr>
             `
               )
@@ -284,19 +279,19 @@ const RTGSView: React.FC<RTGSProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    companyName: item.companyName,
-    companyAccount: item.companyAccount,
+    fromAccount: item.fromAccount,
+    toAccount: item.toAccount,
     amount: item.amount,
-    loanFrom: item.loanFrom,
     status: item.status,
+    slipAttachment: item.slipAttachment,
   }));
 
   const csvHeaders = [
-    { label: "Company Name", key: "companyName" },
-    { label: "Company Account", key: "companyAccount" },
+    { label: "From Account", key: "fromAccount" },
+    { label: "To Account", key: "toAccount" },
     { label: "Amount", key: "amount" },
-    { label: "Loan From", key: "loanFrom" },
     { label: "Status", key: "status" },
+    { label: "Slip Attachment", key: "slipAttachment" },
   ];
 
   const onSearch = (query: string) => {
@@ -373,40 +368,31 @@ const RTGSView: React.FC<RTGSProps> = ({
 
   const columns = [
     {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: RTGSEntity, b: RTGSEntity) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+      title: "From Account",
+      dataIndex: "fromAccount",
+      key: "fromAccount",
+      sorter: (a: RTGSEntity, b: RTGSEntity) => a.fromAccount.localeCompare(b.fromAccount),
     },
     {
-      title: "Company Account",
-      dataIndex: "companyAccount",
-      key: "companyAccount",
-      sorter: (a: RTGSEntity, b: RTGSEntity) =>
-        a.companyAccount.localeCompare(b.companyAccount),
+      title: "To Account",
+      dataIndex: "toAccount",
+      key: "toAccount",
+      sorter: (a: RTGSEntity, b: RTGSEntity) => a.toAccount.localeCompare(b.toAccount),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `₹ ${amount?.toLocaleString()}`,
+      render: (amount: number) => `${amount?.toLocaleString()}`,
       sorter: (a: RTGSEntity, b: RTGSEntity) => (a.amount || 0) - (b.amount || 0),
-    },
-    {
-      title: "Loan From",
-      dataIndex: "loanFrom",
-      key: "loanFrom",
-      sorter: (a: RTGSEntity, b: RTGSEntity) =>
-        a.loanFrom.localeCompare(b.loanFrom),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       render: (status: string) => (
-        <Tag color={status === 'Approved' ? 'green' : 'red'}>
-          {status}
+        <Tag color={status === 'approved' ? 'green' : 'red'}>
+          {status.toUpperCase()}
         </Tag>
       ),
       sorter: (a: RTGSEntity, b: RTGSEntity) => a.status.localeCompare(b.status),
@@ -624,7 +610,7 @@ const RTGSView: React.FC<RTGSProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by company, account, loan source or status"
+              placeholder="Search by account numbers, amount, or status"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}

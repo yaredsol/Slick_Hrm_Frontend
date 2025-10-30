@@ -5,27 +5,23 @@ import {
   Form,
   Input,
   InputNumber,
+  Select,
+  Upload,
   notification,
   Row,
   Col,
-  AutoComplete,
-  Spin,
-  Select,
-  Upload,
 } from "antd";
 import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/rtgsActions";
 import { RTGS } from "../../../state/actions/actionRtgs";
-import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 interface RTGSFormValues {
   id?: string;
-  companyId: string;
-  companyAccount: string;
+  fromAccount: string;
+  toAccount: string;
   amount: number;
-  loanFrom: string;
   status: 'Approved' | 'Rejected';
   slipAttachment: File | null;
   daysUntilHardDelete: number;
@@ -47,17 +43,12 @@ interface CreateRTGSProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  fetchCompany: (
-    onSuccess: (data: any) => void,
-    onError: (error: any) => void
-  ) => Promise<void>;
 }
 
 const initialFieldValues: RTGSFormValues = {
-  companyId: "",
-  companyAccount: "",
+  fromAccount: "",
+  toAccount: "",
   amount: 0,
-  loanFrom: "",
   status: 'Approved',
   slipAttachment: null,
   daysUntilHardDelete: 45,
@@ -72,75 +63,23 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
   onSuccess,
   createRTGS,
   updateRTGS,
-  fetchCompany,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const initialValues = useRef<RTGSFormValues>(initialFieldValues);
-  const [fetchCompanyOptions, setCompanyOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-
-  // Fetch companies
-  useEffect(() => {
-    setIsLoading(true);
-    fetchCompany(
-      (data) => {
-        // Ensure data is an array before mapping
-        const options = Array.isArray(data)
-          ? data.map((type: { id: string; name: string }) => ({
-              value: type.id,
-              label: type.name,
-            }))
-          : [];
-        setCompanyOptions(options);
-        setIsLoading(false);
-
-        if (viewMode === "edit" && selectedRTGS?.companyId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedRTGS.companyId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              companyId: selectedOption.value,
-            });
-            setSelectedCompanyLabel(selectedOption.label);
-          } else {
-            console.warn(
-              `Company ID ${selectedRTGS.companyId} not found in options`
-            );
-          }
-        }
-      },
-      (error) => {
-        console.error("Error details:", error);
-        api.error({
-          message: "Error",
-          description: error?.message || "Failed to fetch Company",
-          placement: "topRight",
-          duration: 4.5,
-        });
-        setCompanyOptions([]);
-        setIsLoading(false);
-      }
-    );
-  }, [fetchCompany, viewMode, selectedRTGS, form, api]);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedRTGS) {
       const transformedRTGS: RTGSFormValues = {
         id: selectedRTGS.id,
-        companyId: selectedRTGS.companyId ?? "",
-        companyAccount: selectedRTGS.companyAccount ?? "",
+        fromAccount: selectedRTGS.fromAccount ?? "",
+        toAccount: selectedRTGS.toAccount ?? "",
         amount: selectedRTGS.amount ?? 0,
-        loanFrom: selectedRTGS.loanFrom ?? "",
-        status: selectedRTGS.status ?? 'Approved',
-        slipAttachment: null, // Reset file on edit
+        status: selectedRTGS.status ?? 'approved',
+        slipAttachment: null, 
         daysUntilHardDelete: selectedRTGS.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedRTGS;
@@ -221,12 +160,11 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
 
       const rtgsData: RTGS = {
         id: viewMode === "edit" && selectedRTGS?.id ? selectedRTGS.id : generateTempId(),
-        companyId: values.companyId,
-        companyAccount: values.companyAccount,
+        fromAccount: values.fromAccount,
+        toAccount: values.toAccount,
         amount: values.amount,
-        loanFrom: values.loanFrom,
         status: values.status,
-        slipAttachment: values.slipAttachment,
+        slipAttachment: values.slipAttachment, 
         daysUntilHardDelete: values.daysUntilHardDelete,
       };
 
@@ -238,7 +176,6 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
             if (onSuccess) onSuccess();
             closeedit();
             form.resetFields();
-            setSelectedCompanyLabel("");
             setFileList([]);
           },
           handleError
@@ -251,7 +188,6 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
             handleSuccess();
             if (onSuccess) onSuccess();
             closeedit();
-            setSelectedCompanyLabel("");
             setFileList([]);
           },
           handleError
@@ -277,19 +213,7 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         id: generateTempId(),
       });
     }
-    setSelectedCompanyLabel("");
     setFileList([]);
-  };
-
-  const handleCompanyChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyId: value });
-    setSelectedCompanyLabel(selectedOption.label);
   };
 
   // Upload props configuration
@@ -314,7 +238,7 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         return Upload.LIST_IGNORE;
       }
 
-      // Validate file size (10MB)
+      
       const isLt10M = file.size / 1024 / 1024 < 10;
       if (!isLt10M) {
         notification.error({
@@ -358,55 +282,23 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="companyId"
-                label="Company"
+                name="fromAccount"
+                label="From Account"
                 rules={[
-                  {
-                    required: true,
-                    message: "Please select a Company!",
-                  },
+                  { required: true, message: "Please input from account!" },
                 ]}
               >
-                <Spin spinning={isLoading}>
-                  <AutoComplete
-                    options={fetchCompanyOptions}
-                    onSelect={handleCompanyChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ companyId: "" });
-                        setSelectedCompanyLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyId: option.value });
-                        setSelectedCompanyLabel(option.label);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
-                    value={selectedCompanyLabel}
-                    placeholder="Select Company"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
-                    }
-                    disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No Company found"
-                    }
-                  />
-                </Spin>
+                <Input placeholder="Enter from account number" />
               </Form.Item>
 
               <Form.Item
-                name="companyAccount"
-                label="Company Account"
+                name="toAccount"
+                label="To Account"
                 rules={[
-                  { required: true, message: "Please input company account!" },
+                  { required: true, message: "Please input to account!" },
                 ]}
               >
-                <Input placeholder="Enter company account number" />
+                <Input placeholder="Enter to account number" />
               </Form.Item>
 
               <Form.Item
@@ -414,43 +306,31 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
                 label="Amount"
                 rules={[
                   { required: true, message: "Please input amount!" },
-                  { 
-                    type: 'number', 
-                    min: 1, 
-                    message: 'Amount must be greater than 0!' 
+                  {
+                    type: 'number',
+                    min: 1,
+                    message: 'Amount must be greater than 0!',
                   },
                 ]}
               >
                 <InputNumber
-                  placeholder="Enter amount"
                   style={{ width: '100%' }}
-                  formatter={value => ` ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  parser={value => value?.replace(/\s?|(,*)/g, '') as any}
+                  placeholder="Enter RTGS amount"
+                  formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                  parser={value => value?.replace(/\$\s?|(,*)/g, '') as any}
                 />
               </Form.Item>
             </Col>
 
             <Col span={12}>
               <Form.Item
-                name="loanFrom"
-                label="Loan From"
-                rules={[
-                  { required: true, message: "Please input loan source!" },
-                ]}
-              >
-                <Input placeholder="Enter loan source" />
-              </Form.Item>
-
-              <Form.Item
                 name="status"
                 label="Status"
-                rules={[
-                  { required: true, message: "Please select status!" },
-                ]}
+                rules={[{ required: true, message: "Please select status!" }]}
               >
                 <Select placeholder="Select status">
-                  <Option value="Approved">Approved</Option>
-                  <Option value="Rejected">Rejected</Option>
+                  <Option value="approved">Approved</Option>
+                  <Option value="rejected">Rejected</Option>
                 </Select>
               </Form.Item>
 
@@ -496,7 +376,6 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createRTGS: actionCreators.createRTGS,
   updateRTGS: actionCreators.updateRTGS,
-  fetchCompany: actionCompanyCreators.fetchCompany,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateRTGS);

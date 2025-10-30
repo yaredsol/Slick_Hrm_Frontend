@@ -2,10 +2,12 @@ import { LOAN_ACTION_TYPES } from "../actiontypes";
 
 export interface LOAN {
   id: string;
-  fromAccount: string;
-  toAccount: string;
+  companyId: string;
+  companyName?: string;
+  companyAccount: string;
   amount: number;
-  status: 'approved' | 'rejected';
+  loanFrom: string;
+  status: 'Approved' | 'Rejected';
   slipAttachment: File | null;
   daysUntilHardDelete: number;
 }
@@ -37,6 +39,7 @@ interface FetchTrashAction {
   type: typeof LOAN_ACTION_TYPES.FETCH_TRASH_LOANS;
   payload: LOAN[];
 }
+
 interface FetchLoanAction {
   type: typeof LOAN_ACTION_TYPES.FETCH_LOAN;
   payload: LOAN[];

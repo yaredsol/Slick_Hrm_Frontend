@@ -15,11 +15,9 @@ const initialState: RTGS_STATE = {
 
 const normalizeRTGS = (data: any): RTGS => ({
   id: data.id,
-  companyId: data.companyId,
-  companyName: data.companyName,
-  companyAccount: data.companyAccount,
+  fromAccount: data.fromAccount,
+  toAccount: data.toAccount,
   amount: data.amount,
-  loanFrom: data.loanFrom,
   status: data.status,
   slipAttachment: data.slipAttachment,
   daysUntilHardDelete: data.daysUntilHardDelete,
@@ -31,11 +29,11 @@ export const rtgsReducer = (
 ): RTGS_STATE => {
   switch (action.type) {
     case RTGS_ACTION_TYPES.FETCH_ALL_RTGS:
-      const all = action.payload.map(normalizeRTGS);
+      const all = (action.payload as RTGS[]).map(normalizeRTGS);
       return {
         ...state,
-        entities: all.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
-        activeIds: all.map((item) => item.id),
+        entities: all.reduce((acc: Record<string, RTGS>, item: RTGS) => ({ ...acc, [item.id]: item }), {}),
+        activeIds: all.map((item: RTGS) => item.id),
         loading: false,
         error: null,
         lastUpdated: Date.now(),
@@ -45,29 +43,29 @@ export const rtgsReducer = (
     case RTGS_ACTION_TYPES.FETCH_TRASH_RTGS_COUNT:
       return {
         ...state,
-        trashCount: action.payload,
+        trashCount: action.payload as number,
         loading: false,
         error: null,
       };
 
     case RTGS_ACTION_TYPES.FETCH_TRASH_RTGS:
-      const trash = action.payload.map(normalizeRTGS);
+      const trash = (action.payload as RTGS[]).map(normalizeRTGS);
       return {
         ...state,
-        trash: trash.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
-        trashIds: trash.map((item) => item.id),
+        trash: trash.reduce((acc: Record<string, RTGS>, item: RTGS) => ({ ...acc, [item.id]: item }), {}),
+        trashIds: trash.map((item: RTGS) => item.id),
         loading: false,
         error: null,
         lastUpdated: Date.now(),
       };
 
     case RTGS_ACTION_TYPES.FETCH_RTGS:
-      const fetched = action.payload.map(normalizeRTGS);
+      const fetched = (action.payload as RTGS[]).map(normalizeRTGS);
       return {
         ...state,
         entities: {
           ...state.entities,
-          ...fetched.reduce((acc, item) => ({ ...acc, [item.id]: item }), {}),
+          ...fetched.reduce((acc: Record<string, RTGS>, item: RTGS) => ({ ...acc, [item.id]: item }), {}),
         },
         loading: false,
         error: null,
@@ -75,7 +73,7 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.FETCH_BY_ID_RTGS:
-      const single = normalizeRTGS(action.payload);
+      const single = normalizeRTGS(action.payload as RTGS);
       return {
         ...state,
         entities: {
@@ -91,7 +89,7 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.CREATE_RTGS:
-      const newItem = normalizeRTGS(action.payload);
+      const newItem = normalizeRTGS(action.payload as RTGS);
       return {
         ...state,
         entities: {
@@ -105,7 +103,7 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.UPDATE_RTGS:
-      const { id, updatedData } = action.payload;
+      const { id, updatedData } = action.payload as { id: string; updatedData: Partial<RTGS> };
       return {
         ...state,
         entities: {
@@ -125,16 +123,16 @@ export const rtgsReducer = (
       return {
         ...state,
         entities: Object.fromEntries(
-          Object.entries(state.entities).filter(([key]) => key !== action.payload)
+          Object.entries(state.entities).filter(([key]) => key !== (action.payload as string))
         ),
-        activeIds: state.activeIds.filter((cid) => cid !== action.payload),
+        activeIds: state.activeIds.filter((cid) => cid !== (action.payload as string)),
         totalCount: state.totalCount - 1,
         loading: false,
         error: null,
       };
 
     case RTGS_ACTION_TYPES.MULTIHARD_DELETE_RTGS:
-      const idsToDelete = action.payload;
+      const idsToDelete = action.payload as string[];
       return {
         ...state,
         entities: Object.fromEntries(
@@ -147,9 +145,9 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.MULTISOFT_DELETE_RTGS:
-      const softDeleted = action.payload;
+      const softDeleted = action.payload as string[];
       const newTrash = softDeleted.reduce(
-        (acc, id) => ({
+        (acc: Record<string, RTGS>, id: string) => ({
           ...acc,
           [id]: state.entities[id],
         }),
@@ -168,9 +166,9 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.MULTI_RECOVER_RTGS:
-      const recoveredIds = action.payload;
+      const recoveredIds = action.payload as string[];
       const recovered = recoveredIds.reduce(
-        (acc, id) => ({
+        (acc: Record<string, RTGS>, id: string) => ({
           ...acc,
           [id]: state.trash[id],
         }),
@@ -189,7 +187,7 @@ export const rtgsReducer = (
       };
 
     case RTGS_ACTION_TYPES.SINGLE_RECOVER_RTGS:
-      const recoverId = action.payload;
+      const recoverId = action.payload as string;
       const recoverItem = state.trash[recoverId];
       return {
         ...state,
@@ -209,13 +207,13 @@ export const rtgsReducer = (
     case RTGS_ACTION_TYPES.SET_LOADING:
       return {
         ...state,
-        loading: action.payload,
+        loading: action.payload as boolean,
       };
 
     case RTGS_ACTION_TYPES.SET_ERROR:
       return {
         ...state,
-        error: action.payload,
+        error: action.payload as string | null,
         loading: false,
       };
 
