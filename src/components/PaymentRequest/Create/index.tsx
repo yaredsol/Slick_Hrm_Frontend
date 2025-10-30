@@ -92,7 +92,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<PaymentRequestFormValues>(initialFieldValues);
 
-  // Options state - following your pattern
+  // Options state
   const [transportPerformaOptions, setTransportPerformaOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -109,14 +109,14 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   const [isLoadingCompanyAccounts, setIsLoadingCompanyAccounts] =
     useState(false);
 
-  // Selected values state - following your pattern
+  // Selected values state
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
   const [selectedCompanyAccountId, setSelectedCompanyAccountId] =
     useState<string>("");
   const [selectedTransportPerformaId, setSelectedTransportPerformaId] =
     useState<string>("");
 
-  // Fetch companies - following your pattern
+  // Fetch companies
   useEffect(() => {
     setIsLoadingCompany(true);
     fetchCompany(
@@ -129,6 +129,16 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           : [];
         setCompanyOptions(options);
         setIsLoadingCompany(false);
+
+        // After companies are loaded, set the selected company in edit mode
+        if (viewMode === "edit" && selectedPaymentRequest?.companyId) {
+          const selectedCompany = options.find(
+            (option) => option.value === selectedPaymentRequest.companyId
+          );
+          if (selectedCompany) {
+            setSelectedCompanyId(selectedCompany.value);
+          }
+        }
       },
       (error) => {
         api.error({
@@ -140,9 +150,9 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         setIsLoadingCompany(false);
       }
     );
-  }, [fetchCompany, api]);
+  }, [fetchCompany, api, viewMode, selectedPaymentRequest]);
 
-  // Fetch transport performa - following your pattern
+  // Fetch transport performa
   useEffect(() => {
     setIsLoading(true);
     fetchTransportPerforma(
@@ -155,6 +165,20 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           : [];
         setTransportPerformaOptions(options);
         setIsLoading(false);
+
+        // After transport performa are loaded, set the selected one in edit mode
+        if (
+          viewMode === "edit" &&
+          selectedPaymentRequest?.transportPerformaId
+        ) {
+          const selectedPerforma = options.find(
+            (option) =>
+              option.value === selectedPaymentRequest.transportPerformaId
+          );
+          if (selectedPerforma) {
+            setSelectedTransportPerformaId(selectedPerforma.value);
+          }
+        }
       },
       (error) => {
         api.error({
@@ -166,9 +190,9 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         setIsLoading(false);
       }
     );
-  }, [fetchTransportPerforma, api]);
+  }, [fetchTransportPerforma, api, viewMode, selectedPaymentRequest]);
 
-  // Fetch company accounts by company ID - following your pattern
+  // Fetch company accounts by company ID
   const fetchCompanyAccounts = (companyId: string) => {
     if (!companyId) {
       setCompanyAccountOptions([]);
@@ -188,6 +212,16 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           : [];
         setCompanyAccountOptions(options);
         setIsLoadingCompanyAccounts(false);
+
+        // After company accounts are loaded, set the selected one in edit mode
+        if (viewMode === "edit" && selectedPaymentRequest?.companyAccountId) {
+          const selectedAccount = options.find(
+            (option) => option.value === selectedPaymentRequest.companyAccountId
+          );
+          if (selectedAccount) {
+            setSelectedCompanyAccountId(selectedAccount.value);
+          }
+        }
       },
       (error) => {
         api.error({
@@ -201,7 +235,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     );
   };
 
-  // Initialize form values - following your pattern
+  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedPaymentRequest) {
       const transformedPaymentRequest: PaymentRequestFormValues = {
@@ -220,7 +254,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
       initialValues.current = transformedPaymentRequest;
       form.setFieldsValue(transformedPaymentRequest);
 
-      // Set selected IDs - following your pattern
+      // Set selected IDs
       setSelectedCompanyId(selectedPaymentRequest.companyId || "");
       setSelectedCompanyAccountId(
         selectedPaymentRequest.companyAccountId || ""
@@ -255,7 +289,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     });
   };
 
-  // Handle company change - following your pattern
+  // Handle company change
   const handleCompanyChange = (value: string) => {
     setSelectedCompanyId(value);
     setSelectedCompanyAccountId("");
@@ -271,13 +305,13 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     }
   };
 
-  // Handle company account change - following your pattern
+  // Handle company account change
   const handleCompanyAccountChange = (value: string) => {
     setSelectedCompanyAccountId(value);
     form.setFieldsValue({ companyAccountId: value });
   };
 
-  // Handle transport performa change - following your pattern
+  // Handle transport performa change
   const handleTransportPerformaChange = (value: string) => {
     setSelectedTransportPerformaId(value);
     form.setFieldsValue({ transportPerformaId: value });
@@ -327,7 +361,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     }
   };
 
-  // Reset function - following your pattern
+  // Reset function
   const handleReset = () => {
     form.resetFields();
     setSelectedCompanyId("");
@@ -364,7 +398,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         >
           <Row gutter={16}>
             <Col span={12}>
-              {/* Company Field - using Select like your pattern */}
+              {/* Company Field */}
               <Form.Item
                 name="companyId"
                 label="Company"
@@ -390,7 +424,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 </Spin>
               </Form.Item>
 
-              {/* Company Account Field - using Select like your pattern */}
+              {/* Company Account Field */}
               <Form.Item
                 name="companyAccountId"
                 label="Company Account"
@@ -432,7 +466,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 <Input placeholder="Enter request name" />
               </Form.Item>
 
-              {/* Transport Performa Field - using Select like your pattern */}
+              {/* Transport Performa Field */}
               <Form.Item
                 name="transportPerformaId"
                 label="Transport Performa"
