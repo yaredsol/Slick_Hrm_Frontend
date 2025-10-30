@@ -40,7 +40,7 @@ interface CarPerformaDetail {
   invoiceNumber: string;
   carItems: CarItem[];
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];

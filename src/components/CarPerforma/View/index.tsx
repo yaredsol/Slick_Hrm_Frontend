@@ -67,12 +67,12 @@ interface CarPerforma {
   invoiceNumber: string;
   customerName?: string;
   onBehalfCompanyName?: string;
-  companyName?: string;
+  toCompanyName?: string;
   customerId?: string;
   totalPayemntCollected?: number;
   totalPayemntUncollected?: number;
   remaningPercentile?: number;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -425,10 +425,10 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
     },
     {
       title: "Sister Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
+      dataIndex: "toCompanyName",
+      key: "toCompanyName",
       sorter: (a: CarPerforma, b: CarPerforma) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.toCompanyName || "").localeCompare(b.toCompanyName || ""),
     },
     {
       title: "Actions",
@@ -461,38 +461,43 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
               }}
             />
           </Tooltip>
-          {record.status === "true" ? (
-            <Tooltip title="Client Approval Status">
-              <Tag
-                color="#87d068"
-                style={{ cursor: "pointer" }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedCarPerforma(record);
-                  setViewMode("clientapproval");
-                }}
-              >
-                Client Accepted
-              </Tag>
-            </Tooltip>
-          ) : record.status === "false" ? (
-            <Tooltip title="Client Approval Status">
-              <Tag color="#f50" style={{ cursor: "pointer" }}>
-                Client Rejected
-              </Tag>
-            </Tooltip>
-          ) : (
-            <Tooltip title="ClientApproval">
-              <Button
-                type="text"
-                icon={<CheckCircleOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedCarPerforma(record);
-                  setViewMode("clientapproval");
-                }}
-              />
-            </Tooltip>
+
+          {record.approvedStatus === true && (
+            <>
+              {record.status === "true" ? (
+                <Tooltip title="Client Approval Status">
+                  <Tag
+                    color="#87d068"
+                    style={{ cursor: "pointer" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedCarPerforma(record);
+                      setViewMode("clientapproval");
+                    }}
+                  >
+                    Client Accepted
+                  </Tag>
+                </Tooltip>
+              ) : record.status === "false" ? (
+                <Tooltip title="Client Approval Status">
+                  <Tag color="#f50" style={{ cursor: "pointer" }}>
+                    Client Rejected
+                  </Tag>
+                </Tooltip>
+              ) : (
+                <Tooltip title="ClientApproval">
+                  <Button
+                    type="text"
+                    icon={<CheckCircleOutlined />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedCarPerforma(record);
+                      setViewMode("clientapproval");
+                    }}
+                  />
+                </Tooltip>
+              )}
+            </>
           )}
           {record.status === "true" && (
             <Tooltip title="Car Information">
@@ -575,11 +580,21 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
-
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.approvedStatus !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: CarPerforma) => ({
+      disabled: record.approvedStatus === true, // Disable checkbox if status is true
+    }),
   };
+
   const exportMenuItems: MenuProps["items"] = [
     {
       key: "pdf",
@@ -823,6 +838,14 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
           <DetailCarPerforma
             closeDetail={() => setViewMode("list")}
             selectedCarperforma={selectedCarPerforma}
+            onSuccess={() => {
+              refreshData(); // This will refresh the list data
+              setNotify({
+                isOpen: true,
+                message: "Car Performa updated successfully!",
+                type: "success",
+              });
+            }}
           />
         )}
         {viewMode === "attach" && selectedCarPerforma && (
@@ -839,7 +862,10 @@ const CarPerformaView: React.FC<CarPerformaProps> = ({
         )}
         {viewMode === "money" && selectedCarPerforma && (
           <PaymentCollection
-            closeDetailattch={() => setViewMode("list")}
+            closeDetailattch={() => {
+              setViewMode("list");
+              refreshData();
+            }}
             selectedCarperforma={selectedCarPerforma}
           />
         )}

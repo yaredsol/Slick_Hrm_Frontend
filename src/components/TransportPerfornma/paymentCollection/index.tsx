@@ -66,10 +66,12 @@ interface CompanyAccount {
 interface TransportPerforma {
   id: string;
   referenceNumber?: string;
+  totalPayemntUncollected?: number;
+  totalPayemntCollected?: number;
 }
 
 interface PaymentCollectionProps {
-  fetchByTransportPerforma: (
+  fetchByTransportPerform: (
     transportPerformaId: string,
     onSuccess: SuccessCallback,
     onError: ErrorCallback
@@ -103,7 +105,7 @@ interface PaymentCollectionProps {
 type ViewMode = "list" | "new" | "edit";
 
 const PaymentCollection: React.FC<PaymentCollectionProps> = ({
-  fetchByTransportPerforma,
+  fetchByTransportPerform,
   createPaymentCollection,
   updatePaymentCollection,
   deletePaymentCollection,
@@ -156,7 +158,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     if (!selectedTransportperforma?.id) return;
 
     setLoading(true);
-    fetchByTransportPerforma(
+    fetchByTransportPerform(
       selectedTransportperforma.id,
       (data) => {
         console.log("Fetched collections:", data);
@@ -174,8 +176,36 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
   };
 
   // Upload props for single file upload
+  // Upload props for single file upload with image-only restriction
   const uploadProps: UploadProps = {
-    beforeUpload: () => false, // Prevent auto upload
+    beforeUpload: (file) => {
+      // Check if file is an image and has allowed extension
+      const isImage = file.type.startsWith("image/");
+      const allowedTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/gif",
+        "image/png",
+      ];
+      const isValidType = allowedTypes.includes(file.type);
+      const isLt5M = file.size / 1024 / 1024 < 5; // 5MB limit
+
+      if (!isImage || !isValidType) {
+        api.error({
+          message: "Invalid File Type",
+          description: "Only JPG, GIF, and PNG images are allowed.",
+        });
+        return Upload.LIST_IGNORE; // Prevent the file from being added to fileList
+      }
+      if (!isLt5M) {
+        api.error({
+          message: "File Too Large",
+          description: "Image must be smaller than 5MB.",
+        });
+        return Upload.LIST_IGNORE;
+      }
+      return false; // Prevent auto upload
+    },
     fileList,
     onChange: ({ fileList: newFileList }) => {
       // Only keep the last uploaded file
@@ -187,7 +217,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     onRemove: () => {
       setFileList([]);
     },
-    accept: "image/*,.pdf,.doc,.docx",
+    accept: "image/jpeg,image/jpg,image/gif,image/png", // Specific MIME types
     multiple: false, // Only allow single file
   };
 
@@ -345,9 +375,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-       if (document.body.contains(iframe)) {
-          document.body.removeChild(iframe);
-        }
+        document.body.removeChild(iframe);
       }, 300);
     };
     document.body.appendChild(iframe);
@@ -744,17 +772,19 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setViewMode("new");
-              setFileList([]);
-              form.resetFields();
-            }}
-          >
-            Add Payment
-          </Button>
+          {selectedTransportperforma.totalPayemntUncollected != 0 && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setViewMode("new");
+                setFileList([]);
+                form.resetFields();
+              }}
+            >
+              Add Payment
+            </Button>
+          )}
 
           {/* Multi Delete Button - Only shown when rows are selected */}
           {selectedRowKeys.length > 0 && (
@@ -961,14 +991,37 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                 <Form.Item
                   name="amount"
                   label="Amount"
-                  rules={[{ required: true, message: "Enter amount" }]}
+                  rules={[
+                    { required: true, message: "Enter amount" },
+                    {
+                      validator: (_, value) => {
+                        if (
+                          value &&
+                          selectedTransportperforma?.totalPayemntUncollected !==
+                            undefined
+                        ) {
+                          if (
+                            value >
+                            selectedTransportperforma.totalPayemntUncollected
+                          ) {
+                            return Promise.reject(
+                              new Error(
+                                `Amount cannot exceed uncollected total of $${selectedTransportperforma.totalPayemntUncollected}`
+                              )
+                            );
+                          }
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]}
                 >
                   <InputNumber
                     min={0}
                     style={{ width: "100%" }}
                     placeholder="Enter amount"
                     formatter={(value) =>
-                      `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                      ` ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                     }
                     parser={(value) => value?.replace(/\$\s?|(,*)/g, "") as any}
                   />
@@ -990,7 +1043,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                     maxCount={1} // Only allow one file
                   >
                     <Button icon={<UploadOutlined />}>
-                      Upload Image (Max: 1)
+                      Upload Image (JPG, GIF, PNG Only) Max 1
                     </Button>
                   </Upload>
                   <div
@@ -1028,7 +1081,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
 };
 
 const mapActionsToProps = {
-  fetchByTransportPerforma:
+  fetchByTransportPerform:
     actionPaymentCollectionCreators.fetchByTransportPerforma,
   createPaymentCollection:
     actionPaymentCollectionCreators.createPaymentCollection,

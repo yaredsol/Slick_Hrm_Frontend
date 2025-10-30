@@ -274,8 +274,8 @@ const DetailCarSalesAttachment: React.FC<DetailCarSalesProps> = ({
     );
 
   // Calculate values BEFORE VAT
-  const unitPriceBeforeVAT = selectedCarSales.unitPrice / 1.15;
-  const totalPriceBeforeVAT = selectedCarSales.totalPrice / 1.15;
+  const unitPriceBeforeVAT = selectedCarSales.unitPrice;
+  const totalPriceBeforeVAT = selectedCarSales.totalPrice;
   const vatAmount = totalPriceBeforeVAT * 0.15;
   const grandTotal = totalPriceBeforeVAT + vatAmount;
 
@@ -502,7 +502,7 @@ const DetailCarSalesAttachment: React.FC<DetailCarSalesProps> = ({
                   style={{
                     border: "2px solid #000",
                     padding: "8px",
-                    textAlign: "right",
+                    textAlign: "center",
                   }}
                 >
                   {totalPriceBeforeVAT.toLocaleString(undefined, {

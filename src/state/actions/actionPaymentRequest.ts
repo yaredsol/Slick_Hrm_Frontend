@@ -2,7 +2,7 @@ import { PAYMENT_REQUEST_ACTION_TYPES } from "../actiontypes";
 
 export interface PAYMENT_REQUEST {
   id: string;
-  transportPerformaId: string;
+  transportPerformaId?: string;
   invoiceNumber?:string;
   requestName: string;
   companyId?: string;

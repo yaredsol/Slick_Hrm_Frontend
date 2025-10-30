@@ -173,7 +173,6 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
           closeedit();
         },
         (error: any) => {
-          console.error("Approval update error:", error);
           // Show error notification
           notification.error({
             message: "Error",
@@ -181,8 +180,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
           });
         }
       );
-    } catch (error) {
-      console.error("Unexpected error:", error);
+    } catch (error: any) {
       // Show error notification
       notification.error({
         message: "Error",
@@ -545,10 +543,13 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
                   Motor Number
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Unit Price incl. 15% VAT
+                  Qty
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Total Price incl. 15% VAT
+                  Unit Price without 15% VAT
+                </th>
+                <th style={{ border: "2px solid #000", padding: "8px" }}>
+                  Total Price without 15% VAT
                 </th>
               </tr>
             </thead>
@@ -606,6 +607,15 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
                     textAlign: "center",
                   }}
                 >
+                  1
+                </td>
+                <td
+                  style={{
+                    border: "2px solid #000",
+                    padding: "8px",
+                    textAlign: "center",
+                  }}
+                >
                   {selectedCarSales.unitPrice?.toLocaleString() || "0"}
                 </td>
                 <td
@@ -620,7 +630,7 @@ const DetailCarSales: React.FC<DetailCarSalesProps> = ({
               </tr>
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   style={{
                     border: "2px solid #000",
                     padding: "8px",

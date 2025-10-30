@@ -21,10 +21,8 @@ import {
 } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/grnActions";
-import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 import * as actionCarCreators from "../../../state/actionCreators/carActions";
 import * as actionTransportPerformaCreators from "../../../state/actionCreators/transportperformaAction";
-import * as actionBranchCreators from "../../../state/actionCreators/branchActions";
 import { fileUrl } from "../../../AppURI";
 
 interface GRNCarItem {
@@ -35,18 +33,16 @@ interface GRNCarItem {
   chassisNo?: string;
   totalCost?: number;
   sellingPrice?: number;
-  transferredBranchId?: string;
 }
 
 interface GRNFormValues {
   id: string;
-  companyId?: string;
   transportPerformaId?: string;
-  branchId?: string;
   signedDocument?: File | string;
   grnItems?: GRNCarItem[];
   grnNumber?: string;
   daysUntilHardDelete?: number;
+  approvedstatus?: boolean;
 }
 
 interface CreateGRNProps {
@@ -65,20 +61,11 @@ interface CreateGRNProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  fetchCompany: (
-    onSuccess: (data: any) => void,
-    onError: (error: any) => void
-  ) => Promise<void>;
   fetchAllCars: (
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
   fetchTransportPerforma: (
-    onSuccess: (data: any) => void,
-    onError: (error: any) => void
-  ) => Promise<void>;
-  fetchBranchesByCompanyId: (
-    companyId: string,
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
@@ -91,10 +78,8 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   onSuccess,
   createGRN,
   updateGRN,
-  fetchCompany,
   fetchAllCars,
   fetchTransportPerforma,
-  fetchBranchesByCompanyId,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
@@ -104,11 +89,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     daysUntilHardDelete: 45,
   });
 
-  const [companyOptions, setCompanyOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-  const [isLoadingCompany, setIsLoadingCompany] = useState(false);
   const [carOptions, setCarOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -118,24 +98,15 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
   >([]);
   const [selectedTransportPerformaLabel, setSelectedTransportPerformaLabel] =
     useState<string>("");
-  const [branchOptions, setBranchOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
   const [isLoadingTransportPerforma, setIsLoadingTransportPerforma] =
     useState(false);
-  const [isLoadingBranches, setIsLoadingBranches] = useState(false);
   const [fileList, setFileList] = useState<any[]>([]);
-  const [selectedBranchLabels, setSelectedBranchLabels] = useState<{
-    [key: string]: string;
-  }>({});
 
   useEffect(() => {
     if (viewMode === "edit" && selectedGRN) {
       const initValues: GRNFormValues = {
         id: selectedGRN.id,
-        branchId: selectedGRN.branchId,
         grnNumber: selectedGRN.grnNumber,
-        companyId: selectedGRN.companyId,
         transportPerformaId: selectedGRN.transportPerformaId,
         grnItems: selectedGRN.grnItems?.map((item: GRNCarItem) => ({
           carId: item.carId,
@@ -145,38 +116,21 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
           chassisNo: item.chassisNo,
           totalCost: item.totalCost,
           sellingPrice: item.sellingPrice,
-          transferredBranchId: item.transferredBranchId,
         })) || [{ quantity: 1 }],
         signedDocument: selectedGRN.signedDocument,
         daysUntilHardDelete: selectedGRN.daysUntilHardDelete || 45,
+        approvedstatus: selectedGRN.approvedstatus,
       };
       form.setFieldsValue(initValues);
 
       // Set the selected transport performa label if it exists
       if (selectedGRN.transportPerformaId) {
-        // Find the label for the selected transport performa
         const selectedPerforma = transportPerformaOptions.find(
           (option) => option.value === selectedGRN.transportPerformaId
         );
         if (selectedPerforma) {
           setSelectedTransportPerformaLabel(selectedPerforma.label);
         }
-      }
-
-      // Set the selected branch labels for each GRN item
-      if (selectedGRN.grnItems) {
-        const branchLabels: { [key: string]: string } = {};
-        selectedGRN.grnItems.forEach((item, index) => {
-          if (item.transferredBranchId) {
-            const selectedBranch = branchOptions.find(
-              (option) => option.value === item.transferredBranchId
-            );
-            if (selectedBranch) {
-              branchLabels[`branch-${index}`] = selectedBranch.label;
-            }
-          }
-        });
-        setSelectedBranchLabels(branchLabels);
       }
 
       if (
@@ -192,84 +146,10 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
           },
         ]);
       }
-
-      if (selectedGRN.companyId) {
-        setIsLoadingBranches(true);
-        fetchBranchesByCompanyId(
-          selectedGRN.companyId,
-          (data) => {
-            const branchOpts = Array.isArray(data)
-              ? data.map((b: any) => ({
-                  value: b.id,
-                  label: b.name || b.branchName,
-                }))
-              : [];
-            setBranchOptions(branchOpts);
-            setIsLoadingBranches(false);
-
-            // After branches are loaded, set the branch labels for each GRN item
-            if (selectedGRN.grnItems) {
-              const branchLabels: { [key: string]: string } = {};
-              selectedGRN.grnItems.forEach((item, index) => {
-                if (item.transferredBranchId) {
-                  const selectedBranch = branchOpts.find(
-                    (option) => option.value === item.transferredBranchId
-                  );
-                  if (selectedBranch) {
-                    branchLabels[`branch-${index}`] = selectedBranch.label;
-                  }
-                }
-              });
-              setSelectedBranchLabels(branchLabels);
-            }
-          },
-          (error) => {
-            api.error({
-              message: "Error",
-              description: error?.message || "Failed to fetch branches",
-            });
-            setIsLoadingBranches(false);
-          }
-        );
-      }
     } else {
       form.setFieldsValue(initialValues.current);
     }
-  }, [
-    viewMode,
-    selectedGRN,
-    form,
-    fetchBranchesByCompanyId,
-    api,
-    transportPerformaOptions,
-  ]);
-
-  useEffect(() => {
-    setIsLoadingCompany(true);
-    fetchCompany(
-      (data) => {
-        const options = Array.isArray(data)
-          ? data.map((c: any) => ({ value: c.id, label: c.name }))
-          : [];
-        setCompanyOptions(options);
-        setIsLoadingCompany(false);
-
-        if (viewMode === "edit" && selectedGRN?.companyId) {
-          const selectedOption = options.find(
-            (opt) => opt.value === selectedGRN.companyId
-          );
-          if (selectedOption) setSelectedCompanyLabel(selectedOption.label);
-        }
-      },
-      (error) => {
-        api.error({
-          message: "Error",
-          description: error?.message || "Failed to fetch companies",
-        });
-        setIsLoadingCompany(false);
-      }
-    );
-  }, [fetchCompany, viewMode, selectedGRN, api]);
+  }, [viewMode, selectedGRN, form, api, transportPerformaOptions]);
 
   useEffect(() => {
     fetchAllCars(
@@ -324,45 +204,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     });
   };
 
-  const handleCompanyChange = (value: string, option: any) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyId: value, branchId: undefined });
-    setSelectedCompanyLabel(selectedOption?.label || "");
-    setBranchOptions([]);
-    form.setFieldsValue({
-      grnItems:
-        form.getFieldValue("grnItems")?.map((item: GRNCarItem) => ({
-          ...item,
-          transferredBranchId: undefined,
-        })) || [],
-    });
-
-    if (value) {
-      setIsLoadingBranches(true);
-      fetchBranchesByCompanyId(
-        value,
-        (data) => {
-          setBranchOptions(
-            Array.isArray(data)
-              ? data.map((b: any) => ({
-                  value: b.id,
-                  label: b.name || b.branchName,
-                }))
-              : []
-          );
-          setIsLoadingBranches(false);
-        },
-        (error) => {
-          api.error({
-            message: "Error",
-            description: error?.message || "Failed to fetch branches",
-          });
-          setIsLoadingBranches(false);
-        }
-      );
-    }
-  };
-
   const handleTransportPerformaChange = (value: string, option: any) => {
     if (!value) {
       form.setFieldsValue({ transportPerformaId: "" });
@@ -375,48 +216,20 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     }
   };
 
-  const handleBranchChange = (value: string, option: any, index: number) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    setSelectedBranchLabels({
-      ...selectedBranchLabels,
-      [`branch-${index}`]: selectedOption?.label || "",
-    });
-  };
-
   const onFinish = async (values: GRNFormValues) => {
-    setSubmitting(true); // Start loading
+    setSubmitting(true);
     try {
-      if (viewMode === "new" && !values.branchId) {
-        api.error({
-          message: "Error",
-          description: "Please select a branch before submitting.",
-          placement: "topRight",
-          duration: 4.5,
-        });
-        return;
-      }
-
       const formData = new FormData();
       if (viewMode !== "new" && selectedGRN?.id) {
         formData.append("Id", selectedGRN.id);
       }
-      if (values.companyId) formData.append("CompanyId", values.companyId);
       if (values.transportPerformaId)
         formData.append("TransportPerformaId", values.transportPerformaId);
 
-      // FIX: Always include BranchId for both new and edit modes
-      if (values.branchId) {
-        formData.append("BranchId", values.branchId);
-      } else if (viewMode === "edit" && selectedGRN?.branchId) {
-        // For edit mode, use the branchId from selectedGRN if not in values
-        formData.append("BranchId", selectedGRN.branchId);
-      }
-
-      // FIX: Add grnNumber to formData
+      // Add grnNumber to formData
       if (values.grnNumber) {
         formData.append("GRNNumber", values.grnNumber);
       } else if (viewMode === "edit" && selectedGRN?.grnNumber) {
-        // For edit mode, use the grnNumber from selectedGRN if not in values
         formData.append("GRNNumber", selectedGRN.grnNumber);
       }
 
@@ -463,16 +276,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             `GRNItems[${index}].sellingPrice`,
             item.sellingPrice !== undefined ? item.sellingPrice.toString() : ""
           );
-          formData.append(
-            `GRNItems[${index}].TransferedBranchId`,
-            viewMode === "new"
-              ? isValidGuid(values.branchId) || ""
-              : // FIX: For edit mode, try multiple sources for branchId
-                isValidGuid(item.transferredBranchId) ||
-                  isValidGuid(values.branchId) ||
-                  isValidGuid(selectedGRN?.branchId) ||
-                  ""
-          );
           formData.append(`GRNItems[${index}].GrnId`, "");
           formData.append(`GRNItems[${index}].ItemDescription`, "");
           formData.append(`GRNItems[${index}].SoldStatus`, "");
@@ -488,10 +291,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             closeedit();
             form.resetFields();
             setFileList([]);
-            setSelectedCompanyLabel("");
             setSelectedTransportPerformaLabel("");
-            setBranchOptions([]);
-            setSelectedBranchLabels({});
           },
           handleError
         );
@@ -504,10 +304,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
             closeedit();
             form.resetFields();
             setFileList([]);
-            setSelectedCompanyLabel("");
             setSelectedTransportPerformaLabel("");
-            setBranchOptions([]);
-            setSelectedBranchLabels({});
           },
           handleError
         );
@@ -515,17 +312,14 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
     } catch (error) {
       handleError(error);
     } finally {
-      setSubmitting(false); // Stop loading regardless of success/error
+      setSubmitting(false);
     }
   };
 
   const handleReset = () => {
     form.resetFields();
-    setSelectedCompanyLabel("");
     setSelectedTransportPerformaLabel("");
     setFileList([]);
-    setBranchOptions([]);
-    setSelectedBranchLabels({});
   };
 
   return (
@@ -553,57 +347,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="companyId"
-                label="Company"
-                rules={[
-                  { required: true, message: "Please select a company!" },
-                ]}
-              >
-                <Spin spinning={isLoadingCompany}>
-                  <AutoComplete
-                    options={companyOptions}
-                    value={selectedCompanyLabel}
-                    placeholder="Select Company"
-                    onSelect={handleCompanyChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({
-                          companyId: "",
-                          branchId: undefined,
-                        });
-                        setSelectedCompanyLabel("");
-                        setBranchOptions([]);
-                        form.setFieldsValue({
-                          grnItems:
-                            form
-                              .getFieldValue("grnItems")
-                              ?.map((item: GRNCarItem) => ({
-                                ...item,
-                                transferredBranchId: undefined,
-                              })) || [],
-                        });
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyId: option.value });
-                        setSelectedCompanyLabel(option.label);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? option.label
-                            .toUpperCase()
-                            .includes(inputValue.toUpperCase())
-                        : false
-                    }
-                    style={{ width: "100%" }}
-                  />
-                </Spin>
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
                 name="transportPerformaId"
                 label="Transport Performa (Invoice No)"
               >
@@ -628,34 +371,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
               </Form.Item>
             </Col>
           </Row>
-
-          {viewMode === "new" && (
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item
-                  name="branchId"
-                  label="Branch"
-                  rules={[
-                    { required: true, message: "Please select a branch!" },
-                  ]}
-                >
-                  <Spin spinning={isLoadingBranches}>
-                    <Select
-                      placeholder="Select Branch"
-                      options={branchOptions}
-                      style={{ width: "100%" }}
-                      disabled={
-                        !form.getFieldValue("companyId") || isLoadingBranches
-                      }
-                      onChange={(value) =>
-                        form.setFieldsValue({ branchId: value })
-                      }
-                    />
-                  </Spin>
-                </Form.Item>
-              </Col>
-            </Row>
-          )}
 
           <Row gutter={16}>
             <Col span={12}>
@@ -817,7 +532,6 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                                 "totalCost",
                               ]);
 
-                              // Convert to numbers for comparison
                               const sellingPrice = Number(value);
                               const cost = Number(totalCost) || 0;
 
@@ -843,72 +557,10 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                         />
                       </Form.Item>
                     </Col>
-                    {viewMode === "edit" && (
-                      <Col xs={24} sm={12} md={4}>
-                        <Form.Item
-                          {...restField}
-                          name={[name, "transferredBranchId"]}
-                          // rules={[
-                          //   { required: true, message: "Select a branch" },
-                          // ]}
-                        >
-                          <Spin spinning={isLoadingBranches}>
-                            <AutoComplete
-                              options={branchOptions}
-                              value={
-                                selectedBranchLabels[`branch-${name}`] || ""
-                              }
-                              placeholder="Select Branch"
-                              onSelect={(value, option) =>
-                                handleBranchChange(value, option, name)
-                              }
-                              onChange={(value, option) => {
-                                if (!value) {
-                                  form.setFieldsValue({
-                                    [`grnItems[${name}].transferredBranchId`]:
-                                      "",
-                                  });
-                                  setSelectedBranchLabels({
-                                    ...selectedBranchLabels,
-                                    [`branch-${name}`]: "",
-                                  });
-                                } else if (!Array.isArray(option) && option) {
-                                  form.setFieldsValue({
-                                    [`grnItems[${name}].transferredBranchId`]:
-                                      option.value,
-                                  });
-                                  setSelectedBranchLabels({
-                                    ...selectedBranchLabels,
-                                    [`branch-${name}`]: option.label,
-                                  });
-                                } else {
-                                  setSelectedBranchLabels({
-                                    ...selectedBranchLabels,
-                                    [`branch-${name}`]: value,
-                                  });
-                                }
-                              }}
-                              filterOption={(inputValue, option) =>
-                                option?.label
-                                  ? option.label
-                                      .toUpperCase()
-                                      .includes(inputValue.toUpperCase())
-                                  : false
-                              }
-                              style={{ width: "100%" }}
-                              disabled={
-                                !form.getFieldValue("companyId") ||
-                                isLoadingBranches
-                              }
-                            />
-                          </Spin>
-                        </Form.Item>
-                      </Col>
-                    )}
                     <Col
                       xs={24}
                       sm={12}
-                      md={1}
+                      md={2}
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <MinusCircleOutlined
@@ -924,6 +576,18 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
                     </Col>
                   </Row>
                 ))}
+                {fields.length === 0 && (
+                  <Form.Item>
+                    <Button
+                      type="dashed"
+                      onClick={() => add()}
+                      block
+                      icon={<PlusOutlined />}
+                    >
+                      Add GRN Item
+                    </Button>
+                  </Form.Item>
+                )}
               </>
             )}
           </Form.List>
@@ -933,7 +597,7 @@ const CreateGRN: React.FC<CreateGRNProps> = ({
               type="primary"
               htmlType="submit"
               style={{ marginRight: 8 }}
-              disabled={isLoadingBranches || submitting}
+              disabled={submitting}
             >
               {viewMode === "new" ? "Submit" : "Update"}
             </Button>
@@ -952,11 +616,9 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createGRN: actionCreators.createGRN,
   updateGRN: actionCreators.updateGRN,
-  fetchCompany: actionCompanyCreators.fetchCompany,
   fetchAllCars: actionCarCreators.fetchCar,
   fetchTransportPerforma:
     actionTransportPerformaCreators.fetchTransportPerforma,
-  fetchBranchesByCompanyId: actionBranchCreators.fetchBranchesByCompanyId,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateGRN);

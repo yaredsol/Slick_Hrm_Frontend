@@ -267,7 +267,6 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
         },
         // ❌ ERROR CALLBACK
         (error: any) => {
-          console.error("Approval update error:", error);
           notification.error({
             message: "Update Failed",
             description:
@@ -277,7 +276,6 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
         }
       );
     } catch (error) {
-      console.error("Unexpected error:", error);
       notification.error({
         message: "Unexpected Error",
         description: "An unexpected error occurred. Please try again.",
@@ -723,10 +721,10 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   Quantity
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Unit Price incl. 15% VAT
+                  Unit Price without 15% VAT
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Total Price incl. 15% VAT
+                  Total Price without 15% VAT
                 </th>
               </tr>
             </thead>

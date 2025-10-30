@@ -760,6 +760,7 @@ export const companyAccountApi = (url: string = appUrl + "CompanyAccount") => ({
     }),
   
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
+  fetchByCompanyId: (id: string) => axiosInstance.get(`${url}/get-by-company-id/${id}`),
   
   create: (data: COMPANY_ACCOUNT) => axiosInstance.post(url + "/add", data),
   

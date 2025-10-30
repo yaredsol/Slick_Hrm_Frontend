@@ -472,38 +472,42 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
               }}
             />
           </Tooltip>
-          {record.customerStatus === "true" ? (
-            <Tooltip title="View Client Approval">
-              <Tag color="#87d068" style={{ cursor: "pointer" }}>
-                Client Accepted
-              </Tag>
-            </Tooltip>
-          ) : record.customerStatus === "false" ? (
-            <Tooltip title="View Client Approval">
-              <Tag
-                color="#f50"
-                style={{ cursor: "pointer" }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedTransportPerforma(record);
-                  setViewMode("clientapproval");
-                }}
-              >
-                Client Rejected
-              </Tag>
-            </Tooltip>
-          ) : (
-            <Tooltip title="Client Approval">
-              <Button
-                type="text"
-                icon={<CheckCircleOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedTransportPerforma(record);
-                  setViewMode("clientapproval");
-                }}
-              />
-            </Tooltip>
+          {record.approvedStatus === true && (
+            <>
+              {record.customerStatus === "true" ? (
+                <Tooltip title="View Client Approval">
+                  <Tag color="#87d068" style={{ cursor: "pointer" }}>
+                    Client Accepted
+                  </Tag>
+                </Tooltip>
+              ) : record.customerStatus === "false" ? (
+                <Tooltip title="View Client Approval">
+                  <Tag
+                    color="#f50"
+                    style={{ cursor: "pointer" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedTransportPerforma(record);
+                      setViewMode("clientapproval");
+                    }}
+                  >
+                    Client Rejected
+                  </Tag>
+                </Tooltip>
+              ) : (
+                <Tooltip title="Client Approval">
+                  <Button
+                    type="text"
+                    icon={<CheckCircleOutlined />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedTransportPerforma(record);
+                      setViewMode("clientapproval");
+                    }}
+                  />
+                </Tooltip>
+              )}
+            </>
           )}
           {record.customerStatus === "true" && (
             <Tooltip title="Loading Document">
@@ -613,7 +617,17 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
 
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.approvedStatus !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: TransportPerforma) => ({
+      disabled: record.approvedStatus === true, // Disable checkbox if status is true
+    }),
   };
   const exportMenuItems: MenuProps["items"] = [
     {

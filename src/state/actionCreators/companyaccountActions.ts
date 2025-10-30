@@ -3,6 +3,7 @@ import { COMPANY_ACCOUNT_ACTION_TYPES } from "../actiontypes";
 import { ACTION_COMPANY_ACCOUNT, COMPANY_ACCOUNT } from "../actions/actioncompanyaccount";
 import { CollectionQuery } from "../../shared/models/collection-query.model";
 import { companyAccountApi } from "./Api";
+import { data } from "react-router-dom";
 
 type SuccessCallback = () => void;
 type ErrorCallback = (message: string) => void;
@@ -220,6 +221,29 @@ export const fetchCompanyAccountById = (
   }
 };
 
+export const fetchCompanyAccountByCompanyId = (
+  id: string,
+ onSuccess: (data: any) => void,  
+  onError: ErrorCallback
+) => async (dispatch: Dispatch<ACTION_COMPANY_ACCOUNT>) => {
+  try {
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_LOADING, payload: true });
+    const response = await companyAccountApi().fetchByCompanyId(id);
+    const companyAccounts = response.data;
+    dispatch({
+      type: COMPANY_ACCOUNT_ACTION_TYPES.FETCH_BY_ID_COMPANY_ACCOUNT,
+       payload: companyAccounts,
+    });
+    onSuccess(companyAccounts);
+  } catch (err) {
+    const errorMessage = getErrorMessage(err);
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_ERROR, payload: errorMessage });
+    onError(errorMessage);
+  } finally {
+    dispatch({ type: COMPANY_ACCOUNT_ACTION_TYPES.SET_LOADING, payload: false });
+  }
+};
+
 export const multiSoftDeleteCompanyAccounts = (
   ids: string[],
   onSuccess: SuccessCallback,
@@ -338,6 +362,7 @@ export const companyAccountActions = {
   update: updateCompanyAccount,
   delete: deleteCompanyAccount,
   fetchById: fetchCompanyAccountById,
+  fetchByCompanyId: fetchCompanyAccountByCompanyId,
   fetchTrashCount: fetchCompanyAccountTrashCount,
   multiSoftDelete: multiSoftDeleteCompanyAccounts,
   multiHardDelete: multiHardDeleteCompanyAccounts,

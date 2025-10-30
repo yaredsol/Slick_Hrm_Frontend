@@ -10,7 +10,7 @@ import {
   Col,
   AutoComplete,
   Spin,
-  Checkbox,
+  Select,
 } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
@@ -19,16 +19,12 @@ import { PAYMENT_REQUEST } from "../../../state/actions/actionPaymentRequest";
 import * as actionTransportPerformaCreators from "../../../state/actionCreators/transportperformaAction";
 import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
 import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
-import { CollectionQuery } from "../../../shared/models/collection-query.model";
-
-type SuccessCallback = () => void;
-type ErrorCallback = (message: string) => void;
 
 interface PaymentRequestFormValues {
   id?: string;
   companyId?: string;
   companyAccountId?: string;
-  transportPerformaId: string;
+  transportPerformaId?: string;
   requestName: string;
   amount: number;
   reason: string;
@@ -45,14 +41,14 @@ interface CreatePaymentRequestProps {
   onSuccess?: () => void;
   createPaymentRequest: (
     data: PAYMENT_REQUEST,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   updatePaymentRequest: (
     id: string,
     data: Partial<PAYMENT_REQUEST>,
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback
+    onSuccess: () => void,
+    onError: (error: any) => void
   ) => Promise<void>;
   fetchTransportPerforma: (
     onSuccess: (data: any) => void,
@@ -62,10 +58,10 @@ interface CreatePaymentRequestProps {
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  fetchAllCompanyAccounts: (
-    onSuccess: SuccessCallback,
-    onError: ErrorCallback,
-    request: CollectionQuery
+  fetchByCompanyId: (
+    companyId: string,
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
   ) => Promise<void>;
 }
 
@@ -90,11 +86,13 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
   updatePaymentRequest,
   fetchTransportPerforma,
   fetchCompany,
-  fetchAllCompanyAccounts,
+  fetchByCompanyId,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const initialValues = useRef<PaymentRequestFormValues>(initialFieldValues);
+
+  // Options state - following your pattern
   const [transportPerformaOptions, setTransportPerformaOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -102,20 +100,23 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     { value: string; label: string }[]
   >([]);
   const [companyAccountOptions, setCompanyAccountOptions] = useState<
-    { value: string; label: string; companyId: string }[]
-  >([]);
-  const [filteredCompanyAccountOptions, setFilteredCompanyAccountOptions] = useState<
     { value: string; label: string }[]
   >([]);
+
+  // Loading states
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingCompany, setIsLoadingCompany] = useState(false);
-  const [isLoadingCompanyAccounts, setIsLoadingCompanyAccounts] = useState(false);
-  const [selectedTransportPerformaLabel, setSelectedTransportPerformaLabel] =
-    useState<string>("");
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
-  const [selectedCompanyAccountLabel, setSelectedCompanyAccountLabel] = useState<string>("");
+  const [isLoadingCompanyAccounts, setIsLoadingCompanyAccounts] =
+    useState(false);
 
-  // Fetch companies
+  // Selected values state - following your pattern
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [selectedCompanyAccountId, setSelectedCompanyAccountId] =
+    useState<string>("");
+  const [selectedTransportPerformaId, setSelectedTransportPerformaId] =
+    useState<string>("");
+
+  // Fetch companies - following your pattern
   useEffect(() => {
     setIsLoadingCompany(true);
     fetchCompany(
@@ -128,61 +129,20 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           : [];
         setCompanyOptions(options);
         setIsLoadingCompany(false);
-
-        if (viewMode === "edit" && selectedPaymentRequest?.companyId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedPaymentRequest.companyId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              companyId: selectedOption.value,
-            });
-            setSelectedCompanyLabel(selectedOption.label);
-          }
-        }
       },
       (error) => {
         api.error({
           message: "Error",
           description: error?.message || "Failed to fetch Companies",
           placement: "topRight",
-          duration: 4.5,
         });
         setCompanyOptions([]);
         setIsLoadingCompany(false);
       }
     );
-  }, [fetchCompany, viewMode, selectedPaymentRequest, form, api]);
+  }, [fetchCompany, api]);
 
-  // Fetch company accounts
-  useEffect(() => {
-    setIsLoadingCompanyAccounts(true);
-    const request: CollectionQuery = {
-      pageNumber: 1,
-      pageSize: 1000,
-      filters: []
-    };
-
-    fetchAllCompanyAccounts(
-      () => {
-        setIsLoadingCompanyAccounts(false);
-      },
-      (error) => {
-        api.error({
-          message: "Error",
-          description: error || "Failed to fetch Company Accounts",
-          placement: "topRight",
-          duration: 4.5,
-        });
-        setCompanyAccountOptions([]);
-        setFilteredCompanyAccountOptions([]);
-        setIsLoadingCompanyAccounts(false);
-      },
-      request
-    );
-  }, [fetchAllCompanyAccounts, api]);
-
-  // Fetch transport performa
+  // Fetch transport performa - following your pattern
   useEffect(() => {
     setIsLoading(true);
     fetchTransportPerforma(
@@ -195,37 +155,53 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           : [];
         setTransportPerformaOptions(options);
         setIsLoading(false);
-
-        if (
-          viewMode === "edit" &&
-          selectedPaymentRequest?.transportPerformaId
-        ) {
-          const selectedOption = options.find(
-            (option) =>
-              option.value === selectedPaymentRequest.transportPerformaId
-          );
-          if (selectedOption) {
-            form.setFieldsValue({
-              transportPerformaId: selectedOption.value,
-            });
-            setSelectedTransportPerformaLabel(selectedOption.label);
-          }
-        }
       },
       (error) => {
         api.error({
           message: "Error",
           description: error?.message || "Failed to fetch Transport Performa",
           placement: "topRight",
-          duration: 4.5,
         });
         setTransportPerformaOptions([]);
         setIsLoading(false);
       }
     );
-  }, [fetchTransportPerforma, viewMode, selectedPaymentRequest, form, api]);
+  }, [fetchTransportPerforma, api]);
 
-  // Initialize form values
+  // Fetch company accounts by company ID - following your pattern
+  const fetchCompanyAccounts = (companyId: string) => {
+    if (!companyId) {
+      setCompanyAccountOptions([]);
+      setIsLoadingCompanyAccounts(false);
+      return;
+    }
+
+    setIsLoadingCompanyAccounts(true);
+    fetchByCompanyId(
+      companyId,
+      (data) => {
+        const options = Array.isArray(data)
+          ? data.map((item: any) => ({
+              value: item.id,
+              label: item.accountNumber || item.accountName || item.id,
+            }))
+          : [];
+        setCompanyAccountOptions(options);
+        setIsLoadingCompanyAccounts(false);
+      },
+      (error) => {
+        api.error({
+          message: "Error",
+          description: error?.message || "Failed to fetch Company Accounts",
+          placement: "topRight",
+        });
+        setCompanyAccountOptions([]);
+        setIsLoadingCompanyAccounts(false);
+      }
+    );
+  };
+
+  // Initialize form values - following your pattern
   useEffect(() => {
     if (viewMode === "edit" && selectedPaymentRequest) {
       const transformedPaymentRequest: PaymentRequestFormValues = {
@@ -240,8 +216,23 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         approvedStatus: selectedPaymentRequest.approvedStatus,
         authorizedStatus: selectedPaymentRequest.authorizedStatus,
       };
+
       initialValues.current = transformedPaymentRequest;
       form.setFieldsValue(transformedPaymentRequest);
+
+      // Set selected IDs - following your pattern
+      setSelectedCompanyId(selectedPaymentRequest.companyId || "");
+      setSelectedCompanyAccountId(
+        selectedPaymentRequest.companyAccountId || ""
+      );
+      setSelectedTransportPerformaId(
+        selectedPaymentRequest.transportPerformaId || ""
+      );
+
+      // Fetch company accounts if we have a company ID
+      if (selectedPaymentRequest.companyId) {
+        fetchCompanyAccounts(selectedPaymentRequest.companyId);
+      }
     } else {
       const newValues = {
         ...initialFieldValues,
@@ -261,44 +252,35 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
-      duration: 4.5,
     });
   };
 
-  // Handle company change - filter company accounts
-  const handleCompanyChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ 
+  // Handle company change - following your pattern
+  const handleCompanyChange = (value: string) => {
+    setSelectedCompanyId(value);
+    setSelectedCompanyAccountId("");
+    setCompanyAccountOptions([]);
+    form.setFieldsValue({
       companyId: value,
-      companyAccountId: ""
+      companyAccountId: "",
     });
-    setSelectedCompanyLabel(selectedOption.label);
-    setSelectedCompanyAccountLabel("");
 
-    // Filter company accounts based on selected company
+    // Fetch company accounts for the selected company
     if (value) {
-      const filtered = companyAccountOptions.filter(acc => acc.companyId === value);
-      setFilteredCompanyAccountOptions(filtered);
-    } else {
-      setFilteredCompanyAccountOptions([]);
+      fetchCompanyAccounts(value);
     }
   };
 
-  // Handle company account change
-  const handleCompanyAccountChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
+  // Handle company account change - following your pattern
+  const handleCompanyAccountChange = (value: string) => {
+    setSelectedCompanyAccountId(value);
     form.setFieldsValue({ companyAccountId: value });
-    setSelectedCompanyAccountLabel(selectedOption.label);
+  };
+
+  // Handle transport performa change - following your pattern
+  const handleTransportPerformaChange = (value: string) => {
+    setSelectedTransportPerformaId(value);
+    form.setFieldsValue({ transportPerformaId: value });
   };
 
   const onFinish = async (values: PaymentRequestFormValues) => {
@@ -325,11 +307,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           () => {
             if (onSuccess) onSuccess();
             closeedit();
-            form.resetFields();
-            setSelectedTransportPerformaLabel("");
-            setSelectedCompanyLabel("");
-            setSelectedCompanyAccountLabel("");
-            setFilteredCompanyAccountOptions([]);
+            handleReset();
           },
           handleError
         );
@@ -340,9 +318,6 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
           () => {
             if (onSuccess) onSuccess();
             closeedit();
-            setSelectedTransportPerformaLabel("");
-            setSelectedCompanyLabel("");
-            setSelectedCompanyAccountLabel("");
           },
           handleError
         );
@@ -352,37 +327,13 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
     }
   };
 
+  // Reset function - following your pattern
   const handleReset = () => {
-    if (viewMode === "edit" && selectedPaymentRequest) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedPaymentRequest.id,
-      });
-      setSelectedTransportPerformaLabel("");
-      setSelectedCompanyLabel("");
-      setSelectedCompanyAccountLabel("");
-      setFilteredCompanyAccountOptions([]);
-    } else {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: generateTempId(),
-      });
-      setSelectedTransportPerformaLabel("");
-      setSelectedCompanyLabel("");
-      setSelectedCompanyAccountLabel("");
-      setFilteredCompanyAccountOptions([]);
-    }
-  };
-
-  const handleTransportPerformaChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ transportPerformaId: value });
-    setSelectedTransportPerformaLabel(selectedOption.label);
+    form.resetFields();
+    setSelectedCompanyId("");
+    setSelectedCompanyAccountId("");
+    setSelectedTransportPerformaId("");
+    setCompanyAccountOptions([]);
   };
 
   return (
@@ -413,49 +364,24 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
         >
           <Row gutter={16}>
             <Col span={12}>
-              {/* Company Field */}
+              {/* Company Field - using Select like your pattern */}
               <Form.Item
                 name="companyId"
                 label="Company"
                 rules={[{ required: true, message: "Please select company!" }]}
               >
                 <Spin spinning={isLoadingCompany}>
-                  <AutoComplete
-                    options={companyOptions}
-                    onSelect={handleCompanyChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ 
-                          companyId: "",
-                          companyAccountId: ""
-                        });
-                        setSelectedCompanyLabel("");
-                        setSelectedCompanyAccountLabel("");
-                        setFilteredCompanyAccountOptions([]);
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({
-                          companyId: option.value,
-                          companyAccountId: ""
-                        });
-                        setSelectedCompanyLabel(option.label);
-                        setSelectedCompanyAccountLabel("");
-                        
-                      
-                        const filtered = companyAccountOptions.filter(acc => acc.companyId === option.value);
-                        setFilteredCompanyAccountOptions(filtered);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
-                    value={selectedCompanyLabel}
+                  <Select
+                    value={selectedCompanyId || undefined}
+                    onChange={handleCompanyChange}
                     placeholder="Select Company"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
+                    showSearch
+                    filterOption={(input, option) =>
+                      (option?.label ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
                     }
+                    options={companyOptions}
                     disabled={isLoadingCompany}
                     notFoundContent={
                       isLoadingCompany ? "Loading..." : "No Company found"
@@ -464,45 +390,33 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 </Spin>
               </Form.Item>
 
-              {/* Company Account Field */}
+              {/* Company Account Field - using Select like your pattern */}
               <Form.Item
                 name="companyAccountId"
                 label="Company Account"
-                rules={[{ required: true, message: "Please select company account!" }]}
+                rules={[
+                  { required: true, message: "Please select company account!" },
+                ]}
               >
                 <Spin spinning={isLoadingCompanyAccounts}>
-                  <AutoComplete
-                    options={filteredCompanyAccountOptions}
-                    onSelect={handleCompanyAccountChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ companyAccountId: "" });
-                        setSelectedCompanyAccountLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({
-                          companyAccountId: option.value,
-                        });
-                        setSelectedCompanyAccountLabel(option.label);
-                      } else {
-                        setSelectedCompanyAccountLabel(value);
-                      }
-                    }}
-                    value={selectedCompanyAccountLabel}
+                  <Select
+                    value={selectedCompanyAccountId || undefined}
+                    onChange={handleCompanyAccountChange}
                     placeholder="Select Company Account"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
+                    showSearch
+                    filterOption={(input, option) =>
+                      (option?.label ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
                     }
-                    disabled={isLoadingCompanyAccounts || !form.getFieldValue("companyId")}
+                    options={companyAccountOptions}
+                    disabled={isLoadingCompanyAccounts || !selectedCompanyId}
                     notFoundContent={
-                      !form.getFieldValue("companyId") 
-                        ? "Please select a company first" 
-                        : filteredCompanyAccountOptions.length === 0 
-                        ? "No company accounts found for this company" 
-                        : "No company accounts found"
+                      isLoadingCompanyAccounts
+                        ? "Loading..."
+                        : companyAccountOptions.length === 0
+                        ? "No Company Account found"
+                        : "No matching accounts"
                     }
                   />
                 </Spin>
@@ -518,6 +432,7 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 <Input placeholder="Enter request name" />
               </Form.Item>
 
+              {/* Transport Performa Field - using Select like your pattern */}
               <Form.Item
                 name="transportPerformaId"
                 label="Transport Performa"
@@ -528,31 +443,17 @@ const CreatePaymentRequest: React.FC<CreatePaymentRequestProps> = ({
                 ]}
               >
                 <Spin spinning={isLoading}>
-                  <AutoComplete
-                    options={transportPerformaOptions}
-                    onSelect={handleTransportPerformaChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ transportPerformaId: "" });
-                        setSelectedTransportPerformaLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({
-                          transportPerformaId: option.value,
-                        });
-                        setSelectedTransportPerformaLabel(option.label);
-                      } else {
-                        setSelectedTransportPerformaLabel(value);
-                      }
-                    }}
-                    value={selectedTransportPerformaLabel}
+                  <Select
+                    value={selectedTransportPerformaId || undefined}
+                    onChange={handleTransportPerformaChange}
                     placeholder="Select Transport Performa"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
+                    showSearch
+                    filterOption={(input, option) =>
+                      (option?.label ?? "")
+                        .toLowerCase()
+                        .includes(input.toLowerCase())
                     }
+                    options={transportPerformaOptions}
                     disabled={isLoading}
                     notFoundContent={
                       isLoading ? "Loading..." : "No Transport Performa found"
@@ -616,7 +517,7 @@ const mapActionsToProps = {
   fetchTransportPerforma:
     actionTransportPerformaCreators.fetchTransportPerforma,
   fetchCompany: actionCompanyCreators.fetchCompany,
-  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchAllCompanyAccounts,
+  fetchByCompanyId: actionCompanyAccountCreators.fetchCompanyAccountByCompanyId,
 };
 
 export default connect(

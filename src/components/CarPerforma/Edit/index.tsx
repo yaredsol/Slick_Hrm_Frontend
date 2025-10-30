@@ -34,7 +34,7 @@ interface CarPerformaFormValues {
   performaType: "customer" | "company";
   customerId?: string;
   invoiceNumber?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfCompanyId: string;
   isCashSales?: boolean;
   companyAccountIds?: string[];
@@ -106,6 +106,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
+  const [submitting, setSubmitting] = useState(false);
 
   // Options
   const [carOptions, setCarOptions] = useState<
@@ -143,8 +144,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
   const [selectedTermIds, setSelectedTermIds] = useState<string[]>([]);
   const [performaType, setPerformaType] = useState<"customer" | "company">(
-    // Determine initial performaType based on data
-    selectedCarperforma.toCompanyIdId
+    selectedCarperforma.toCompanyId
       ? "company"
       : selectedCarperforma.customerId
       ? "customer"
@@ -155,6 +155,45 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
     {}
   );
 
+  // Reset function using your approach
+  const handleReset = () => {
+    const currentValues = form.getFieldsValue();
+
+    // Create reset values that preserve structure but clear content
+    const resetValues = {
+      ...currentValues,
+      // Reset all simple fields to undefined or empty
+      performaType: undefined,
+      customerId: undefined,
+      toCompanyId: undefined,
+      onBehalfCompanyId: undefined,
+      isCashSales: undefined,
+      companyAccountIds: [],
+      cancellationPolicyIds: [],
+      paymentMethodIds: [],
+      specialInstructionIds: [],
+      termAndConditionIds: [],
+      // Reset car items but keep the same number of rows
+      carItems:
+        currentValues.carItems?.map(() => ({
+          carId: undefined,
+          quantity: undefined,
+          unitPrice: undefined,
+          totalPrice: undefined,
+        })) || [],
+    };
+
+    form.setFieldsValue(resetValues);
+
+    // Also reset the state for multi-select fields
+    setSelectedAccountIds([]);
+    setSelectedPolicyIds([]);
+    setSelectedPaymentIds([]);
+    setSelectedSpecialIds([]);
+    setSelectedTermIds([]);
+    setSelectedCompanyId(undefined);
+  };
+
   // Fetch Data
   useEffect(() => {
     setLoading(true);
@@ -163,17 +202,16 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
     if (selectedCarperforma) {
       const initialValues = {
         ...selectedCarperforma,
-
-        performaType: selectedCarperforma.toCompanyIdId
+        performaType: selectedCarperforma.toCompanyId
           ? "company"
           : selectedCarperforma.customerId
           ? "customer"
           : selectedCarperforma.performaType,
         customerId: selectedCarperforma.customerId,
         invoiceNumber: selectedCarperforma.invoiceNumber,
-        toCompanyIdId: selectedCarperforma.toCompanyIdId,
+        toCompanyId: selectedCarperforma.toCompanyId,
         onBehalfCompanyId: selectedCarperforma.onBehalfCompanyId,
-        isCashSales: selectedCarperforma.isCashSales, // Add this line
+        isCashSales: selectedCarperforma.isCashSales,
         companyAccountIds: selectedCarperforma.companyAccountIds || [],
         cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds || [],
         paymentMethodIds: selectedCarperforma.paymentMethodIds || [],
@@ -181,7 +219,6 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
         termAndConditionIds: selectedCarperforma.termAndConditionIds || [],
         carItems: selectedCarperforma.carItems.map((item) => ({
           ...item,
-          // For car selection, we'll handle the display value separately
           quantity: item.quantity,
           unitPrice: item.unitPrice,
           totalPrice: item.totalPrice,
@@ -279,7 +316,9 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       ),
     ]).finally(() => setLoading(false));
   }, [selectedCarperforma]);
+
   console.log("new aman by aman ", selectedCarperforma);
+
   const handleError = (error: any) => {
     api.error({
       message: "Error",
@@ -293,14 +332,15 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
     quantity * unitPrice;
 
   const onFinish = async (values: any) => {
+    setSubmitting(true);
     try {
       const payload: CarPerformaFormValues = {
         ...values,
         id: selectedCarperforma.id,
         invoiceNumber: selectedCarperforma.invoiceNumber,
         customerId: performaType === "customer" ? values.customerId : undefined,
-        toCompanyIdId:
-          performaType === "company" ? values.toCompanyIdId : undefined,
+        toCompanyId:
+          performaType === "company" ? values.toCompanyId : undefined,
         isCashSales: values.isCashSales,
         companyAccountIds: values.companyAccountIds?.length
           ? values.companyAccountIds
@@ -331,6 +371,8 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
       );
     } catch (error) {
       handleError(error);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -342,12 +384,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
     <div className="insidefrontcontainer">
       {contextHolder}
       <Card title="Edit Car Performa">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={onFinish}
-          initialValues={selectedCarperforma}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           {/* Type Select */}
           <Form.Item
             name="performaType"
@@ -387,11 +424,11 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
             </Form.Item>
           )}
           {performaType === "company" && (
-            <Form.Item name="toCompanyIdId" label="Company">
+            <Form.Item name="toCompanyId" label="Company">
               <Select
                 value={selectedCompanyId}
                 onChange={(value) => {
-                  form.setFieldsValue({ toCompanyIdId: value });
+                  form.setFieldsValue({ toCompanyId: value });
                   setSelectedCompanyId(value);
                 }}
               >
@@ -424,7 +461,8 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
               ))}
             </Select>
           </Form.Item>
-          {/* Is Cash Sales - ADD THIS */}
+
+          {/* Is Cash Sales */}
           <Form.Item
             name="isCashSales"
             label="Is Cash Sales"
@@ -435,6 +473,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
               <Select.Option value={false}>No</Select.Option>
             </Select>
           </Form.Item>
+
           {/* Multi-selects */}
           <Form.Item name="companyAccountIds" label="Company Accounts">
             <Select
@@ -531,9 +570,7 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }, index) => {
-                  // Get the current carId value
                   const carId = form.getFieldValue(["carItems", name, "carId"]);
-                  // Get the display value (car name) for the current carId
                   const displayValue = carId
                     ? carIdToNameMap[carId] || carId
                     : "";
@@ -562,7 +599,6 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
                             }
                             options={carOptions}
                             onChange={(value) => {
-                              // Update the form value
                               form.setFieldsValue({
                                 carItems: form
                                   .getFieldValue("carItems")
@@ -691,13 +727,13 @@ const EditCarPerforma: React.FC<EditCarPerformaProps> = ({
           </Form.List>
 
           <Form.Item>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" disabled={submitting}>
               Update
             </Button>
             <Button
               htmlType="button"
               style={{ marginLeft: 8 }}
-              onClick={() => form.resetFields()}
+              onClick={handleReset}
             >
               Reset
             </Button>

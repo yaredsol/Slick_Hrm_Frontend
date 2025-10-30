@@ -642,10 +642,19 @@ const CarSaleList: React.FC<CarSaleProps> = ({
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
-
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.approvedStatus !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: CarSales) => ({
+      disabled: record.approvedStatus === true, // Disable checkbox if status is true
+    }),
   };
 
   const exportMenuItems: MenuProps["items"] = [

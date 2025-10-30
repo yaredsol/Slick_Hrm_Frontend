@@ -299,7 +299,7 @@ const DetailTransportPerformaAttachment: React.FC<
   // Calculate values BEFORE VAT - SAME PATTERN AS CAR PERFORM
   const transportCarItemsWithNames =
     selectedTransportperforma.transportCarItems.map((item) => {
-      const unitPriceBeforeVAT = item.unitPrice / 1.15;
+      const unitPriceBeforeVAT = item.unitPrice;
       const totalPriceBeforeVAT = unitPriceBeforeVAT * item.quantity;
       return {
         ...item,
@@ -605,7 +605,7 @@ const DetailTransportPerformaAttachment: React.FC<
                     style={{
                       border: "2px solid #000",
                       padding: "8px",
-                      textAlign: "right",
+                      textAlign: "center",
                     }}
                   >
                     {item.totalPriceBeforeVAT.toLocaleString(undefined, {

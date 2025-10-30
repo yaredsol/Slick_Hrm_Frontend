@@ -743,8 +743,8 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     return (
       <Card>
         <Alert
-          message="No Car Performa Selected"
-          description="Please select a car performa to view payment collections."
+          message="No Car Sales Selected"
+          description="Please select a car sales to view payment collections."
           type="warning"
           showIcon
         />

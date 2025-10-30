@@ -20,7 +20,7 @@ interface CARPERFORMA {
   id: string;
   customerId?: string;
   onBehalfCompanyId: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   invoiceNumber?: string;
   customerName?: string;
   companyName?: string;
@@ -93,7 +93,7 @@ const ClientApprovalCarPerforma: React.FC<ClientApprovalProps> = ({
         status: values.status,
         customerId: selectedCarperforma.customerId,
         invoiceNumber: selectedCarperforma.invoiceNumber,
-        toCompanyIdId: selectedCarperforma.toCompanyIdId,
+        toCompanyId: selectedCarperforma.toCompanyId,
         onBehalfCompanyId: selectedCarperforma.onBehalfCompanyId,
         companyAccountIds: selectedCarperforma.companyAccountIds,
         cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds,

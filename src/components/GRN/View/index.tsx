@@ -369,7 +369,17 @@ const GRNView: React.FC<GRNProps> = ({
 
   const rowSelection = {
     selectedRowKeys,
-    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys.map(String)),
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.status !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: GRNItem) => ({
+      disabled: record.status === true, // Disable checkbox if status is true
+    }),
   };
 
   const exportMenuItems: MenuProps["items"] = [
@@ -405,7 +415,7 @@ const GRNView: React.FC<GRNProps> = ({
         onClick: () => navigate("/dashboard"),
       },
       {
-        title: "GRN",
+        title: "Car GRN",
         onClick: () => setViewMode("list"),
       },
     ];
@@ -474,7 +484,7 @@ const GRNView: React.FC<GRNProps> = ({
       </Modal>
 
       <Card
-        title="GRNs"
+        title="Car GRNs"
         extra={
           viewMode !== "list" ? (
             <Button

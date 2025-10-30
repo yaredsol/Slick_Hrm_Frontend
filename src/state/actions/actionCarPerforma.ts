@@ -11,11 +11,11 @@ export interface CARPERFORMA {
   id: string;
   customerId?: string;
   onBehalfCompanyId: string;
-  onBehalfCompanyName?:string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   invoiceNumber?: string;
   customerName?: string,
-  companyName?: string,
+  toCompanyName?: string,
+  onBehalfCompanyName?: string,
   status?: string;
   authorizedStatus?: boolean;
   approvedStatus?: boolean;

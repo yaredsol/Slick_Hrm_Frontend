@@ -9,6 +9,7 @@ import {
   Input,
   Col,
   Row,
+  notification,
 } from "antd";
 import { fileUrl } from "../../../AppURI";
 import { connect } from "react-redux";
@@ -39,7 +40,7 @@ interface CarPerformaDetail {
   id: string;
   invoiceNumber: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   onBehalfCompanyId: string;
   companyAccountIds?: string[];
   cancellationPolicyIds?: string[];
@@ -92,6 +93,7 @@ interface CarItem {
 interface DetailCarPerformaProps {
   selectedCarperforma: CarPerformaDetail;
   closeDetail: () => void;
+  onSuccess?: () => void;
   fetchAllCars: (
     onSuccess: (data: any) => void,
     onError: (err: any) => void
@@ -134,7 +136,7 @@ interface DetailCarPerformaProps {
       rejectionReason: string;
       customerId?: string;
       invoiceNumber?: string;
-      toCompanyIdId?: string;
+      toCompanyId?: string;
       onBehalfCompanyId: string;
       companyAccountIds?: string[];
       cancellationPolicyIds?: string[];
@@ -151,6 +153,7 @@ interface DetailCarPerformaProps {
 const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
   selectedCarperforma,
   closeDetail,
+  onSuccess,
   fetchAllCars,
   fetchAllCompanies,
   fetchAllCustomers,
@@ -221,7 +224,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           rejectionReason: values.rejectionReason || "",
           customerId: selectedCarperforma.customerId,
           invoiceNumber: selectedCarperforma.invoiceNumber,
-          toCompanyIdId: selectedCarperforma.toCompanyIdId,
+          toCompanyId: selectedCarperforma.toCompanyId,
           onBehalfCompanyId: selectedCarperforma.onBehalfCompanyId,
           companyAccountIds: selectedCarperforma.companyAccountIds,
           cancellationPolicyIds: selectedCarperforma.cancellationPolicyIds,
@@ -231,17 +234,37 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           carItems: selectedCarperforma.carItems,
         },
         () => {
+          let statusMessage = "";
+          if (values.checkedStatus) statusMessage = "Checked ✅";
+          if (values.authorizedStatus) statusMessage = "Authorized ✅";
+          if (values.approvedStatus) statusMessage = "Approved ✅";
+          notification.success({
+            message: "Success",
+            description: `Transport Performa ${statusMessage} successfully!`,
+            placement: "topRight",
+            duration: 3,
+          });
+
           form.resetFields();
           setShowRejectionReason(false);
-          navigate("/carPerforma");
-          window.location.reload();
+          onSuccess?.();
+          closeDetail();
         },
         (error: any) => {
-          console.error("Approval update error:", error);
+          notification.error({
+            message: "Update Failed",
+            description:
+              error?.message || "Something went wrong while updating.",
+            placement: "topRight",
+          });
         }
       );
     } catch (error) {
-      console.error("Unexpected error:", error);
+      notification.error({
+        message: "Unexpected Error",
+        description: "An unexpected error occurred. Please try again.",
+        placement: "topRight",
+      });
     }
   };
   //end of authroization approval
@@ -272,13 +295,13 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           }, reject);
         }),
         // if()
-        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID ||
-        selectedCarperforma.toCompanyIdId !== null
+        ...(selectedCarperforma.toCompanyId !== EMPTY_GUID ||
+        selectedCarperforma.toCompanyId !== null
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
                   const c = data.find(
-                    (x: any) => x.id === selectedCarperforma.toCompanyIdId
+                    (x: any) => x.id === selectedCarperforma.toCompanyId
                   );
                   if (c) setCustomerCompany(c);
                   resolve();
@@ -624,8 +647,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                     border: "2px solid #000",
                   }}
                 >
-                  {selectedCarperforma.toCompanyIdId &&
-                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyId &&
+                  selectedCarperforma.toCompanyId !== EMPTY_GUID
                     ? customercompany?.name
                     : customer?.customerName}
                 </td>
@@ -640,8 +663,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:
-                    {selectedCarperforma.toCompanyIdId &&
-                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyId &&
+                    selectedCarperforma.toCompanyId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
                   </strong>
@@ -654,8 +677,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong> Mobile No/office Phone:</strong>{" "}
-                  {selectedCarperforma.toCompanyIdId &&
-                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyId &&
+                  selectedCarperforma.toCompanyId !== EMPTY_GUID
                     ? `${customercompany?.officePhone ?? ""} / ${
                         customercompany?.mobileNo ?? ""
                       }`
@@ -674,8 +697,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     Customer Tin:
-                    {selectedCarperforma.toCompanyIdId &&
-                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyId &&
+                    selectedCarperforma.toCompanyId !== EMPTY_GUID
                       ? customercompany?.tinNo
                       : customer?.tinNo}
                   </strong>
@@ -688,8 +711,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong>Customer Email: </strong>{" "}
-                  {selectedCarperforma.toCompanyIdId &&
-                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyId &&
+                  selectedCarperforma.toCompanyId !== EMPTY_GUID
                     ? "-"
                     : customer?.email}
                 </td>
@@ -716,10 +739,10 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   Quantity
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Unit Price incl. 15% VAT
+                  Unit Price without 15% VAT
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Total Price incl. 15% VAT
+                  Total Price without 15% VAT
                 </th>
               </tr>
             </thead>
@@ -880,9 +903,9 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
           }}
         >
           <Row gutter={16}>
-            {selectedCarperforma.checkedStatus === false &&
-              selectedCarperforma.authorizedStatus === false &&
-              selectedCarperforma.checkedStatus === false && (
+            {selectedCarperforma.checkedStatus === null &&
+              selectedCarperforma.authorizedStatus === null &&
+              selectedCarperforma.checkedStatus === null && (
                 <Col span={8}>
                   <Form.Item name="checkedStatus" label="Checked">
                     <Select
@@ -895,8 +918,9 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   </Form.Item>
                 </Col>
               )}
-            {selectedCarperforma.authorizedStatus === false &&
-              selectedCarperforma.checkedStatus === true && (
+            {selectedCarperforma.checkedStatus === true &&
+              selectedCarperforma.authorizedStatus === null &&
+              selectedCarperforma.approvedStatus === null && (
                 <Col span={8}>
                   <Form.Item name="authorizedStatus" label="Authorized">
                     <Select
@@ -909,9 +933,9 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   </Form.Item>
                 </Col>
               )}
-            {selectedCarperforma.approvedStatus === false &&
-              selectedCarperforma.authorizedStatus === true &&
-              selectedCarperforma.checkedStatus === true && (
+            {selectedCarperforma.checkedStatus === true &&
+              selectedCarperforma.approvedStatus === null &&
+              selectedCarperforma.authorizedStatus === true && (
                 <Col span={8}>
                   <Form.Item name="approvedStatus" label="Approved">
                     <Select
@@ -940,15 +964,20 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
               <Input.TextArea rows={3} placeholder="Enter rejection reason" />
             </Form.Item>
           )}
-          {(selectedCarperforma.approvedStatus === false ||
-            selectedCarperforma.authorizedStatus === false ||
-            selectedCarperforma.checkedStatus === false) && (
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                Submit
-              </Button>
-            </Form.Item>
-          )}
+          {selectedCarperforma.checkedStatus != false &&
+            selectedCarperforma.authorizedStatus != false &&
+            selectedCarperforma.approvedStatus != false &&
+            !(
+              selectedCarperforma.checkedStatus == true &&
+              selectedCarperforma.authorizedStatus == true &&
+              selectedCarperforma.approvedStatus == true
+            ) && (
+              <Form.Item>
+                <Button type="primary" htmlType="submit">
+                  Submit
+                </Button>
+              </Form.Item>
+            )}
         </Form>
         {selectedCarperforma.approvedStatus === true &&
           selectedCarperforma.authorizedStatus === true &&

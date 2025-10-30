@@ -95,7 +95,7 @@ interface CarPerformaDetail {
   id: string;
   invoiceNumber: string;
   customerId?: string;
-  toCompanyIdId?: string;
+  toCompanyId?: string;
   isCashSales?: boolean;
   onBehalfCompanyId: string;
   carItems?: CarItem[];
@@ -182,13 +182,13 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
             resolve();
           }, reject);
         }),
-        ...(selectedCarperforma.toCompanyIdId !== EMPTY_GUID ||
-        selectedCarperforma.toCompanyIdId !== null
+        ...(selectedCarperforma.toCompanyId !== EMPTY_GUID ||
+        selectedCarperforma.toCompanyId !== null
           ? [
               new Promise<void>((resolve, reject) => {
                 fetchAllCompanies((data) => {
                   const c = data.find(
-                    (x: any) => x.id === selectedCarperforma.toCompanyIdId
+                    (x: any) => x.id === selectedCarperforma.toCompanyId
                   );
                   if (c) setCustomerCompany(c);
                   resolve();
@@ -298,7 +298,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
 
   // Calculate values BEFORE VAT
   const carItemsWithNames = selectedCarperforma.carItems!.map((item) => {
-    const unitPriceBeforeVAT = item.unitPrice / 1.15;
+    const unitPriceBeforeVAT = item.unitPrice;
     const totalPriceBeforeVAT = unitPriceBeforeVAT * item.quantity;
     return {
       ...item,
@@ -420,8 +420,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     Customer Name:{" "}
-                    {selectedCarperforma.toCompanyIdId &&
-                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyId &&
+                    selectedCarperforma.toCompanyId !== EMPTY_GUID
                       ? customercompany?.name
                       : customer?.customerName}
                   </strong>
@@ -434,8 +434,8 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   }}
                 >
                   <strong>TIN NO</strong>:{" "}
-                  {selectedCarperforma.toCompanyIdId &&
-                  selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                  {selectedCarperforma.toCompanyId &&
+                  selectedCarperforma.toCompanyId !== EMPTY_GUID
                     ? customercompany?.tin
                     : customer?.tinNo}
                 </td>
@@ -450,12 +450,12 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:{" "}
-                    {selectedCarperforma.toCompanyIdId &&
-                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyId &&
+                    selectedCarperforma.toCompanyId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
-                    {selectedCarperforma.toCompanyIdId &&
-                    selectedCarperforma.toCompanyIdId !== EMPTY_GUID
+                    {selectedCarperforma.toCompanyId &&
+                    selectedCarperforma.toCompanyId !== EMPTY_GUID
                       ? "- " +
                         `${customercompany?.officePhone ?? ""} / ${
                           customercompany?.mobileNo ?? ""
@@ -494,10 +494,10 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                   Quantity
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Unit Price (Excl. VAT)
+                  Unit Price (without VAT)
                 </th>
                 <th style={{ border: "2px solid #000", padding: "8px" }}>
-                  Total Price (Excl. VAT)
+                  Total Price (without VAT)
                 </th>
               </tr>
             </thead>
@@ -573,7 +573,7 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
                     style={{
                       border: "2px solid #000",
                       padding: "8px",
-                      textAlign: "right",
+                      textAlign: "center",
                     }}
                   >
                     {item.totalPriceBeforeVAT.toLocaleString(undefined, {
