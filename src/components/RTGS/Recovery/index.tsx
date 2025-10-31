@@ -7,10 +7,10 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 
 interface RTGS {
   id: string;
-  fromAccount: string;
-  toAccount: string;
+  fromCompanyAccount: string;
+  toCompanyAccount: string;
   amount: number;
-  status: 'approved' | 'rejected';
+  status: 'Approved' | 'Rejected';
   slipAttachment: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
@@ -239,18 +239,18 @@ const Recovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "From Account",
-      dataIndex: "fromAccount",
-      key: "fromAccount",
+      title: "From Company Account",
+      dataIndex: "fromCompanyAccount",
+      key: "fromCompanyAccount",
       sorter: (a: RTGS, b: RTGS) =>
-        (a.fromAccount || "").localeCompare(b.fromAccount || ""),
+        (a.fromCompanyAccount || "").localeCompare(b.fromCompanyAccount || ""),
     },
     {
-      title: "To Account",
-      dataIndex: "toAccount",
-      key: "toAccount",
+      title: "To Company Account",
+      dataIndex: "toCompanyAccount",
+      key: "toCompanyAccount",
       sorter: (a: RTGS, b: RTGS) =>
-        (a.toAccount || "").localeCompare(b.toAccount || ""),
+        (a.toCompanyAccount || "").localeCompare(b.toCompanyAccount || ""),
     },
     {
       title: "Amount",
@@ -265,7 +265,7 @@ const Recovery: React.FC<Props> = ({
       key: "status",
       render: (status: string) => (
         <span style={{ 
-          color: status === 'approved' ? 'green' : 'red',
+          color: status === 'Approved' ? 'green' : 'red',
           fontWeight: 'bold'
         }}>
           {status?.toUpperCase()}

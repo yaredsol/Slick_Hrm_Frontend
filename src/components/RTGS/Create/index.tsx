@@ -14,13 +14,14 @@ import {
 import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/rtgsActions";
+import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
 import { RTGS } from "../../../state/actions/actionRtgs";
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 interface RTGSFormValues {
   id?: string;
-  fromAccount: string;
-  toAccount: string;
+  fromCompanyAccount: string;
+  toCompanyAccount: string;
   amount: number;
   status: 'Approved' | 'Rejected';
   slipAttachment: File | null;
@@ -43,11 +44,15 @@ interface CreateRTGSProps {
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
+  fetchAllCompanyAccounts: (
+    onSuccess: (data: any) => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
 }
 
 const initialFieldValues: RTGSFormValues = {
-  fromAccount: "",
-  toAccount: "",
+  fromCompanyAccount: "",
+  toCompanyAccount: "",
   amount: 0,
   status: 'Approved',
   slipAttachment: null,
@@ -63,27 +68,49 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
   onSuccess,
   createRTGS,
   updateRTGS,
+  fetchAllCompanyAccounts,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [companyAccounts, setCompanyAccounts] = useState<{ id: string; accountName: string }[]>([]);
+  const [selectedFromAccount, setSelectedFromAccount] = useState<string>("");
+  const [selectedToAccount, setSelectedToAccount] = useState<string>("");
   const initialValues = useRef<RTGSFormValues>(initialFieldValues);
+
+  // Fetch company accounts on component mount
+  useEffect(() => {
+    fetchAllCompanyAccounts(
+      (data) => {
+        setCompanyAccounts(data);
+      },
+      (error) => {
+        api.error({
+          message: "Error",
+          description: "Failed to fetch company accounts",
+          placement: "topRight",
+        });
+      }
+    );
+  }, [fetchAllCompanyAccounts, api]);
 
   // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedRTGS) {
       const transformedRTGS: RTGSFormValues = {
         id: selectedRTGS.id,
-        fromAccount: selectedRTGS.fromAccount ?? "",
-        toAccount: selectedRTGS.toAccount ?? "",
+        fromCompanyAccount: selectedRTGS.fromCompanyAccount ?? "",
+        toCompanyAccount: selectedRTGS.toCompanyAccount ?? "",
         amount: selectedRTGS.amount ?? 0,
-        status: selectedRTGS.status ?? 'approved',
+        status: selectedRTGS.status ?? 'Approved',
         slipAttachment: null, 
         daysUntilHardDelete: selectedRTGS.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformedRTGS;
       form.setFieldsValue(transformedRTGS);
+      setSelectedFromAccount(selectedRTGS.fromCompanyAccount ?? "");
+      setSelectedToAccount(selectedRTGS.toCompanyAccount ?? "");
       setFileList([]);
     } else {
       const newValues = {
@@ -92,6 +119,8 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
       };
       initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
+      setSelectedFromAccount("");
+      setSelectedToAccount("");
       setFileList([]);
     }
   }, [form, viewMode, selectedRTGS]);
@@ -158,10 +187,21 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         return;
       }
 
+      // Validate that from and to accounts are different
+      if (values.fromCompanyAccount === values.toCompanyAccount) {
+        notification.warning({
+          message: "Invalid Account Selection",
+          description: "From Account and To Account cannot be the same!",
+          placement: "topRight",
+        });
+        setUploading(false);
+        return;
+      }
+
       const rtgsData: RTGS = {
         id: viewMode === "edit" && selectedRTGS?.id ? selectedRTGS.id : generateTempId(),
-        fromAccount: values.fromAccount,
-        toAccount: values.toAccount,
+        fromCompanyAccount: values.fromCompanyAccount,
+        toCompanyAccount: values.toCompanyAccount,
         amount: values.amount,
         status: values.status,
         slipAttachment: values.slipAttachment, 
@@ -177,6 +217,8 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
             closeedit();
             form.resetFields();
             setFileList([]);
+            setSelectedFromAccount("");
+            setSelectedToAccount("");
           },
           handleError
         );
@@ -207,11 +249,15 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         id: selectedRTGS.id,
         slipAttachment: null,
       });
+      setSelectedFromAccount(selectedRTGS.fromCompanyAccount ?? "");
+      setSelectedToAccount(selectedRTGS.toCompanyAccount ?? "");
     } else {
       form.setFieldsValue({
         ...initialFieldValues,
         id: generateTempId(),
       });
+      setSelectedFromAccount("");
+      setSelectedToAccount("");
     }
     setFileList([]);
   };
@@ -238,7 +284,6 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         return Upload.LIST_IGNORE;
       }
 
-      
       const isLt10M = file.size / 1024 / 1024 < 10;
       if (!isLt10M) {
         notification.error({
@@ -282,23 +327,63 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="fromAccount"
-                label="From Account"
+                name="fromCompanyAccount"
+                label="From Company Account"
                 rules={[
-                  { required: true, message: "Please input from account!" },
+                  { required: true, message: "Please select from account!" },
                 ]}
               >
-                <Input placeholder="Enter from account number" />
+                <Select
+                  placeholder="Select from account"
+                  value={selectedFromAccount}
+                  onChange={(value) => {
+                    setSelectedFromAccount(value);
+                    form.setFieldsValue({ fromCompanyAccount: value });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    String(option?.children ?? "")
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
+                  }
+                >
+                  {companyAccounts.map((account) => (
+                    <Option key={account.id} value={account.id}>
+                      {account.accountName}
+                    </Option>
+                  ))}
+                </Select>
               </Form.Item>
 
               <Form.Item
-                name="toAccount"
-                label="To Account"
+                name="toCompanyAccount"
+                label="To Company Account"
                 rules={[
-                  { required: true, message: "Please input to account!" },
+                  { required: true, message: "Please select to account!" },
                 ]}
               >
-                <Input placeholder="Enter to account number" />
+                <Select
+                  placeholder="Select to account"
+                  value={selectedToAccount}
+                  onChange={(value) => {
+                    setSelectedToAccount(value);
+                    form.setFieldsValue({ toCompanyAccount: value });
+                  }}
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) =>
+                    String(option?.children ?? "")
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
+                  }
+                >
+                  {companyAccounts.map((account) => (
+                    <Option key={account.id} value={account.id}>
+                      {account.accountName}
+                    </Option>
+                  ))}
+                </Select>
               </Form.Item>
 
               <Form.Item
@@ -329,8 +414,8 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
                 rules={[{ required: true, message: "Please select status!" }]}
               >
                 <Select placeholder="Select status">
-                  <Option value="approved">Approved</Option>
-                  <Option value="rejected">Rejected</Option>
+                  <Option value="Approved">Approved</Option>
+                  <Option value="Rejected">Rejected</Option>
                 </Select>
               </Form.Item>
 
@@ -376,6 +461,7 @@ const mapStateToProps = (state: any) => ({});
 const mapActionsToProps = {
   createRTGS: actionCreators.createRTGS,
   updateRTGS: actionCreators.updateRTGS,
+  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
 };
 
 export default connect(mapStateToProps, mapActionsToProps)(CreateRTGS);
