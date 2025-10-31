@@ -10,8 +10,8 @@ import Company from "../components/Company/View";
 import Branch from "../components/Branch/View";
 import CUSTOMER from "../components/Customer/View";
 import BussinessGroup from "../components/BussinessGroup/View";
+import BANKSTATEMENT from "../components/BankStatement/View";
 import ROLE from "../components/Role/View";
-
 import CAR from "../components/Car/View";
 import CARCOLOR from "../components/CarColor/View";
 import ROLEPERMISSION from "../components/RolePermission/View";
@@ -189,6 +189,11 @@ const AppRoutes = () => {
           <Route
             path="/rtgs"
             element={<PrivateRoute component={RTGS} />}
+          />
+
+          <Route
+            path="/bankstatement"
+            element={<PrivateRoute component={BANKSTATEMENT} />}
           />
         </Route>
 
