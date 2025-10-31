@@ -85,6 +85,9 @@ import { LOAN_STATE } from "../actions/actionLoan";
 import * as RTGS_REDUCER from "../../state/reducers/rtgsReducer";
 import { RTGS_STATE } from "../actions/actionRtgs";
 
+import * as BANK_STATEMENT_REDUCER from "../../state/reducers/bankstatementReducer";
+import { BANK_STATEMENT_STATE } from "../actions/actionBankStatement";
+
 
 import { AUTH_STATE } from "../actions/actionAuth";
 import { AUTH_REDUCER } from "../reducers/authReducer";
@@ -124,6 +127,7 @@ NOTIFICATION_REDUCER:NOTIFICATION_REDUCER.notificationReducer,
 DASHBOARD_REDUCER:DASHBOARD_REDUCER.dashboardReducer,
 CARSALE_REDUCER:CARSALE_REDUCER.carSaleReducer,
 CARRIER_REDUCER:CARRIER_REDUCER.carrierReducer,
+BANK_STATEMENT_REDUCER:BANK_STATEMENT_REDUCER.bankStatementReducer,
 PAYMENT_COLLECTION_REDUCER:PAYMENT_COLLECTION_REDUCER.paymentCollectionReducer,
 RTGS_REDUCER:RTGS_REDUCER.rtgsReducer,
 LOAN_REDUCER: LOAN_REDUCER .loanReducer,
@@ -168,6 +172,7 @@ export interface ApplicationState {
   RTGS_STATE:RTGS_STATE,
   LOAN_STATE : LOAN_STATE,
   CARRIER_STATE:CARRIER_STATE,
+  BANK_STATEMENT_STATE:BANK_STATEMENT_STATE,
   ROLE_STATE: ROLE_STATE;
   AUTH_STATE:AUTH_STATE;
 }
