@@ -8,7 +8,7 @@ import {
   notification,
   Row,
   Col,
-  Select,
+  AutoComplete,
   Spin,
   Upload,
 } from "antd";
@@ -92,6 +92,7 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         setCompanyAccounts(options);
         setIsLoading(false);
 
+        // Set initial values for edit mode after options are loaded
         if (viewMode === "edit" && selectedRTGS) {
           const fromAccount = options.find(
             (o) => o.value === selectedRTGS.fromCompanyAccountId
@@ -119,16 +120,20 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
     );
   }, [fetchAllCompanyAccounts, selectedRTGS, viewMode, api]);
 
-  // Initialize form values - SIMPLIFIED like loan component
+  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedRTGS) {
-      form.setFieldsValue({
-        fromCompanyAccountId: selectedRTGS.fromCompanyAccountId,
-        toCompanyAccountId: selectedRTGS.toCompanyAccountId,
-        amount: selectedRTGS.amount,
-      });
+      const transformedRTGS: RTGSFormValues = {
+        id: selectedRTGS.id,
+        fromCompanyAccountId: selectedRTGS.fromCompanyAccountId ?? "",
+        toCompanyAccountId: selectedRTGS.toCompanyAccountId ?? "",
+        amount: selectedRTGS.amount ?? 0,
+        sleepAttachment: selectedRTGS.sleepAttachment ?? undefined,
+      };
+      initialValues.current = transformedRTGS;
+      form.setFieldsValue(transformedRTGS);
 
-      // EXACTLY THE SAME AS LOAN COMPONENT
+      // Set file list for attachment
       if (selectedRTGS.sleepAttachment) {
         setFileList([
           {
@@ -140,28 +145,44 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
         ]);
       }
     } else {
-      form.resetFields();
+      form.setFieldsValue(initialFieldValues);
       setFileList([]);
       setSelectedFromAccountLabel("");
       setSelectedToAccountLabel("");
     }
-  }, [viewMode, selectedRTGS, form]);
+  }, [form, viewMode, selectedRTGS]);
 
-  const handleFromAccountChange = (value: string, option: any) => {
+  const handleFromAccountChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
     if (!value) {
+      form.setFieldsValue({ fromCompanyAccountId: "" });
       setSelectedFromAccountLabel("");
-    } else if (!Array.isArray(option) && option) {
-      setSelectedFromAccountLabel(option.label);
+    } else if (selectedOption) {
+      form.setFieldsValue({ fromCompanyAccountId: selectedOption.value });
+      setSelectedFromAccountLabel(selectedOption.label);
     } else {
       setSelectedFromAccountLabel(value);
     }
   };
 
-  const handleToAccountChange = (value: string, option: any) => {
+  const handleToAccountChange = (
+    value: string,
+    option:
+      | { value: string; label: string }
+      | { value: string; label: string }[]
+  ) => {
+    const selectedOption = Array.isArray(option) ? option[0] : option;
     if (!value) {
+      form.setFieldsValue({ toCompanyAccountId: "" });
       setSelectedToAccountLabel("");
-    } else if (!Array.isArray(option) && option) {
-      setSelectedToAccountLabel(option.label);
+    } else if (selectedOption) {
+      form.setFieldsValue({ toCompanyAccountId: selectedOption.value });
+      setSelectedToAccountLabel(selectedOption.label);
     } else {
       setSelectedToAccountLabel(value);
     }
@@ -177,6 +198,8 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
 
   const onFinish = async (values: RTGSFormValues) => {
     try {
+      console.log("Form values:", values); // Debug log
+
       if (values.fromCompanyAccountId === values.toCompanyAccountId) {
         api.warning({
           message: "Invalid Account Selection",
@@ -223,7 +246,7 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
   };
 
   const handleReset = () => {
-    form.resetFields();
+    form.setFieldsValue(initialFieldValues);
     setSelectedFromAccountLabel("");
     setSelectedToAccountLabel("");
     setFileList([]);
@@ -256,12 +279,35 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
                 ]}
               >
                 <Spin spinning={isLoading}>
-                  <Select
-                    placeholder="Select From Account"
-                    value={selectedFromAccountLabel}
-                    onChange={handleFromAccountChange}
+                  <AutoComplete
                     options={companyAccounts}
-                    allowClear
+                    onSelect={handleFromAccountChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ fromCompanyAccountId: "" });
+                        setSelectedFromAccountLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({
+                          fromCompanyAccountId: option.value,
+                        });
+                        setSelectedFromAccountLabel(option.label);
+                      } else {
+                        setSelectedFromAccountLabel(value);
+                      }
+                    }}
+                    value={selectedFromAccountLabel}
+                    placeholder="Select From Account"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No accounts found"
+                    }
                   />
                 </Spin>
               </Form.Item>
@@ -274,12 +320,35 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
                 ]}
               >
                 <Spin spinning={isLoading}>
-                  <Select
-                    placeholder="Select To Account"
-                    value={selectedToAccountLabel}
-                    onChange={handleToAccountChange}
+                  <AutoComplete
                     options={companyAccounts}
-                    allowClear
+                    onSelect={handleToAccountChange}
+                    onChange={(value, option) => {
+                      if (!value) {
+                        form.setFieldsValue({ toCompanyAccountId: "" });
+                        setSelectedToAccountLabel("");
+                      } else if (!Array.isArray(option) && option) {
+                        form.setFieldsValue({
+                          toCompanyAccountId: option.value,
+                        });
+                        setSelectedToAccountLabel(option.label);
+                      } else {
+                        setSelectedToAccountLabel(value);
+                      }
+                    }}
+                    value={selectedToAccountLabel}
+                    placeholder="Select To Account"
+                    filterOption={(inputValue, option) =>
+                      option?.label
+                        ? String(option.label)
+                            .toUpperCase()
+                            .includes(String(inputValue).toUpperCase())
+                        : false
+                    }
+                    disabled={isLoading}
+                    notFoundContent={
+                      isLoading ? "Loading..." : "No accounts found"
+                    }
                   />
                 </Spin>
               </Form.Item>
@@ -316,7 +385,6 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
                   <Button icon={<UploadOutlined />}>Upload Image</Button>
                 </Upload>
 
-                {/* EXACTLY THE SAME AS LOAN COMPONENT */}
                 {viewMode === "edit" && selectedRTGS?.sleepAttachment && (
                   <div style={{ marginTop: 8 }}>
                     <img
