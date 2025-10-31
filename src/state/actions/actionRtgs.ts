@@ -2,12 +2,15 @@ import { RTGS_ACTION_TYPES } from "../actiontypes";
 
 export interface RTGS {
   id: string;
-  fromCompanyAccount: string;
-  toCompanyAccount: string;
+  fromCompanyAccountId: string;
+  fromCompanyAccountName?: string;
+  toCompanyAccountName?: string;
+  toCompanyAccountId: string;
   amount: number;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: File | null;
-  daysUntilHardDelete: number;
+  status?:boolean;
+  sleepAttachment?:string;
+  rejectionReason?: string;
+  daysUntilHardDelete?: number;
 }
 
 export interface RTGS_STATE {

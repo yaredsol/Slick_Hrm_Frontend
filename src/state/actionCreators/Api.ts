@@ -445,7 +445,7 @@ export const transportPerformaApi = (url: string = appUrl + "TransportPerforma")
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
 
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-transport-performas", {
+    axiosInstance.get(url + "/get-trash", {
       params: collectionQueryBuilder(request),
     }),
 
@@ -1057,9 +1057,15 @@ export const rtgsApi = (url: string = appUrl + "RTGS") => ({
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: RTGS) => axiosInstance.post(url + "/add", data),
-  update: (id: string, data: Partial<RTGS>) => axiosInstance.put(`${url}/update`, data),
-  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
+   create: (data: FormData) =>
+    axiosInstance.post(url + "/add", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+    update: (id: string, data: FormData) =>
+    axiosInstance.put(`${url}/update/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+    delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchRTGS: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),

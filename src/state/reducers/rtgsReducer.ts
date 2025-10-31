@@ -15,11 +15,13 @@ const initialState: RTGS_STATE = {
 
 const normalizeRTGS = (data: any): RTGS => ({
   id: data.id,
-  fromCompanyAccount: data.fromCompanyAccount,
-  toCompanyAccount: data.toCompanyAccount,
+  fromCompanyAccountId: data.fromCompanyAccountId,
+  toCompanyAccountId: data.toCompanyAccountId,
+  fromCompanyAccountName:data.fromCompanyAccountName,
+  toCompanyAccountName:data.toCompanyAccountName,
   amount: data.amount,
   status: data.status,
-  slipAttachment: data.slipAttachment,
+  sleepAttachment: data.sleepAttachment,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

@@ -16,16 +16,14 @@ import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/loanActions";
 import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
-import { LOAN } from "../../../state/actions/actionLoan";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
-
+import { fileUrl } from "../../../AppURI";
 interface LoanFormValues {
   id?: string;
   companyAccountId: string;
   amount: number;
   loanFrom: string;
-  slipAttachment?: File | string;
-  // Removed daysUntilHardDelete since it's optional and not used
+  sleepAttachment?: File | string;
 }
 
 interface CreateLoanProps {
@@ -54,8 +52,7 @@ const initialFieldValues: LoanFormValues = {
   companyAccountId: "",
   amount: 0,
   loanFrom: "",
-  slipAttachment: undefined,
-  // Removed daysUntilHardDelete
+  sleepAttachment: undefined,
 };
 
 const CreateLoan: React.FC<CreateLoanProps> = ({
@@ -115,30 +112,27 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
 
   useEffect(() => {
     if (viewMode === "edit" && selectedLoan) {
-      const initValues: LoanFormValues = {
-        ...selectedLoan,
-        slipAttachment: undefined,
-      };
-      initialValues.current = initValues;
-      form.setFieldsValue(initValues);
+      form.setFieldsValue({
+        companyAccountId: selectedLoan.companyAccountId,
+        amount: selectedLoan.amount,
+        loanFrom: selectedLoan.loanFrom,
+      });
 
-      if (selectedLoan.slipAttachment) {
+      if ((selectedLoan.sleepAttachment as any).logoUrl) {
         setFileList([
           {
             uid: "-1",
-            name: "existing-slip",
+            name: "sleepAttachment",
             status: "done",
-            url: selectedLoan.slipAttachment as string,
+            url: (selectedLoan.sleepAttachment as any).logoUrl,
           },
         ]);
       }
     } else {
-      const newValues = { ...initialFieldValues, id: generateTempId() };
-      initialValues.current = newValues;
-      form.setFieldsValue(initialFieldValues);
+      form.resetFields();
       setFileList([]);
     }
-  }, [selectedLoan, viewMode, form]);
+  }, [viewMode, selectedLoan, form]);
 
   const generateTempId = (): string =>
     `temp-${Math.random().toString(36).substr(2, 9)}`;
@@ -165,25 +159,20 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
 
   const onFinish = async (values: LoanFormValues) => {
     try {
-      if (!fileList.length || !fileList[0].originFileObj) {
-        notification.warning({
-          message: "Slip Required",
-          description: "Please upload a file less than 1MB!",
-        });
-        return;
-      }
-
       const loanData = new FormData();
       loanData.append("companyAccountId", values.companyAccountId);
       loanData.append("amount", (values.amount ?? 0).toString());
       loanData.append("loanFrom", values.loanFrom || "");
-      loanData.append("slipAttachment", fileList[0].originFileObj as File);
+
+      if (fileList.length > 0 && fileList[0].originFileObj) {
+        loanData.append("sleepAttachment", fileList[0].originFileObj as File);
+      }
 
       if (viewMode === "new") {
         await createLoan(
           loanData,
           () => {
-            notification.success({ message: "Loan created successfully!" });
+            api.success({ message: "Loan created successfully!" });
             onSuccess?.();
             closeedit();
             form.resetFields();
@@ -197,7 +186,7 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
           selectedLoan.id,
           loanData,
           () => {
-            notification.success({ message: "Loan updated successfully!" });
+            api.success({ message: "Loan updated successfully!" });
             onSuccess?.();
             closeedit();
             setSelectedCompanyAccountLabel("");
@@ -215,35 +204,6 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
     form.resetFields();
     setSelectedCompanyAccountLabel("");
     setFileList([]);
-  };
-
-  const handleFileChange: UploadProps["onChange"] = ({
-    fileList: newFileList,
-  }) => {
-    if (
-      newFileList.length &&
-      newFileList[0].size &&
-      newFileList[0].size / 1024 / 1024 > 1
-    ) {
-      notification.error({ message: "File must be smaller than 1MB!" });
-      return;
-    }
-    setFileList(newFileList);
-  };
-
-  const handleRemove = () => {
-    setFileList([]);
-    form.setFieldsValue({ slipAttachment: undefined });
-  };
-
-  const uploadProps: UploadProps = {
-    beforeUpload: () => false,
-    onChange: handleFileChange,
-    onRemove: handleRemove,
-    fileList,
-    maxCount: 1,
-    accept: "image/*",
-    listType: "picture",
   };
 
   return (
@@ -313,12 +273,33 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
                 />
               </Form.Item>
 
-              <Form.Item name="slipAttachment" label="Slip Attachment">
-                <Upload {...uploadProps}>
+              <Form.Item name="sleepAttachment" label="Slip Attachment">
+                <Upload
+                  beforeUpload={() => false}
+                  fileList={fileList}
+                  onChange={({ fileList }) => setFileList(fileList)}
+                  maxCount={1}
+                  accept="image/*"
+                  listType="picture"
+                >
                   <Button icon={<UploadOutlined />}>
                     Upload Image (max 1MB)
                   </Button>
                 </Upload>
+
+                {viewMode === "edit" && selectedLoan?.sleepAttachment && (
+                  <div style={{ marginTop: 8 }}>
+                    <img
+                      src={`${fileUrl}${selectedLoan.sleepAttachment}`}
+                      alt="Loan Slip"
+                      style={{
+                        maxWidth: 200,
+                        maxHeight: 200,
+                        objectFit: "contain",
+                      }}
+                    />
+                  </div>
+                )}
               </Form.Item>
             </Col>
 

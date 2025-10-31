@@ -123,7 +123,7 @@ const Loan: React.FC<LoanProps> = ({
     .filter((loan) => {
       if (!searchQuery) return true;
       return (
-        loan.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        loan.toCompany?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         loan.companyAccountId
           .toLowerCase()
           .includes(searchQuery.toLowerCase()) ||
@@ -166,7 +166,7 @@ const Loan: React.FC<LoanProps> = ({
     doc.text("Loans List", 14, 15);
     const headers = [["Company", "Account", "Amount", "Loan From"]];
     const data = dataSource.map((item) => [
-      item.companyName || "",
+      item.toCompany || "",
       item.companyAccountName || "",
       `${item.amount?.toLocaleString()}`,
       item.loanFrom,
@@ -218,7 +218,7 @@ const Loan: React.FC<LoanProps> = ({
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.companyName || "",
+      item.toCompany || "",
       item.companyAccountName,
       `${item.amount?.toLocaleString()}`,
       item.loanFrom,
@@ -282,7 +282,7 @@ const Loan: React.FC<LoanProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    companyName: item.companyName,
+    toCompany: item.toCompany,
     companyAccount: item.companyAccountId,
     amount: item.amount,
     loanFrom: item.loanFrom,
@@ -372,10 +372,10 @@ const Loan: React.FC<LoanProps> = ({
   const columns = [
     {
       title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
+      dataIndex: "toCompany",
+      key: "toCompany",
       sorter: (a: LoanEntity, b: LoanEntity) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.toCompany || "").localeCompare(b.toCompany || ""),
     },
     {
       title: "Company Account",
@@ -404,17 +404,19 @@ const Loan: React.FC<LoanProps> = ({
       key: "actions",
       render: (_: any, record: LoanEntity) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedLoan(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
+          {record.status == null && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedLoan(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -426,17 +428,19 @@ const Loan: React.FC<LoanProps> = ({
               }}
             />
           </Tooltip>
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {record.status == null && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -682,6 +686,14 @@ const Loan: React.FC<LoanProps> = ({
           <DetailLoan
             closeedit={() => setViewMode("list")}
             viewMode={viewMode}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "Loan updated successfully!",
+                type: "success",
+              });
+            }}
             selectedLoan={selectedLoan}
           />
         )}

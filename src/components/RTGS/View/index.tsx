@@ -123,10 +123,19 @@ const RTGSView: React.FC<RTGSProps> = ({
     .filter((rtgs) => {
       if (!searchQuery) return true;
       return (
-        rtgs.fromCompanyAccount?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rtgs.toCompanyAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.fromCompanyAccountName
+          ?.toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        rtgs.toCompanyAccountName
+          ?.toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
         rtgs.amount.toString().includes(searchQuery) ||
-        rtgs.status.toLowerCase().includes(searchQuery.toLowerCase())
+        (rtgs.status === true
+          ? "approved"
+          : rtgs.status === false
+          ? "rejected"
+          : "pending"
+        ).includes(searchQuery.toLowerCase())
       );
     });
 
@@ -163,12 +172,16 @@ const RTGSView: React.FC<RTGSProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("RTGS List", 14, 15);
-    const headers = [["From Company Account", "To Company Account", "Amount", "Status"]];
+    const headers = [["From Account", "To Account", "Amount", "Status"]];
     const data = dataSource.map((item) => [
-      item.fromCompanyAccount,
-      item.toCompanyAccount,
+      item.fromCompanyAccountName || "",
+      item.toCompanyAccountName || "",
       `${item.amount?.toLocaleString()}`,
-      item.status.toUpperCase(),
+      item.status === true
+        ? "Approved"
+        : item.status === false
+        ? "Rejected"
+        : "Pending",
     ]);
     autoTable(doc, {
       head: headers,
@@ -213,13 +226,18 @@ const RTGSView: React.FC<RTGSProps> = ({
       .no-print { display: none; }
       .status-Approved { color: green; font-weight: bold; }
       .status-Rejected { color: red; font-weight: bold; }
+      .status-Pending { color: orange; font-weight: bold; }
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.fromCompanyAccount,
-      item.toCompanyAccount,
+      item.fromCompanyAccountName || "",
+      item.toCompanyAccountName || "",
       `${item.amount?.toLocaleString()}`,
-      item.status,
+      item.status === true
+        ? "Approved"
+        : item.status === false
+        ? "Rejected"
+        : "Pending",
     ]);
     const printContent = `
     <html>
@@ -232,8 +250,8 @@ const RTGSView: React.FC<RTGSProps> = ({
         <table>
           <thead>
             <tr>
-              <th>From Company Account</th>
-              <th>To Company Account</th>
+              <th>From Account</th>
+              <th>To Account</th>
               <th>Amount</th>
               <th>Status</th>
             </tr>
@@ -279,11 +297,16 @@ const RTGSView: React.FC<RTGSProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    fromCompanyAccount: item.fromCompanyAccount,
-    toCompanyAccount: item.toCompanyAccount,
+    fromCompanyAccount: item.fromCompanyAccountName,
+    toCompanyAccount: item.toCompanyAccountName,
     amount: item.amount,
-    status: item.status,
-    slipAttachment: item.slipAttachment,
+    status:
+      item.status === true
+        ? "Approved"
+        : item.status === false
+        ? "Rejected"
+        : "Pending",
+    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
@@ -291,7 +314,7 @@ const RTGSView: React.FC<RTGSProps> = ({
     { label: "To Company Account", key: "toCompanyAccount" },
     { label: "Amount", key: "amount" },
     { label: "Status", key: "status" },
-    { label: "Slip Attachment", key: "slipAttachment" },
+    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
@@ -369,50 +392,72 @@ const RTGSView: React.FC<RTGSProps> = ({
   const columns = [
     {
       title: "From Company Account",
-      dataIndex: "fromCompanyAccount",
-      key: "fromCompanyAccount",
-      sorter: (a: RTGSEntity, b: RTGSEntity) => a.fromCompanyAccount.localeCompare(b.fromCompanyAccount),
+      dataIndex: "fromCompanyAccountName",
+      key: "fromCompanyAccountName",
+      sorter: (a: RTGSEntity, b: RTGSEntity) =>
+        (a.fromCompanyAccountName || "").localeCompare(
+          b.fromCompanyAccountName || ""
+        ),
     },
     {
       title: "To Company Account",
-      dataIndex: "toCompanyAccount",
-      key: "toCompanyAccount",
-      sorter: (a: RTGSEntity, b: RTGSEntity) => a.toCompanyAccount.localeCompare(b.toCompanyAccount),
+      dataIndex: "toCompanyAccountName",
+      key: "toCompanyAccountName",
+      sorter: (a: RTGSEntity, b: RTGSEntity) =>
+        (a.toCompanyAccountName || "").localeCompare(
+          b.toCompanyAccountName || ""
+        ),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
       render: (amount: number) => `${amount?.toLocaleString()}`,
-      sorter: (a: RTGSEntity, b: RTGSEntity) => (a.amount || 0) - (b.amount || 0),
+      sorter: (a: RTGSEntity, b: RTGSEntity) =>
+        (a.amount || 0) - (b.amount || 0),
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      render: (status: string) => (
-        <Tag color={status === 'Approved' ? 'green' : 'red'}>
-          {status.toUpperCase()}
-        </Tag>
-      ),
-      sorter: (a: RTGSEntity, b: RTGSEntity) => a.status.localeCompare(b.status),
+      render: (status: boolean | null) => {
+        let color = "orange";
+        let text = "Pending";
+
+        if (status === true) {
+          color = "green";
+          text = "Approved";
+        } else if (status === false) {
+          color = "red";
+          text = "Rejected";
+        }
+
+        return <Tag color={color}>{text.toUpperCase()}</Tag>;
+      },
+      sorter: (a: RTGSEntity, b: RTGSEntity) => {
+        const statusA = a.status === true ? 2 : a.status === false ? 1 : 0;
+        const statusB = b.status === true ? 2 : b.status === false ? 1 : 0;
+        return statusA - statusB;
+      },
     },
     {
       title: "Actions",
       key: "actions",
       render: (_: any, record: RTGSEntity) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedRTGS(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
+          {record.status == null && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedRTGS(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -424,17 +469,19 @@ const RTGSView: React.FC<RTGSProps> = ({
               }}
             />
           </Tooltip>
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {record.status == null && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -610,7 +657,7 @@ const RTGSView: React.FC<RTGSProps> = ({
         {viewMode === "list" && (
           <>
             <Input
-              placeholder="Search by account numbers, amount, or status"
+              placeholder="Search by account names, amount, or status"
               prefix={<SearchOutlined />}
               onChange={(e) => onSearch(e.target.value)}
               style={{ marginBottom: 16, width: 300 }}
@@ -679,7 +726,6 @@ const RTGSView: React.FC<RTGSProps> = ({
         {viewMode === "detail" && selectedRTGS && (
           <DetailRTGS
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedRTGS={selectedRTGS}
           />
         )}

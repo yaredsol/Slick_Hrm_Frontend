@@ -185,7 +185,6 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
     []
   );
   const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
-  console.log("dettail passed value", selectedCarperforma);
   //start of authorization approval
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
@@ -409,7 +408,6 @@ const DetailCarPerforma: React.FC<DetailCarPerformaProps> = ({
       ]);
     } catch (err) {
       setError("Failed to load data. Please try again.");
-      console.error("Error loading data:", err);
     } finally {
       setLoading(false);
     }

@@ -8,17 +8,16 @@ import { TRANSPORT_PERFORMA } from "../../../state/actions/actionTransportPerfor
 
 interface TransportPerforma {
   id: string;
-  customerId: string;
+  customerId?: string;
   pickupAddress: string;
   deliveryAddress: string;
   requestedPickupDate: string;
   deliveryDeadline: string;
   paymentDue: string;
-  invoiceNumber: string;
-  status: string;
-  authorizedBy: string;
-  approvedBy: string;
-  checkedBy: string;
+  invoiceNo?: string;
+  authorizedStatus?: boolean;
+  approvedStatus?: boolean;
+  checkedStatus?: boolean;
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -272,39 +271,12 @@ const TransportPerformaRecovery: React.FC<Props> = ({
   const columns = [
     {
       title: "Invoice Number",
-      dataIndex: "invoiceNumber",
-      key: "invoiceNumber",
+      dataIndex: "invoiceNo",
+      key: "invoiceNo",
       sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        (a.invoiceNumber || "").localeCompare(b.invoiceNumber || ""),
+        (a.invoiceNo || "").localeCompare(b.invoiceNo || ""),
     },
-    {
-      title: "Customer ID",
-      dataIndex: "customerId",
-      key: "customerId",
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        (a.customerId || "").localeCompare(b.customerId || ""),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <span
-          style={{
-            color:
-              status === "completed"
-                ? "green"
-                : status === "cancelled"
-                ? "red"
-                : "orange",
-          }}
-        >
-          {status}
-        </span>
-      ),
-      sorter: (a: TransportPerforma, b: TransportPerforma) =>
-        (a.status || "").localeCompare(b.status || ""),
-    },
+
     {
       title: "Remaining Time",
       dataIndex: "daysUntilHardDelete",

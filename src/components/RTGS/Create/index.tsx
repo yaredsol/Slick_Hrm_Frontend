@@ -5,27 +5,26 @@ import {
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
   notification,
   Row,
   Col,
+  Select,
+  Spin,
+  Upload,
 } from "antd";
 import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/rtgsActions";
 import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
-import { RTGS } from "../../../state/actions/actionRtgs";
-import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
+import type { UploadFile, UploadProps } from "antd/es/upload/interface";
+import { fileUrl } from "../../../AppURI";
 
 interface RTGSFormValues {
   id?: string;
-  fromCompanyAccount: string;
-  toCompanyAccount: string;
+  fromCompanyAccountId: string;
+  toCompanyAccountId: string;
   amount: number;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: File | null;
-  daysUntilHardDelete: number;
+  sleepAttachment?: File | string;
 }
 
 interface CreateRTGSProps {
@@ -34,13 +33,13 @@ interface CreateRTGSProps {
   closeedit: () => void;
   onSuccess?: () => void;
   createRTGS: (
-    data: RTGS,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
   updateRTGS: (
     id: string,
-    data: Partial<RTGS>,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
@@ -51,15 +50,11 @@ interface CreateRTGSProps {
 }
 
 const initialFieldValues: RTGSFormValues = {
-  fromCompanyAccount: "",
-  toCompanyAccount: "",
+  fromCompanyAccountId: "",
+  toCompanyAccountId: "",
   amount: 0,
-  status: 'Approved',
-  slipAttachment: null,
-  daysUntilHardDelete: 45,
+  sleepAttachment: undefined,
 };
-
-const { Option } = Select;
 
 const CreateRTGS: React.FC<CreateRTGSProps> = ({
   viewMode = "new",
@@ -72,62 +67,104 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [companyAccounts, setCompanyAccounts] = useState<{ id: string; accountName: string }[]>([]);
-  const [selectedFromAccount, setSelectedFromAccount] = useState<string>("");
-  const [selectedToAccount, setSelectedToAccount] = useState<string>("");
   const initialValues = useRef<RTGSFormValues>(initialFieldValues);
+  const [companyAccounts, setCompanyAccounts] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [selectedFromAccountLabel, setSelectedFromAccountLabel] =
+    useState<string>("");
+  const [selectedToAccountLabel, setSelectedToAccountLabel] =
+    useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
 
-  // Fetch company accounts on component mount
+  // Fetch company accounts
   useEffect(() => {
+    setIsLoading(true);
     fetchAllCompanyAccounts(
       (data) => {
-        setCompanyAccounts(data);
+        const options = Array.isArray(data)
+          ? data.map((acc: { id: string; accountName: string }) => ({
+              value: acc.id,
+              label: acc.accountName,
+            }))
+          : [];
+        setCompanyAccounts(options);
+        setIsLoading(false);
+
+        if (viewMode === "edit" && selectedRTGS) {
+          const fromAccount = options.find(
+            (o) => o.value === selectedRTGS.fromCompanyAccountId
+          );
+          const toAccount = options.find(
+            (o) => o.value === selectedRTGS.toCompanyAccountId
+          );
+
+          if (fromAccount) {
+            setSelectedFromAccountLabel(fromAccount.label);
+          }
+          if (toAccount) {
+            setSelectedToAccountLabel(toAccount.label);
+          }
+        }
       },
       (error) => {
         api.error({
           message: "Error",
-          description: "Failed to fetch company accounts",
+          description: error?.message || "Failed to fetch company accounts",
           placement: "topRight",
         });
+        setIsLoading(false);
       }
     );
-  }, [fetchAllCompanyAccounts, api]);
+  }, [fetchAllCompanyAccounts, selectedRTGS, viewMode, api]);
 
-  // Initialize form values
+  // Initialize form values - SIMPLIFIED like loan component
   useEffect(() => {
     if (viewMode === "edit" && selectedRTGS) {
-      const transformedRTGS: RTGSFormValues = {
-        id: selectedRTGS.id,
-        fromCompanyAccount: selectedRTGS.fromCompanyAccount ?? "",
-        toCompanyAccount: selectedRTGS.toCompanyAccount ?? "",
-        amount: selectedRTGS.amount ?? 0,
-        status: selectedRTGS.status ?? 'Approved',
-        slipAttachment: null, 
-        daysUntilHardDelete: selectedRTGS.daysUntilHardDelete ?? 45,
-      };
-      initialValues.current = transformedRTGS;
-      form.setFieldsValue(transformedRTGS);
-      setSelectedFromAccount(selectedRTGS.fromCompanyAccount ?? "");
-      setSelectedToAccount(selectedRTGS.toCompanyAccount ?? "");
-      setFileList([]);
-    } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
-      initialValues.current = newValues;
-      form.setFieldsValue(initialFieldValues);
-      setSelectedFromAccount("");
-      setSelectedToAccount("");
-      setFileList([]);
-    }
-  }, [form, viewMode, selectedRTGS]);
+      form.setFieldsValue({
+        fromCompanyAccountId: selectedRTGS.fromCompanyAccountId,
+        toCompanyAccountId: selectedRTGS.toCompanyAccountId,
+        amount: selectedRTGS.amount,
+      });
 
-  // Helper function to generate temporary ID for new records
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+      // EXACTLY THE SAME AS LOAN COMPONENT
+      if (selectedRTGS.sleepAttachment) {
+        setFileList([
+          {
+            uid: "-1",
+            name: "sleepAttachment",
+            status: "done",
+            url: `${fileUrl}${selectedRTGS.sleepAttachment}`,
+          },
+        ]);
+      }
+    } else {
+      form.resetFields();
+      setFileList([]);
+      setSelectedFromAccountLabel("");
+      setSelectedToAccountLabel("");
+    }
+  }, [viewMode, selectedRTGS, form]);
+
+  const handleFromAccountChange = (value: string, option: any) => {
+    if (!value) {
+      setSelectedFromAccountLabel("");
+    } else if (!Array.isArray(option) && option) {
+      setSelectedFromAccountLabel(option.label);
+    } else {
+      setSelectedFromAccountLabel(value);
+    }
+  };
+
+  const handleToAccountChange = (value: string, option: any) => {
+    if (!value) {
+      setSelectedToAccountLabel("");
+    } else if (!Array.isArray(option) && option) {
+      setSelectedToAccountLabel(option.label);
+    } else {
+      setSelectedToAccountLabel(value);
+    }
   };
 
   const handleError = (error: any) => {
@@ -135,90 +172,36 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
-      duration: 4.5,
-    });
-  };
-
-  const handleSuccess = () => {
-    api.success({
-      message: "Success",
-      description: viewMode === "new" ? "RTGS created successfully!" : "RTGS updated successfully!",
-      placement: "topRight",
-      duration: 3,
-    });
-  };
-
-  // Handle file upload changes
-  const handleFileChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
-    
-    // Set the file in form values
-    if (newFileList.length > 0 && newFileList[0].originFileObj) {
-      form.setFieldsValue({
-        slipAttachment: newFileList[0].originFileObj
-      });
-    } else {
-      form.setFieldsValue({
-        slipAttachment: null
-      });
-    }
-  };
-
-  // Handle file removal
-  const handleRemove = () => {
-    setFileList([]);
-    form.setFieldsValue({
-      slipAttachment: null
     });
   };
 
   const onFinish = async (values: RTGSFormValues) => {
     try {
-      setUploading(true);
-
-      // Validate that slip attachment is provided
-      if (!values.slipAttachment) {
-        notification.warning({
-          message: "Slip Required",
-          description: "Please upload a slip attachment!",
-          placement: "topRight",
-        });
-        setUploading(false);
-        return;
-      }
-
-      // Validate that from and to accounts are different
-      if (values.fromCompanyAccount === values.toCompanyAccount) {
-        notification.warning({
+      if (values.fromCompanyAccountId === values.toCompanyAccountId) {
+        api.warning({
           message: "Invalid Account Selection",
           description: "From Account and To Account cannot be the same!",
           placement: "topRight",
         });
-        setUploading(false);
         return;
       }
 
-      const rtgsData: RTGS = {
-        id: viewMode === "edit" && selectedRTGS?.id ? selectedRTGS.id : generateTempId(),
-        fromCompanyAccount: values.fromCompanyAccount,
-        toCompanyAccount: values.toCompanyAccount,
-        amount: values.amount,
-        status: values.status,
-        slipAttachment: values.slipAttachment, 
-        daysUntilHardDelete: values.daysUntilHardDelete,
-      };
+      const rtgsData = new FormData();
+      rtgsData.append("fromCompanyAccountId", values.fromCompanyAccountId);
+      rtgsData.append("toCompanyAccountId", values.toCompanyAccountId);
+      rtgsData.append("amount", (values.amount ?? 0).toString());
+      if (fileList.length > 0 && fileList[0].originFileObj) {
+        rtgsData.append("sleepAttachment", fileList[0].originFileObj as File);
+      }
 
       if (viewMode === "new") {
         await createRTGS(
           rtgsData,
           () => {
-            handleSuccess();
-            if (onSuccess) onSuccess();
+            api.success({ message: "RTGS created successfully!" });
+            onSuccess?.();
             closeedit();
-            form.resetFields();
-            setFileList([]);
-            setSelectedFromAccount("");
-            setSelectedToAccount("");
+            handleReset();
           },
           handleError
         );
@@ -227,79 +210,23 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
           selectedRTGS.id,
           rtgsData,
           () => {
-            handleSuccess();
-            if (onSuccess) onSuccess();
+            api.success({ message: "RTGS updated successfully!" });
+            onSuccess?.();
             closeedit();
-            setFileList([]);
           },
           handleError
         );
       }
     } catch (error) {
       handleError(error);
-    } finally {
-      setUploading(false);
     }
   };
 
   const handleReset = () => {
-    if (viewMode === "edit" && selectedRTGS) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedRTGS.id,
-        slipAttachment: null,
-      });
-      setSelectedFromAccount(selectedRTGS.fromCompanyAccount ?? "");
-      setSelectedToAccount(selectedRTGS.toCompanyAccount ?? "");
-    } else {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: generateTempId(),
-      });
-      setSelectedFromAccount("");
-      setSelectedToAccount("");
-    }
+    form.resetFields();
+    setSelectedFromAccountLabel("");
+    setSelectedToAccountLabel("");
     setFileList([]);
-  };
-
-  // Upload props configuration
-  const uploadProps: UploadProps = {
-    beforeUpload: (file) => {
-      // Validate file type
-      const allowedTypes = [
-        'image/jpeg', 
-        'image/png', 
-        'image/jpg', 
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      ];
-      const isValidType = allowedTypes.includes(file.type);
-      
-      if (!isValidType) {
-        notification.error({
-          message: 'Invalid file type',
-          description: 'Please upload JPEG, PNG, PDF, or DOC files only.',
-        });
-        return Upload.LIST_IGNORE;
-      }
-
-      const isLt10M = file.size / 1024 / 1024 < 10;
-      if (!isLt10M) {
-        notification.error({
-          message: 'File too large',
-          description: 'File must be smaller than 10MB!',
-        });
-        return Upload.LIST_IGNORE;
-      }
-
-      return false; // Prevent auto upload
-    },
-    onChange: handleFileChange,
-    onRemove: handleRemove,
-    fileList,
-    maxCount: 1, // Only allow one file
-    accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx", // Specify accepted file types
   };
 
   return (
@@ -318,133 +245,104 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="fromCompanyAccount"
+                name="fromCompanyAccountId"
                 label="From Company Account"
                 rules={[
                   { required: true, message: "Please select from account!" },
                 ]}
               >
-                <Select
-                  placeholder="Select from account"
-                  value={selectedFromAccount}
-                  onChange={(value) => {
-                    setSelectedFromAccount(value);
-                    form.setFieldsValue({ fromCompanyAccount: value });
-                  }}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    String(option?.children ?? "")
-                      .toLowerCase()
-                      .includes(input.toLowerCase())
-                  }
-                >
-                  {companyAccounts.map((account) => (
-                    <Option key={account.id} value={account.id}>
-                      {account.accountName}
-                    </Option>
-                  ))}
-                </Select>
+                <Spin spinning={isLoading}>
+                  <Select
+                    placeholder="Select From Account"
+                    value={selectedFromAccountLabel}
+                    onChange={handleFromAccountChange}
+                    options={companyAccounts}
+                    allowClear
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
-                name="toCompanyAccount"
+                name="toCompanyAccountId"
                 label="To Company Account"
                 rules={[
                   { required: true, message: "Please select to account!" },
                 ]}
               >
-                <Select
-                  placeholder="Select to account"
-                  value={selectedToAccount}
-                  onChange={(value) => {
-                    setSelectedToAccount(value);
-                    form.setFieldsValue({ toCompanyAccount: value });
-                  }}
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    String(option?.children ?? "")
-                      .toLowerCase()
-                      .includes(input.toLowerCase())
-                  }
-                >
-                  {companyAccounts.map((account) => (
-                    <Option key={account.id} value={account.id}>
-                      {account.accountName}
-                    </Option>
-                  ))}
-                </Select>
+                <Spin spinning={isLoading}>
+                  <Select
+                    placeholder="Select To Account"
+                    value={selectedToAccountLabel}
+                    onChange={handleToAccountChange}
+                    options={companyAccounts}
+                    allowClear
+                  />
+                </Spin>
               </Form.Item>
 
               <Form.Item
                 name="amount"
                 label="Amount"
                 rules={[
-                  { required: true, message: "Please input amount!" },
+                  { required: true, message: "Please enter amount!" },
                   {
-                    type: 'number',
+                    type: "number",
                     min: 1,
-                    message: 'Amount must be greater than 0!',
+                    message: "Amount must be greater than 0!",
                   },
                 ]}
               >
                 <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Enter RTGS amount"
-                  formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  parser={value => value?.replace(/\$\s?|(,*)/g, '') as any}
+                  style={{ width: "100%" }}
+                  placeholder="Enter amount"
                 />
               </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true, message: "Please select status!" }]}
-              >
-                <Select placeholder="Select status">
-                  <Option value="Approved">Approved</Option>
-                  <Option value="Rejected">Rejected</Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="slipAttachment"
-                label="Slip Attachment"
-                rules={[
-                  { required: true, message: "Please upload a slip!" },
-                ]}
-                valuePropName="file"
-              >
-                <Upload {...uploadProps}>
-                  <Button icon={<UploadOutlined />}>Click to Upload Slip</Button>
+              <Form.Item name="sleepAttachment" label="Slip Attachment">
+                <Upload
+                  beforeUpload={() => false}
+                  fileList={fileList}
+                  onChange={({ fileList }) => setFileList(fileList)}
+                  maxCount={1}
+                  accept="image/*"
+                  listType="picture"
+                >
+                  <Button icon={<UploadOutlined />}>Upload Image</Button>
                 </Upload>
-                <div style={{ marginTop: 8, fontSize: '12px', color: '#666' }}>
-                  Supported formats: PDF, JPG, PNG, DOC, DOCX (Max: 10MB)
-                </div>
-              </Form.Item>
 
+                {/* EXACTLY THE SAME AS LOAN COMPONENT */}
+                {viewMode === "edit" && selectedRTGS?.sleepAttachment && (
+                  <div style={{ marginTop: 8 }}>
+                    <img
+                      src={`${fileUrl}${selectedRTGS.sleepAttachment}`}
+                      alt="RTGS Slip"
+                      style={{
+                        maxWidth: 200,
+                        maxHeight: 200,
+                        objectFit: "contain",
+                      }}
+                    />
+                  </div>
+                )}
+              </Form.Item>
+            </Col>
+
+            <Col span={24}>
               <Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
-                  loading={uploading}
                 >
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
-                <Button htmlType="button" onClick={handleReset} disabled={uploading}>
+                <Button htmlType="button" onClick={handleReset}>
                   Reset
                 </Button>
               </Form.Item>
@@ -456,12 +354,10 @@ const CreateRTGS: React.FC<CreateRTGSProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({});
-
 const mapActionsToProps = {
   createRTGS: actionCreators.createRTGS,
   updateRTGS: actionCreators.updateRTGS,
   fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateRTGS);
+export default connect(null, mapActionsToProps)(CreateRTGS);

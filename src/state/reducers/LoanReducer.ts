@@ -15,13 +15,14 @@ const initialState: LOAN_STATE = {
 
 const normalizeLOAN = (data: any): LOAN => ({
   id: data.id,
-  companyName: data.companyName,
+  toCompany: data.toCompany,
   companyAccountId: data.companyAccountId,
   companyAccountName:data.companyAccountName,
   amount: data.amount,
   loanFrom: data.loanFrom,
   status: data.status,
-  slipAttachment: data.slipAttachment,
+  rejectionReason:data.rejectionReason,
+  sleepAttachment: data.sleepAttachment,
   daysUntilHardDelete: data.daysUntilHardDelete,
 });
 

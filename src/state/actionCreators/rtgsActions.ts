@@ -112,7 +112,7 @@ export const fetchCount = (
 };
 
 export const createRTGS = (
-  data: RTGS,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_RTGS>) => {
@@ -135,7 +135,7 @@ export const createRTGS = (
 
 export const updateRTGS = (
   id: string,
-  data: Partial<RTGS>,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_RTGS>) => {

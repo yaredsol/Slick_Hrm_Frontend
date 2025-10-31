@@ -634,7 +634,8 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                     border: "2px solid #000",
                   }}
                 >
-                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId &&
+                  selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? customercompany?.name
                     : customer?.customerName}
                 </td>
@@ -649,7 +650,8 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                 >
                   <strong>
                     customerAddress:
-                    {selectedTransportperforma.toCompanyId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId &&
+                    selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? " " + customercompany?.address
                       : " " + customer?.customerAddress}
                   </strong>
@@ -662,7 +664,8 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   }}
                 >
                   <strong> Mobile No/office Phone:</strong>{" "}
-                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId &&
+                  selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? `${customercompany?.officePhone ?? ""} / ${
                         customercompany?.mobileNo ?? ""
                       }`
@@ -681,7 +684,8 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                 >
                   <strong>
                     Customer Tin:
-                    {selectedTransportperforma.toCompanyId !== EMPTY_GUID
+                    {selectedTransportperforma.toCompanyId &&
+                    selectedTransportperforma.toCompanyId !== EMPTY_GUID
                       ? customercompany?.tin
                       : customer?.tinNo}
                   </strong>
@@ -694,7 +698,8 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                   }}
                 >
                   <strong>Customer Email: </strong>{" "}
-                  {selectedTransportperforma.toCompanyId !== EMPTY_GUID
+                  {selectedTransportperforma.toCompanyId &&
+                  selectedTransportperforma.toCompanyId !== EMPTY_GUID
                     ? "-"
                     : customer?.email}
                 </td>
@@ -842,20 +847,7 @@ const DetailTransportPerforma: React.FC<DetailTransportPerformaProps> = ({
                 selectedTransportperforma.cancellationPolicyIds
               )}
             </div>
-            <div style={{ width: "50%" }}>
-              {renderList(
-                "Cancellation Policies",
-                cancellationPolicies,
-                selectedTransportperforma.cancellationPolicyIds
-              )}
-            </div>
-            <div style={{ width: "50%" }}>
-              {renderList(
-                "Cancellation Policies",
-                cancellationPolicies,
-                selectedTransportperforma.cancellationPolicyIds
-              )}
-            </div>
+
             <div style={{ width: "50%" }}>
               {renderList(
                 "Payment Methods",

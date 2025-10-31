@@ -1,22 +1,87 @@
-import React from "react";
-import { Card, Col, Row, Input, InputNumber } from "antd";
+import React, { useState } from "react";
+import {
+  Card,
+  Col,
+  Row,
+  Input,
+  InputNumber,
+  Form,
+  Button,
+  Select,
+  message,
+} from "antd";
 import { connect } from "react-redux";
+import { RTGS } from "../../../state/actions/actionRtgs";
+import * as actionCreators from "../../../state/actionCreators/rtgsActions";
+import { fileUrl } from "../../../AppURI";
 
-interface RTGSDetail {
+const { Option } = Select;
+
+interface RTGSDetail extends RTGS {
   id: string;
-  fromCompanyAccount: string;
-  toCompanyAccount: string;
-  amount: number;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: string;
-  daysUntilHardDelete: number;
 }
 
 interface DetailRTGSProps {
   selectedRTGS: RTGSDetail;
+  updateRTGS: (
+    id: string,
+    data: any,
+    onSuccess: () => void,
+    onError: (error: any) => void
+  ) => Promise<void>;
+  closeedit: () => void;
 }
 
-const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
+const DetailRTGS: React.FC<DetailRTGSProps> = ({
+  selectedRTGS,
+  updateRTGS,
+  closeedit,
+}) => {
+  const [form] = Form.useForm();
+  const [showRejectionReason, setShowRejectionReason] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleStatusChange = (value: boolean) => {
+    setShowRejectionReason(value === false);
+  };
+
+  const onFinish = async (values: any) => {
+    setSubmitting(true);
+    const id = selectedRTGS.id;
+
+    if (!id) {
+      message.error("No RTGS ID found!");
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      await updateRTGS(
+        id,
+        {
+          ...selectedRTGS,
+          status: values.status,
+          rejectionReason: values.rejectionReason || "",
+        },
+        () => {
+          form.resetFields();
+          setShowRejectionReason(false);
+          message.success("RTGS status updated successfully!");
+          closeedit();
+        },
+        (error: any) => {
+          console.error("RTGS status update error:", error);
+          message.error("Failed to update RTGS status!");
+        }
+      );
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      message.error("An unexpected error occurred!");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="insidefrontcontainer">
       <Card title="RTGS Details">
@@ -27,10 +92,13 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
                 From Company Account
               </label>
               <Input
-                value={selectedRTGS.fromCompanyAccount}
+                value={selectedRTGS.fromCompanyAccountName}
                 readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+                bordered
+                style={{
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                }}
               />
             </div>
 
@@ -39,10 +107,13 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
                 To Company Account
               </label>
               <Input
-                value={selectedRTGS.toCompanyAccount}
+                value={selectedRTGS.toCompanyAccountName}
                 readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+                bordered
+                style={{
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                }}
               />
             </div>
 
@@ -53,81 +124,162 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
               <InputNumber
                 value={selectedRTGS.amount}
                 readOnly
-                style={{ 
-                  width: '100%', 
-                  background: "#f5f5f5", 
-                  color: "rgba(0, 0, 0, 0.85)" 
+                style={{
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                  width: "100%",
                 }}
-                formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                formatter={(value) =>
+                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                }
               />
             </div>
           </Col>
-          
+
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
+              <label style={{ display: "block", marginBottom: 4 }}>
+                Days Until Hard Delete
+              </label>
+              <InputNumber
+                value={selectedRTGS.daysUntilHardDelete}
+                readOnly
+                style={{
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                  width: "100%",
+                }}
+              />
+            </div>
+
+            <div style={{ marginTop: 8 }}>
+              <img
+                src={`${fileUrl}${selectedRTGS.sleepAttachment}`}
+                alt="RTGS Slip"
+                style={{
+                  maxWidth: 200,
+                  maxHeight: 200,
+                  objectFit: "contain",
+                }}
+              />
+            </div>
+
+            <div style={{ marginTop: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
                 Status
               </label>
               <Input
-                value={selectedRTGS.status}
+                value={
+                  selectedRTGS.status === true
+                    ? "Approved"
+                    : selectedRTGS.status === false
+                    ? "Rejected"
+                    : "Pending"
+                }
                 readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
+                bordered
+                style={{
+                  background: "#f5f5f5",
+                  color: "rgba(0, 0, 0, 0.85)",
+                }}
               />
             </div>
 
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: "block", marginBottom: 4 }}>
-                Slip Attachment URL
-              </label>
-              <Input
-                value={selectedRTGS.slipAttachment}
-                readOnly
-                bordered={true}
-                style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
-              />
-            </div>
-
-            {selectedRTGS.slipAttachment && (
-              <div style={{ marginBottom: 16 }}>
+            {selectedRTGS.status === false && (
+              <div style={{ marginTop: 8 }}>
                 <label style={{ display: "block", marginBottom: 4 }}>
-                  Slip Preview
+                  Rejection Reason
                 </label>
-                {selectedRTGS.slipAttachment.match(/\.(pdf)$/i) ? (
-                  <a 
-                    href={selectedRTGS.slipAttachment} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    style={{ color: '#1890ff' }}
-                  >
-                    View PDF Slip
-                  </a>
-                ) : (
-                  <img
-                    src={selectedRTGS.slipAttachment}
-                    alt="Slip Attachment"
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: 200,
-                      objectFit: "contain",
-                      border: '1px solid #d9d9d9',
-                      borderRadius: 4,
-                    }}
-                  />
-                )}
+                <Input.TextArea
+                  value={selectedRTGS.rejectionReason || "N/A"}
+                  readOnly
+                  rows={3}
+                  style={{
+                    background: "#f5f5f5",
+                    color: "rgba(0, 0, 0, 0.85)",
+                  }}
+                />
               </div>
             )}
           </Col>
         </Row>
       </Card>
+
+      {/* Status Update Section (Only show if pending/null) */}
+      {selectedRTGS.status === null && (
+        <div style={{ marginTop: 20, textAlign: "center" }}>
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={onFinish}
+            initialValues={{
+              status: undefined,
+            }}
+          >
+            <Row gutter={16} justify="center">
+              <Col span={8}>
+                <Form.Item name="status" label="Update Status">
+                  <Select
+                    placeholder="Select status"
+                    onChange={handleStatusChange}
+                  >
+                    <Option value={true}>Approve</Option>
+                    <Option value={false}>Reject</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
+
+            {showRejectionReason && (
+              <Form.Item
+                name="rejectionReason"
+                label="Rejection Reason"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please provide a reason for rejection!",
+                  },
+                ]}
+              >
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Enter rejection reason"
+                  style={{ maxWidth: 400, margin: "0 auto" }}
+                />
+              </Form.Item>
+            )}
+
+            <Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                disabled={submitting}
+                style={{ marginRight: 10 }}
+              >
+                Update Status
+              </Button>
+              <Button onClick={closeedit}>Back</Button>
+            </Form.Item>
+          </Form>
+        </div>
+      )}
+
+      {/* Show only Back button if not pending */}
+      {selectedRTGS.status !== null && (
+        <div style={{ marginTop: 20, textAlign: "center" }}>
+          <Button onClick={closeedit}>Back</Button>
+        </div>
+      )}
     </div>
   );
 };
 
-const mapStateToProps = (state: any, ownProps: any) => {
-  return {
-    selectedRTGS: ownProps.selectedRTGS
-  };
+const mapStateToProps = (state: any, ownProps: any) => ({
+  selectedRTGS: ownProps.selectedRTGS,
+});
+
+const mapActionsToProps = {
+  updateRTGS: actionCreators.updateRTGS,
 };
 
-export default connect(mapStateToProps)(DetailRTGS);
+export default connect(mapStateToProps, mapActionsToProps)(DetailRTGS);
