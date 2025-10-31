@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { connect } from "react-redux";
-import { Tooltip, Breadcrumb } from "antd";
+import { Tooltip, Breadcrumb, Tag } from "antd";
 import { useNavigate } from "react-router-dom";
 import "../../../asset/main.css";
 import * as actionCreators from "../../../state/actionCreators/paymentrequestActions";
@@ -30,6 +30,7 @@ import {
 } from "@ant-design/icons";
 import { CollectionQuery } from "../../../shared/models/collection-query.model";
 import CreatePaymentRequest from "../Create";
+import EditPaymentRequest from "../Edit";
 import PaymentRequestRecovery from "../Recovery";
 import DetailPaymentRequest from "../Detail";
 import type { MenuProps } from "antd";
@@ -40,7 +41,6 @@ import { CSVLink } from "react-csv";
 
 interface PaymentRequest extends PAYMENT_REQUEST {
   id: string;
-  companyName?: string;
 }
 
 interface NotifyState {
@@ -179,10 +179,10 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       ["Request Name", "Company", "Transport Performa ID", "Amount", "Status"],
     ];
     const data = dataSource.map((item) => [
-      item.requestName,
+      item.requestName || "N/A",
       item.companyName || "N/A",
-      item.transportPerformaId,
-      `$${item.amount?.toFixed(2) || '0.00'}`,
+      item.invoiceNumber || "N/A",
+      `$${item.amount?.toFixed(2) || "0.00"}`,
       item.settlementStatus || "Pending",
     ]);
     autoTable(doc, {
@@ -233,7 +233,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       item.requestName,
       item.companyName || "N/A",
       item.transportPerformaId,
-      `$${item.amount?.toFixed(2) || '0.00'}`,
+      `$${item.amount?.toFixed(2) || "0.00"}`,
       item.settlementStatus || "Pending",
     ]);
     const printContent = `
@@ -404,12 +404,12 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         a.requestName.localeCompare(b.requestName),
     },
     {
-      title: "Company",
-      dataIndex: "companyName",
-      key: "companyName",
-      render: (companyName: string) => companyName || "N/A",
+      title: "Company Account",
+      dataIndex: "companyAccountName",
+      key: "companyAccountName",
+      render: (companyAccountName: string) => companyAccountName || "N/A",
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
+        (a.companyAccountName || "").localeCompare(b.companyAccountName || ""),
     },
     {
       title: "Transport Performa",
@@ -426,6 +426,39 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
         (a.amount ?? 0) - (b.amount ?? 0),
     },
+
+    {
+      title: "Settled / Remaining",
+      key: "settledStatus",
+      render: (_: any, record: PaymentRequest) => {
+        const settledAmount = record.settledAmount ?? 0;
+        const totalAmount = record.amount ?? 0;
+        const remaining = totalAmount - settledAmount;
+        const fullySettled = settledAmount >= totalAmount;
+
+        return (
+          <div>
+            {fullySettled ? (
+              <Tag color="green" style={{ fontWeight: 500 }}>
+                ${settledAmount.toFixed(2)} - Settled
+              </Tag>
+            ) : (
+              <>
+                <Tag color="red" style={{ fontWeight: 500, marginRight: 4 }}>
+                  ${settledAmount.toFixed(2)}
+                </Tag>
+                <Tag color="orange" style={{ fontWeight: 500 }}>
+                  ${remaining.toFixed(2)} remaining
+                </Tag>
+              </>
+            )}
+          </div>
+        );
+      },
+      sorter: (a: PaymentRequest, b: PaymentRequest) =>
+        (a.settledAmount ?? 0) - (b.settledAmount ?? 0),
+    },
+
     // {
     //   title: "Status",
     //   dataIndex: "settlementStatus",
@@ -439,18 +472,21 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       key: "actions",
       render: (_: any, record: PaymentRequest) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedPaymentRequest(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
-
+          {record.approvedStatus === null &&
+            record.authorizedStatus === null &&
+            record.checkedStatus === null && (
+              <Tooltip title="Edit">
+                <Button
+                  type="text"
+                  icon={<EditOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedPaymentRequest(record);
+                    setViewMode("edit");
+                  }}
+                />
+              </Tooltip>
+            )}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -462,18 +498,23 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
               }}
             />
           </Tooltip>
-
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {!(
+            record.approvedStatus === true &&
+            record.authorizedStatus === true &&
+            record.checkedStatus === true
+          ) && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -482,12 +523,20 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys.map(String));
   };
-
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.approvedStatus !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: PaymentRequest) => ({
+      disabled: record.approvedStatus === true, // Disable checkbox if status is true
+    }),
   };
-
   const exportMenuItems: MenuProps["items"] = [
     {
       key: "pdf",
@@ -592,7 +641,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       </Modal>
 
       <Card
-        title="Transport Service Payment Requests"
+        title="Payment Requests"
         extra={
           viewMode !== "list" ? (
             <Button
@@ -678,7 +727,6 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         {viewMode === "new" && (
           <CreatePaymentRequest
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             onSuccess={() => {
               refreshData();
               setNotify({
@@ -690,9 +738,8 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
           />
         )}
         {viewMode === "edit" && selectedPaymentRequest && (
-          <CreatePaymentRequest
+          <EditPaymentRequest
             closeedit={() => setViewMode("list")}
-            viewMode={viewMode}
             selectedPaymentRequest={selectedPaymentRequest}
             onSuccess={() => {
               refreshData();
@@ -709,6 +756,14 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
             closeedit={() => {
               refreshData();
               setViewMode("list");
+            }}
+            onSuccess={() => {
+              refreshData(); // This will refresh the list data
+              setNotify({
+                isOpen: true,
+                message: "Payment Request updated successfully!",
+                type: "success",
+              });
             }}
             viewMode={viewMode}
             selectedPaymentRequest={selectedPaymentRequest}

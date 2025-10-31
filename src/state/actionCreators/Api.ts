@@ -863,7 +863,7 @@ export const paymentRequestApi = (url: string = appUrl + "PaymentRequest") => ({
   create: (data: PAYMENT_REQUEST) => axiosInstance.post(url + "/add", data),
   update: (id: string, data: Partial<PAYMENT_REQUEST>) => axiosInstance.put(`${url}/update`, data),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-  fetchPaymentRequest: () => axiosInstance.get(`${url}/get-names`),
+  fetchPaymentRequest: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
   multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
   multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),

@@ -26,7 +26,7 @@ interface PaymentRequestSettlementFormValues {
   vendorPhone: string;
   rejectionReason?: string;
   note?: string;
-  status?: string;
+  status?: boolean;
   daysUntilHardDelete?: number;
 }
 
@@ -90,9 +90,9 @@ const CreatePaymentRequestSettlement: React.FC<
     fetchPaymentRequests(
       (data) => {
         const options = Array.isArray(data)
-          ? data.map((item: { id: string; requestNo: string }) => ({
+          ? data.map((item: { id: string; requestName: string }) => ({
               value: item.id,
-              label: item.requestNo,
+              label: item.requestName,
             }))
           : [];
         setPaymentRequestOptions(options);
@@ -134,7 +134,7 @@ const CreatePaymentRequestSettlement: React.FC<
         vendorPhone: selectedSettlement.vendorPhone ?? "",
         note: selectedSettlement.note ?? "",
         rejectionReason: selectedSettlement.rejectionReason ?? "",
-        status: selectedSettlement.status ?? "",
+        status: selectedSettlement.status,
         daysUntilHardDelete: selectedSettlement.daysUntilHardDelete ?? 45,
       };
       initialValues.current = transformed;
@@ -325,13 +325,6 @@ const CreatePaymentRequestSettlement: React.FC<
 
               <Form.Item name="note" label="Note">
                 <Input.TextArea rows={3} placeholder="Enter note (optional)" />
-              </Form.Item>
-
-              <Form.Item
-                name="daysUntilHardDelete"
-                label="Days Until Hard Delete"
-              >
-                <InputNumber min={1} style={{ width: "100%" }} />
               </Form.Item>
 
               <Form.Item>

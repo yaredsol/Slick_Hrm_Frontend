@@ -326,11 +326,24 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
   const onSelectChange = (newSelectedRowKeys: React.Key[]) =>
     setSelectedRowKeys(newSelectedRowKeys.map(String));
 
-  const rowSelection = { selectedRowKeys, onChange: onSelectChange };
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.status !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: PaymentRequestSettlement) => ({
+      disabled: record.status === true, // Disable checkbox if status is true
+    }),
+  };
 
   const columns = [
     {
-      title: "Request Name",
+      title: "For Request Name",
       dataIndex: "requestName",
       key: "requestName",
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
@@ -371,17 +384,19 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
       key: "actions",
       render: (_: any, record: PaymentRequestSettlement) => (
         <Space size="middle">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedSettlement(record);
-                setViewMode("edit");
-              }}
-            />
-          </Tooltip>
+          {record.status == null && (
+            <Tooltip title="Edit">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedSettlement(record);
+                  setViewMode("edit");
+                }}
+              />
+            </Tooltip>
+          )}
           <Tooltip title="Detail">
             <Button
               type="text"
@@ -393,17 +408,19 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
               }}
             />
           </Tooltip>
-          <Tooltip title="Delete">
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                showDeleteConfirm(record.id);
-              }}
-            />
-          </Tooltip>
+          {(record.status === false || record.status == null) && (
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showDeleteConfirm(record.id);
+                }}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -616,6 +633,14 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
           <DetailPaymentRequestSettlement
             closeedit={() => setViewMode("list")}
             viewMode="detail"
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "Payment Request Settlement updated successfully!",
+                type: "success",
+              });
+            }}
             selectedSettlement={selectedSettlement}
           />
         )}

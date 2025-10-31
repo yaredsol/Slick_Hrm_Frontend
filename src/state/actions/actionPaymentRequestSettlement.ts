@@ -10,7 +10,7 @@ export interface PAYMENT_REQUEST_SETTLEMENT {
   vendorPhone: string;
   rejectionReason?: string;
   note?: string;
-  status?: string;
+  status?: boolean;
   daysUntilHardDelete?: number;
 }
 
