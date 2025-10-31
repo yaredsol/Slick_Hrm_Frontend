@@ -8,27 +8,24 @@ import {
   notification,
   Row,
   Col,
-  AutoComplete,
-  Spin,
   Select,
+  Spin,
   Upload,
 } from "antd";
 import { CloseCircleOutlined, UploadOutlined } from "@ant-design/icons";
 import { connect } from "react-redux";
 import * as actionCreators from "../../../state/actionCreators/loanActions";
+import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
 import { LOAN } from "../../../state/actions/actionLoan";
-import * as actionCompanyCreators from "../../../state/actionCreators/companyActions";
-import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
+import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 
 interface LoanFormValues {
   id?: string;
-  companyId: string;
-  companyAccount: string;
+  companyAccountId: string;
   amount: number;
   loanFrom: string;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: File | null;
-  daysUntilHardDelete: number;
+  slipAttachment?: File | string;
+  // Removed daysUntilHardDelete since it's optional and not used
 }
 
 interface CreateLoanProps {
@@ -37,33 +34,29 @@ interface CreateLoanProps {
   closeedit: () => void;
   onSuccess?: () => void;
   createLoan: (
-    data: LOAN,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
   updateLoan: (
     id: string,
-    data: Partial<LOAN>,
+    data: FormData,
     onSuccess: () => void,
     onError: (error: any) => void
   ) => Promise<void>;
-  fetchCompany: (
+  fetchCompanyAccounts: (
     onSuccess: (data: any) => void,
     onError: (error: any) => void
   ) => Promise<void>;
 }
 
 const initialFieldValues: LoanFormValues = {
-  companyId: "",
-  companyAccount: "",
+  companyAccountId: "",
   amount: 0,
   loanFrom: "",
-  status: 'Approved',
-  slipAttachment: null,
-  daysUntilHardDelete: 45,
+  slipAttachment: undefined,
+  // Removed daysUntilHardDelete
 };
-
-const { Option } = Select;
 
 const CreateLoan: React.FC<CreateLoanProps> = ({
   viewMode = "new",
@@ -72,94 +65,94 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
   onSuccess,
   createLoan,
   updateLoan,
-  fetchCompany,
+  fetchCompanyAccounts,
 }) => {
   const [form] = Form.useForm();
   const [api, contextHolder] = notification.useNotification();
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [uploading, setUploading] = useState(false);
   const initialValues = useRef<LoanFormValues>(initialFieldValues);
-  const [fetchCompanyOptions, setCompanyOptions] = useState<
+  const [companyAccounts, setCompanyAccounts] = useState<
     { value: string; label: string }[]
   >([]);
+  const [selectedCompanyAccountLabel, setSelectedCompanyAccountLabel] =
+    useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCompanyLabel, setSelectedCompanyLabel] = useState<string>("");
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
 
-  // Fetch companies
+  // Fetch company accounts
   useEffect(() => {
     setIsLoading(true);
-    fetchCompany(
+    fetchCompanyAccounts(
       (data) => {
-        // Ensure data is an array before mapping
         const options = Array.isArray(data)
-          ? data.map((type: { id: string; name: string }) => ({
-              value: type.id,
-              label: type.name,
+          ? data.map((acc: { id: string; accountName: string }) => ({
+              value: acc.id,
+              label: acc.accountName,
             }))
           : [];
-        setCompanyOptions(options);
+        setCompanyAccounts(options);
         setIsLoading(false);
 
-        if (viewMode === "edit" && selectedLoan?.companyId) {
-          const selectedOption = options.find(
-            (option) => option.value === selectedLoan.companyId
+        if (viewMode === "edit" && selectedLoan?.companyAccountId) {
+          const selected = options.find(
+            (o) => o.value === selectedLoan.companyAccountId
           );
-          if (selectedOption) {
-            form.setFieldsValue({
-              companyId: selectedOption.value,
-            });
-            setSelectedCompanyLabel(selectedOption.label);
-          } else {
-            console.warn(
-              `Company ID ${selectedLoan.companyId} not found in options`
-            );
+          if (selected) {
+            form.setFieldsValue({ companyAccountId: selected.value });
+            setSelectedCompanyAccountLabel(selected.label);
           }
         }
       },
       (error) => {
-        console.error("Error details:", error);
         api.error({
           message: "Error",
-          description: error?.message || "Failed to fetch Company",
+          description: error?.message || "Failed to fetch company accounts",
           placement: "topRight",
-          duration: 4.5,
         });
-        setCompanyOptions([]);
         setIsLoading(false);
       }
     );
-  }, [fetchCompany, viewMode, selectedLoan, form, api]);
+  }, [fetchCompanyAccounts, selectedLoan, viewMode, form, api]);
 
-  // Initialize form values
   useEffect(() => {
     if (viewMode === "edit" && selectedLoan) {
-      const transformedLoan: LoanFormValues = {
-        id: selectedLoan.id,
-        companyId: selectedLoan.companyId ?? "",
-        companyAccount: selectedLoan.companyAccount ?? "",
-        amount: selectedLoan.amount ?? 0,
-        loanFrom: selectedLoan.loanFrom ?? "",
-        status: selectedLoan.status ?? 'Approved',
-        slipAttachment: null,
-        daysUntilHardDelete: selectedLoan.daysUntilHardDelete ?? 45,
+      const initValues: LoanFormValues = {
+        ...selectedLoan,
+        slipAttachment: undefined,
       };
-      initialValues.current = transformedLoan;
-      form.setFieldsValue(transformedLoan);
-      setFileList([]);
+      initialValues.current = initValues;
+      form.setFieldsValue(initValues);
+
+      if (selectedLoan.slipAttachment) {
+        setFileList([
+          {
+            uid: "-1",
+            name: "existing-slip",
+            status: "done",
+            url: selectedLoan.slipAttachment as string,
+          },
+        ]);
+      }
     } else {
-      const newValues = {
-        ...initialFieldValues,
-        id: generateTempId(),
-      };
+      const newValues = { ...initialFieldValues, id: generateTempId() };
       initialValues.current = newValues;
       form.setFieldsValue(initialFieldValues);
       setFileList([]);
     }
-  }, [form, viewMode, selectedLoan]);
+  }, [selectedLoan, viewMode, form]);
 
-  // Helper function to generate temporary ID for new records
-  const generateTempId = (): string => {
-    return `temp-${Math.random().toString(36).substr(2, 9)}`;
+  const generateTempId = (): string =>
+    `temp-${Math.random().toString(36).substr(2, 9)}`;
+
+  const handleCompanyAccountChange = (value: string, option: any) => {
+    if (!value) {
+      form.setFieldsValue({ companyAccountId: "" });
+      setSelectedCompanyAccountLabel("");
+    } else if (!Array.isArray(option) && option) {
+      form.setFieldsValue({ companyAccountId: option.value });
+      setSelectedCompanyAccountLabel(option.label);
+    } else {
+      setSelectedCompanyAccountLabel(value);
+    }
   };
 
   const handleError = (error: any) => {
@@ -167,78 +160,34 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
       message: "Error",
       description: error?.message || "An error occurred",
       placement: "topRight",
-      duration: 4.5,
-    });
-  };
-
-  const handleSuccess = () => {
-    api.success({
-      message: "Success",
-      description: viewMode === "new" ? "Loan created successfully!" : "Loan updated successfully!",
-      placement: "topRight",
-      duration: 3,
-    });
-  };
-
-  // Handle file upload changes
-  const handleFileChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
-    
-    // Set the file in form values
-    if (newFileList.length > 0 && newFileList[0].originFileObj) {
-      form.setFieldsValue({
-        slipAttachment: newFileList[0].originFileObj
-      });
-    } else {
-      form.setFieldsValue({
-        slipAttachment: null
-      });
-    }
-  };
-
-  // Handle file removal
-  const handleRemove = () => {
-    setFileList([]);
-    form.setFieldsValue({
-      slipAttachment: null
     });
   };
 
   const onFinish = async (values: LoanFormValues) => {
     try {
-      setUploading(true);
-
-      // Validate that slip attachment is provided
-      if (!values.slipAttachment) {
+      if (!fileList.length || !fileList[0].originFileObj) {
         notification.warning({
           message: "Slip Required",
-          description: "Please upload a slip attachment!",
-          placement: "topRight",
+          description: "Please upload a file less than 1MB!",
         });
-        setUploading(false);
         return;
       }
 
-      const loanData: LOAN = {
-        id: viewMode === "edit" && selectedLoan?.id ? selectedLoan.id : generateTempId(),
-        companyId: values.companyId,
-        companyAccount: values.companyAccount,
-        amount: values.amount,
-        loanFrom: values.loanFrom,
-        status: values.status,
-        slipAttachment: values.slipAttachment,
-        daysUntilHardDelete: values.daysUntilHardDelete,
-      };
+      const loanData = new FormData();
+      loanData.append("companyAccountId", values.companyAccountId);
+      loanData.append("amount", (values.amount ?? 0).toString());
+      loanData.append("loanFrom", values.loanFrom || "");
+      loanData.append("slipAttachment", fileList[0].originFileObj as File);
 
       if (viewMode === "new") {
         await createLoan(
           loanData,
           () => {
-            handleSuccess();
-            if (onSuccess) onSuccess();
+            notification.success({ message: "Loan created successfully!" });
+            onSuccess?.();
             closeedit();
             form.resetFields();
-            setSelectedCompanyLabel("");
+            setSelectedCompanyAccountLabel("");
             setFileList([]);
           },
           handleError
@@ -248,10 +197,10 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
           selectedLoan.id,
           loanData,
           () => {
-            handleSuccess();
-            if (onSuccess) onSuccess();
+            notification.success({ message: "Loan updated successfully!" });
+            onSuccess?.();
             closeedit();
-            setSelectedCompanyLabel("");
+            setSelectedCompanyAccountLabel("");
             setFileList([]);
           },
           handleError
@@ -259,78 +208,42 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
       }
     } catch (error) {
       handleError(error);
-    } finally {
-      setUploading(false);
     }
   };
 
   const handleReset = () => {
-    if (viewMode === "edit" && selectedLoan) {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: selectedLoan.id,
-        slipAttachment: null,
-      });
-    } else {
-      form.setFieldsValue({
-        ...initialFieldValues,
-        id: generateTempId(),
-      });
-    }
-    setSelectedCompanyLabel("");
+    form.resetFields();
+    setSelectedCompanyAccountLabel("");
     setFileList([]);
   };
 
-  const handleCompanyChange = (
-    value: string,
-    option:
-      | { value: string; label: string }
-      | { value: string; label: string }[]
-  ) => {
-    const selectedOption = Array.isArray(option) ? option[0] : option;
-    form.setFieldsValue({ companyId: value });
-    setSelectedCompanyLabel(selectedOption.label);
+  const handleFileChange: UploadProps["onChange"] = ({
+    fileList: newFileList,
+  }) => {
+    if (
+      newFileList.length &&
+      newFileList[0].size &&
+      newFileList[0].size / 1024 / 1024 > 1
+    ) {
+      notification.error({ message: "File must be smaller than 1MB!" });
+      return;
+    }
+    setFileList(newFileList);
   };
 
-  // Upload props configuration
+  const handleRemove = () => {
+    setFileList([]);
+    form.setFieldsValue({ slipAttachment: undefined });
+  };
+
   const uploadProps: UploadProps = {
-    beforeUpload: (file) => {
-      // Validate file type
-      const allowedTypes = [
-        'image/jpeg', 
-        'image/png', 
-        'image/jpg', 
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      ];
-      const isValidType = allowedTypes.includes(file.type);
-      
-      if (!isValidType) {
-        notification.error({
-          message: 'Invalid file type',
-          description: 'Please upload JPEG, PNG, PDF, or DOC files only.',
-        });
-        return Upload.LIST_IGNORE;
-      }
-
-      // Validate file size (10MB)
-      const isLt10M = file.size / 1024 / 1024 < 10;
-      if (!isLt10M) {
-        notification.error({
-          message: 'File too large',
-          description: 'File must be smaller than 10MB!',
-        });
-        return Upload.LIST_IGNORE;
-      }
-
-      return false; // Prevent auto upload
-    },
+    beforeUpload: () => false,
     onChange: handleFileChange,
     onRemove: handleRemove,
     fileList,
-    maxCount: 1, // Only allow one file
-    accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx", // Specify accepted file types
+    maxCount: 1,
+    accept: "image/*",
+    listType: "picture",
   };
 
   return (
@@ -349,87 +262,8 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
           />
         }
       >
-        <Form
-          form={form}
-          layout="vertical"
-          className="formcss"
-          onFinish={onFinish}
-        >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="companyId"
-                label="Company"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select a Company!",
-                  },
-                ]}
-              >
-                <Spin spinning={isLoading}>
-                  <AutoComplete
-                    options={fetchCompanyOptions}
-                    onSelect={handleCompanyChange}
-                    onChange={(value, option) => {
-                      if (!value) {
-                        form.setFieldsValue({ companyId: "" });
-                        setSelectedCompanyLabel("");
-                      } else if (!Array.isArray(option) && option) {
-                        form.setFieldsValue({ companyId: option.value });
-                        setSelectedCompanyLabel(option.label);
-                      } else {
-                        setSelectedCompanyLabel(value);
-                      }
-                    }}
-                    value={selectedCompanyLabel}
-                    placeholder="Select Company"
-                    filterOption={(inputValue, option) =>
-                      option?.label
-                        ? String(option.label)
-                            .toUpperCase()
-                            .includes(String(inputValue).toUpperCase())
-                        : false
-                    }
-                    disabled={isLoading}
-                    notFoundContent={
-                      isLoading ? "Loading..." : "No Company found"
-                    }
-                  />
-                </Spin>
-              </Form.Item>
-
-              <Form.Item
-                name="companyAccount"
-                label="Company Account"
-                rules={[
-                  { required: true, message: "Please input company account!" },
-                ]}
-              >
-                <Input placeholder="Enter company account number" />
-              </Form.Item>
-
-              <Form.Item
-                name="amount"
-                label="Amount"
-                rules={[
-                  { required: true, message: "Please input amount!" },
-                  { 
-                    type: 'number', 
-                    min: 1, 
-                    message: 'Amount must be greater than 0!' 
-                  },
-                ]}
-              >
-                <InputNumber
-                  placeholder="Enter loan amount"
-                  style={{ width: '100%' }}
-                  formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  parser={value => value?.replace(/\s?|(,*)/g, '') as any}
-                />
-              </Form.Item>
-            </Col>
-
             <Col span={12}>
               <Form.Item
                 name="loanFrom"
@@ -442,44 +276,62 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
               </Form.Item>
 
               <Form.Item
-                name="status"
-                label="Status"
+                name="companyAccountId"
+                label="Company Account"
                 rules={[
-                  { required: true, message: "Please select status!" },
+                  { required: true, message: "Please select company account!" },
                 ]}
               >
-                <Select placeholder="Select status">
-                  <Option value="Approved">Approved</Option>
-                  <Option value="Rejected">Rejected</Option>
-                </Select>
+                <Spin spinning={isLoading}>
+                  <Select
+                    placeholder="Select Company Account"
+                    value={selectedCompanyAccountLabel}
+                    onChange={handleCompanyAccountChange}
+                    options={companyAccounts}
+                    allowClear
+                  />
+                </Spin>
               </Form.Item>
+            </Col>
 
+            <Col span={12}>
               <Form.Item
-                name="slipAttachment"
-                label="Slip Attachment"
+                name="amount"
+                label="Amount"
                 rules={[
-                  { required: true, message: "Please upload a slip!" },
+                  { required: true, message: "Please enter amount!" },
+                  {
+                    type: "number",
+                    min: 1,
+                    message: "Amount must be greater than 0!",
+                  },
                 ]}
-                valuePropName="file"
               >
-                <Upload {...uploadProps}>
-                  <Button icon={<UploadOutlined />}>Click to Upload Slip</Button>
-                </Upload>
-                <div style={{ marginTop: 8, fontSize: '12px', color: '#666' }}>
-                  Supported formats: PDF, JPG, PNG, DOC, DOCX (Max: 10MB)
-                </div>
+                <InputNumber
+                  style={{ width: "100%" }}
+                  placeholder="Enter amount"
+                />
               </Form.Item>
 
+              <Form.Item name="slipAttachment" label="Slip Attachment">
+                <Upload {...uploadProps}>
+                  <Button icon={<UploadOutlined />}>
+                    Upload Image (max 1MB)
+                  </Button>
+                </Upload>
+              </Form.Item>
+            </Col>
+
+            <Col span={24}>
               <Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
                   style={{ marginRight: 8 }}
-                  loading={uploading}
                 >
                   {viewMode === "new" ? "Submit" : "Update"}
                 </Button>
-                <Button htmlType="button" onClick={handleReset} disabled={uploading}>
+                <Button htmlType="button" onClick={handleReset}>
                   Reset
                 </Button>
               </Form.Item>
@@ -491,12 +343,10 @@ const CreateLoan: React.FC<CreateLoanProps> = ({
   );
 };
 
-const mapStateToProps = (state: any) => ({});
-
 const mapActionsToProps = {
   createLoan: actionCreators.createLoan,
   updateLoan: actionCreators.updateLoan,
-  fetchCompany: actionCompanyCreators.fetchCompany,
+  fetchCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
 };
 
-export default connect(mapStateToProps, mapActionsToProps)(CreateLoan);
+export default connect(null, mapActionsToProps)(CreateLoan);

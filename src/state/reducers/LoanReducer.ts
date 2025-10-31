@@ -15,9 +15,9 @@ const initialState: LOAN_STATE = {
 
 const normalizeLOAN = (data: any): LOAN => ({
   id: data.id,
-  companyId: data.companyId,
   companyName: data.companyName,
-  companyAccount: data.companyAccount,
+  companyAccountId: data.companyAccountId,
+  companyAccountName:data.companyAccountName,
   amount: data.amount,
   loanFrom: data.loanFrom,
   status: data.status,

@@ -8,10 +8,10 @@ import { CollectionQuery } from "../../../shared/models/collection-query.model";
 interface Loan {
   id: string;
   companyName: string;
-  companyAccount: string;
+  ToCompany: string;
+  companyAccountId?: string;
   amount: number;
   loanFrom: string;
-  status: 'Approved' | 'Rejected';
   daysUntilHardDelete?: number;
   [key: string]: any;
 }
@@ -239,27 +239,6 @@ const Recovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "Company Name",
-      dataIndex: "companyName",
-      key: "companyName",
-      sorter: (a: Loan, b: Loan) =>
-        (a.companyName || "").localeCompare(b.companyName || ""),
-    },
-    {
-      title: "Company Account",
-      dataIndex: "companyAccount",
-      key: "companyAccount",
-      sorter: (a: Loan, b: Loan) =>
-        (a.companyAccount || "").localeCompare(b.companyAccount || ""),
-    },
-    {
-      title: "Amount",
-      dataIndex: "amount",
-      key: "amount",
-      render: (amount: number) => `${amount?.toLocaleString()}`,
-      sorter: (a: Loan, b: Loan) => (a.amount || 0) - (b.amount || 0),
-    },
-    {
       title: "Loan From",
       dataIndex: "loanFrom",
       key: "loanFrom",
@@ -267,17 +246,11 @@ const Recovery: React.FC<Props> = ({
         (a.loanFrom || "").localeCompare(b.loanFrom || ""),
     },
     {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <span style={{ 
-          color: status === 'Approved' ? '#52c41a' : '#ff4d4f',
-          fontWeight: 'bold'
-        }}>
-          {status}
-        </span>
-      ),
+      title: "Amount",
+      dataIndex: "amount",
+      key: "amount",
+      render: (amount: number) => `${amount?.toLocaleString()}`,
+      sorter: (a: Loan, b: Loan) => (a.amount || 0) - (b.amount || 0),
     },
     {
       title: "Remaining Time",

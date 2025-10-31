@@ -124,9 +124,10 @@ const Loan: React.FC<LoanProps> = ({
       if (!searchQuery) return true;
       return (
         loan.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loan.companyAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loan.loanFrom.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loan.status.toLowerCase().includes(searchQuery.toLowerCase())
+        loan.companyAccountId
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        loan.loanFrom.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
 
@@ -163,13 +164,12 @@ const Loan: React.FC<LoanProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Loans List", 14, 15);
-    const headers = [["Company", "Account", "Amount", "Loan From", "Status"]];
+    const headers = [["Company", "Account", "Amount", "Loan From"]];
     const data = dataSource.map((item) => [
       item.companyName || "",
-      item.companyAccount,
+      item.companyAccountName || "",
       `${item.amount?.toLocaleString()}`,
       item.loanFrom,
-      item.status,
     ]);
     autoTable(doc, {
       head: headers,
@@ -219,7 +219,7 @@ const Loan: React.FC<LoanProps> = ({
   `;
     const currentData = dataSource.map((item) => [
       item.companyName || "",
-      item.companyAccount,
+      item.companyAccountName,
       `${item.amount?.toLocaleString()}`,
       item.loanFrom,
       item.status,
@@ -239,7 +239,6 @@ const Loan: React.FC<LoanProps> = ({
               <th>Account</th>
               <th>Amount</th>
               <th>Loan From</th>
-              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -251,7 +250,6 @@ const Loan: React.FC<LoanProps> = ({
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
                 <td>${row[3]}</td>
-                <td class="status-${row[4].toLowerCase()}">${row[4]}</td>
               </tr>
             `
               )
@@ -285,7 +283,7 @@ const Loan: React.FC<LoanProps> = ({
 
   const csvData = dataSource.map((item) => ({
     companyName: item.companyName,
-    companyAccount: item.companyAccount,
+    companyAccount: item.companyAccountId,
     amount: item.amount,
     loanFrom: item.loanFrom,
     status: item.status,
@@ -381,17 +379,18 @@ const Loan: React.FC<LoanProps> = ({
     },
     {
       title: "Company Account",
-      dataIndex: "companyAccount",
-      key: "companyAccount",
+      dataIndex: "companyAccountName",
+      key: "companyAccountName",
       sorter: (a: LoanEntity, b: LoanEntity) =>
-        a.companyAccount.localeCompare(b.companyAccount),
+        (a.companyAccountName || "").localeCompare(b.companyAccountName || ""),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
       render: (amount: number) => `${amount?.toLocaleString()}`,
-      sorter: (a: LoanEntity, b: LoanEntity) => (a.amount || 0) - (b.amount || 0),
+      sorter: (a: LoanEntity, b: LoanEntity) =>
+        (a.amount || 0) - (b.amount || 0),
     },
     {
       title: "Loan From",
@@ -399,17 +398,6 @@ const Loan: React.FC<LoanProps> = ({
       key: "loanFrom",
       sorter: (a: LoanEntity, b: LoanEntity) =>
         a.loanFrom.localeCompare(b.loanFrom),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <Tag color={status === 'Approved' ? 'green' : 'red'}>
-          {status}
-        </Tag>
-      ),
-      sorter: (a: LoanEntity, b: LoanEntity) => a.status.localeCompare(b.status),
     },
     {
       title: "Actions",

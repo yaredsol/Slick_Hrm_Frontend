@@ -1025,12 +1025,18 @@ export const loanApi = (url: string = appUrl + "Loan") => ({
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-loans", {
+    axiosInstance.get(url + "/get-trash", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-  create: (data: LOAN) => axiosInstance.post(url + "/add", data),
-  update: (id: string, data: Partial<LOAN>) => axiosInstance.put(`${url}/update`, data),
+  create: (data: FormData) =>
+    axiosInstance.post(url + "/add", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+    update: (id: string, data: FormData) =>
+    axiosInstance.put(`${url}/update/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
   delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
   fetchLoan: () => axiosInstance.get(`${url}/get-name`),
   multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),

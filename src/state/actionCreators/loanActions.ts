@@ -112,7 +112,7 @@ export const fetchCount = (
 };
 
 export const createLoan = (
-  data: LOAN,
+  data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_LOAN>) => {
@@ -135,7 +135,7 @@ export const createLoan = (
 
 export const updateLoan = (
   id: string,
-  data: Partial<LOAN>,
+ data: FormData,
   onSuccess: SuccessCallback,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_LOAN>) => {

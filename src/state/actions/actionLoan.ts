@@ -2,13 +2,13 @@ import { LOAN_ACTION_TYPES } from "../actiontypes";
 
 export interface LOAN {
   id: string;
-  companyId: string;
   companyName?: string;
-  companyAccount: string;
+  companyAccountName?: string;
+  companyAccountId: string;
   amount: number;
   loanFrom: string;
-  status: 'Approved' | 'Rejected';
-  slipAttachment: File | null;
+  status?: boolean;
+  slipAttachment: string;
   daysUntilHardDelete: number;
 }
 
