@@ -123,8 +123,8 @@ const RTGSView: React.FC<RTGSProps> = ({
     .filter((rtgs) => {
       if (!searchQuery) return true;
       return (
-        rtgs.fromAccount?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rtgs.toAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.fromCompanyAccount?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        rtgs.toCompanyAccount.toLowerCase().includes(searchQuery.toLowerCase()) ||
         rtgs.amount.toString().includes(searchQuery) ||
         rtgs.status.toLowerCase().includes(searchQuery.toLowerCase())
       );
@@ -163,10 +163,10 @@ const RTGSView: React.FC<RTGSProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("RTGS List", 14, 15);
-    const headers = [["From Account", "To Account", "Amount", "Status"]];
+    const headers = [["From Company Account", "To Company Account", "Amount", "Status"]];
     const data = dataSource.map((item) => [
-      item.fromAccount,
-      item.toAccount,
+      item.fromCompanyAccount,
+      item.toCompanyAccount,
       `${item.amount?.toLocaleString()}`,
       item.status.toUpperCase(),
     ]);
@@ -211,13 +211,13 @@ const RTGSView: React.FC<RTGSProps> = ({
       th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
       th { background-color: #f2f2f2; font-weight: bold; }
       .no-print { display: none; }
-      .status-approved { color: green; font-weight: bold; }
-      .status-rejected { color: red; font-weight: bold; }
+      .status-Approved { color: green; font-weight: bold; }
+      .status-Rejected { color: red; font-weight: bold; }
     </style>
   `;
     const currentData = dataSource.map((item) => [
-      item.fromAccount,
-      item.toAccount,
+      item.fromCompanyAccount,
+      item.toCompanyAccount,
       `${item.amount?.toLocaleString()}`,
       item.status,
     ]);
@@ -232,8 +232,8 @@ const RTGSView: React.FC<RTGSProps> = ({
         <table>
           <thead>
             <tr>
-              <th>From Account</th>
-              <th>To Account</th>
+              <th>From Company Account</th>
+              <th>To Company Account</th>
               <th>Amount</th>
               <th>Status</th>
             </tr>
@@ -279,16 +279,16 @@ const RTGSView: React.FC<RTGSProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    fromAccount: item.fromAccount,
-    toAccount: item.toAccount,
+    fromCompanyAccount: item.fromCompanyAccount,
+    toCompanyAccount: item.toCompanyAccount,
     amount: item.amount,
     status: item.status,
     slipAttachment: item.slipAttachment,
   }));
 
   const csvHeaders = [
-    { label: "From Account", key: "fromAccount" },
-    { label: "To Account", key: "toAccount" },
+    { label: "From Company Account", key: "fromCompanyAccount" },
+    { label: "To Company Account", key: "toCompanyAccount" },
     { label: "Amount", key: "amount" },
     { label: "Status", key: "status" },
     { label: "Slip Attachment", key: "slipAttachment" },
@@ -368,16 +368,16 @@ const RTGSView: React.FC<RTGSProps> = ({
 
   const columns = [
     {
-      title: "From Account",
-      dataIndex: "fromAccount",
-      key: "fromAccount",
-      sorter: (a: RTGSEntity, b: RTGSEntity) => a.fromAccount.localeCompare(b.fromAccount),
+      title: "From Company Account",
+      dataIndex: "fromCompanyAccount",
+      key: "fromCompanyAccount",
+      sorter: (a: RTGSEntity, b: RTGSEntity) => a.fromCompanyAccount.localeCompare(b.fromCompanyAccount),
     },
     {
-      title: "To Account",
-      dataIndex: "toAccount",
-      key: "toAccount",
-      sorter: (a: RTGSEntity, b: RTGSEntity) => a.toAccount.localeCompare(b.toAccount),
+      title: "To Company Account",
+      dataIndex: "toCompanyAccount",
+      key: "toCompanyAccount",
+      sorter: (a: RTGSEntity, b: RTGSEntity) => a.toCompanyAccount.localeCompare(b.toCompanyAccount),
     },
     {
       title: "Amount",
@@ -391,7 +391,7 @@ const RTGSView: React.FC<RTGSProps> = ({
       dataIndex: "status",
       key: "status",
       render: (status: string) => (
-        <Tag color={status === 'approved' ? 'green' : 'red'}>
+        <Tag color={status === 'Approved' ? 'green' : 'red'}>
           {status.toUpperCase()}
         </Tag>
       ),
@@ -561,7 +561,7 @@ const RTGSView: React.FC<RTGSProps> = ({
                 marginBottom: "8px",
               }}
             >
-              RTGS TRANSACTIONS
+              RTGS TRANSFER
             </div>
           </div>
         }

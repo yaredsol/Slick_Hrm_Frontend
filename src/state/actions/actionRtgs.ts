@@ -2,8 +2,8 @@ import { RTGS_ACTION_TYPES } from "../actiontypes";
 
 export interface RTGS {
   id: string;
-  fromAccount :string;
-  toAccount:string;
+  fromCompanyAccount: string;
+  toCompanyAccount: string;
   amount: number;
   status: 'Approved' | 'Rejected';
   slipAttachment: File | null;

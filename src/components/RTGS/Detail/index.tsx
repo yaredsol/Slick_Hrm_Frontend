@@ -4,10 +4,10 @@ import { connect } from "react-redux";
 
 interface RTGSDetail {
   id: string;
-  fromAccount: string;
-  toAccount: string;
+  fromCompanyAccount: string;
+  toCompanyAccount: string;
   amount: number;
-  status: 'approved' | 'rejected';
+  status: 'Approved' | 'Rejected';
   slipAttachment: string;
   daysUntilHardDelete: number;
 }
@@ -24,10 +24,10 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
           <Col span={12}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                From Account
+                From Company Account
               </label>
               <Input
-                value={selectedRTGS.fromAccount}
+                value={selectedRTGS.fromCompanyAccount}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
@@ -36,10 +36,10 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({ selectedRTGS }) => {
 
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: "block", marginBottom: 4 }}>
-                To Account
+                To Company Account
               </label>
               <Input
-                value={selectedRTGS.toAccount}
+                value={selectedRTGS.toCompanyAccount}
                 readOnly
                 bordered={true}
                 style={{ background: "#f5f5f5", color: "rgba(0, 0, 0, 0.85)" }}
