@@ -1074,38 +1074,6 @@ export const rtgsApi = (url: string = appUrl + "RTGS") => ({
   singleHardDelete: (id: string) => axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
 });
 
-export const bankStatementApi = (url: string = appUrl + "BankStatement") => ({
-  fetchAll: (request: any) =>
-    axiosInstance.get(url + "/get-paged", {
-      params: collectionQueryBuilder(request),
-    }),
-
-  getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
-
-  fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-bank-statements", {
-      params: collectionQueryBuilder(request),
-    }),
-
-  fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),
-
-  create: (data: BANK_STATEMENT) => axiosInstance.post(url + "/add", data),
-
-  update: (id: string, data: Partial<BANK_STATEMENT>) => axiosInstance.put(`${url}/update`, data),
-
-  delete: (id: string) => axiosInstance.delete(`${url}/delete/${id}`),
-
-  fetchBankStatement: () => axiosInstance.get(`${url}/get-name`),
-
-  multiSoftDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-soft-delete`, ids),
-
-  multiHardDelete: (ids: string[]) => axiosInstance.post(`${url}/multi-hard-delete`, ids),
-
-  multiRecovery: (ids: string[]) => axiosInstance.post(`${url}/multi-recovery`, ids),
-
-  singleRecovery: (id: string) =>
-    axiosInstance.put(`${url}/recover`, null, { params: { id } }),
-
-  singleHardDelete: (id: string) =>
-    axiosInstance.delete(`${url}/hard-delete`, { params: { id } }),
+export const bankStatementApi = (url: string = appUrl + "AccountBalance") => ({
+  fetchById: (id: string) => axiosInstance.get(`${url}/by-companyAccount/${id}`),
 });

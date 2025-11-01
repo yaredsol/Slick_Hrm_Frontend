@@ -726,6 +726,14 @@ const RTGSView: React.FC<RTGSProps> = ({
         {viewMode === "detail" && selectedRTGS && (
           <DetailRTGS
             closeedit={() => setViewMode("list")}
+            onSuccess={() => {
+              refreshData();
+              setNotify({
+                isOpen: true,
+                message: "RTGS updated successfully!",
+                type: "success",
+              });
+            }}
             selectedRTGS={selectedRTGS}
           />
         )}
