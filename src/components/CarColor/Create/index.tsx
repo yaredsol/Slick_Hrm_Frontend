@@ -33,6 +33,7 @@ interface CreateCarColorProps {
 const initialFieldValues: CarColorFormValues = {
   id: "",
   colorName: "",
+  colorCode:"",
   daysUntilHardDelete: 45,
 };
 

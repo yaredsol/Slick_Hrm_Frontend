@@ -176,14 +176,13 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     doc.setFontSize(18);
     doc.text("Payment Requests List", 14, 15);
     const headers = [
-      ["Request Name", "Company", "Transport Performa ID", "Amount", "Status"],
+      ["Request Name", "Company", "Transport Performa ID", "Amount", ],
     ];
     const data = dataSource.map((item) => [
       item.requestName || "N/A",
       item.companyName || "N/A",
       item.invoiceNumber || "N/A",
-      `$${item.amount?.toFixed(2) || "0.00"}`,
-      item.settlementStatus || "Pending",
+      `${item.amount?.toFixed(2) || "0.00"}`,
     ]);
     autoTable(doc, {
       head: headers,
@@ -205,7 +204,6 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
         3: { cellWidth: "auto" },
-        4: { cellWidth: "auto" },
       },
     });
     doc.save("payment-requests-list.pdf");
@@ -233,7 +231,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       item.requestName,
       item.companyName || "N/A",
       item.transportPerformaId,
-      `$${item.amount?.toFixed(2) || "0.00"}`,
+      `${item.amount?.toFixed(2) || "0.00"}`,
       item.settlementStatus || "Pending",
     ]);
     const printContent = `
@@ -299,14 +297,10 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     requestName: item.requestName,
     companyName: item.companyName || "N/A",
     transportPerformaId: item.transportPerformaId,
-    amount: `$${item.amount?.toFixed(2) || "0.00"}`,
+    amount: `${item.amount?.toFixed(2) || "0.00"}`,
     reason: item.reason,
-    checkedStatus: item.checkedStatus,
-    approvedStatus: item.approvedStatus,
-    authorizedStatus: item.authorizedStatus,
-    settlementStatus: item.settlementStatus || "Pending",
-    settledAmount: `$${item.settledAmount?.toFixed(2) || "0.00"}`,
-    remainingAmount: `$${item.remainingAmount?.toFixed(2) || "0.00"}`,
+    settledAmount: `${item.settledAmount?.toFixed(2) || "0.00"}`,
+    remainingAmount: `${item.remainingAmount?.toFixed(2) || "0.00"}`,
   }));
 
   const csvHeaders = [
@@ -315,10 +309,6 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
     { label: "Transport Performa ID", key: "transportPerformaId" },
     { label: "Amount", key: "amount" },
     { label: "Reason", key: "reason" },
-    { label: "Checked Status", key: "checkedStatus" },
-    { label: "Approved Status", key: "approvedStatus" },
-    { label: "Authorized Status", key: "authorizedStatus" },
-    { label: "Settlement Status", key: "settlementStatus" },
     { label: "Settled Amount", key: "settledAmount" },
     { label: "Remaining Amount", key: "remainingAmount" },
   ];
@@ -422,7 +412,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number | undefined) => `$${(amount ?? 0).toFixed(2)}`,
+      render: (amount: number | undefined) => `${(amount ?? 0).toFixed(2)}`,
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
         (a.amount ?? 0) - (b.amount ?? 0),
     },
@@ -440,15 +430,15 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
           <div>
             {fullySettled ? (
               <Tag color="green" style={{ fontWeight: 500 }}>
-                ${settledAmount.toFixed(2)} - Settled
+                {settledAmount.toFixed(2)} - Settled
               </Tag>
             ) : (
               <>
                 <Tag color="red" style={{ fontWeight: 500, marginRight: 4 }}>
-                  ${settledAmount.toFixed(2)}
+                  {settledAmount.toFixed(2)}
                 </Tag>
                 <Tag color="orange" style={{ fontWeight: 500 }}>
-                  ${remaining.toFixed(2)} remaining
+                  {remaining.toFixed(2)} remaining
                 </Tag>
               </>
             )}

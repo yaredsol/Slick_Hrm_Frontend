@@ -162,11 +162,10 @@ const Role: React.FC<RoleProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("Roles List", 14, 15);
-    const headers = [["Role Name", "Description", "Days Until Hard Delete"]];
+    const headers = [["Role Name", "Description", ]];
     const data = dataSource.map((item) => [
       item.name,
       item.description || "",
-      item.daysUntilHardDelete,
     ]);
     autoTable(doc, {
       head: headers,
@@ -186,7 +185,6 @@ const Role: React.FC<RoleProps> = ({
       columnStyles: {
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
-        2: { cellWidth: "auto" },
       },
     });
     doc.save("roles-list.pdf");

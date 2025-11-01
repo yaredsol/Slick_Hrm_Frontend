@@ -247,7 +247,9 @@ const RolePermission: React.FC<RolePermissionProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
       }, 300);
     };
     document.body.appendChild(iframe);
@@ -263,7 +265,7 @@ const RolePermission: React.FC<RolePermissionProps> = ({
 
   const csvHeaders = [
     { label: "Role Title", key: "roleName" },
-    { label: "Permission ID", key: "permissionId" },
+    { label: "Permission Title", key: "permissionTitle" },
   ];
 
   const onSearch = (query: string) => {

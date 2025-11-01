@@ -290,11 +290,7 @@ const RecoveryCarSales: React.FC<Props> = ({
       dataIndex: "daysUntilHardDelete",
       key: "daysUntilHardDelete",
       render: (days: number) => (
-        <span
-          style={{ color: days < 10 ? "red" : "orange", fontWeight: "bold" }}
-        >
-          {days} Days Remaining
-        </span>
+        <span style={{ color: "red" }}>{days} Days Remaining</span>
       ),
       sorter: (a: CarSale, b: CarSale) =>
         (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
