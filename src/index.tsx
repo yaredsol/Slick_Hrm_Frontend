@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./asset/main.scss";
+import "./asset/mobile.scss";
 import { Provider } from "react-redux";
 import { store } from "./state/store/configureStore";
 import { BrowserRouter } from "react-router-dom";

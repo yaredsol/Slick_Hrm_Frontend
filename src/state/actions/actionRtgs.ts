@@ -6,6 +6,7 @@ export interface RTGS {
   fromCompanyAccountName?: string;
   toCompanyAccountName?: string;
   toCompanyAccountId: string;
+  rtgsNumber?:string;
   amount: number;
   status?:boolean;
   sleepAttachment?:string;

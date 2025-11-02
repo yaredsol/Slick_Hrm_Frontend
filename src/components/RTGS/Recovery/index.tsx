@@ -10,7 +10,8 @@ interface RTGS {
   fromCompanyAccount: string;
   toCompanyAccount: string;
   amount: number;
-  status: 'Approved' | 'Rejected';
+  status: boolean;
+  rtgsNumber?: string;
   slipAttachment: string;
   daysUntilHardDelete?: number;
   [key: string]: any;
@@ -239,18 +240,11 @@ const Recovery: React.FC<Props> = ({
 
   const columns = [
     {
-      title: "From Company Account",
-      dataIndex: "fromCompanyAccount",
-      key: "fromCompanyAccount",
+      title: "RTGS Number",
+      dataIndex: "rtgsNumber",
+      key: "rtgsNumber",
       sorter: (a: RTGS, b: RTGS) =>
-        (a.fromCompanyAccount || "").localeCompare(b.fromCompanyAccount || ""),
-    },
-    {
-      title: "To Company Account",
-      dataIndex: "toCompanyAccount",
-      key: "toCompanyAccount",
-      sorter: (a: RTGS, b: RTGS) =>
-        (a.toCompanyAccount || "").localeCompare(b.toCompanyAccount || ""),
+        (a.rtgsNumber || "").localeCompare(b.rtgsNumber || ""),
     },
     {
       title: "Amount",
@@ -259,31 +253,7 @@ const Recovery: React.FC<Props> = ({
       render: (amount: number) => `${amount?.toLocaleString()}`,
       sorter: (a: RTGS, b: RTGS) => (a.amount || 0) - (b.amount || 0),
     },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <span style={{ 
-          color: status === 'Approved' ? 'green' : 'red',
-          fontWeight: 'bold'
-        }}>
-          {status?.toUpperCase()}
-        </span>
-      ),
-      sorter: (a: RTGS, b: RTGS) =>
-        (a.status || "").localeCompare(b.status || ""),
-    },
-    {
-      title: "Remaining Time",
-      dataIndex: "daysUntilHardDelete",
-      key: "daysUntilHardDelete",
-      render: (days: number) => (
-        <span style={{ color: "red" }}>{days} Days Remaining</span>
-      ),
-      sorter: (a: RTGS, b: RTGS) =>
-        (a.daysUntilHardDelete || 0) - (b.daysUntilHardDelete || 0),
-    },
+
     {
       title: "Action",
       key: "action",

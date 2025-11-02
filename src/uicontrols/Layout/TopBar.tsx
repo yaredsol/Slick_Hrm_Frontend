@@ -273,15 +273,7 @@ const TopBar: React.FC<TopBarProps> = ({
                       </div>
                     }
                     description={
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          color: "#666",
-                          lineHeight: 1.4,
-                          marginTop: 4,
-                          display: "block",
-                        }}
-                      >
+                      <Text className="notficationstyle">
                         {notification.message}
                       </Text>
                     }
@@ -307,15 +299,11 @@ const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <div className="subtopholder">
-      <Title level={4} style={{ margin: 20, color: "#fff" }}>
+      <Title level={4} className="headerholderfont">
         Finance Management
       </Title>
       <Space size="large">
-        <div style={{ textAlign: "right", marginRight: 16, cursor: "default" }}>
-          <div style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>
-            {userDisplayName}
-          </div>
-        </div>
+        <div className="userdisplay">{userDisplayName}</div>
 
         <Popover
           content={notificationContent}

@@ -19,6 +19,7 @@ const normalizeRTGS = (data: any): RTGS => ({
   toCompanyAccountId: data.toCompanyAccountId,
   fromCompanyAccountName:data.fromCompanyAccountName,
   toCompanyAccountName:data.toCompanyAccountName,
+  rtgsNumber:data.rtgsNumber,
   amount: data.amount,
   status: data.status,
   sleepAttachment: data.sleepAttachment,
