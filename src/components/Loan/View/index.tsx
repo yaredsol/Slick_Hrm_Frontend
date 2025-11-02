@@ -452,7 +452,17 @@ const Loan: React.FC<LoanProps> = ({
 
   const rowSelection = {
     selectedRowKeys,
-    onChange: onSelectChange,
+    onChange: (keys: React.Key[]) => {
+      // Filter out any keys that belong to rows with status === true
+      const validKeys = keys.filter((key) => {
+        const item = dataSource.find((item) => item.id === key);
+        return item?.status !== true;
+      });
+      setSelectedRowKeys(validKeys.map(String));
+    },
+    getCheckboxProps: (record: LOAN) => ({
+      disabled: record.status === true, // Disable checkbox if status is true
+    }),
   };
 
   const exportMenuItems: MenuProps["items"] = [

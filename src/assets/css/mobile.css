@@ -28,7 +28,6 @@
   .userdisplay {
     font-size: 10px !important;
     padding-top: 0px;
-    color: #fff !important;
   }
   main.ant-layout-content.contentholder {
     width: 100% !important;
@@ -36,5 +35,8 @@
   }
   .dashboard-container .ant-row.css-dev-only-do-not-override-yefkuk {
     width: 93%;
+  }
+  .appcontainer.ant-card.ant-card-bordered {
+    display: inline-block;
   }
 }/*# sourceMappingURL=mobile.css.map */

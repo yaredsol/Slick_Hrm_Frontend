@@ -1,590 +1,415 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
-import {
-  Card,
-  Divider,
-  Button,
-  Spin,
-  Alert,
-  Input,
-  Col,
-  Row,
-  Select,
-  Statistic,
-} from "antd";
+import React, { useEffect, useState, useRef } from "react";
 import { connect } from "react-redux";
-import * as actionBankStatementCreators from "../../../state/actionCreators/bankstatementActions";
 import * as actionCompanyAccountCreators from "../../../state/actionCreators/companyaccountActions";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+import * as actionBankStatementCreators from "../../../state/actionCreators/bankstatementActions";
+import {
+  Breadcrumb,
+  Card,
+  Select,
+  Spin,
+  Button,
+  Table,
+  Space,
+  notification,
+  Input,
+  Dropdown,
+} from "antd";
+import {
+  HomeOutlined,
+  SearchOutlined,
+  DownOutlined,
+  FilePdfOutlined,
+  FileExcelOutlined,
+  PrinterOutlined,
+} from "@ant-design/icons";
+import { CSVLink } from "react-csv";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
 
-// Interfaces
 interface BankStatement {
   id: string;
-  creditAmount: number;
-  debitAmount: number;
-  balance: number;
+  accountName: string;
   narriative: string;
   dateOfOrder: string;
-  companyAccountId: string;
-  accountName: string;
+  debitAmount: number;
+  creditAmount: number;
+  balance: number;
 }
 
-interface BankStatementDetailProps {
-  selectedAccountId: string;
-  closeDetail: () => void;
-  onSuccess?: () => void;
-  // Fixed: Match the exact callback signatures from your action creators
+interface CompanyAccount {
+  id: string;
+  accountName: string;
+  accountNo: string;
+}
+
+interface BankStatementSelectorProps {
+  fetchAllCompanyAccounts: (
+    onSuccess: (data: CompanyAccount[]) => void,
+    onError: (...args: any[]) => void
+  ) => Promise<void>;
+
   fetchBankStatementByCompanyAccountId: (
     companyAccountId: string,
-    onSuccess: () => void, // No parameters
-    onError: (message: string) => void // string parameter
-  ) => void;
-  fetchAllCompanyAccounts: (
-    onSuccess: (data: any) => void,
-    onError: (message: string) => void // string parameter
-  ) => void;
+    onSuccess: (data: BankStatement[]) => void,
+    onError: (...args: any[]) => void
+  ) => Promise<void>;
 }
 
-const BankStatementDetail: React.FC<BankStatementDetailProps> = ({
-  selectedAccountId,
-  closeDetail,
-  onSuccess,
-  fetchBankStatementByCompanyAccountId,
+// Helper function to format numbers with commas
+const formatAmount = (amount: number | undefined) =>
+  amount !== undefined ? amount.toLocaleString("en-US") : "";
+
+const BankStatementSelector: React.FC<BankStatementSelectorProps> = ({
   fetchAllCompanyAccounts,
+  fetchBankStatementByCompanyAccountId,
 }) => {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [api, contextHolder] = notification.useNotification();
+  const [companyAccounts, setCompanyAccounts] = useState<CompanyAccount[]>([]);
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(
+    null
+  );
+  const [selectedAccount, setSelectedAccount] = useState<CompanyAccount | null>(
+    null
+  );
+  const [loadingAccounts, setLoadingAccounts] = useState<boolean>(true);
+  const [loadingStatement, setLoadingStatement] = useState<boolean>(false);
   const [bankStatements, setBankStatements] = useState<BankStatement[]>([]);
-  const [companyAccounts, setCompanyAccounts] = useState<any[]>([]);
-  const [selectedAccount, setSelectedAccount] =
-    useState<string>(selectedAccountId);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const pdfRef = useRef<HTMLDivElement>(null);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      await Promise.all([
-        // Fetch company accounts
-        new Promise<void>((resolve, reject) => {
-          fetchAllCompanyAccounts(
-            (data) => {
-              setCompanyAccounts(data);
-              resolve();
-            },
-            (errorMessage) => {
-              reject(new Error(errorMessage));
-            }
-          );
-        }),
-
-        // Fetch bank statements for selected account
-        ...(selectedAccount
-          ? [
-              new Promise<void>((resolve, reject) => {
-                fetchBankStatementByCompanyAccountId(
-                  selectedAccount,
-                  () => {
-                    // onSuccess doesn't receive data, we need to get it from Redux state
-                    resolve();
-                  },
-                  (errorMessage) => {
-                    reject(new Error(errorMessage));
-                  }
-                );
-              }),
-            ]
-          : []),
-      ]);
-    } catch (err) {
-      setError("Failed to load data. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    selectedAccount,
-    fetchAllCompanyAccounts,
-    fetchBankStatementByCompanyAccountId,
-  ]);
+  const csvLinkRef = useRef<any>(null);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  // Get the selected account details from bank statements
-  const selectedAccountDetails =
-    bankStatements.length > 0 ? bankStatements[0] : null;
-
-  // Filter bank statements based on search
-  const filteredStatements = bankStatements
-    .filter((statement) => {
-      if (!searchQuery) return true;
-      return statement.narriative
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.dateOfOrder).getTime() - new Date(a.dateOfOrder).getTime()
+    setLoadingAccounts(true);
+    fetchAllCompanyAccounts(
+      (data) => {
+        setCompanyAccounts(data);
+        setLoadingAccounts(false);
+      },
+      (error) => {
+        setLoadingAccounts(false);
+        api.error({
+          message: "Error fetching accounts",
+          description: error?.message || "Unable to load company accounts.",
+        });
+      }
     );
+  }, [fetchAllCompanyAccounts]);
 
-  // Calculate totals
-  const totals = filteredStatements.reduce(
-    (acc, statement) => {
-      acc.totalCredit += statement.creditAmount;
-      acc.totalDebit += statement.debitAmount;
-      return acc;
-    },
-    { totalCredit: 0, totalDebit: 0 }
+  const handleSubmit = () => {
+    if (!selectedAccountId) return;
+
+    const account =
+      companyAccounts.find((acc) => acc.id === selectedAccountId) || null;
+    setSelectedAccount(account);
+
+    setLoadingStatement(true);
+    fetchBankStatementByCompanyAccountId(
+      selectedAccountId,
+      (data) => {
+        setBankStatements(data);
+        setLoadingStatement(false);
+        api.success({
+          message: "Success",
+          description: `Fetched bank statements.`,
+        });
+      },
+      (error) => {
+        setLoadingStatement(false);
+        api.error({
+          message: "Error fetching bank statements",
+          description: error?.message || "Something went wrong.",
+        });
+      }
+    );
+  };
+
+  const filteredStatements = bankStatements.filter(
+    (stmt) =>
+      stmt.narriative.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      stmt.dateOfOrder.includes(searchQuery)
   );
 
-  const currentBalance =
-    filteredStatements.length > 0 ? filteredStatements[0].balance : 0;
+  const getBreadcrumbItems = () => [
+    {
+      title: (
+        <>
+          <HomeOutlined style={{ marginRight: 4 }} />
+          Home
+        </>
+      ),
+      onClick: () => navigate("/dashboard"),
+    },
+    { title: "Bank Statements" },
+  ];
 
-  const handleAccountChange = (value: string) => {
-    setSelectedAccount(value);
-  };
+  // Table columns with formatted numbers
+  const columns = [
+    { title: "Date", dataIndex: "dateOfOrder", key: "dateOfOrder" },
+    { title: "Narrative", dataIndex: "narriative", key: "narriative" },
+    {
+      title: "Debit Amount",
+      dataIndex: "debitAmount",
+      key: "debitAmount",
+      render: (value: number) => formatAmount(value),
+    },
+    {
+      title: "Credit Amount",
+      dataIndex: "creditAmount",
+      key: "creditAmount",
+      render: (value: number) => formatAmount(value),
+    },
+    {
+      title: "Balance",
+      dataIndex: "balance",
+      key: "balance",
+      render: (value: number) => formatAmount(value),
+    },
+  ];
 
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-  };
+  const csvData = filteredStatements.map((item) => ({
+    accountName: selectedAccount?.accountName,
+    accountNo: selectedAccount?.accountNo,
+    dateOfOrder: item.dateOfOrder,
+    narriative: item.narriative,
+    debitAmount: formatAmount(item.debitAmount),
+    creditAmount: formatAmount(item.creditAmount),
+    balance: formatAmount(item.balance),
+  }));
 
-  const handleResetFilters = () => {
-    setSearchQuery("");
-  };
+  const csvHeaders = [
+    { label: "Account Name", key: "accountName" },
+    { label: "Account No", key: "accountNo" },
+    { label: "Date", key: "dateOfOrder" },
+    { label: "Narrative", key: "narriative" },
+    { label: "Debit Amount", key: "debitAmount" },
+    { label: "Credit Amount", key: "creditAmount" },
+    { label: "Balance", key: "balance" },
+  ];
 
-  const generatePdf = async () => {
-    if (!pdfRef.current) return;
+  const handleExportPdf = () => {
+    const doc = new jsPDF();
+    let startY = 15;
 
-    const images = pdfRef.current.querySelectorAll("img");
-    await Promise.all(
-      Array.from(images).map(
-        (img) =>
-          new Promise<void>((resolve) => {
-            img.setAttribute("crossOrigin", "anonymous");
-            if (img.complete && img.naturalWidth !== 0) {
-              resolve();
-            } else {
-              img.onload = () => resolve();
-              img.onerror = () => resolve();
-            }
-          })
-      )
-    );
+    if (selectedAccount) {
+      doc.setFontSize(12); // normal font
+      doc.text(`Account Name: ${selectedAccount.accountName}`, 14, startY);
+      startY += 7;
+      doc.text(`Account No: ${selectedAccount.accountNo}`, 14, startY);
+      startY += 10;
+    }
 
-    const canvas = await html2canvas(pdfRef.current, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#ffffff",
+    doc.setFontSize(16);
+    doc.text("Bank Statements", 14, startY);
+    startY += 8;
+
+    const headers = [["Date", "Narrative", "Debit", "Credit", "Balance"]];
+    const data = filteredStatements.map((stmt) => [
+      stmt.dateOfOrder,
+      stmt.narriative,
+      formatAmount(stmt.debitAmount),
+      formatAmount(stmt.creditAmount),
+      formatAmount(stmt.balance),
+    ]);
+
+    autoTable(doc, {
+      head: headers,
+      body: data,
+      startY,
+      headStyles: { fillColor: [255, 0, 0] }, // red header
+      styles: { fontSize: 10 },
     });
 
-    const imgData = canvas.toDataURL("image/png");
-    const pdfWidth = 210;
-    const margin = 5;
-    const usableWidth = pdfWidth - margin * 2;
-    const pdfHeight = (canvas.height * usableWidth) / canvas.width;
-
-    const pdf = new jsPDF({
-      orientation: "p",
-      unit: "mm",
-      format: [pdfWidth, pdfHeight + 10],
-    });
-
-    pdf.addImage(imgData, "PNG", margin, 0, usableWidth, pdfHeight);
-
-    const fileName = selectedAccountDetails
-      ? `Bank-Statement-${selectedAccountDetails.accountName}.pdf`
-      : `Bank-Statement.pdf`;
-
-    pdf.save(fileName);
+    doc.save("bank-statements.pdf");
   };
 
-  if (loading)
-    return (
-      <div
-        className="insidefrontcontainer"
-        style={{ textAlign: "center", padding: "50px" }}
-      >
-        <Spin size="large" />
-        <div>Loading bank statement details...</div>
-      </div>
-    );
+  const handleExportCsv = () => {
+    if (csvLinkRef.current) csvLinkRef.current.link.click();
+  };
 
-  if (error)
-    return (
-      <div className="insidefrontcontainer">
-        <Alert
-          message="Error"
-          description={error}
-          type="error"
-          showIcon
-          action={
-            <Button size="small" onClick={fetchData}>
-              Retry
-            </Button>
-          }
-        />
-        <div style={{ marginTop: 20 }}>
-          <Button type="primary" onClick={closeDetail}>
-            Back
-          </Button>
-        </div>
-      </div>
-    );
+  const handlePrint = () => {
+    const accountInfoHtml = selectedAccount
+      ? `<div><strong>Account Name:</strong> ${selectedAccount.accountName} | <strong>Account No:</strong> ${selectedAccount.accountNo}</div><br/>`
+      : "";
 
-  return (
-    <div className="insidefrontcontainer">
-      <div ref={pdfRef}>
-        <Card>
-          {/* Header Section */}
-          {selectedAccountDetails && (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                borderBottom: "5px solid #167765",
-                paddingBottom: "20px",
-                marginBottom: "20px",
-              }}
-            >
-              <div style={{ textAlign: "center", flex: 1, minWidth: 200 }}>
-                <h2 style={{ color: "#167765", marginBottom: "10px" }}>
-                  BANK STATEMENT
-                </h2>
-                <h3>{selectedAccountDetails.accountName}</h3>
-                <h4>Account ID: {selectedAccountDetails.companyAccountId}</h4>
-              </div>
-            </div>
-          )}
-
-          <Divider />
-
-          <h2 style={{ textAlign: "center", marginBottom: 20 }}>
-            Account Statement
-          </h2>
-
-          {/* Statement Info */}
-          <table
-            style={{
-              width: "100%",
-              fontSize: "15px",
-              marginBottom: 20,
-              borderCollapse: "collapse",
-            }}
-          >
+    const printContent = `
+      <html>
+        <head><title>Bank Statements</title></head>
+        <body>
+          <h1>Bank Statements</h1>
+          ${accountInfoHtml}
+          <table border="1" cellspacing="0" cellpadding="5">
+            <thead>
+              <tr>
+                <th>Date</th><th>Narrative</th><th>Debit</th><th>Credit</th><th>Balance</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr>
-                <td
-                  style={{
-                    width: "50%",
-                    padding: "8px",
-                    border: "2px solid #000",
-                  }}
-                >
-                  <strong>Date:</strong> {new Date().toLocaleDateString()}
-                </td>
-                <td
-                  style={{
-                    width: "50%",
-                    padding: "8px",
-                    border: "2px solid #000",
-                  }}
-                >
-                  <strong>Account:</strong>{" "}
-                  {selectedAccountDetails?.accountName || "N/A"}
-                </td>
-              </tr>
-              <tr>
-                <td
-                  style={{
-                    width: "50%",
-                    padding: "8px",
-                    border: "2px solid #000",
-                  }}
-                >
-                  <strong>Account ID:</strong>{" "}
-                  {selectedAccountDetails?.companyAccountId || "N/A"}
-                </td>
-                <td
-                  style={{
-                    width: "50%",
-                    padding: "8px",
-                    border: "2px solid #000",
-                  }}
-                >
-                  <strong>Current Balance:</strong>{" "}
-                  {currentBalance.toLocaleString()}
-                </td>
-              </tr>
+              ${filteredStatements
+                .map(
+                  (stmt) => `
+                  <tr>
+                    <td>${stmt.dateOfOrder}</td>
+                    <td>${stmt.narriative}</td>
+                    <td>${formatAmount(stmt.debitAmount)}</td>
+                    <td>${formatAmount(stmt.creditAmount)}</td>
+                    <td>${formatAmount(stmt.balance)}</td>
+                  </tr>`
+                )
+                .join("")}
             </tbody>
           </table>
+        </body>
+      </html>
+    `;
+    const iframe = document.createElement("iframe");
+    document.body.appendChild(iframe);
+    iframe.contentDocument?.open();
+    iframe.contentDocument?.write(printContent);
+    iframe.contentDocument?.close();
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    document.body.removeChild(iframe);
+  };
 
-          {/* Account Selection and Search */}
-          <div style={{ marginBottom: 20 }}>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Select
-                  placeholder="Select Company Account"
-                  style={{ width: "100%" }}
-                  value={selectedAccount}
-                  onChange={handleAccountChange}
-                >
-                  {companyAccounts.map((account) => (
-                    <Option key={account.id} value={account.id}>
-                      {account.accountName} - {account.accountNo}
-                    </Option>
-                  ))}
-                </Select>
-              </Col>
-              <Col span={12}>
-                <Input
-                  placeholder="Search by narrative"
-                  value={searchQuery}
-                  onChange={(e) => handleSearch(e.target.value)}
-                  allowClear
-                  style={{ width: "100%" }}
-                />
-              </Col>
-            </Row>
+  const exportMenuItems = [
+    {
+      key: "pdf",
+      label: "Export PDF",
+      icon: <FilePdfOutlined />,
+      onClick: handleExportPdf,
+    },
+    {
+      key: "csv",
+      label: "Export CSV",
+      icon: <FileExcelOutlined />,
+      onClick: handleExportCsv,
+    },
+    {
+      key: "print",
+      label: "Print",
+      icon: <PrinterOutlined />,
+      onClick: handlePrint,
+    },
+  ];
+
+  return (
+    <div className="appcontainer">
+      {contextHolder}
+
+      <Breadcrumb
+        items={getBreadcrumbItems()}
+        style={{ cursor: "pointer", marginBottom: 16 }}
+      />
+
+      <CSVLink
+        ref={csvLinkRef}
+        data={csvData}
+        headers={csvHeaders}
+        filename="bank-statements.csv"
+        style={{ display: "none" }}
+      />
+
+      <Card
+        title={
+          <div style={{ fontSize: "16px", fontWeight: "bold" }}>
+            BANK STATEMENTS
           </div>
-
-          {/* Statistics */}
-          {selectedAccount && filteredStatements.length > 0 && (
-            <Row gutter={16} style={{ marginBottom: 20 }}>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic
-                    title="Total Credit"
-                    value={totals.totalCredit}
-                    precision={2}
-                    valueStyle={{ color: "#3f8600" }}
-                  />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic
-                    title="Total Debit"
-                    value={totals.totalDebit}
-                    precision={2}
-                    valueStyle={{ color: "#cf1322" }}
-                  />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic
-                    title="Current Balance"
-                    value={currentBalance}
-                    precision={2}
-                    valueStyle={{ color: "#1890ff" }}
-                  />
-                </Card>
-              </Col>
-              <Col span={6}>
-                <Card size="small">
-                  <Statistic
-                    title="Transactions"
-                    value={filteredStatements.length}
-                  />
-                </Card>
-              </Col>
-            </Row>
-          )}
-
-          {/* Bank Statements Table */}
-          {selectedAccount ? (
-            filteredStatements.length > 0 ? (
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "15px",
-                  marginBottom: 20,
-                }}
+        }
+        extra={
+          <Space>
+            <Dropdown menu={{ items: exportMenuItems }} trigger={["click"]}>
+              <Button>
+                Export <DownOutlined />
+              </Button>
+            </Dropdown>
+          </Space>
+        }
+      >
+        {loadingAccounts ? (
+          <div style={{ textAlign: "center", padding: 40 }}>
+            <Spin size="large" />
+            <div>Loading accounts...</div>
+          </div>
+        ) : (
+          <>
+            <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+              <Select
+                placeholder="Select a company account"
+                style={{ minWidth: 300 }}
+                onChange={(value) => setSelectedAccountId(value)}
+                value={selectedAccountId || undefined}
               >
-                <thead style={{ backgroundColor: "#f0f0f0" }}>
-                  <tr>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      No
-                    </th>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      Date
-                    </th>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      Narrative
-                    </th>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      Credit Amount
-                    </th>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      Debit Amount
-                    </th>
-                    <th style={{ border: "2px solid #000", padding: "8px" }}>
-                      Balance
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStatements.map((statement, index) => (
-                    <tr key={statement.id}>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                          textAlign: "center",
-                        }}
-                      >
-                        {index + 1}
-                      </td>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                          textAlign: "center",
-                        }}
-                      >
-                        {new Date(statement.dateOfOrder).toLocaleDateString()}
-                      </td>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                        }}
-                      >
-                        {statement.narriative}
-                      </td>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                          textAlign: "right",
-                        }}
-                      >
-                        {statement.creditAmount > 0
-                          ? statement.creditAmount.toLocaleString()
-                          : "-"}
-                      </td>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                          textAlign: "right",
-                        }}
-                      >
-                        {statement.debitAmount > 0
-                          ? statement.debitAmount.toLocaleString()
-                          : "-"}
-                      </td>
-                      <td
-                        style={{
-                          border: "2px solid #000",
-                          padding: "8px",
-                          textAlign: "right",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {statement.balance.toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                  {/* Grand Total Row */}
-                  <tr>
-                    <td
-                      colSpan={3}
-                      style={{
-                        border: "2px solid #000",
-                        padding: "8px",
-                        fontWeight: "bold",
-                        textAlign: "right",
-                      }}
-                    >
-                      Grand Total
-                    </td>
-                    <td
-                      style={{
-                        border: "2px solid #000",
-                        padding: "8px",
-                        textAlign: "right",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {totals.totalCredit.toLocaleString()}
-                    </td>
-                    <td
-                      style={{
-                        border: "2px solid #000",
-                        padding: "8px",
-                        textAlign: "right",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {totals.totalDebit.toLocaleString()}
-                    </td>
-                    <td
-                      style={{
-                        border: "2px solid #000",
-                        padding: "8px",
-                        textAlign: "right",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {currentBalance.toLocaleString()}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            ) : (
-              <div
-                style={{ textAlign: "center", padding: "40px", color: "#999" }}
+                {companyAccounts.map((acc) => (
+                  <Option key={acc.id} value={acc.id}>
+                    {acc.accountName} - {acc.accountNo}
+                  </Option>
+                ))}
+              </Select>
+
+              <Button
+                type="primary"
+                disabled={!selectedAccountId || loadingStatement}
+                onClick={handleSubmit}
+                loading={loadingStatement}
               >
-                <h3>No bank statements found</h3>
-                <p>No transactions available for the selected account.</p>
-              </div>
-            )
-          ) : (
-            <div
-              style={{ textAlign: "center", padding: "40px", color: "#999" }}
-            >
-              <h3>Select an Account</h3>
-              <p>Please select a company account to view bank statements.</p>
+                Submit
+              </Button>
             </div>
-          )}
-        </Card>
-      </div>
 
-      {/* Action Buttons */}
-      <div style={{ marginTop: 20, textAlign: "center" }}>
-        <Button
-          type="primary"
-          onClick={generatePdf}
-          style={{ marginRight: 10 }}
-          disabled={!selectedAccount || filteredStatements.length === 0}
-        >
-          Download PDF
-        </Button>
-        <Button onClick={closeDetail}>Back</Button>
-      </div>
+            {selectedAccount && (
+              <div style={{ marginBottom: 16, fontWeight: "bold" }}>
+                Account Name: {selectedAccount.accountName} | Account No:{" "}
+                {selectedAccount.accountNo}
+              </div>
+            )}
+
+            {bankStatements.length > 0 && (
+              <>
+                <Input
+                  placeholder="Search by narrative or date"
+                  prefix={<SearchOutlined />}
+                  allowClear
+                  style={{ marginBottom: 16, width: 300 }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+
+                <Table
+                  rowKey="id"
+                  size="small"
+                  dataSource={filteredStatements}
+                  columns={columns}
+                  pagination={{
+                    current: pageNumber,
+                    pageSize: pageSize,
+                    total: filteredStatements.length,
+                    showTotal: (total, range) =>
+                      `${range[0]}-${range[1]} of ${total} statements`,
+                    onChange: (page, size) => {
+                      setPageNumber(page);
+                      setPageSize(size);
+                    },
+                    showSizeChanger: true,
+                    pageSizeOptions: ["10", "20", "50"],
+                  }}
+                />
+              </>
+            )}
+          </>
+        )}
+      </Card>
     </div>
   );
 };
 
-const mapStateToProps = (state: any) => ({
-  // You'll need to map the bank statements from Redux state since the action doesn't return data
-  bankStatements: state.bankStatement.entities
-    ? Object.values(state.bankStatement.entities)
-    : [],
-});
-
-export default connect(mapStateToProps, {
+export default connect(null, {
+  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
   fetchBankStatementByCompanyAccountId:
     actionBankStatementCreators.fetchBankStatementByCompanyAccountId,
-  fetchAllCompanyAccounts: actionCompanyAccountCreators.fetchCompanyAccount,
-})(BankStatementDetail);
+})(BankStatementSelector);

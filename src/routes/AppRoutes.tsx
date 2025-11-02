@@ -181,15 +181,9 @@ const AppRoutes = () => {
             element={<PrivateRoute component={CARRIER} />}
           />
 
-          <Route
-            path="/loan"
-            element={<PrivateRoute component={LOAN} />}
-          />
+          <Route path="/loan" element={<PrivateRoute component={LOAN} />} />
 
-          <Route
-            path="/rtgs"
-            element={<PrivateRoute component={RTGS} />}
-          />
+          <Route path="/rtgs" element={<PrivateRoute component={RTGS} />} />
 
           <Route
             path="/bankstatement"

@@ -126,6 +126,12 @@ html, body, #root {
     font-weight: 800;
     font-size: 22px;
 }
+.subtopholder h4 {
+    color:$dashbaordbackgroundcolor !important;
+}
+.userdisplay {
+    color: $dashbaordbackgroundcolor  !important;
+}
 .dashboard-container {
   padding: 0px;
   width: 90%;

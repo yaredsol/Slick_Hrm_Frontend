@@ -16,7 +16,7 @@ const getErrorMessage = (err: any): string =>
 
 export const fetchBankStatementByCompanyAccountId = (
   companyAccountId: string,
-  onSuccess: SuccessCallback,
+  onSuccess: (data: any) => void,
   onError: ErrorCallback
 ) => async (dispatch: Dispatch<ACTION_BANK_STATEMENT>) => {
   try {
@@ -26,7 +26,7 @@ export const fetchBankStatementByCompanyAccountId = (
       type: BANK_STATEMENT_ACTION_TYPES.FETCH_BY_ID_BANK_STATEMENT,
       payload: response.data,
     });
-    onSuccess();
+    onSuccess(response.data);
   } catch (err) {
     const errorMessage = getErrorMessage(err);
     dispatch({ type: BANK_STATEMENT_ACTION_TYPES.SET_ERROR, payload: errorMessage });
