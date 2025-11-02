@@ -319,7 +319,9 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
       setTimeout(() => {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
-        document.body.removeChild(iframe);
+       if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
       }, 300);
     };
     document.body.appendChild(iframe);
@@ -329,7 +331,7 @@ const TransportPerformaView: React.FC<TransportPerformaProps> = ({
   };
 
   const csvData = dataSource.map((item) => ({
-    invoiceNumber: item.invoiceNo,
+    invoiceNo: item.invoiceNo,
     customerName: item.customerName || "",
   }));
 

@@ -176,59 +176,53 @@ const EmployeeList: React.FC<EmployeeProps> = ({
   }, [notify, api]);
 
   const handleExportPdf = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text("Employees List", 14, 15);
-    const headers = [
-      [
-        "Name",
-        "Email",
-        "Position",
-        "Employment ID",
-        "Date of Birth",
-        "username",
-        "Position",
-        "Company",
-        "TIN Number",
-        "phone No",
-        "Branch",
-        "Employment Id",
-      ],
-    ];
-    const data = dataSource.map((item) => [
-      `${item.firstName || ""} ${item.lastName || ""}`,
-      item.email || "",
-      item.position || "",
-      item.employementIdNumber || "",
-      formatDate(item.dateofBirth),
-      item.userName || "",
-      item.position || "",
-      item.companyName || "",
-      item.tinNumber || "",
-      item.phoneNumber || "",
-      item.branchName || "",
-      item.employementIdNumber || "",
-    ]);
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Employees List", 14, 15);
+  
+  const headers = [
+    [
+      "Name",
+      "Email",
+      "Position",
+      "Employment ID",
+      "Company",
+      "TIN Number",
+      "Phone No",
+      "Branch",
+    ],
+  ];
+  
+  const data = dataSource.map((item) => [
+    `${item.firstName || ""} ${item.lastName || ""}`,
+    item.email || "",
+    item.position || "",
+    item.employementIdNumber || "",
+    item.companyName || "",
+    item.tinNumber || "",
+    item.phoneNumber || "",
+    item.branchName || "",
+  ]);
 
-    autoTable(doc, {
-      head: headers,
-      body: data,
-      startY: 25,
-      theme: "grid",
-      headStyles: {
-        fillColor: [22, 160, 133],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      styles: {
-        fontSize: 9,
-        cellPadding: 3,
-        overflow: "linebreak",
-      },
-    });
+  autoTable(doc, {
+    head: headers,
+    body: data,
+    startY: 25,
+    theme: "grid",
+    headStyles: {
+      fillColor: [22, 160, 133],
+      textColor: 255,
+      fontStyle: "bold",
+    },
+    styles: {
+      fontSize: 9,
+      cellPadding: 3,
+      overflow: "linebreak",
+    },
+  });
 
-    doc.save("employees-list.pdf");
-  };
+  doc.save("employees-list.pdf");
+};
 
   const handleExportCsv = () => {
     if (csvLinkRef.current) {

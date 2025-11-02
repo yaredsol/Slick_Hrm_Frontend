@@ -15,11 +15,12 @@ interface DetailPaymentRequestSettlementProps {
     onError: (error: any) => void
   ) => Promise<void>;
   closeedit: () => void;
+  onSuccess?: () => void; 
 }
 
 const DetailPaymentRequestSettlement: React.FC<
   DetailPaymentRequestSettlementProps
-> = ({ selectedSettlement, updateSettlement, closeedit }) => {
+> = ({ selectedSettlement, updateSettlement, closeedit, onSuccess }) => {
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -29,7 +30,7 @@ const DetailPaymentRequestSettlement: React.FC<
   };
 
   const onFinish = async (values: any) => {
-    setSubmitting(true); // Start loading
+    setSubmitting(true);
     const id = (selectedSettlement as any).id;
 
     if (!id) {
@@ -42,7 +43,7 @@ const DetailPaymentRequestSettlement: React.FC<
       await updateSettlement(
         id,
         {
-          ...selectedSettlement, // merge all existing props to preserve data
+          ...selectedSettlement,
           status: values.status,
           rejectionReason: values.rejectionReason || "",
         },
@@ -50,6 +51,10 @@ const DetailPaymentRequestSettlement: React.FC<
           form.resetFields();
           setShowRejectionReason(false);
           message.success("Settlement status updated successfully!");
+          if (onSuccess) {
+            onSuccess();
+          }
+          
           closeedit();
         },
         (error: any) => {
@@ -61,7 +66,7 @@ const DetailPaymentRequestSettlement: React.FC<
       console.error("Unexpected error:", error);
       message.error("An unexpected error occurred!");
     } finally {
-      setSubmitting(false); // Stop loading regardless of outcome
+      setSubmitting(false);
     }
   };
 
@@ -193,7 +198,6 @@ const DetailPaymentRequestSettlement: React.FC<
         </Row>
       </Card>
 
-      {/* ✅ Status Update Section (Only if pending/null) */}
       {settlementData.status === null && (
         <div style={{ marginTop: 20, textAlign: "center" }}>
           <Form

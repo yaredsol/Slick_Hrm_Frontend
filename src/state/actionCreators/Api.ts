@@ -833,7 +833,7 @@ export const paymentRequestSettlementApi = (url: string = appUrl + "PaymentReque
     }),
   getTrashCount: () => axiosInstance.get<{ count: number }>(`${url}/deleted-count`),
   fetchTrash: (request: any) =>
-    axiosInstance.get(url + "/get-trash-settlements", {
+    axiosInstance.get(url + "/get-trash-paymentrequestsettlement", {
       params: collectionQueryBuilder(request),
     }),
   fetchById: (id: string) => axiosInstance.get(`${url}/get-by-id/${id}`),

@@ -276,13 +276,7 @@ const EmployeeRecovery: React.FC<Props> = ({
           `${b.firstName} ${b.lastName}`
         ),
     },
-    {
-      title: "Username",
-      dataIndex: "userName",
-      key: "userName",
-      sorter: (a: Employee, b: Employee) =>
-        (a.userName || "").localeCompare(b.userName || ""),
-    },
+   
     {
       title: "Position",
       dataIndex: "position",
@@ -296,14 +290,6 @@ const EmployeeRecovery: React.FC<Props> = ({
       key: "email",
       sorter: (a: Employee, b: Employee) =>
         (a.email || "").localeCompare(b.email || ""),
-    },
-    {
-      title: "Date of Birth",
-      dataIndex: "dateofBirth",
-      key: "dateofBirth",
-      render: (date: string) => formatDate(date),
-      sorter: (a: Employee, b: Employee) =>
-        dayjs(a.dateofBirth).unix() - dayjs(b.dateofBirth).unix(),
     },
     {
       title: "Remaining Time",

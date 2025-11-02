@@ -256,17 +256,43 @@ const handleExportPdf = () => {
   };
 
   const handlePrint = () => {
-    const printStyles = `
-    <style>
-      @page { size: auto; margin: 5mm; }
-      body { margin: 0; padding: 20px; }
-      h1 { text-align: center; margin-bottom: 20px; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-      th { background-color: #f2f2f2; font-weight: bold; }
-      .no-print { display: none; }
-    </style>
-  `;
+   const printStyles = `
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 0 auto;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+    }
+    .no-print {
+      display: none;
+    }
+  </style>
+`;
+
     const currentData = dataSource.map((item) => [
       item.customerName,
       item.email || "",

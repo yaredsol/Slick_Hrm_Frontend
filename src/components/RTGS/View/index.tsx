@@ -172,16 +172,11 @@ const RTGSView: React.FC<RTGSProps> = ({
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.text("RTGS List", 14, 15);
-    const headers = [["From Account", "To Account", "Amount", "Status"]];
+    const headers = [["From Account", "To Account", "Amount"]];
     const data = dataSource.map((item) => [
       item.fromCompanyAccountName || "",
       item.toCompanyAccountName || "",
       `${item.amount?.toLocaleString()}`,
-      item.status === true
-        ? "Approved"
-        : item.status === false
-        ? "Rejected"
-        : "Pending",
     ]);
     autoTable(doc, {
       head: headers,
@@ -202,7 +197,6 @@ const RTGSView: React.FC<RTGSProps> = ({
         0: { cellWidth: "auto" },
         1: { cellWidth: "auto" },
         2: { cellWidth: "auto" },
-        3: { cellWidth: "auto" },
       },
     });
     doc.save("rtgs-list.pdf");
@@ -224,20 +218,12 @@ const RTGSView: React.FC<RTGSProps> = ({
       th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
       th { background-color: #f2f2f2; font-weight: bold; }
       .no-print { display: none; }
-      .status-Approved { color: green; font-weight: bold; }
-      .status-Rejected { color: red; font-weight: bold; }
-      .status-Pending { color: orange; font-weight: bold; }
     </style>
   `;
     const currentData = dataSource.map((item) => [
       item.fromCompanyAccountName || "",
       item.toCompanyAccountName || "",
-      `${item.amount?.toLocaleString()}`,
-      item.status === true
-        ? "Approved"
-        : item.status === false
-        ? "Rejected"
-        : "Pending",
+      item.amount || " ",
     ]);
     const printContent = `
     <html>
@@ -253,7 +239,6 @@ const RTGSView: React.FC<RTGSProps> = ({
               <th>From Account</th>
               <th>To Account</th>
               <th>Amount</th>
-              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -264,8 +249,7 @@ const RTGSView: React.FC<RTGSProps> = ({
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
                 <td>${row[2]}</td>
-                <td class="status-${row[3]}">${row[3].toUpperCase()}</td>
-              </tr>
+                </tr>
             `
               )
               .join("")}
@@ -300,21 +284,12 @@ const RTGSView: React.FC<RTGSProps> = ({
     fromCompanyAccount: item.fromCompanyAccountName,
     toCompanyAccount: item.toCompanyAccountName,
     amount: item.amount,
-    status:
-      item.status === true
-        ? "Approved"
-        : item.status === false
-        ? "Rejected"
-        : "Pending",
-    daysUntilHardDelete: item.daysUntilHardDelete,
   }));
 
   const csvHeaders = [
     { label: "From Company Account", key: "fromCompanyAccount" },
     { label: "To Company Account", key: "toCompanyAccount" },
     { label: "Amount", key: "amount" },
-    { label: "Status", key: "status" },
-    { label: "Days Until Hard Delete", key: "daysUntilHardDelete" },
   ];
 
   const onSearch = (query: string) => {
