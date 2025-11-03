@@ -187,7 +187,7 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
     ];
     const data = dataSource.map((item) => [
       item.requestName || "",
-      `$${item.amount?.toFixed(2) || "0.00"}`,
+      `ETB ${item.amount?.toFixed(2) || "0.00"}`,
       item.vendorName || "",
       item.vendorTin || "",
       item.vendorPhone || "",
@@ -243,7 +243,7 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
                   (item) => `
                   <tr>
                     <td>${item.requestName || ""}</td>
-                    <td>$${item.amount?.toFixed(2) || "0.00"}</td>
+                    <td>ETB ${item.amount?.toFixed(2) || "0.00"}</td>
                     <td>${item.vendorName || ""}</td>
                     <td>${item.vendorTin || ""}</td>
                     <td>${item.vendorPhone || ""}</td>
@@ -353,7 +353,7 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount?.toFixed(2)}`,
+      render: (amount: number) => `ETB ${amount?.toFixed(2)}`,
       sorter: (a: PaymentRequestSettlement, b: PaymentRequestSettlement) =>
         a.amount - b.amount,
     },
@@ -490,7 +490,7 @@ const PaymentRequestSettlementView: React.FC<Props> = ({
 
   const csvData = dataSource.map((item) => ({
     requestName: item.requestName,
-    amount: `$${item.amount?.toFixed(2)}`,
+    amount: `ETB ${item.amount?.toFixed(2)}`,
     vendorName: item.vendorName,
     vendorTin: item.vendorTin,
     vendorPhone: item.vendorPhone,

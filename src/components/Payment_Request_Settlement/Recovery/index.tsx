@@ -253,7 +253,7 @@ const SettlementRecovery: React.FC<Props> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toFixed(2)}`,
+      render: (amount: number) => `ETB ${amount.toFixed(2)}`,
     },
     { title: "Vendor Name", dataIndex: "vendorName", key: "vendorName" },
     { title: "Vendor Tin", dataIndex: "vendorTin", key: "vendorTin" },

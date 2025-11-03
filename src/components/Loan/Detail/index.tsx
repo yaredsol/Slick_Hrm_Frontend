@@ -30,12 +30,14 @@ interface DetailLoanProps {
     onError: (error: any) => void
   ) => Promise<void>;
   closeedit: () => void;
+  onSuccess?: () => void;
 }
 
 const DetailLoan: React.FC<DetailLoanProps> = ({
   selectedLoan,
   updateLoan,
   closeedit,
+  onSuccess,
 }) => {
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
@@ -67,6 +69,10 @@ const DetailLoan: React.FC<DetailLoanProps> = ({
           form.resetFields();
           setShowRejectionReason(false);
           message.success("Loan status updated successfully!");
+          if (onSuccess) {
+            onSuccess();
+          }
+          
           closeedit();
         },
         (error: any) => {

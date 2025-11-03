@@ -95,8 +95,8 @@ const DetailPaymentRequestSettlement: React.FC<
               <Input
                 value={
                   settlementData.amount
-                    ? `$ ${settlementData.amount.toFixed(2)}`
-                    : "$0.00"
+                    ? `ETB ${settlementData.amount.toFixed(2)}`
+                    : "0.00"
                 }
                 readOnly
                 bordered

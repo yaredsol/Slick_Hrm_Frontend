@@ -30,12 +30,14 @@ interface DetailRTGSProps {
     onError: (error: any) => void
   ) => Promise<void>;
   closeedit: () => void;
+  onSuccess?: () => void;
 }
 
 const DetailRTGS: React.FC<DetailRTGSProps> = ({
   selectedRTGS,
   updateRTGS,
   closeedit,
+  onSuccess,
 }) => {
   const [form] = Form.useForm();
   const [showRejectionReason, setShowRejectionReason] = useState(false);
@@ -67,6 +69,10 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({
           form.resetFields();
           setShowRejectionReason(false);
           message.success("RTGS status updated successfully!");
+            if (onSuccess) {
+            onSuccess();
+          }
+          
           closeedit();
         },
         (error: any) => {
