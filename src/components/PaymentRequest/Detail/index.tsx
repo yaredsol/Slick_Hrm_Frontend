@@ -217,7 +217,7 @@ const DetailPaymentRequest: React.FC<DetailPaymentRequestProps> = ({
                   borderColor: "#d9d9d9",
                 }}
                 formatter={(value) =>
-                  ` ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  `ETB ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                 }
               />
             </div>

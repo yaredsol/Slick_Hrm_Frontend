@@ -134,7 +134,7 @@ const RecoveryCarSales: React.FC<Props> = ({
 
   // Format price with dollar sign and commas
   const formatPrice = (price: number) => {
-    return `$ ${
+    return `ETB ${
       price?.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,

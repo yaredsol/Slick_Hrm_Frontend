@@ -265,7 +265,7 @@ const PaymentRequestRecovery: React.FC<Props> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount?.toFixed(2) || "0.00"}`,
+      render: (amount: number) => `ETB ${amount?.toFixed(2) || "0.00"}`,
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
         (a.amount || 0) - (b.amount || 0),
     },

@@ -130,7 +130,7 @@ const DetailRTGS: React.FC<DetailRTGSProps> = ({
                   width: "100%",
                 }}
                 formatter={(value) =>
-                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  `ETB ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                 }
               />
             </div>

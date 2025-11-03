@@ -248,7 +248,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
     ];
     const data = filteredData.map((item) => [
       item.companyAccountName || "",
-      `$${item.amount.toLocaleString()}`,
+      `ETB ${item.amount.toLocaleString()}`,
       item.settledDate,
       item.status ? "Approved" : "Pending",
       item.note || "",
@@ -312,7 +312,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
 
     const currentData = filteredData.map((item) => [
       item.companyAccountName || "",
-      `$${item.amount.toLocaleString()}`,
+      `ETB ${item.amount.toLocaleString()}`,
       item.settledDate,
       item.status ? "Approved" : "Pending",
       item.note || "",
@@ -642,7 +642,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `$${amount.toLocaleString()}`,
+      render: (amount: number) => `ETB ${amount.toLocaleString()}`,
     },
     { title: "Note", dataIndex: "note", key: "note" },
     { title: "Settled Date", dataIndex: "settledDate", key: "settledDate" },
@@ -848,7 +848,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
             <br />
             Company Account: {recordToUpdateStatus.companyAccountName}
             <br />
-            Amount: ${recordToUpdateStatus.amount}
+            Amount: ETB {recordToUpdateStatus.amount}
             <br />
             Date: {recordToUpdateStatus.settledDate}
           </div>
@@ -880,7 +880,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
             <br />
             Company Account: {recordToDelete.companyAccountName}
             <br />
-            Amount: ${recordToDelete.amount}
+            Amount: ETB {recordToDelete.amount}
             <br />
             Date: {recordToDelete.settledDate}
           </div>
@@ -1000,7 +1000,7 @@ const PaymentCollection: React.FC<PaymentCollectionProps> = ({
                           ) {
                             return Promise.reject(
                               new Error(
-                                `Amount cannot exceed uncollected total of $${selectedCarperforma.totalPayemntUncollected}`
+                                `Amount cannot exceed uncollected total of ETB ${selectedCarperforma.totalPayemntUncollected}`
                               )
                             );
                           }

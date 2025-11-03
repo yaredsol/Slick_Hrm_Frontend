@@ -182,7 +182,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       item.requestName || "N/A",
       item.companyName || "N/A",
       item.invoiceNumber || "N/A",
-      `${item.amount?.toFixed(2) || "0.00"}`,
+      `ETB ${item.amount?.toFixed(2) || "0.00"}`,
     ]);
     autoTable(doc, {
       head: headers,
@@ -231,7 +231,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       item.requestName,
       item.companyName || "N/A",
       item.transportPerformaId,
-      `${item.amount?.toFixed(2) || "0.00"}`,
+      `ETB ${item.amount?.toFixed(2) || "0.00"}`,
       item.settlementStatus || "Pending",
     ]);
     const printContent = `
@@ -412,7 +412,7 @@ const PaymentRequestView: React.FC<PaymentRequestProps> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number | undefined) => `${(amount ?? 0).toFixed(2)}`,
+      render: (amount: number | undefined) => `ETB ${(amount ?? 0).toFixed(2)}`,
       sorter: (a: PaymentRequest, b: PaymentRequest) =>
         (a.amount ?? 0) - (b.amount ?? 0),
     },

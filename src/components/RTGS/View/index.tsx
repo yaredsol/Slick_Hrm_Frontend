@@ -387,7 +387,7 @@ const RTGSView: React.FC<RTGSProps> = ({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      render: (amount: number) => `${amount?.toLocaleString()}`,
+      render: (amount: number) => `ETB ${amount?.toLocaleString()}`,
       sorter: (a: RTGSEntity, b: RTGSEntity) =>
         (a.amount || 0) - (b.amount || 0),
     },

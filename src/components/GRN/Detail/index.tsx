@@ -445,8 +445,8 @@ const DetailGRN: React.FC<DetailGRNProps> = ({
                         <Input
                           value={
                             item.totalCost
-                              ? `$${item.totalCost.toLocaleString()}`
-                              : "$0"
+                              ? `ETB ${item.totalCost.toLocaleString()}`
+                              : "0"
                           }
                           readOnly
                           bordered

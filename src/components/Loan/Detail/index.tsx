@@ -130,7 +130,7 @@ const DetailLoan: React.FC<DetailLoanProps> = ({
                   width: "100%",
                 }}
                 formatter={(value) =>
-                  `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  `ETB ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                 }
               />
             </div>
