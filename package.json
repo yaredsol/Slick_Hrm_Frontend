@@ -1,5 +1,5 @@
 {
-  "name": "admin_fe",
+  "name": "slick_hrm",
   "version": "1.0.0",
   "scripts": {
     "start": "cross-env NODE_ENV=development webpack serve --env env=dev --mode development",
