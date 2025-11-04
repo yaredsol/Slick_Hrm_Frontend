@@ -48,6 +48,21 @@ import {
   FileTextOutlined,
   TruckOutlined,
   ExceptionOutlined,
+  TransactionOutlined, 
+  CreditCardOutlined, 
+  FileSyncOutlined, 
+  MoneyCollectOutlined, 
+  FundOutlined, 
+  SwapOutlined, 
+  AccountBookOutlined,
+  TagOutlined,
+  ExperimentOutlined,
+  FileSearchOutlined,
+  ShoppingOutlined,
+  UserSwitchOutlined,
+  PartitionOutlined,
+  FileExclamationOutlined,
+  CloseCircleOutlined,
 } from "@ant-design/icons";
 import { motion } from "framer-motion";
 import StatCard from "../../uicontrols/StatCard/StatCard";
@@ -66,51 +81,51 @@ const featureItemIconColorMap: Record<
   string,
   { icon: React.ReactNode; color: string }
 > = {
-  // User & Permission Management
+ // User & Permission Management 
   Role: { icon: <TeamOutlined />, color: "#1890ff" },
   RolePermission: { icon: <SafetyCertificateOutlined />, color: "#1890ff" },
   Permission: { icon: <LockOutlined />, color: "#1890ff" },
   TaskAction: { icon: <ToolOutlined />, color: "#1890ff" },
   ControllerAction: { icon: <ControlOutlined />, color: "#1890ff" },
-  TaskController: { icon: <ControlOutlined />, color: "#1890ff" },
+  TaskController: { icon: <SettingOutlined />, color: "#1890ff" }, // Changed from ControlOutlined
   Employee: { icon: <UserOutlined />, color: "#1890ff" },
 
-  // Company & Branch Management
+  // Company & Branch Management 
   Company: { icon: <ShopOutlined />, color: "#722ed1" },
   BusinessGroup: { icon: <ApartmentOutlined />, color: "#722ed1" },
   Branch: { icon: <EnvironmentOutlined />, color: "#722ed1" },
-  CompanyAccount: { icon: <BankOutlined />, color: "#722ed1" },
+  CompanyAccount: { icon: <AccountBookOutlined />, color: "#722ed1" }, // Changed from BankOutlined
 
-  // Car Settings & Management
+  // Car Settings & Management 
   Car: { icon: <CarOutlined />, color: "#52c41a" },
-  CarBrand: { icon: <AppstoreOutlined />, color: "#52c41a" },
+  CarBrand: { icon: <TagOutlined />, color: "#52c41a" }, // Changed from AppstoreOutlined
   CarColor: { icon: <BgColorsOutlined />, color: "#52c41a" },
-  CarBodyType: { icon: <CarOutlined />, color: "#52c41a" },
+  CarBodyType: { icon: <ExperimentOutlined />, color: "#52c41a" }, // Changed from CarOutlined
   CarDriveType: { icon: <SyncOutlined />, color: "#52c41a" },
   FuelType: { icon: <ThunderboltOutlined />, color: "#52c41a" },
 
-
-  // Transport Services
+  // Transport Services 
   TransportPerforma: { icon: <TruckOutlined />, color: "#fa8c16" },
-    CarPerforma: { icon: <FileDoneOutlined />, color: "#fa8c16"},
-  CarSale: { icon: <DollarCircleOutlined />, color: "#fa8c16" },
+  CarPerforma: { icon: <FileSearchOutlined />, color: "#fa8c16" }, // Changed from FileDoneOutlined
+  CarSale: { icon: <ShoppingOutlined />, color: "#fa8c16" }, // Changed from DollarCircleOutlined
 
-  // Customers & Suppliers
-  Customer: { icon: <TeamOutlined />, color: "#13c2c2" },
-  Supplier: { icon: <ShopOutlined />, color: "#13c2c2" },
+  // Customers & Suppliers 
+  Customer: { icon: <UserSwitchOutlined />, color: "#13c2c2" }, // Changed from TeamOutlined
+  Supplier: { icon: <PartitionOutlined />, color: "#13c2c2" }, // Changed from ShopOutlined
+
 
   // Payments & Finance
-  PaymentMethod: { icon: <DollarCircleOutlined />, color: "#eb2f96" },
-  PaymentRequest: { icon: <FileDoneOutlined />, color: "#eb2f96" },
-  PaymentRequestSettlement: {
-    icon: <SafetyCertificateOutlined />,
-    color: "#eb2f96",
-  },
-  GRN: { icon: <FileDoneOutlined />, color: "#eb2f96" },
+ PaymentMethod: { icon: <CreditCardOutlined />, color: "#eb2f96" },
+  PaymentRequest: { icon: <MoneyCollectOutlined />, color: "#eb2f96" },
+  PaymentRequestSettlement: { icon: <SafetyCertificateOutlined />, color: "#eb2f96"},
+  GRN: { icon: <AccountBookOutlined />, color: "#eb2f96" },
+  BankStatement: { icon: <FileSyncOutlined />, color: "#eb2f96" },
+  Loan: { icon: <FundOutlined />, color: "#eb2f96" },
+  RTGS: { icon: <SwapOutlined />, color: "#eb2f96" },
 
   // Policies & Agreements
-  SpecialInstruction: { icon: <FileTextOutlined />, color: "#faad14" },
-  CancellationPolicy: { icon: <ExceptionOutlined />, color: "#faad14" },
+    SpecialInstruction: { icon: <FileExclamationOutlined />, color: "#faad14" }, 
+  CancellationPolicy: { icon: <CloseCircleOutlined />, color: "#faad14" }, 
   TermAndCondition: { icon: <FileTextOutlined />, color: "#faad14" },
 };
 
@@ -395,9 +410,13 @@ const Dashboard: React.FC<DashboardProps> = ({
         return ["Customer", "Supplier"];
       case "Payments & Finance":
         return [
-          "PaymentMethod",
+          
           "PaymentRequest",
+          "PaymentMethod",
           "GRN",
+          "Loan", 
+          "RTGS",
+          "BankStatement", 
           "PaymentRequestSettlement",
         ];
       case "Policies & Agreements":
@@ -446,6 +465,9 @@ const Dashboard: React.FC<DashboardProps> = ({
     PaymentRequest: "/paymentrequest",
     GRN: "/grn",
     PaymentRequestSettlement: "/paymentrequestsettlement",
+    BankStatement: "/bankstatement", 
+    Loan: "/loan", 
+    RTGS: "/rtgs",
 
     // Policies & Agreements
     SpecialInstruction: "/specialinstraction",
